@@ -1,211 +1,452 @@
+// ============================================================
+// ChatbotNX — main.cpp
+// Chatbot IA homebrew pour Nintendo Switch
+// Architecture : serveur HTTP local + WebApplet captive portal + Puter.js
+// ============================================================
+
 #include <switch.h>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <errno.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
+#include <sys/time.h>
 #include <thread>
 #include <atomic>
 #include <string>
+#include <mutex>
+#include <chrono>
 
-std::atomic<bool> g_serverRunning(false);
-std::atomic<int> g_serverSocket(-1);
-std::string g_iaResponse = "Pas encore de reponse.";
+// ============================================================
+// Configuration
+// ============================================================
+static const int    HTTP_PORT        = 8080;
+static const int    RECV_BUF_SIZE    = 8192;
+static const int    ACCEPT_TIMEOUT_S = 1;     // Timeout select() sur accept
+static const int    READ_TIMEOUT_S   = 5;     // Timeout select() sur recv
+static const size_t MAX_BODY_SIZE    = 512 * 1024;  // 512 Ko max pour POST body
 
-const char* INDEX_HTML = 
-"<!DOCTYPE html>\n"
-"<html>\n"
-"<head>\n"
-"    <meta charset=\"utf-8\">\n"
-"    <title>Puter Switch Test</title>\n"
-"    <script src=\"https://js.puter.com/v2/\"></script>\n"
-"    <style>\n"
-"        body { font-family: sans-serif; padding: 20px; background-color: #f0f0f0; }\n"
-"        #log { background: white; padding: 10px; border-radius: 5px; height: 300px; overflow-y: auto; border: 1px solid #ccc; }\n"
-"    </style>\n"
-"</head>\n"
-"<body>\n"
-"    <h1>Test Puter.js sur Switch</h1>\n"
-"    <div id=\"log\">Chargement en cours...</div>\n"
-"    <script>\n"
-"        const log = document.getElementById('log');\n"
-"        function addLog(msg) {\n"
-"            log.innerHTML += '<div>' + msg + '</div>';\n"
-"        }\n"
-"        async function testPuter() {\n"
-"            try {\n"
-"                addLog(\"Initialisation...\");\n"
-"                addLog(\"Test de puter.ai.chat...\");\n"
-"                const response = await puter.ai.chat(\"Dis 'Bonjour depuis la Switch' de maniere creative.\");\n"
-"                addLog(\"<b>Reponse IA :</b> \" + response);\n"
-"                addLog(\"Envoi de la reponse au serveur local...\");\n"
-"                await fetch('/response', {\n"
-"                    method: 'POST',\n"
-"                    body: response\n"
-"                });\n"
-"                addLog(\"Test reussi ! Vous pouvez fermer cette fenetre (B ou +).\");\n"
-"            } catch (err) {\n"
-"                addLog(\"<span style='color:red'>Erreur : \" + err.message + \"</span>\");\n"
-"            }\n"
-"        }\n"
-"        setTimeout(testPuter, 1000);\n"
-"    </script>\n"
-"</body>\n"
-"</html>";
+// ============================================================
+// État partagé entre threads
+// ============================================================
+static std::mutex        g_historyMtx;
+static std::string       g_chatHistory;     // JSON de l'historique de chat
 
-void sendResponse(int client_fd, const char* status, const char* content_type, const char* body) {
-    char header[512];
-    snprintf(header, sizeof(header), 
-        "HTTP/1.1 %s\r\n"
-        "Content-Type: %s\r\n"
-        "Content-Length: %zu\r\n"
-        "Connection: close\r\n"
-        "\r\n", status, content_type, strlen(body));
-    send(client_fd, header, strlen(header), 0);
-    send(client_fd, body, strlen(body), 0);
+static std::atomic<bool> g_serverReady{false};
+static std::atomic<bool> g_stopServer{false};
+static std::atomic<int>  g_serverFd{-1};
+
+static std::string       g_htmlContent;     // Contenu HTML chargé au démarrage
+
+// ============================================================
+// Envoi complet (gère les envois partiels TCP)
+// ============================================================
+static bool sendAll(int fd, const char* data, size_t len) {
+    while (len > 0) {
+        ssize_t n = send(fd, data, len, 0);
+        if (n <= 0) return false;
+        data += n;
+        len  -= (size_t)n;
+    }
+    return true;
 }
 
-void httpServerThread() {
-    int server_fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (server_fd < 0) return;
+// ============================================================
+// Réception complète d'une requête HTTP
+// Lit les headers, parse Content-Length, puis lit le body
+// ============================================================
+static std::string recvRequest(int fd) {
+    std::string data;
+    char buf[RECV_BUF_SIZE];
 
-    int opt = 1;
-    setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+    while (true) {
+        // select() avec timeout pour ne pas bloquer indéfiniment
+        fd_set fds;
+        FD_ZERO(&fds);
+        FD_SET(fd, &fds);
+        struct timeval tv;
+        tv.tv_sec  = READ_TIMEOUT_S;
+        tv.tv_usec = 0;
 
-    struct sockaddr_in address;
-    memset(&address, 0, sizeof(address));
-    address.sin_family = AF_INET;
-    address.sin_addr.s_addr = INADDR_ANY;
-    address.sin_port = htons(8080);
+        if (select(fd + 1, &fds, NULL, NULL, &tv) <= 0) break;
 
-    if (bind(server_fd, (struct sockaddr *)&address, sizeof(address)) < 0) {
-        close(server_fd);
-        return;
-    }
+        ssize_t n = recv(fd, buf, sizeof(buf) - 1, 0);
+        if (n <= 0) break;
+        data.append(buf, (size_t)n);
 
-    if (listen(server_fd, 5) < 0) {
-        close(server_fd);
-        return;
-    }
-
-    g_serverSocket = server_fd;
-    g_serverRunning = true;
-
-    while (g_serverRunning) {
-        struct sockaddr_in client_addr;
-        socklen_t client_len = sizeof(client_addr);
-        int client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_len);
-        
-        if (client_fd < 0) {
+        // Chercher la fin des headers (\r\n\r\n)
+        size_t headerEnd = data.find("\r\n\r\n");
+        if (headerEnd == std::string::npos) {
+            if (data.size() > 64 * 1024) break;  // Protection contre headers géants
             continue;
         }
 
-        char buffer[2048] = {0};
-        int valread = recv(client_fd, buffer, sizeof(buffer)-1, 0);
-        
-        if (valread > 0) {
-            std::string req(buffer);
-            if (req.find("GET /index.html") == 0 || req.find("GET / ") == 0) {
-                sendResponse(client_fd, "200 OK", "text/html", INDEX_HTML);
-            } else if (req.find("POST /response") == 0) {
-                // Extract body simply
-                size_t body_pos = req.find("\r\n\r\n");
-                if (body_pos != std::string::npos) {
-                    g_iaResponse = req.substr(body_pos + 4);
-                }
-                sendResponse(client_fd, "200 OK", "text/plain", "OK");
-            } else {
-                sendResponse(client_fd, "404 Not Found", "text/plain", "Not Found");
+        // Parser Content-Length (recherche insensible à la casse)
+        size_t contentLength = 0;
+        size_t pos = 0;
+        while (pos < headerEnd) {
+            size_t lineEnd = data.find("\r\n", pos);
+            if (lineEnd == std::string::npos || lineEnd > headerEnd) break;
+
+            // Comparer en minuscule pour "content-length:"
+            std::string line = data.substr(pos, lineEnd - pos);
+            std::string lower = line;
+            for (size_t j = 0; j < lower.size(); j++) {
+                if (lower[j] >= 'A' && lower[j] <= 'Z')
+                    lower[j] = (char)(lower[j] + 32);
             }
+
+            if (lower.find("content-length:") == 0) {
+                size_t valStart = 15;
+                while (valStart < lower.size() && lower[valStart] == ' ') valStart++;
+                contentLength = (size_t)atoi(line.c_str() + valStart);
+                if (contentLength > MAX_BODY_SIZE) contentLength = MAX_BODY_SIZE;
+            }
+            pos = lineEnd + 2;
         }
-        close(client_fd);
+
+        // Lire le body restant si nécessaire
+        size_t bodyStart    = headerEnd + 4;
+        size_t bodyReceived = data.size() - bodyStart;
+
+        while (bodyReceived < contentLength) {
+            FD_ZERO(&fds);
+            FD_SET(fd, &fds);
+            tv.tv_sec  = READ_TIMEOUT_S;
+            tv.tv_usec = 0;
+            if (select(fd + 1, &fds, NULL, NULL, &tv) <= 0) break;
+
+            n = recv(fd, buf, sizeof(buf) - 1, 0);
+            if (n <= 0) break;
+            data.append(buf, (size_t)n);
+            bodyReceived += (size_t)n;
+        }
+        break;
     }
-    close(server_fd);
+    return data;
 }
 
-void launchWebApplet() {
-    WebWifiConfig config;
-    
-    u32 ip_address = 0;
-    Result rc_nifm = nifmGetCurrentIpAddress(&ip_address);
-    if (R_FAILED(rc_nifm)) {
-        printf("Erreur nifmGetCurrentIpAddress: %08x\n", rc_nifm);
+// ============================================================
+// Envoi d'une réponse HTTP
+// ============================================================
+static void sendResponse(int fd, int code, const char* status,
+                         const char* contentType, const std::string& body) {
+    char header[512];
+    snprintf(header, sizeof(header),
+        "HTTP/1.1 %d %s\r\n"
+        "Content-Type: %s\r\n"
+        "Content-Length: %zu\r\n"
+        "Cache-Control: no-cache, no-store\r\n"
+        "Pragma: no-cache\r\n"
+        "Access-Control-Allow-Origin: *\r\n"
+        "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
+        "Access-Control-Allow-Headers: Content-Type\r\n"
+        "Connection: close\r\n"
+        "\r\n",
+        code, status, contentType, body.size());
+
+    sendAll(fd, header, strlen(header));
+    if (!body.empty()) {
+        sendAll(fd, body.c_str(), body.size());
+    }
+}
+
+// ============================================================
+// Parser HTTP minimal mais robuste
+// ============================================================
+struct HttpReq {
+    std::string method;
+    std::string path;
+    std::string body;
+    bool valid;
+};
+
+static HttpReq parseHttp(const std::string& raw) {
+    HttpReq r;
+    r.valid = false;
+    if (raw.size() < 10) return r;
+
+    // Ligne de requête : "METHOD /path HTTP/x.x\r\n"
+    size_t sp1 = raw.find(' ');
+    if (sp1 == std::string::npos || sp1 > 10) return r;
+    r.method = raw.substr(0, sp1);
+
+    size_t sp2 = raw.find(' ', sp1 + 1);
+    if (sp2 == std::string::npos) return r;
+    r.path = raw.substr(sp1 + 1, sp2 - sp1 - 1);
+
+    // Extraire le body (après \r\n\r\n)
+    size_t bodyPos = raw.find("\r\n\r\n");
+    if (bodyPos != std::string::npos && bodyPos + 4 < raw.size()) {
+        r.body = raw.substr(bodyPos + 4);
+    }
+
+    r.valid = true;
+    return r;
+}
+
+// ============================================================
+// Thread du serveur HTTP
+// ============================================================
+static void serverThread() {
+    int sfd = socket(AF_INET, SOCK_STREAM, 0);
+    if (sfd < 0) {
+        printf("[HTTP] Erreur socket(): %d\n", errno);
         return;
     }
-    
-    char url[256];
-    snprintf(url, sizeof(url), "http://%d.%d.%d.%d:8080/index.html",
-        (ip_address >> 0) & 0xFF, 
-        (ip_address >> 8) & 0xFF, 
-        (ip_address >> 16) & 0xFF, 
-        (ip_address >> 24) & 0xFF);
-        
-    printf("URL du WebApplet: %s\n", url);
-    
-    Uuid uuid = {0};
-    // Utiliser l'applet Captive Portal (WifiWebAuthApplet) pour esquiver
-    // la verification des serveurs Nintendo (90DNS/Exosphere)
-    // IMPORTANT: on passe 'url' aussi comme conntest_url, sinon il teste
-    // les serveurs Nintendo et se ferme tout seul s'il a deja internet !
-    webWifiCreate(&config, url, url, uuid, 0);
-    
-    WebWifiReturnValue reply;
-    printf("Lancement de l'applet web (Wifi)...\n");
-    Result rc = webWifiShow(&config, &reply);
-    
-    if (R_FAILED(rc)) {
-        printf("Erreur webWifiShow : %08x\n", rc);
-    } else {
-        printf("Applet web quitte avec succes.\n");
+
+    int opt = 1;
+    setsockopt(sfd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+
+    struct sockaddr_in addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_family      = AF_INET;
+    addr.sin_addr.s_addr = INADDR_ANY;
+    addr.sin_port        = htons(HTTP_PORT);
+
+    if (bind(sfd, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
+        printf("[HTTP] Erreur bind(): %d\n", errno);
+        close(sfd);
+        return;
     }
+
+    if (listen(sfd, 5) < 0) {
+        printf("[HTTP] Erreur listen(): %d\n", errno);
+        close(sfd);
+        return;
+    }
+
+    g_serverFd.store(sfd);
+    g_serverReady.store(true);
+    printf("[HTTP] Serveur demarre (port %d)\n", HTTP_PORT);
+
+    // Boucle d'écoute avec select() pour shutdown propre
+    while (!g_stopServer.load()) {
+        fd_set fds;
+        FD_ZERO(&fds);
+        FD_SET(sfd, &fds);
+        struct timeval tv;
+        tv.tv_sec  = ACCEPT_TIMEOUT_S;
+        tv.tv_usec = 0;
+
+        int sel = select(sfd + 1, &fds, NULL, NULL, &tv);
+        if (sel <= 0) continue;  // Timeout ou erreur → revérifier g_stopServer
+
+        struct sockaddr_in cli;
+        socklen_t clilen = sizeof(cli);
+        int cfd = accept(sfd, (struct sockaddr*)&cli, &clilen);
+        if (cfd < 0) continue;
+
+        // Lire et parser la requête
+        std::string raw = recvRequest(cfd);
+        HttpReq req = parseHttp(raw);
+
+        if (!req.valid) {
+            sendResponse(cfd, 400, "Bad Request", "text/plain", "Bad Request");
+        }
+        // CORS preflight
+        else if (req.method == "OPTIONS") {
+            sendResponse(cfd, 200, "OK", "text/plain", "");
+        }
+        // Page de chat
+        else if (req.method == "GET" &&
+                 (req.path == "/" || req.path == "/chat.html" || req.path == "/index.html")) {
+            sendResponse(cfd, 200, "OK", "text/html; charset=utf-8", g_htmlContent);
+        }
+        // Sauvegarde de l'historique
+        else if (req.method == "POST" && req.path == "/save") {
+            {
+                std::lock_guard<std::mutex> lk(g_historyMtx);
+                g_chatHistory = req.body;
+            }
+            sendResponse(cfd, 200, "OK", "application/json", "{\"ok\":true}");
+        }
+        // Récupération de l'historique
+        else if (req.method == "GET" && req.path == "/history") {
+            std::string h;
+            {
+                std::lock_guard<std::mutex> lk(g_historyMtx);
+                h = g_chatHistory;
+            }
+            if (h.empty()) h = "[]";
+            sendResponse(cfd, 200, "OK", "application/json", h);
+        }
+        // 404
+        else {
+            sendResponse(cfd, 404, "Not Found", "text/plain", "Not Found");
+        }
+
+        close(cfd);
+    }
+
+    close(sfd);
+    g_serverReady.store(false);
+    printf("[HTTP] Serveur arrete.\n");
 }
 
-int main(int argc, char **argv) {
+// ============================================================
+// Chargement du HTML depuis le romfs
+// ============================================================
+static bool loadHtmlFromRomfs() {
+    // Essayer chat.html d'abord, puis index.html en fallback
+    FILE* f = fopen("romfs:/chat.html", "rb");
+    if (!f) f = fopen("romfs:/index.html", "rb");
+    if (!f) {
+        printf("[ROMFS] Aucun fichier HTML trouve !\n");
+        g_htmlContent =
+            "<!DOCTYPE html><html><body style='background:#111;color:#fff;padding:40px;font-family:sans-serif'>"
+            "<h1>Erreur</h1><p>chat.html introuvable dans romfs.</p></body></html>";
+        return false;
+    }
+
+    fseek(f, 0, SEEK_END);
+    long sz = ftell(f);
+    fseek(f, 0, SEEK_SET);
+
+    g_htmlContent.resize((size_t)sz);
+    fread(&g_htmlContent[0], 1, (size_t)sz, f);
+    fclose(f);
+
+    printf("[ROMFS] HTML charge (%ld octets)\n", sz);
+    return true;
+}
+
+// ============================================================
+// Lancement du WebApplet captive portal
+// ============================================================
+static void openWebApplet(u32 ip) {
+    char url[256];
+    snprintf(url, sizeof(url), "http://%u.%u.%u.%u:%d/",
+             (ip >>  0) & 0xFF, (ip >>  8) & 0xFF,
+             (ip >> 16) & 0xFF, (ip >> 24) & 0xFF,
+             HTTP_PORT);
+
+    printf("[WEB] URL: %s\n", url);
+
+    WebWifiConfig cfg;
+    Uuid uuid;
+    memset(&uuid, 0, sizeof(uuid));
+
+    // Captive portal : on passe notre URL aussi comme conntest_url
+    // pour éviter le test de connectivité Nintendo (90DNS/Exosphere)
+    webWifiCreate(&cfg, url, url, uuid, 0);
+
+    WebWifiReturnValue ret;
+    Result rc = webWifiShow(&cfg, &ret);
+
+    if (R_FAILED(rc))
+        printf("[WEB] Erreur WebApplet: 0x%08x\n", rc);
+    else
+        printf("[WEB] WebApplet ferme.\n");
+}
+
+// ============================================================
+// Point d'entrée
+// ============================================================
+int main(int argc, char** argv) {
+    // --- Initialisation des services ---
     consoleInit(NULL);
-    nxlinkStdio(); // Rediriger stdout vers nxlink (PC)
+    nxlinkStdio();              // Debug via nxlink (PC), ignoré si pas connecté
     socketInitializeDefault();
     nifmInitialize(NifmServiceType_User);
+    Result romfsRc = romfsInit();
 
-    printf("Chatbot NRO Spike - Phase 0\n\n");
-    printf("Demarrage du serveur HTTP local...\n");
+    printf("\n");
+    printf("  ========================================\n");
+    printf("      ChatbotNX v1.0\n");
+    printf("      Assistant IA sur Nintendo Switch\n");
+    printf("  ========================================\n\n");
 
-    std::thread serverThread(httpServerThread);
-
-    while (!g_serverRunning) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    // --- Charger le HTML ---
+    if (R_SUCCEEDED(romfsRc)) {
+        loadHtmlFromRomfs();
+    } else {
+        printf("[!] romfsInit() echoue: 0x%08x\n", romfsRc);
+        g_htmlContent =
+            "<!DOCTYPE html><html><body style='background:#111;color:#fff;padding:40px;font-family:sans-serif'>"
+            "<h1>Erreur romfs</h1><p>Impossible d'initialiser le systeme de fichiers.</p></body></html>";
     }
-    printf("Serveur ecoute sur http://127.0.0.1:8080/\n\n");
-    printf("Appuyez sur A pour lancer le WebApplet.\n");
-    printf("Appuyez sur + pour quitter.\n\n");
 
+    // --- Vérifier la connexion WiFi ---
+    u32 ip = 0;
+    bool wifiOk = R_SUCCEEDED(nifmGetCurrentIpAddress(&ip));
+
+    // Setup pad (utilisé dans tous les chemins)
     PadState pad;
     padConfigureInput(1, HidNpadStyleSet_NpadStandard);
     padInitializeDefault(&pad);
 
-    while(appletMainLoop()) {
+    // --- Démarrer le serveur HTTP (si WiFi OK) ---
+    std::thread httpThread;
+    bool serverOk = false;
+
+    if (wifiOk) {
+        printf("  IP: %u.%u.%u.%u\n\n",
+               (ip >>  0) & 0xFF, (ip >>  8) & 0xFF,
+               (ip >> 16) & 0xFF, (ip >> 24) & 0xFF);
+
+        httpThread = std::thread(serverThread);
+
+        // Attendre le démarrage du serveur (max 5s)
+        for (int i = 0; i < 50 && !g_serverReady.load(); i++)
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+        serverOk = g_serverReady.load();
+    }
+
+    // --- Afficher le statut ---
+    if (!wifiOk) {
+        printf("  [!] Pas de connexion WiFi !\n");
+        printf("      Connectez la Switch au WiFi et relancez.\n\n");
+        printf("  Appuyez sur [+] pour quitter.\n");
+    } else if (!serverOk) {
+        printf("  [!] Le serveur HTTP n'a pas demarre.\n");
+        printf("      Port %d peut-etre deja utilise.\n\n", HTTP_PORT);
+        printf("  Appuyez sur [+] pour quitter.\n");
+    } else {
+        printf("  Serveur pret !\n");
+        printf("  http://%u.%u.%u.%u:%d/\n\n",
+               (ip >>  0) & 0xFF, (ip >>  8) & 0xFF,
+               (ip >> 16) & 0xFF, (ip >> 24) & 0xFF, HTTP_PORT);
+        printf("  +---------------------------------+\n");
+        printf("  |  [A]  Lancer le chatbot         |\n");
+        printf("  |  [+]  Quitter                   |\n");
+        printf("  +---------------------------------+\n\n");
+    }
+
+    // --- Boucle principale ---
+    while (appletMainLoop()) {
         padUpdate(&pad);
         u64 kDown = padGetButtonsDown(&pad);
 
         if (kDown & HidNpadButton_Plus) break;
 
-        if (kDown & HidNpadButton_A) {
-            launchWebApplet();
-            printf("Derniere reponse de l'IA recuperee :\n%s\n\n", g_iaResponse.c_str());
+        if (serverOk && (kDown & HidNpadButton_A)) {
+            printf(">> Ouverture du chatbot...\n");
+            consoleUpdate(NULL);
+            openWebApplet(ip);
+            printf(">> Retour au menu.\n\n");
+            printf("  [A] Relancer  |  [+] Quitter\n\n");
         }
 
         consoleUpdate(NULL);
     }
 
+    // --- Arrêt propre ---
     printf("Fermeture...\n");
-    g_serverRunning = false;
-    if (g_serverSocket != -1) {
-        close(g_serverSocket);
-    }
-    
-    // serverThread.join(); // Might block on accept
-    serverThread.detach();
+    consoleUpdate(NULL);
 
+    if (httpThread.joinable()) {
+        g_stopServer.store(true);
+        // Fermer le socket serveur pour débloquer un éventuel accept() en attente
+        int sfd = g_serverFd.load();
+        if (sfd >= 0) close(sfd);
+        httpThread.join();
+    }
+
+    if (R_SUCCEEDED(romfsRc)) romfsExit();
     nifmExit();
     socketExit();
     consoleExit(NULL);
