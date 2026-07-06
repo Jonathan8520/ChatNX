@@ -314,7 +314,7 @@ static bool loadHtmlFromRomfs() {
 }
 
 // ============================================================
-// Lancement du WebApplet captive portal
+// Lancement du WebApplet standard
 // ============================================================
 static void openWebApplet(u32 ip) {
     char url[256];
@@ -325,21 +325,57 @@ static void openWebApplet(u32 ip) {
 
     printf("[WEB] URL: %s\n", url);
 
-    WebWifiConfig cfg;
-    Uuid uuid;
-    memset(&uuid, 0, sizeof(uuid));
+    // Le portail captif WifiWebAuthApplet est bloqué sur certains firmwares
+    // récents. En mode application, utiliser le WebApplet standard comme
+    // BrowseNX permet de charger directement l'URL locale.
+    if (appletGetAppletType() != AppletType_Application) {
+        printf("[WEB] Mode application requis (lancer hbmenu avec R + jeu).\n");
+        return;
+    }
 
-    // Captive portal : on passe notre URL aussi comme conntest_url
-    // pour éviter le test de connectivité Nintendo (90DNS/Exosphere)
-    webWifiCreate(&cfg, url, url, uuid, 0);
+    WebCommonConfig cfg;
+    WebCommonReply ret;
+    Result rc = webPageCreate(&cfg, url);
+    if (R_FAILED(rc)) {
+        printf("[WEB] webPageCreate: 0x%08x\n", rc);
+        return;
+    }
 
-    WebWifiReturnValue ret;
-    Result rc = webWifiShow(&cfg, &ret);
+    rc = webConfigSetWhitelist(&cfg, ".*");
+    if (R_FAILED(rc)) {
+        printf("[WEB] setWhitelist: 0x%08x\n", rc);
+        return;
+    }
 
-    if (R_FAILED(rc))
-        printf("[WEB] Erreur WebApplet: 0x%08x\n", rc);
-    else
-        printf("[WEB] WebApplet ferme.\n");
+    rc = webConfigSetJsExtension(&cfg, true);
+    if (R_FAILED(rc)) {
+        printf("[WEB] setJsExtension: 0x%08x\n", rc);
+        return;
+    }
+
+    rc = webConfigShow(&cfg, &ret);
+    if (R_FAILED(rc)) {
+        printf("[WEB] webConfigShow: 0x%08x\n", rc);
+        return;
+    }
+
+    WebExitReason exitReason;
+    Result replyRc = webReplyGetExitReason(&ret, &exitReason);
+    if (R_SUCCEEDED(replyRc)) {
+        printf("[WEB] WebApplet ferme, ExitReason=0x%x\n", (unsigned int)exitReason);
+
+        if (exitReason == WebExitReason_LastUrl) {
+            char lastUrl[1024];
+            size_t lastUrlSize = 0;
+            Result lastUrlRc = webReplyGetLastUrl(&ret, lastUrl, sizeof(lastUrl), &lastUrlSize);
+            if (R_SUCCEEDED(lastUrlRc))
+                printf("[WEB] LastUrl (%zu): %s\n", lastUrlSize, lastUrl);
+            else
+                printf("[WEB] webReplyGetLastUrl: 0x%08x\n", lastUrlRc);
+        }
+    } else {
+        printf("[WEB] webReplyGetExitReason: 0x%08x\n", replyRc);
+    }
 }
 
 // ============================================================
@@ -348,8 +384,8 @@ static void openWebApplet(u32 ip) {
 int main(int argc, char** argv) {
     // --- Initialisation des services ---
     consoleInit(NULL);
-    nxlinkStdio();              // Debug via nxlink (PC), ignoré si pas connecté
     socketInitializeDefault();
+    nxlinkStdio();              // Debug via nxlink (PC), après initialisation réseau
     nifmInitialize(NifmServiceType_User);
     Result romfsRc = romfsInit();
 

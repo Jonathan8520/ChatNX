@@ -44,7 +44,7 @@ Plutôt que de copier le fichier manuellement sur la carte SD, il est recommand�
 
    **Depuis PowerShell** :
    ```powershell
-   nxlink.exe chatbotNX.nro -a <IP_DE_LA_SWITCH>
+   & C:\devkitpro\tools\bin\nxlink.exe chatbotNX.nro -s
    ```
 
 > 💡 Le code utilise `nxlinkStdio()` pour rediriger la console de débugging (`printf`) directement sur votre PC dans le terminal où vous avez lancé `nxlink`.
