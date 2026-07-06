@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Puter Switch Test</title>
+    <!-- Use Puter.js from CDN -->
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f0f0f0; }
+        #log { background: white; padding: 10px; border-radius: 5px; height: 300px; overflow-y: auto; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <h1>Test Puter.js sur Switch</h1>
+    <div id="log">Chargement en cours...</div>
+    <script>
+        const log = document.getElementById('log');
+        function addLog(msg) {
+            log.innerHTML += '<div>' + msg + '</div>';
+        }
+
+        async function testPuter() {
+            try {
+                addLog("Initialisation...");
+                addLog("Test de puter.ai.chat...");
+                const response = await puter.ai.chat("Dis 'Bonjour depuis la Switch' de maniere creative.");
+                addLog("<b>Reponse IA :</b> " + response);
+
+                addLog("Envoi de la reponse au serveur local...");
+                await fetch('/response', {
+                    method: 'POST',
+                    body: response
+                });
+                addLog("Test reussi ! Vous pouvez fermer cette fenetre (B ou +).");
+            } catch (err) {
+                addLog("<span style='color:red'>Erreur : " + err.message + "</span>");
+            }
+        }
+        
+        // Attendre 1 seconde avant de demarrer pour laisser le temps au moteur de bien charger
+        setTimeout(testPuter, 1000);
+    </script>
+</body>
+</html>
