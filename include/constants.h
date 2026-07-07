@@ -4,9 +4,12 @@
 //  CONSTANTS — SD paths, Puter endpoints, models and languages.
 // ============================================================================
 
-inline constexpr const char* CONFIG_DIR   = "sdmc:/config/chatbotNX";
-inline constexpr const char* CONFIG_PATH   = "sdmc:/config/chatbotNX/config.json";
-inline constexpr const char* HISTORY_PATH  = "sdmc:/config/chatbotNX/conversations.cnx";
+inline constexpr const char* CONFIG_DIR    = "sdmc:/config/ChatNX";
+inline constexpr const char* CONFIG_PATH   = "sdmc:/config/ChatNX/config.json";
+inline constexpr const char* HISTORY_PATH  = "sdmc:/config/ChatNX/conversations.cnx";
+
+// Pre-rename location — migrated to CONFIG_DIR on first launch (see store.cpp).
+inline constexpr const char* LEGACY_CONFIG_DIR = "sdmc:/config/chatbotNX";
 
 inline constexpr const char* API_URL   = "https://api.puter.com/puterai/openai/v1/chat/completions";
 inline constexpr const char* USAGE_URL = "https://api.puter.com/metering/usage";

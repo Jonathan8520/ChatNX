@@ -43,6 +43,8 @@ int main(int, char**) {
     curl_global_init(CURL_GLOBAL_DEFAULT);
     Result romfsRc = romfsInit();
 
+    migrateLegacyConfig();
+
     bool configCreated = false;
     AppState state;
     state.config = loadConfig(configCreated);
@@ -76,7 +78,7 @@ int main(int, char**) {
         return 1;
     }
 
-    SDL_Window* window = SDL_CreateWindow("ChatbotNX", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+    SDL_Window* window = SDL_CreateWindow("ChatNX", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                           Theme::screenW, Theme::screenH, SDL_WINDOW_FULLSCREEN);
     SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 

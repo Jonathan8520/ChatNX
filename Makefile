@@ -7,7 +7,10 @@ endif
 include $(DEVKITPRO)/libnx/switch_rules
 
 #---------------------------------------------------------------------------------
-TARGET		:=	$(notdir $(CURDIR))
+TARGET		:=	ChatNX
+export APP_TITLE	:=	ChatNX
+export APP_AUTHOR	:=	Jonathan8520
+export APP_VERSION	:=	2.0
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=	data

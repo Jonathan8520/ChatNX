@@ -89,7 +89,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
 
     fillRoundedRect(renderer, 15 + sx, 12, 40, 40, 8, Theme::accentCyan);
     drawText(renderer, font, "NX", 22 + sx, 19, Theme::bgDeep);
-    drawText(renderer, font, "ChatbotNX", 68 + sx, 18, Theme::textPrimary);
+    drawText(renderer, font, "ChatNX", 68 + sx, 18, Theme::textPrimary);
 
     // Model selector
     drawText(renderer, bodySmall, uiText(state.config, "selected_model_label"), 20 + sx, 68, Theme::textMuted);

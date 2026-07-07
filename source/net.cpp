@@ -17,7 +17,7 @@
 // screen). The renderer can't display Markdown, so we ask the model to avoid it.
 static std::string systemPrompt(const Config& cfg) {
     return std::string(
-        "You are the assistant inside ChatbotNX, an unofficial homebrew app running on a "
+        "You are the assistant inside ChatNX, an unofficial homebrew app running on a "
         "Nintendo Switch and talking to the Puter AI gateway. You are not a Nintendo product. "
         "Reply only in the language with ISO code \"") + cfg.language + "\". "
         "Be concise and practical — the screen is small. "
@@ -160,7 +160,7 @@ static bool callPuter(const Config& cfg, const std::vector<Message>& history,
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 90L);
-    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatbotNX/2.0");
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/2.0");
 
     CURLcode cc = curl_easy_perform(curl);
     long status = 0;

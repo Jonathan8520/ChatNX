@@ -6,6 +6,9 @@
 //  PERSISTENCE — conversations (.cnx) and configuration (config.json) on SD.
 // ============================================================================
 
+// One-time migration of the pre-rename config directory (chatbotNX -> ChatNX).
+void migrateLegacyConfig();
+
 bool saveConversations(const std::vector<Conversation>& conversations);
 std::vector<Conversation> loadConversations();
 

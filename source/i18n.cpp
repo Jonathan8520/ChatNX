@@ -20,7 +20,7 @@ static const char* uiChoice(const Config& cfg, const char* en, const char* fr, c
 const char* uiText(const Config& cfg, const char* key) {
     if (!strcmp(key, "ready"))    return uiChoice(cfg,"READY","PRÊT","LISTO","BEREIT","PRONTO","PRONTO","HAZIR","GEREED");
     if (!strcmp(key, "thinking")) return uiChoice(cfg,"THINKING...","RÉFLEXION...","PENSANDO...","DENKT NACH...","RIFLESSIONE...","A PENSAR...","DÜŞÜNÜYOR...","DENKT NA...");
-    if (!strcmp(key, "welcome"))  return uiChoice(cfg,"Welcome to ChatbotNX","Bienvenue sur ChatbotNX","Bienvenido a ChatbotNX","Willkommen bei ChatbotNX","Benvenuto su ChatbotNX","Bem-vindo ao ChatbotNX","ChatbotNX'e hoş geldiniz","Welkom bij ChatbotNX");
+    if (!strcmp(key, "welcome"))  return uiChoice(cfg,"Welcome to ChatNX","Bienvenue sur ChatNX","Bienvenido a ChatNX","Willkommen bei ChatNX","Benvenuto su ChatNX","Bem-vindo ao ChatNX","ChatNX'e hoş geldiniz","Welkom bij ChatNX");
     if (!strcmp(key, "start"))    return uiChoice(cfg,"Press A to write a message.","Appuyez sur A pour écrire un message.","Pulsa A para escribir un mensaje.","Drücke A, um eine Nachricht zu schreiben.","Premi A per scrivere un messaggio.","Prima A para escrever uma mensagem.","Mesaj yazmak için A'ya basın.","Druk op A om een bericht te schrijven.");
     if (!strcmp(key, "write"))    return uiChoice(cfg,"A  Write","A  Écrire","A  Escribir","A  Schreiben","A  Scrivi","A  Escrever","A  Yaz","A  Schrijven");
     if (!strcmp(key, "new"))      return uiChoice(cfg,"X  New","X  Nouveau","X  Nuevo","X  Neu","X  Nuovo","X  Novo","X  Yeni","X  Nieuw");
@@ -33,12 +33,12 @@ const char* uiText(const Config& cfg, const char* key) {
     if (!strcmp(key, "usage"))    return uiChoice(cfg,"Usage and quota","Usage et quota","Uso y cuota","Nutzung und Kontingent","Utilizzo e quota","Uso e cota","Kullanım ve kota","Gebruik en quotum");
     if (!strcmp(key, "token"))    return uiChoice(cfg,"Change Puter token","Modifier le jeton Puter","Cambiar token de Puter","Puter-Token ändern","Cambia token Puter","Alterar token Puter","Puter jetonunu değiştir","Puter-token wijzigen");
     if (!strcmp(key, "analyze"))  return uiChoice(cfg,"Analyze latest screenshot","Analyser la dernière capture","Analizar última captura","Letzten Screenshot analysieren","Analizza ultima schermata","Analisar última captura","Son ekran görüntüsünü analiz et","Laatste screenshot analyseren");
-    if (!strcmp(key, "quit"))     return uiChoice(cfg,"Quit ChatbotNX","Quitter ChatbotNX","Salir de ChatbotNX","ChatbotNX beenden","Esci da ChatbotNX","Sair do ChatbotNX","ChatbotNX'ten çık","ChatbotNX afsluiten");
+    if (!strcmp(key, "quit"))     return uiChoice(cfg,"Quit ChatNX","Quitter ChatNX","Salir de ChatNX","ChatNX beenden","Esci da ChatNX","Sair do ChatNX","ChatNX'ten çık","ChatNX afsluiten");
     if (!strcmp(key, "choose_model")) return uiChoice(cfg,"Choose AI model","Choisir le modèle IA","Elegir modelo de IA","KI-Modell wählen","Scegli il modello IA","Escolher modelo de IA","Yapay zekâ modelini seçin","AI-model kiezen");
     if (!strcmp(key, "model_note")) return uiChoice(cfg,"Cost and capabilities vary by model.","Le coût et les capacités varient selon le modèle.","El coste y las capacidades varían según el modelo.","Kosten und Fähigkeiten variieren je nach Modell.","Costi e capacità variano in base al modello.","O custo e as capacidades variam conforme o modelo.","Maliyet ve yetenekler modele göre değişir.","Kosten en mogelijkheden variëren per model.");
     if (!strcmp(key, "response_language")) return uiChoice(cfg,"Response language","Langue des réponses","Idioma de respuesta","Antwortsprache","Lingua di risposta","Idioma de resposta","Yanıt dili","Antwoordtaal");
     if (!strcmp(key, "languages_available")) return uiChoice(cfg,"28 languages available","28 langues disponibles","28 idiomas disponibles","28 Sprachen verfügbar","28 lingue disponibili","28 idiomas disponíveis","28 dil mevcut","28 talen beschikbaar");
-    if (!strcmp(key, "usage_title")) return uiChoice(cfg,"ChatbotNX usage","Usage ChatbotNX","Uso de ChatbotNX","ChatbotNX-Nutzung","Utilizzo ChatbotNX","Uso do ChatbotNX","ChatbotNX kullanımı","ChatbotNX-gebruik");
+    if (!strcmp(key, "usage_title")) return uiChoice(cfg,"ChatNX usage","Usage ChatNX","Uso de ChatNX","ChatNX-Nutzung","Utilizzo ChatNX","Uso do ChatNX","ChatNX kullanımı","ChatNX-gebruik");
     if (!strcmp(key, "refresh"))  return uiChoice(cfg,"A  Refresh","A  Actualiser","A  Actualizar","A  Aktualisieren","A  Aggiorna","A  Atualizar","A  Yenile","A  Vernieuwen");
     if (!strcmp(key, "usage_quota")) return uiChoice(cfg,"Quota used","Quota utilisé","Cuota utilizada","Kontingent genutzt","Quota utilizzata","Cota utilizada","Kota kullanıldı","Quotum gebruikt");
     if (!strcmp(key, "remaining")) return uiChoice(cfg,"Remaining","Restant","Restante","Verbleibend","Rimanente","Restante","Kalan","Resterend");
@@ -47,7 +47,7 @@ const char* uiText(const Config& cfg, const char* key) {
     if (!strcmp(key, "delete"))   return uiChoice(cfg,"Delete","Supprimer","Eliminar","Löschen","Elimina","Excluir","Sil","Verwijderen");
     if (!strcmp(key, "you"))      return uiChoice(cfg,"YOU","VOUS","TÚ","DU","TU","VOCÊ","SEN","JIJ");
     if (!strcmp(key, "error_label")) return uiChoice(cfg,"ERROR","ERREUR","ERROR","FEHLER","ERRORE","ERRO","HATA","FOUT");
-    if (!strcmp(key, "assistant_label")) return "CHATBOTNX";
+    if (!strcmp(key, "assistant_label")) return "CHATNX";
     if (!strcmp(key, "new_conversation")) return uiChoice(cfg,"New conversation","Nouvelle conversation","Nueva conversación","Neues Gespräch","Nuova conversazione","Nova conversa","Yeni sohbet","Nieuw gesprek");
     if (!strcmp(key, "new_conv_status")) return uiChoice(cfg,"New conversation.","Nouvelle conversation.","Nueva conversación.","Neues Gespräch.","Nuova conversazione.","Nova conversa.","Yeni sohbet.","Nieuw gesprek.");
     if (!strcmp(key, "response_received")) return uiChoice(cfg,"Response received. A: continue","Réponse reçue. A: continuer","Respuesta recibida. A: continuar","Antwort erhalten. A: weiter","Risposta ricevuta. A: continua","Resposta recebida. A: continuar","Yanıt alındı. A: devam","Antwoord ontvangen. A: doorgaan");
@@ -83,7 +83,7 @@ const char* uiText(const Config& cfg, const char* key) {
     if (!strcmp(key, "tokens_est")) return uiChoice(cfg,"Estimated tokens sent","Tokens estimés envoyés","Tokens estimados enviados","Geschätzte gesendete Tokens","Token stimati inviati","Tokens estimados enviados","Gönderilen tahmini token","Geschatte verzonden tokens");
 
     // System keyboards
-    if (!strcmp(key, "kbd_msg_header")) return uiChoice(cfg,"Message to ChatbotNX","Message pour ChatbotNX","Mensaje para ChatbotNX","Nachricht an ChatbotNX","Messaggio per ChatbotNX","Mensagem para ChatbotNX","ChatbotNX'e mesaj","Bericht aan ChatbotNX");
+    if (!strcmp(key, "kbd_msg_header")) return uiChoice(cfg,"Message to ChatNX","Message pour ChatNX","Mensaje para ChatNX","Nachricht an ChatNX","Messaggio per ChatNX","Mensagem para ChatNX","ChatNX'e mesaj","Bericht aan ChatNX");
     if (!strcmp(key, "kbd_msg_guide")) return uiChoice(cfg,"Type your message, then confirm.","Écrivez votre message puis validez.","Escribe tu mensaje y confirma.","Nachricht eingeben und bestätigen.","Scrivi il messaggio e conferma.","Escreva a mensagem e confirme.","Mesajınızı yazın ve onaylayın.","Typ je bericht en bevestig.");
     if (!strcmp(key, "kbd_msg_ok")) return uiChoice(cfg,"Send","Envoyer","Enviar","Senden","Invia","Enviar","Gönder","Verzenden");
     if (!strcmp(key, "kbd_token_header")) return uiChoice(cfg,"Puter token","Jeton Puter","Token de Puter","Puter-Token","Token Puter","Token Puter","Puter jetonu","Puter-token");

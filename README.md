@@ -1,4 +1,4 @@
-# ChatbotNX
+# ChatNX
 
 An AI chat client for the Nintendo Switch (homebrew). A native `.nro` app written
 in C++ with SDL2 and libcurl that talks to [Puter](https://puter.com)'s AI gateway
@@ -14,14 +14,14 @@ Unofficial homebrew project, not affiliated with Nintendo.
 
 ## Installation
 
-Copy `chatbotNX.nro` into the `/switch/` folder on the SD card, or send it over
+Copy `ChatNX.nro` into the `/switch/` folder on the SD card, or send it over
 the network with nxlink:
 
 ```
-nxlink chatbotNX.nro -a <switch-ip>
+nxlink ChatNX.nro -a <switch-ip>
 ```
 
-On first launch the app creates `sdmc:/config/chatbotNX/config.json`. You can enter
+On first launch the app creates `sdmc:/config/ChatNX/config.json`. You can enter
 the token from inside the app (Y on the config screen) or edit that file directly:
 
 ```json

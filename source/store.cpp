@@ -9,6 +9,14 @@
 #include <cstring>
 #include <sys/stat.h>
 
+void migrateLegacyConfig() {
+    struct stat st{};
+    if (stat(CONFIG_DIR, &st) == 0) return;         // new location already present
+    if (stat(LEGACY_CONFIG_DIR, &st) != 0) return;  // nothing to migrate
+    mkdir("sdmc:/config", 0777);
+    rename(LEGACY_CONFIG_DIR, CONFIG_DIR);           // keep the user's token + history
+}
+
 bool saveConversations(const std::vector<Conversation>& conversations) {
     mkdir("sdmc:/config", 0777);
     mkdir(CONFIG_DIR, 0777);
