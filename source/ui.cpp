@@ -18,12 +18,13 @@ static TTF_Font* pickSmall(const Fonts& f, const AppState& s) {
     return languageNeedsUnicodeFont(s.config.language) && f.uniSmall ? f.uniSmall : f.small;
 }
 
-// Scroll window: keeps the selected item always visible.
+// Scroll window: returns the viewport starting index.
 static int convFirst(const AppState& s) {
-    return std::max(0, s.conversationSelection - (Layout::convVisible - 1));
+    int total = (int)s.conversations.size();
+    return std::max(0, std::min(s.sidebarFirstIndex, total - Layout::convVisible));
 }
 static int langFirst(const AppState& s) {
-    return std::max(0, s.languageSelection - (Layout::langVisible - 1));
+    return std::max(0, std::min(s.languageFirstIndex, LANGUAGE_COUNT - Layout::langVisible));
 }
 
 // Down chevron drawn with strokes (no dependency on a font glyph).
@@ -277,11 +278,12 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         };
         for (int i = 0; i < Layout::optCount; ++i) {
             int yPos = Layout::optBaseY + i * Layout::optStep;
+            bool touchFlashing = (state.touchFlashIndex == i && SDL_GetTicks() < state.touchFlashUntil);
             bool focused = (state.menuSelection == i && !state.sidebarActive);
             fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::optCardH, 8,
-                            focused ? Theme::bgHover : Theme::bgCard);
+                            (touchFlashing || focused) ? Theme::bgHover : Theme::bgCard);
             drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::optCardH, 8,
-                            focused ? Theme::accentCyan : Theme::accentMuted);
+                            (touchFlashing || focused) ? Theme::accentCyan : Theme::accentMuted);
             drawText(renderer, font, rows[i].label, mainPaneX + 68, yPos + Layout::optCardH / 2 - 13, Theme::textPrimary);
             if (rows[i].isAction) {
                 drawChevronDown(renderer, width - 80, yPos + Layout::optCardH / 2, Theme::textMuted);
@@ -333,6 +335,10 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             drawText(renderer, bodyFont, LANGUAGES[i].name, mainPaneX + 70, yPos + 12, Theme::textPrimary);
             if (activeLang) drawText(renderer, small, uiText(state.config, "active_label"), width - 120, yPos + 16, Theme::success);
         }
+        int langViewH = Layout::langVisible * Layout::langStep;
+        drawScrollbar(renderer, width - 12, Layout::langBaseY, langViewH,
+                      LANGUAGE_COUNT * Layout::langStep, firstL * Layout::langStep);
+
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
             {"A", Theme::btnA, uiText(state.config, "choose")},
             {"B", Theme::btnB, uiText(state.config, "back")},

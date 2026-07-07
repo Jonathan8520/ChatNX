@@ -68,6 +68,8 @@ struct AppState {
     bool        resultError = false;
     std::string status;
     int         scrollOffset = 0;
+    int         sidebarFirstIndex = 0;
+    int         languageFirstIndex = 0;
 
     // Sidebar focus & navigation
     bool sidebarActive        = false;

@@ -34,3 +34,4 @@ bool languageNeedsUnicodeFont(const std::string& code);
 int  messageHeight(TTF_Font* font, const Message& message, int width);
 void drawScrollbar(SDL_Renderer* renderer, int x, int viewY, int viewH,
                    int contentH, int scrollOffset);
+void clearTextureCache();

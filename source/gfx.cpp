@@ -3,19 +3,80 @@
 
 #include <algorithm>
 #include <cmath>
+#include <unordered_map>
+
+struct TextureKey {
+    std::string text;
+    SDL_Color color;
+    TTF_Font* font;
+
+    bool operator==(const TextureKey& o) const {
+        return text == o.text &&
+               color.r == o.color.r && color.g == o.color.g &&
+               color.b == o.color.b && color.a == o.color.a &&
+               font == o.font;
+    }
+};
+
+namespace std {
+    template <>
+    struct hash<TextureKey> {
+        size_t operator()(const TextureKey& k) const {
+            size_t h1 = std::hash<std::string>{}(k.text);
+            size_t h2 = ((size_t)k.color.r << 24) | ((size_t)k.color.g << 16) |
+                        ((size_t)k.color.b << 8) | k.color.a;
+            size_t h3 = std::hash<void*>{}(k.font);
+            return h1 ^ (h2 << 1) ^ (h3 << 2);
+        }
+    };
+}
+
+struct TextureCacheEntry {
+    SDL_Texture* texture;
+    int w;
+    int h;
+};
+
+static std::unordered_map<TextureKey, TextureCacheEntry> g_textureCache;
+
+void clearTextureCache() {
+    for (auto& pair : g_textureCache) {
+        if (pair.second.texture) {
+            SDL_DestroyTexture(pair.second.texture);
+        }
+    }
+    g_textureCache.clear();
+}
 
 void drawText(SDL_Renderer* renderer, TTF_Font* font, const std::string& text,
               int x, int y, SDL_Color c) {
     if (text.empty()) return;
-    SDL_Surface* surface = TTF_RenderUTF8_Blended(font, text.c_str(), c);
-    if (!surface) return;
-    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
-    if (texture) {
-        SDL_Rect dst{x, y, surface->w, surface->h};
-        SDL_RenderCopy(renderer, texture, nullptr, &dst);
-        SDL_DestroyTexture(texture);
+
+    TextureKey key{text, c, font};
+    auto it = g_textureCache.find(key);
+    SDL_Texture* texture = nullptr;
+    int w = 0, h = 0;
+
+    if (it != g_textureCache.end()) {
+        texture = it->second.texture;
+        w = it->second.w;
+        h = it->second.h;
+    } else {
+        SDL_Surface* surface = TTF_RenderUTF8_Blended(font, text.c_str(), c);
+        if (!surface) return;
+        texture = SDL_CreateTextureFromSurface(renderer, surface);
+        w = surface->w;
+        h = surface->h;
+        SDL_FreeSurface(surface);
+        if (texture) {
+            g_textureCache[key] = {texture, w, h};
+        } else {
+            return;
+        }
     }
-    SDL_FreeSurface(surface);
+
+    SDL_Rect dst{x, y, w, h};
+    SDL_RenderCopy(renderer, texture, nullptr, &dst);
 }
 
 void drawTextEllipsized(SDL_Renderer* renderer, TTF_Font* font, const std::string& text,

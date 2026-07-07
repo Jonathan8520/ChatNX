@@ -8,6 +8,7 @@
 #include <string>
 
 #include "album.h"
+#include "gfx.h"
 #include "constants.h"
 #include "i18n.h"
 #include "keyboard.h"
@@ -125,20 +126,37 @@ int main(int, char**) {
                     if (state.config.token.empty()) {
                         // no action while the token is missing
                     } else if (ty >= Layout::modelBtnY && ty < Layout::modelBtnY + Layout::modelBtnH) {
-                        state.screen = Screen::Models;
-                        state.sidebarActive = false;
-                        state.modelSelection = 0;
-                        for (int i = 0; i < MODEL_COUNT; ++i) if (state.config.model == MODELS[i]) state.modelSelection = i;
+                        if (state.sidebarActive && state.sidebarSelection == 0) {
+                            state.screen = Screen::Models;
+                            state.sidebarActive = false;
+                            state.modelSelection = 0;
+                            for (int i = 0; i < MODEL_COUNT; ++i) if (state.config.model == MODELS[i]) state.modelSelection = i;
+                        } else {
+                            state.sidebarActive = true;
+                            state.sidebarSelection = 0;
+                        }
                     } else {
                         int conv = uiHitConversation(state, ty);
                         if (conv >= 0) {
-                            state.conversationSelection = conv;
-                            loadConversation(state, conv);
-                            state.screen = Screen::Chat;
-                            state.sidebarActive = false;
+                            if (state.sidebarActive && state.sidebarSelection == 1 && state.conversationSelection == conv) {
+                                loadConversation(state, conv);
+                                state.screen = Screen::Chat;
+                                state.sidebarActive = false;
+                            } else {
+                                state.conversationSelection = conv;
+                                state.sidebarActive = true;
+                                state.sidebarSelection = 1;
+                            }
                         } else if (ty >= Layout::bottomBtnY && ty < Layout::bottomBtnY + Layout::bottomBtnH) {
-                            if (tx < 150 + state.sidebarOffset) down |= HidNpadButton_X;
-                            else if (tx >= 168 + state.sidebarOffset) down |= HidNpadButton_Plus;
+                            int btnIdx = (tx < 150 + state.sidebarOffset) ? 0 : 1;
+                            if (state.sidebarActive && state.sidebarSelection == 2 && state.sidebarBottomSelection == btnIdx) {
+                                if (btnIdx == 0) down |= HidNpadButton_X;
+                                else down |= HidNpadButton_Plus;
+                            } else {
+                                state.sidebarActive = true;
+                                state.sidebarSelection = 2;
+                                state.sidebarBottomSelection = btnIdx;
+                            }
                         }
                     }
                 } else {
@@ -154,18 +172,37 @@ int main(int, char**) {
                     } else if (state.screen == Screen::Options) {
                         int opt = uiHitOption(ty);
                         if (opt >= 0) {
-                            state.menuSelection = opt;
-                            state.touchFlashIndex = opt;
-                            state.touchFlashUntil = SDL_GetTicks() + 200;
-                            state.sidebarActive = false;
-                            down |= HidNpadButton_A;
+                            if (!state.sidebarActive && state.menuSelection == opt) {
+                                state.touchFlashIndex = opt;
+                                state.touchFlashUntil = SDL_GetTicks() + 200;
+                                down |= HidNpadButton_A;
+                            } else {
+                                state.menuSelection = opt;
+                                state.sidebarActive = false;
+                            }
                         }
                     } else if (state.screen == Screen::Models) {
                         int idx = uiHitModel(ty);
-                        if (idx >= 0) { state.modelSelection = idx; state.sidebarActive = false; down |= HidNpadButton_A; }
+                        if (idx >= 0) {
+                            if (!state.sidebarActive && state.modelSelection == idx) {
+                                state.sidebarActive = false;
+                                down |= HidNpadButton_A;
+                            } else {
+                                state.modelSelection = idx;
+                                state.sidebarActive = false;
+                            }
+                        }
                     } else if (state.screen == Screen::Languages) {
                         int idx = uiHitLanguage(state, ty);
-                        if (idx >= 0) { state.languageSelection = idx; state.sidebarActive = false; down |= HidNpadButton_A; }
+                        if (idx >= 0) {
+                            if (!state.sidebarActive && state.languageSelection == idx) {
+                                state.sidebarActive = false;
+                                down |= HidNpadButton_A;
+                            } else {
+                                state.languageSelection = idx;
+                                state.sidebarActive = false;
+                            }
+                        }
                     } else if (state.screen == Screen::Usage) {
                         if (ty >= Theme::screenH - Theme::inputH) {
                             if (tx < mainPaneX + 180) down |= HidNpadButton_A;
@@ -188,7 +225,7 @@ int main(int, char**) {
                     int total = (int)state.conversations.size();
                     if (total > 0 && std::abs(dragAccumSide) >= 1.0f) {
                         int step = (int)dragAccumSide;
-                        state.conversationSelection = std::min(total - 1, std::max(0, state.conversationSelection + step));
+                        state.sidebarFirstIndex = std::max(0, std::min(state.sidebarFirstIndex + step, total - Layout::convVisible));
                         dragAccumSide -= step;
                     }
                 } else if (state.screen == Screen::Chat) {
@@ -199,7 +236,7 @@ int main(int, char**) {
                     if (std::abs(dragAccum) >= 1.0f) {
                         int step = (int)dragAccum;
                         if (state.screen == Screen::Languages)
-                            state.languageSelection = std::min(LANGUAGE_COUNT - 1, std::max(0, state.languageSelection + step));
+                            state.languageFirstIndex = std::max(0, std::min(state.languageFirstIndex + step, LANGUAGE_COUNT - Layout::langVisible));
                         else if (state.screen == Screen::Models)
                             state.modelSelection = std::min(MODEL_COUNT - 1, std::max(0, state.modelSelection + step));
                         else if (state.screen == Screen::Options)
@@ -251,7 +288,10 @@ int main(int, char**) {
                 state.sidebarActive = false;
             }
             if (down & HidNpadButton_Plus) { state.screen = Screen::Options; state.menuSelection = 0; state.sidebarActive = false; }
-            if (down & HidNpadButton_Minus) state.sidebarVisible = !state.sidebarVisible;
+            if (down & HidNpadButton_Minus) {
+                state.sidebarVisible = !state.sidebarVisible;
+                if (!state.sidebarVisible) state.sidebarActive = false;
+            }
 
             if ((down & HidNpadButton_L) && state.screen == Screen::Chat) {
                 if (state.sidebarActive && state.sidebarSelection == 1) {
@@ -270,11 +310,15 @@ int main(int, char**) {
 
             const u64 leftMask  = HidNpadButton_Left | HidNpadButton_StickLLeft | HidNpadButton_StickRLeft;
             const u64 rightMask = HidNpadButton_Right | HidNpadButton_StickLRight | HidNpadButton_StickRRight;
-            if ((down & leftMask) && !state.sidebarActive && state.sidebarVisible) {
+            if ((down & leftMask) && !state.sidebarActive && state.sidebarVisible && state.screen == Screen::Chat) {
                 state.sidebarActive = true;
                 state.sidebarSelection = 1;
             }
-            if ((down & rightMask) && state.sidebarActive) state.sidebarActive = false;
+            if ((down & rightMask) && state.sidebarActive) {
+                if (state.sidebarSelection != 2 || state.sidebarBottomSelection == 1) {
+                    state.sidebarActive = false;
+                }
+            }
 
             if (state.sidebarActive) {
                 int convCount = (int)state.conversations.size();
@@ -334,8 +378,12 @@ int main(int, char**) {
                         startRequest(state);
                     }
                 }
-                if (held & upMask) state.scrollOffset -= 24;
-                if (held & downMask) state.scrollOffset += 24;
+                int speed = 32;
+                if (held & (HidNpadButton_ZL | HidNpadButton_ZR | HidNpadButton_L | HidNpadButton_R)) {
+                    speed = 120;
+                }
+                if (held & upMask) state.scrollOffset -= speed;
+                if (held & downMask) state.scrollOffset += speed;
             } else if (state.screen == Screen::Options) {
                 if (navUp) state.menuSelection = (state.menuSelection - 1 + Layout::optCount) % Layout::optCount;
                 if (navDown) state.menuSelection = (state.menuSelection + 1) % Layout::optCount;
@@ -433,12 +481,35 @@ int main(int, char**) {
             }
         }
 
+        // Ensure viewport follows selection for D-pad/Joystick navigation
+        {
+            // Sidebar
+            int totalConvs = (int)state.conversations.size();
+            int maxFirstSide = std::max(0, totalConvs - Layout::convVisible);
+            if (state.conversationSelection < state.sidebarFirstIndex) {
+                state.sidebarFirstIndex = state.conversationSelection;
+            } else if (state.conversationSelection >= state.sidebarFirstIndex + Layout::convVisible) {
+                state.sidebarFirstIndex = state.conversationSelection - Layout::convVisible + 1;
+            }
+            state.sidebarFirstIndex = std::max(0, std::min(state.sidebarFirstIndex, maxFirstSide));
+
+            // Languages
+            int maxFirstLang = std::max(0, LANGUAGE_COUNT - Layout::langVisible);
+            if (state.languageSelection < state.languageFirstIndex) {
+                state.languageFirstIndex = state.languageSelection;
+            } else if (state.languageSelection >= state.languageFirstIndex + Layout::langVisible) {
+                state.languageFirstIndex = state.languageSelection - Layout::langVisible + 1;
+            }
+            state.languageFirstIndex = std::max(0, std::min(state.languageFirstIndex, maxFirstLang));
+        }
+
         renderApp(renderer, fonts, qrTexture, state);
         SDL_Delay(16);
     }
 
     while (state.busy.load()) SDL_Delay(20);
     storeCurrentConversation(state);
+    clearTextureCache();
     if (qrTexture) SDL_DestroyTexture(qrTexture);
     if (fonts.uniSmall) TTF_CloseFont(fonts.uniSmall);
     if (fonts.uniBody)  TTF_CloseFont(fonts.uniBody);

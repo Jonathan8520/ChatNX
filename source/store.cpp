@@ -120,9 +120,20 @@ void updateSelectionToCurrent(AppState& state) {
 
 void storeCurrentConversation(AppState& state) {
     if (state.conversationId.empty() || state.messages.empty()) return;
-    std::string updated = nowText();
     auto it = std::find_if(state.conversations.begin(), state.conversations.end(),
         [&](const Conversation& c) { return c.id == state.conversationId; });
+
+    if (it != state.conversations.end()) {
+        // Si aucun message n'a été ajouté, on ne met pas à jour le timestamp et on ne change pas l'ordre.
+        if (it->messages.size() == state.messages.size()) {
+            it->title = state.conversationTitle;
+            saveConversations(state.conversations);
+            updateSelectionToCurrent(state);
+            return;
+        }
+    }
+
+    std::string updated = nowText();
     Conversation snapshot{state.conversationId, state.conversationTitle,
         state.conversationCreated, updated, state.messages};
     if (it == state.conversations.end()) {
