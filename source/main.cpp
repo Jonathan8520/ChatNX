@@ -991,14 +991,6 @@ static void fillRect(SDL_Renderer* renderer, int x, int y, int w, int h, SDL_Col
     SDL_RenderFillRect(renderer, &rect);
 }
 
-// Dessine un cercle rempli (pour les coins arrondis)
-static void fillCircleQuadrants(SDL_Renderer* renderer, int cx, int cy, int radius) {
-    for (int dy = -radius; dy <= radius; dy++) {
-        int dx = (int)std::sqrt((double)(radius * radius - dy * dy));
-        SDL_RenderDrawLine(renderer, cx - dx, cy + dy, cx + dx, cy + dy);
-    }
-}
-
 // Rectangle avec coins arrondis — l'amélioration UI la plus visible
 static void fillRoundedRect(SDL_Renderer* renderer, int x, int y, int w, int h, int r, SDL_Color c) {
     if (r <= 0 || w <= 0 || h <= 0) { fillRect(renderer, x, y, w, h, c); return; }
