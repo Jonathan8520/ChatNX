@@ -480,6 +480,15 @@ static void drawButtonIcon(SDL_Renderer* renderer, TTF_Font* font, const std::st
     drawText(renderer, font, label, cx - w / 2, cy - h / 2 - 1, Theme::textPrimary);
 }
 
+static void drawShoulderButtonIcon(SDL_Renderer* renderer, TTF_Font* font, const std::string& label, int cx, int cy, SDL_Color bg) {
+    int w = 32, h = 18;
+    fillRoundedRect(renderer, cx - w / 2, cy - h / 2, w, h, 5, bg);
+    drawRoundedRect(renderer, cx - w / 2, cy - h / 2, w, h, 5, Theme::accentMuted);
+    int tw = 0, th = 0;
+    TTF_SizeUTF8(font, label.c_str(), &tw, &th);
+    drawText(renderer, font, label, cx - tw / 2, cy - th / 2 - 1, Theme::textPrimary);
+}
+
 static void drawSwitchActionButton(SDL_Renderer* renderer, TTF_Font* font, const std::string& btnText, const std::string& labelText, int x, int y, int w, int h, SDL_Color btnBg, bool focused) {
     fillRoundedRect(renderer, x, y, w, h, 8, Theme::bgCard);
     drawRoundedRect(renderer, x, y, w, h, 8, focused ? Theme::accentCyan : Theme::accentMuted);
@@ -733,6 +742,15 @@ static bool saveConfig(const Config& cfg) {
     return ok;
 }
 
+static void updateSelectionToCurrent(AppState& state) {
+    for (size_t i = 0; i < state.conversations.size(); ++i) {
+        if (state.conversations[i].id == state.conversationId) {
+            state.conversationSelection = (int)i;
+            return;
+        }
+    }
+}
+
 static void storeCurrentConversation(AppState& state) {
     if (state.conversationId.empty() || state.messages.empty()) return;
     std::string updated = nowText();
@@ -740,12 +758,14 @@ static void storeCurrentConversation(AppState& state) {
         [&](const Conversation& c) { return c.id == state.conversationId; });
     Conversation snapshot{state.conversationId, state.conversationTitle,
         state.conversationCreated, updated, state.messages};
-    if (it == state.conversations.end()) state.conversations.insert(state.conversations.begin(), snapshot);
-    else {
+    if (it == state.conversations.end()) {
+        state.conversations.insert(state.conversations.begin(), snapshot);
+    } else {
         *it = snapshot;
         std::rotate(state.conversations.begin(), it, it + 1);
     }
     saveConversations(state.conversations);
+    updateSelectionToCurrent(state);
 }
 
 static void beginConversation(AppState& state) {
@@ -755,15 +775,19 @@ static void beginConversation(AppState& state) {
     state.conversationTitle = uiText(state.config, "new_conversation");
     state.conversationCreated = nowText();
     state.scrollOffset = 0;
+    state.conversationSelection = 0;
 }
 
 static void loadConversation(AppState& state, int index) {
     if (index < 0 || index >= (int)state.conversations.size()) return;
-    const Conversation c = state.conversations[index];
+    const Conversation target = state.conversations[index];
     storeCurrentConversation(state);
-    state.conversationId = c.id; state.conversationTitle = c.title;
-    state.conversationCreated = c.created; state.messages = c.messages;
+    state.conversationId = target.id; 
+    state.conversationTitle = target.title;
+    state.conversationCreated = target.created; 
+    state.messages = target.messages;
     state.scrollOffset = 1000000;
+    updateSelectionToCurrent(state);
 }
 
 static std::string cleanAssistantText(const std::string& text) {
@@ -1173,6 +1197,15 @@ static void renderApp(SDL_Renderer* renderer, TTF_Font* font, TTF_Font* small,
     bool optBtnFocused = (state.sidebarActive && state.sidebarSelection == 2 && state.sidebarBottomSelection == 1);
     drawSwitchActionButton(renderer, small, "+", uiText(state.config, "options"), 168 + state.sidebarOffset, 646, 135, 48, Theme::btnSystem, optBtnFocused);
 
+    // Guide [L] Supprimer contextuel
+    if (state.sidebarActive && state.sidebarSelection == 1 && !state.conversations.empty()) {
+        int cyL = 604;
+        drawShoulderButtonIcon(renderer, small, "L", 35 + state.sidebarOffset, cyL, Theme::btnSystem);
+        int delW = 0, delH = 0;
+        TTF_SizeUTF8(small, uiText(state.config, "delete"), &delW, &delH);
+        drawText(renderer, small, uiText(state.config, "delete"), 58 + state.sidebarOffset, cyL - delH / 2 - 1, Theme::textPrimary);
+    }
+
     // ==========================================
     //  2. PANNEAU DE CHAT DROITE (960px)
     // ==========================================
@@ -1254,9 +1287,18 @@ static void renderApp(SDL_Renderer* renderer, TTF_Font* font, TTF_Font* small,
                 bool user = m.role == "user";
                 bool isError = m.role == "error";
                 
+                std::string label = user ? uiText(state.config, "you")
+                                  : (isError ? uiText(state.config, "error_label")
+                                             : uiText(state.config, "assistant_label"));
+                if (!m.timestamp.empty()) label += "  " + m.timestamp;
+                
+                // Mesure du label d'en-tête pour éviter tout dépassement
+                int lw_label = 0;
+                TTF_SizeUTF8(bodySmall, label.c_str(), &lw_label, nullptr);
+                
                 std::vector<std::string> lines = wrapText(bodyFont, m.text, maxBubbleW - 36);
                 
-                int actualMaxW = 0;
+                int actualMaxW = lw_label; // Clampe la largeur minimale de la bulle à la largeur de l'en-tête
                 for (const auto& line : lines) {
                     int lw = 0;
                     TTF_SizeUTF8(bodyFont, line.c_str(), &lw, nullptr);
@@ -1273,10 +1315,6 @@ static void renderApp(SDL_Renderer* renderer, TTF_Font* font, TTF_Font* small,
                     drawRoundedRect(renderer, x, y, bubbleW, bubbleH, Theme::borderR, Theme::accentMuted);
                 }
 
-                std::string label = user ? uiText(state.config, "you")
-                                  : (isError ? uiText(state.config, "error_label")
-                                             : uiText(state.config, "assistant_label"));
-                if (!m.timestamp.empty()) label += "  " + m.timestamp;
                 drawText(renderer, bodySmall, label, x + 18, y + 8, user ? Theme::textAccent : Theme::accentCyan);
                 
                 int textY = y + 32;
@@ -1306,8 +1344,6 @@ static void renderApp(SDL_Renderer* renderer, TTF_Font* font, TTF_Font* small,
         int stW = 0, stH = 0;
         TTF_SizeUTF8(small, uiText(state.config, "start"), &stW, &stH);
         drawText(renderer, small, uiText(state.config, "start"), mainPaneX + 85, cy - stH / 2 - 1, Theme::textSecondary);
-        
-        drawText(renderer, small, state.status, mainPaneX + 30, sendY - 25, Theme::textMuted);
 
     // ─── ÉCRAN : REGLAGES/OPTIONS ───
     } else if (state.screen == Screen::Options) {
@@ -1793,15 +1829,15 @@ int main(int argc, char** argv) {
         bool navUp = repeatNavigation(state, down, held, upMask, -1);
         bool navDown = repeatNavigation(state, down, held, downMask, 1);
 
-        // Animation de glissement fluide de la Sidebar
+        // Animation de glissement fluide de la Sidebar (Vitesse augmentée à 40px/frame)
         if (state.sidebarVisible) {
             if (state.sidebarOffset < 0) {
-                state.sidebarOffset += 24;
+                state.sidebarOffset += 40;
                 if (state.sidebarOffset > 0) state.sidebarOffset = 0;
             }
         } else {
             if (state.sidebarOffset > -Theme::sidebarW) {
-                state.sidebarOffset -= 24;
+                state.sidebarOffset -= 40;
                 if (state.sidebarOffset < -Theme::sidebarW) state.sidebarOffset = -Theme::sidebarW;
             }
         }
@@ -1847,14 +1883,35 @@ int main(int argc, char** argv) {
                 state.sidebarVisible = !state.sidebarVisible;
             }
 
-            // Commutation de focus (D-Pad Gauche / Droite)
-            if (down & HidNpadButton_Left) {
+            // Touche L : Supprime la conversation (contextuel, actif globalement)
+            if (down & HidNpadButton_L) {
+                if (state.screen == Screen::Chat) {
+                    if (state.sidebarActive && state.sidebarSelection == 1) {
+                        if (!state.conversations.empty() && state.conversationSelection >= 0 && state.conversationSelection < (int)state.conversations.size()) {
+                            state.screen = Screen::ConfirmDelete;
+                        }
+                    } else {
+                        for (size_t i = 0; i < state.conversations.size(); ++i) {
+                            if (state.conversations[i].id == state.conversationId) {
+                                state.conversationSelection = (int)i;
+                                state.screen = Screen::ConfirmDelete;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Commutation de focus (D-Pad / Sticks Gauche / Droite)
+            const u64 leftMask = HidNpadButton_Left | HidNpadButton_StickLLeft | HidNpadButton_StickRLeft;
+            const u64 rightMask = HidNpadButton_Right | HidNpadButton_StickLRight | HidNpadButton_StickRRight;
+            if (down & leftMask) {
                 if (!state.sidebarActive && state.sidebarVisible) {
                     state.sidebarActive = true;
                     state.sidebarSelection = 1; // Focus par défaut sur la liste des conversations
                 }
             }
-            if (down & HidNpadButton_Right) {
+            if (down & rightMask) {
                 if (state.sidebarActive) {
                     state.sidebarActive = false;
                 }
@@ -1963,12 +2020,10 @@ int main(int argc, char** argv) {
                         }
                     }
                     
-                    if (held & (HidNpadButton_Up | HidNpadButton_StickLUp)) state.scrollOffset -= 12;
-                    if (held & (HidNpadButton_Down | HidNpadButton_StickLDown)) state.scrollOffset += 12;
+                    if (held & (HidNpadButton_Up | HidNpadButton_StickLUp | HidNpadButton_StickRUp)) state.scrollOffset -= 24;
+                    if (held & (HidNpadButton_Down | HidNpadButton_StickLDown | HidNpadButton_StickRDown)) state.scrollOffset += 24;
                     
-                    if (down & HidNpadButton_L) {
-                        state.screen = Screen::ConfirmDelete;
-                    }
+
 
                 } else if (state.screen == Screen::Options) {
                     // Navigation circulaire wrap-around
