@@ -18,54 +18,55 @@
 #include <sys/stat.h>
 
 // ============================================================================
-//  DESIGN SYSTEM — Palette de couleurs cohérente
+//  DESIGN SYSTEM — Palette de couleurs Cyber-Dark premium
 // ============================================================================
 
 namespace Theme {
-    // Fond principal — dégradé sombre cohérent
-    static constexpr SDL_Color bgDeep      = {10, 10, 18, 255};
-    static constexpr SDL_Color bgCard      = {22, 22, 35, 255};
-    static constexpr SDL_Color bgElevated  = {30, 30, 48, 255};
-    static constexpr SDL_Color bgHover     = {40, 38, 65, 255};
+    // Fonds d'écran
+    static constexpr SDL_Color bgDeep         = {11, 14, 23, 255};    // Fond principal ultra sombre
+    static constexpr SDL_Color bgSidebar      = {18, 22, 35, 255};    // Sidebar un peu plus claire
+    static constexpr SDL_Color bgCard         = {26, 32, 50, 255};    // Cartes & Éléments de menu
+    static constexpr SDL_Color bgElevated     = {35, 43, 67, 255};    // Boutons et champs actifs
+    static constexpr SDL_Color bgHover        = {48, 59, 90, 255};    // État hover
 
-    // Accent principal — violet vif
-    static constexpr SDL_Color accentPrimary   = {109, 40, 217, 255};   // Violet intense
-    static constexpr SDL_Color accentLight     = {139, 92, 246, 255};   // Violet clair
-    static constexpr SDL_Color accentSubtle    = {67, 56, 202, 255};    // Violet moyen
-    static constexpr SDL_Color accentGlow      = {167, 139, 250, 255};  // Lavande
+    // Accents néon
+    static constexpr SDL_Color accentCyan     = {0, 240, 255, 255};   // Cyan néon pour le glow / sélection
+    static constexpr SDL_Color accentPurple   = {147, 51, 234, 255};  // Violet néon (secondaire)
+    static constexpr SDL_Color accentMuted    = {45, 55, 85, 255};    // Bordures subtiles
 
     // Texte
-    static constexpr SDL_Color textPrimary     = {240, 240, 245, 255};
-    static constexpr SDL_Color textSecondary   = {180, 180, 195, 255};
-    static constexpr SDL_Color textMuted       = {120, 120, 140, 255};
-    static constexpr SDL_Color textAccent      = {199, 210, 254, 255};
+    static constexpr SDL_Color textPrimary    = {243, 244, 246, 255}; // Blanc pur
+    static constexpr SDL_Color textSecondary  = {156, 163, 175, 255}; // Gris clair
+    static constexpr SDL_Color textMuted      = {107, 114, 128, 255}; // Gris sombre
+    static constexpr SDL_Color textAccent     = {165, 243, 252, 255}; // Cyan clair
 
     // Sémantique
-    static constexpr SDL_Color success      = {74, 222, 128, 255};
-    static constexpr SDL_Color warning      = {251, 191, 36, 255};
-    static constexpr SDL_Color error        = {248, 113, 113, 255};
-    static constexpr SDL_Color errorBg      = {60, 15, 15, 255};
+    static constexpr SDL_Color success        = {16, 185, 129, 255};
+    static constexpr SDL_Color warning        = {245, 158, 11, 255};
+    static constexpr SDL_Color error          = {239, 68, 68, 255};
+    static constexpr SDL_Color errorBg        = {69, 26, 26, 255};
 
     // Bulles de chat
-    static constexpr SDL_Color bubbleUser      = {79, 70, 229, 255};
-    static constexpr SDL_Color bubbleAssistant = {30, 30, 45, 255};
+    static constexpr SDL_Color bubbleUser     = {59, 130, 246, 255};  // Bleu électrique
+    static constexpr SDL_Color bubbleAssist   = {31, 41, 55, 255};    // Gris ardoise sombre
 
     // Scrollbar
     static constexpr SDL_Color scrollTrack     = {25, 25, 40, 255};
     static constexpr SDL_Color scrollThumb     = {80, 70, 180, 200};
-
-    // Dimensions
-    static constexpr int headerH     = 64;
-    static constexpr int footerH     = 80;
-    static constexpr int borderR     = 12;   // Border radius
-    static constexpr int bubbleR     = 10;
     static constexpr int scrollW     = 6;
-    static constexpr int chatPad     = 48;
-    static constexpr int modalPadX   = 220;
-    static constexpr int modalPadY   = 90;
-    static constexpr int modalW      = 840;
-    static constexpr int modalH      = 540;
-    static constexpr int menuItemH   = 48;
+
+    // Boutons physiques Switch (Palette exacte)
+    static constexpr SDL_Color btnA           = {239, 68, 68, 255};   // Rouge Switch
+    static constexpr SDL_Color btnB           = {245, 158, 11, 255};  // Orange/Jaune Switch
+    static constexpr SDL_Color btnX           = {59, 130, 246, 255};  // Bleu Switch
+    static constexpr SDL_Color btnY           = {16, 185, 129, 255};  // Vert Switch
+    static constexpr SDL_Color btnSystem      = {107, 114, 128, 255}; // Gris
+
+    // Dimensions de mise en page
+    static constexpr int sidebarW    = 320;   // Largeur de la barre latérale
+    static constexpr int headerH     = 70;    // En-tête
+    static constexpr int inputH      = 80;    // Zone de texte en bas
+    static constexpr int borderR     = 10;    // Rayon des angles
 }
 
 // ============================================================================
@@ -86,9 +87,9 @@ struct LanguageChoice { const char* code; const char* name; };
 static const LanguageChoice LANGUAGES[] = {
     {"fr", "Français"}, {"en", "English"}, {"es", "Español"}, {"de", "Deutsch"},
     {"it", "Italiano"}, {"pt", "Português"}, {"nl", "Nederlands"}, {"tr", "Türkçe"},
-    {"pl", "Polski"}, {"ru", "Русский"}, {"uk", "Українська"}, {"cs", "Čeština"},
-    {"ro", "Română"}, {"el", "Ελληνικά"}, {"ar", "العربية"}, {"he", "עברית"},
-    {"hi", "हिन्दी"}, {"id", "Bahasa Indonesia"}, {"vi", "Tiếng Việt"}, {"th", "ไทย"},
+    {"pl", "Polski"}, {"ru", "Russkiy"}, {"uk", "Ukraïns'ka"}, {"cs", "Čeština"},
+    {"ro", "Română"}, {"el", "Elliniká"}, {"ar", "Al-'Arabiyyah"}, {"he", "Ivrit"},
+    {"hi", "Hindi"}, {"id", "Bahasa Indonesia"}, {"vi", "Tiếng Việt"}, {"th", "Thai"},
     {"zh-CN", "简体中文"}, {"zh-TW", "繁體中文"}, {"ja", "日本語"}, {"ko", "한국어"},
     {"sv", "Svenska"}, {"no", "Norsk"}, {"da", "Dansk"}, {"fi", "Suomi"}
 };
@@ -99,98 +100,6 @@ struct Config {
     std::string model = "gpt-5.4-nano";
     std::string language = "fr";
 };
-
-// ============================================================================
-//  INTERNATIONALISATION — Système i18n complet
-// ============================================================================
-
-static const char* uiChoice(const Config& cfg, const char* en, const char* fr, const char* es,
-                            const char* de, const char* it, const char* pt, const char* tr, const char* nl) {
-    if (cfg.language == "fr") return fr;
-    if (cfg.language == "es") return es;
-    if (cfg.language == "de") return de;
-    if (cfg.language == "it") return it;
-    if (cfg.language == "pt") return pt;
-    if (cfg.language == "tr") return tr;
-    if (cfg.language == "nl") return nl;
-    return en;
-}
-
-static const char* uiText(const Config& cfg, const char* key) {
-    // Touches / statuts
-    if (!strcmp(key, "ready")) return uiChoice(cfg,"READY","PRÊT","LISTO","BEREIT","PRONTO","PRONTO","HAZIR","GEREED");
-    if (!strcmp(key, "thinking")) return uiChoice(cfg,"THINKING...","RÉFLEXION...","PENSANDO...","DENKT NACH...","RIFLESSIONE...","PENSANDO...","DÜŞÜNÜYOR...","DENKT NA...");
-    if (!strcmp(key, "welcome")) return uiChoice(cfg,"Welcome to ChatbotNX","Bienvenue sur ChatbotNX","Bienvenido a ChatbotNX","Willkommen bei ChatbotNX","Benvenuto su ChatbotNX","Bem-vindo ao ChatbotNX","ChatbotNX'e hoş geldiniz","Welkom bij ChatbotNX");
-    if (!strcmp(key, "start")) return uiChoice(cfg,"Press A to start a conversation.","Appuyez sur A pour commencer une conversation.","Pulsa A para iniciar una conversación.","Drücke A, um ein Gespräch zu beginnen.","Premi A per iniziare una conversazione.","Prima A para iniciar uma conversa.","Sohbet başlatmak için A'ya basın.","Druk op A om een gesprek te starten.");
-    if (!strcmp(key, "write")) return uiChoice(cfg,"A  Write","A  Écrire","A  Escribir","A  Schreiben","A  Scrivi","A  Escrever","A  Yaz","A  Schrijven");
-    if (!strcmp(key, "new")) return uiChoice(cfg,"X  New","X  Nouveau","X  Nuevo","X  Neu","X  Nuovo","X  Novo","X  Yeni","X  Nieuw");
-    if (!strcmp(key, "conversations")) return uiChoice(cfg,"-  Conversations","-  Conversations","-  Conversaciones","-  Gespräche","-  Conversazioni","-  Conversas","-  Sohbetler","-  Gesprekken");
-    if (!strcmp(key, "scroll")) return uiChoice(cfg,"Up/Down  Scroll","Haut/Bas  Défiler","Arriba/Abajo  Desplazar","Hoch/Runter  Scrollen","Su/Giù  Scorri","Cima/Baixo  Rolar","Yukarı/Aşağı  Kaydır","Omhoog/Omlaag  Scrollen");
-    if (!strcmp(key, "options")) return uiChoice(cfg,"Options","Options","Opciones","Optionen","Opzioni","Opções","Seçenekler","Opties");
-    if (!strcmp(key, "back")) return uiChoice(cfg,"B  Back","B  Retour","B  Volver","B  Zurück","B  Indietro","B  Voltar","B  Geri","B  Terug");
-    if (!strcmp(key, "model")) return uiChoice(cfg,"AI model","Modèle IA","Modelo de IA","KI-Modell","Modello IA","Modelo de IA","Yapay zekâ modeli","AI-model");
-    if (!strcmp(key, "language")) return uiChoice(cfg,"Language","Langue","Idioma","Sprache","Lingua","Idioma","Dil","Taal");
-    if (!strcmp(key, "usage")) return uiChoice(cfg,"Usage and quota","Usage et quota","Uso y cuota","Nutzung und Kontingent","Utilizzo e quota","Uso e cota","Kullanım ve kota","Gebruik en quotum");
-    if (!strcmp(key, "token")) return uiChoice(cfg,"Change Puter token","Modifier le jeton Puter","Cambiar token de Puter","Puter-Token ändern","Cambia token Puter","Alterar token Puter","Puter jetonunu değiştir","Puter-token wijzigen");
-    if (!strcmp(key, "analyze")) return uiChoice(cfg,"Analyze latest screenshot","Analyser la dernière capture","Analizar última captura","Letzten Screenshot analysieren","Analizza ultima schermata","Analisar última captura","Son ekran görüntüsünü analiz et","Laatste screenshot analyseren");
-    if (!strcmp(key, "quit")) return uiChoice(cfg,"Quit ChatbotNX","Quitter ChatbotNX","Salir de ChatbotNX","ChatbotNX beenden","Esci da ChatbotNX","Sair do ChatbotNX","ChatbotNX'ten çık","ChatbotNX afsluiten");
-    // Modèles
-    if (!strcmp(key, "choose_model")) return uiChoice(cfg,"Choose AI model","Choisir le modèle IA","Elegir modelo de IA","KI-Modell wählen","Scegli modello IA","Escolher modelo de IA","Yapay zekâ modelini seçin","AI-model kiezen");
-    if (!strcmp(key, "model_note")) return uiChoice(cfg,"Cost and capabilities vary by model.","Le coût et les capacités varient selon le modèle.","El coste y las capacidades varían según el modelo.","Kosten und Fähigkeiten variieren je nach Modell.","Costi e capacità variano per modello.","Custo e capacidades variam conforme o modelo.","Maliyet ve yetenekler modele göre değişir.","Kosten en mogelijkheden variëren per model.");
-    if (!strcmp(key, "choose")) return uiChoice(cfg,"A Select     B Back","A Choisir     B Retour","A Elegir     B Volver","A Wählen     B Zurück","A Scegli     B Indietro","A Escolher     B Voltar","A Seç     B Geri","A Kiezen     B Terug");
-    // Langues
-    if (!strcmp(key, "response_language")) return uiChoice(cfg,"Response language","Langue des réponses","Idioma de respuesta","Antwortsprache","Lingua di risposta","Idioma de resposta","Yanıt dili","Antwoordtaal");
-    if (!strcmp(key, "languages_available")) return uiChoice(cfg,"28 languages available","28 langues disponibles","28 idiomas disponibles","28 Sprachen verfügbar","28 lingue disponibili","28 idiomas disponíveis","28 dil mevcut","28 talen beschikbaar");
-    // Usage
-    if (!strcmp(key, "usage_title")) return uiChoice(cfg,"ChatbotNX usage","Usage ChatbotNX","Uso de ChatbotNX","ChatbotNX-Nutzung","Utilizzo ChatbotNX","Uso do ChatbotNX","ChatbotNX kullanımı","ChatbotNX-gebruik");
-    if (!strcmp(key, "refresh")) return uiChoice(cfg,"A Refresh","A Actualiser","A Actualizar","A Aktualisieren","A Aggiorna","A Atualizar","A Yenile","A Vernieuwen");
-    if (!strcmp(key, "usage_quota")) return uiChoice(cfg,"Quota used","Quota utilisé","Cuota utilizada","Kontingent genutzt","Quota utilizzata","Cota utilizada","Kota kullanıldı","Quotum gebruikt");
-    if (!strcmp(key, "remaining")) return uiChoice(cfg,"Remaining","Restant","Restante","Verbleibend","Rimanente","Restante","Kalan","Resterend");
-    if (!strcmp(key, "usage_info")) return uiChoice(cfg,"Monthly data provided by Puter in real time.","Données mensuelles fournies par Puter en temps réel.","Datos mensuales proporcionados por Puter en tiempo real.","Monatliche Daten von Puter in Echtzeit.","Dati mensili forniti da Puter in tempo reale.","Dados mensais fornecidos por Puter em tempo real.","Puter tarafından gerçek zamanlı aylık veriler.","Maandelijkse gegevens van Puter in realtime.");
-    // Conversations
-    if (!strcmp(key, "saved_conversations")) return uiChoice(cfg,"Saved conversations","Conversations sauvegardées","Conversaciones guardadas","Gespeicherte Gespräche","Conversazioni salvate","Conversas salvas","Kayıtlı sohbetler","Opgeslagen gesprekken");
-    if (!strcmp(key, "none_saved")) return uiChoice(cfg,"No saved conversations","Aucune conversation sauvegardée","Sin conversaciones guardadas","Keine gespeicherten Gespräche","Nessuna conversazione salvata","Nenhuma conversa salva","Kayıtlı sohbet yok","Geen opgeslagen gesprekken");
-    if (!strcmp(key, "manage_conversation")) return uiChoice(cfg,"Manage conversation","Gérer la conversation","Gestionar conversación","Gespräch verwalten","Gestisci conversazione","Gerenciar conversa","Sohbeti yönet","Gesprek beheren");
-    if (!strcmp(key, "rename")) return uiChoice(cfg,"Rename","Renommer","Renombrar","Umbenennen","Rinomina","Renomear","Yeniden adlandır","Hernoemen");
-    if (!strcmp(key, "delete")) return uiChoice(cfg,"Delete","Supprimer","Eliminar","Löschen","Elimina","Excluir","Sil","Verwijderen");
-    if (!strcmp(key, "conv_actions")) return uiChoice(cfg,"A Open    + Manage    X New    B Back","A Ouvrir    + Gérer    X Nouveau    B Retour","A Abrir    + Gestionar    X Nuevo    B Volver","A Öffnen    + Verwalten    X Neu    B Zurück","A Apri    + Gestisci    X Nuovo    B Indietro","A Abrir    + Gerenciar    X Novo    B Voltar","A Aç    + Yönet    X Yeni    B Geri","A Open    + Beheer    X Nieuw    B Terug");
-    if (!strcmp(key, "confirm_actions")) return uiChoice(cfg,"A Confirm     B Back","A Valider     B Retour","A Confirmar     B Volver","A Bestätigen     B Zurück","A Conferma     B Indietro","A Confirmar     B Voltar","A Onayla     B Geri","A Bevestigen     B Terug");
-    // Labels chat
-    if (!strcmp(key, "you")) return uiChoice(cfg,"YOU","VOUS","TÚ","DU","TU","VOCÊ","SEN","JIJ");
-    if (!strcmp(key, "error_label")) return uiChoice(cfg,"ERROR","ERREUR","ERROR","FEHLER","ERRORE","ERRO","HATA","FOUT");
-    if (!strcmp(key, "assistant_label")) return "CHATBOTNX";
-    // Nouvelles conversations
-    if (!strcmp(key, "new_conversation")) return uiChoice(cfg,"New conversation","Nouvelle conversation","Nueva conversación","Neues Gespräch","Nuova conversazione","Nova conversa","Yeni sohbet","Nieuw gesprek");
-    if (!strcmp(key, "new_conv_status")) return uiChoice(cfg,"New conversation.","Nouvelle conversation.","Nueva conversación.","Neues Gespräch.","Nuova conversazione.","Nova conversa.","Yeni sohbet.","Nieuw gesprek.");
-    if (!strcmp(key, "response_received")) return uiChoice(cfg,"Response received. A : continue","Réponse reçue. A : continuer","Respuesta recibida. A : continuar","Antwort erhalten. A : weiter","Risposta ricevuta. A : continua","Resposta recebida. A : continuar","Yanıt alındı. A : devam","Antwoord ontvangen. A : doorgaan");
-    if (!strcmp(key, "request_failed")) return uiChoice(cfg,"Request failed.","La requête a échoué.","La solicitud ha fallado.","Anfrage fehlgeschlagen.","Richiesta fallita.","A solicitação falhou.","İstek başarısız.","Verzoek mislukt.");
-    if (!strcmp(key, "ai_thinking")) return uiChoice(cfg,"Puter is thinking...","Puter réfléchit...","Puter está pensando...","Puter denkt nach...","Puter sta riflettendo...","Puter está pensando...","Puter düşünüyor...","Puter denkt na...");
-    if (!strcmp(key, "loading_quota")) return uiChoice(cfg,"Loading Puter quota...","Chargement du quota Puter...","Cargando cuota de Puter...","Lade Puter-Kontingent...","Caricamento quota Puter...","Carregando cota Puter...","Puter kotası yükleniyor...","Puter-quotum laden...");
-    if (!strcmp(key, "model_selected")) return uiChoice(cfg,"Model selected: ","Modèle sélectionné : ","Modelo seleccionado: ","Modell ausgewählt: ","Modello selezionato: ","Modelo selecionado: ","Model seçildi: ","Model geselecteerd: ");
-    if (!strcmp(key, "lang_selected")) return uiChoice(cfg,"Language selected: ","Langue sélectionnée : ","Idioma seleccionado: ","Sprache ausgewählt: ","Lingua selezionata: ","Idioma selecionado: ","Dil seçildi: ","Taal geselecteerd: ");
-    if (!strcmp(key, "no_capture")) return uiChoice(cfg,"No capture found in Nintendo/Album.","Aucune capture trouvée dans Nintendo/Album.","Ninguna captura encontrada en Nintendo/Album.","Kein Screenshot in Nintendo/Album gefunden.","Nessuna cattura trovata in Nintendo/Album.","Nenhuma captura encontrada em Nintendo/Album.","Nintendo/Album'da ekran görüntüsü bulunamadı.","Geen screenshot gevonden in Nintendo/Album.");
-    if (!strcmp(key, "capture_title")) return uiChoice(cfg,"Screenshot analysis","Analyse d'une capture","Análisis de captura","Screenshot-Analyse","Analisi screenshot","Análise de captura","Ekran görüntüsü analizi","Screenshot-analyse");
-    // Delete confirmation
-    if (!strcmp(key, "confirm_delete")) return uiChoice(cfg,"Really delete this conversation?","Supprimer cette conversation ?","¿Eliminar esta conversación?","Dieses Gespräch wirklich löschen?","Eliminare questa conversazione?","Excluir esta conversa?","Bu sohbeti silmek istediğinize emin misiniz?","Dit gesprek echt verwijderen?");
-    if (!strcmp(key, "yes_delete")) return uiChoice(cfg,"A  Yes, delete","A  Oui, supprimer","A  Sí, eliminar","A  Ja, löschen","A  Sì, elimina","A  Sim, excluir","A  Evet, sil","A  Ja, verwijderen");
-    if (!strcmp(key, "no_cancel")) return uiChoice(cfg,"B  Cancel","B  Annuler","B  Cancelar","B  Abbrechen","B  Annulla","B  Cancelar","B  İptal","B  Annuleren");
-    // Config screen
-    if (!strcmp(key, "config_required")) return uiChoice(cfg,"Puter configuration required","Configuration Puter requise","Configuración de Puter necesaria","Puter-Konfiguration erforderlich","Configurazione Puter necessaria","Configuração do Puter necessária","Puter yapılandırması gerekli","Puter-configuratie vereist");
-    if (!strcmp(key, "scan_qr")) return uiChoice(cfg,"Scan this QR code with your phone","Scannez ce QR code avec votre téléphone","Escanee este código QR con su teléfono","Scannen Sie diesen QR-Code mit Ihrem Handy","Scansiona questo codice QR con il tuo telefono","Escaneie este código QR com seu celular","Bu QR kodunu telefonunuzla tarayın","Scan deze QR-code met uw telefoon");
-    if (!strcmp(key, "step1")) return uiChoice(cfg,"1. Open the Puter dashboard","1. Ouvrez le tableau de bord Puter","1. Abra el panel de Puter","1. Öffnen Sie das Puter-Dashboard","1. Apri la dashboard di Puter","1. Abra o painel do Puter","1. Puter panelini açın","1. Open het Puter-dashboard");
-    if (!strcmp(key, "step2")) return uiChoice(cfg,"2. Create an API Token","2. Créez un API Token","2. Cree un token de API","2. Erstellen Sie einen API-Token","2. Crea un API Token","2. Crie um API Token","2. Bir API Jetonu oluşturun","2. Maak een API-token aan");
-    if (!strcmp(key, "step3")) return uiChoice(cfg,"3. Save it in config.json","3. Enregistrez-le dans config.json","3. Guárdelo en config.json","3. Speichern Sie ihn in config.json","3. Salvalo in config.json","3. Salve-o em config.json","3. config.json'a kaydedin","3. Sla het op in config.json");
-    if (!strcmp(key, "reload_config")) return uiChoice(cfg,"A  Reload configuration","A  Recharger la configuration","A  Recargar configuración","A  Konfiguration neu laden","A  Ricarica configurazione","A  Recarregar configuração","A  Yapılandırmayı yeniden yükle","A  Configuratie herladen");
-    if (!strcmp(key, "enter_token")) return uiChoice(cfg,"Y  Enter token manually","Y  Saisir le jeton manuellement","Y  Introducir token manualmente","Y  Token manuell eingeben","Y  Inserisci token manualmente","Y  Inserir token manualmente","Y  Jetonu elle girin","Y  Token handmatig invoeren");
-    if (!strcmp(key, "token_hidden")) return uiChoice(cfg,"The token is hidden and never shown in logs.","Le jeton est masqué et ne sera jamais affiché dans les logs.","El token está oculto y nunca se muestra en los registros.","Das Token ist verborgen und wird nie in den Logs angezeigt.","Il token è nascosto e non viene mai mostrato nei log.","O token está oculto e nunca é mostrado nos logs.","Jeton gizlidir ve hiçbir zaman günlüklerde gösterilmez.","Het token is verborgen en wordt nooit in de logs getoond.");
-    if (!strcmp(key, "token_missing")) return uiChoice(cfg,"Token missing: edit /config/chatbotNX/config.json on SD card.","Jeton manquant: editez /config/chatbotNX/config.json sur la carte SD.","Token ausente: edite /config/chatbotNX/config.json en la tarjeta SD.","Token fehlt: Bearbeiten Sie /config/chatbotNX/config.json auf der SD-Karte.","Token mancante: modifica /config/chatbotNX/config.json sulla scheda SD.","Token ausente: edite /config/chatbotNX/config.json no cartão SD.","Jeton eksik: SD karttaki /config/chatbotNX/config.json'ı düzenleyin.","Token ontbreekt: bewerk /config/chatbotNX/config.json op de SD-kaart.");
-    if (!strcmp(key, "token_saved")) return uiChoice(cfg,"Puter token saved. A : start","Jeton Puter enregistré. A : commencer","Token de Puter guardado. A : iniciar","Puter-Token gespeichert. A : starten","Token Puter salvato. A : inizia","Token Puter salvo. A : iniciar","Puter jetonu kaydedildi. A : başla","Puter-token opgeslagen. A : starten");
-    if (!strcmp(key, "config_reloaded")) return uiChoice(cfg,"Configuration reloaded.","Configuration rechargée.","Configuración recargada.","Konfiguration neu geladen.","Configurazione ricaricata.","Configuração recarregada.","Yapılandırma yeniden yüklendi.","Configuratie herladen.");
-    if (!strcmp(key, "add_token_first")) return uiChoice(cfg,"Add your Puter token to config.json first.","Ajoutez d'abord votre jeton Puter dans config.json.","Añada primero su token Puter en config.json.","Fügen Sie zuerst Ihr Puter-Token in config.json hinzu.","Aggiungi prima il tuo token Puter in config.json.","Adicione primeiro o seu token Puter em config.json.","Önce Puter jetonunuzu config.json'a ekleyin.","Voeg eerst uw Puter-token toe aan config.json.");
-    if (!strcmp(key, "save_error")) return uiChoice(cfg,"Unable to save config.json.","Impossible d'enregistrer config.json.","No se puede guardar config.json.","config.json konnte nicht gespeichert werden.","Impossibile salvare config.json.","Não foi possível salvar config.json.","config.json kaydedilemedi.","Kan config.json niet opslaan.");
-
-    return key;
-}
 
 // ============================================================================
 //  STRUCTURES DE DONNÉES
@@ -210,7 +119,7 @@ struct Conversation {
     std::vector<Message> messages;
 };
 
-enum class Screen { Chat, Options, Conversations, ConversationActions, ConfirmDelete, Models, Languages, Usage };
+enum class Screen { Chat, Options, Models, Languages, Usage, ConfirmDelete };
 
 struct AppState {
     Config config;
@@ -241,32 +150,111 @@ struct AppState {
     bool resultError = false;
     std::string status;
     int scrollOffset = 0;
+    
     // Touch feedback
     Uint32 touchFlashUntil = 0;
     int touchFlashIndex = -1;
+    
     // Quota loading (async)
     std::atomic<bool> quotaBusy{false};
     std::mutex quotaMutex;
     bool quotaResultReady = false;
 };
 
+struct QuotaJob {
+    AppState* state;
+    std::string token;
+};
+
+struct RequestJob {
+    AppState* state;
+    Config config;
+    std::vector<Message> history;
+    std::string imagePath;
+};
+
 // ============================================================================
-//  UTILITAIRES
+//  INTERNATIONALISATION (i18n)
 // ============================================================================
 
-static bool repeatNavigation(AppState& state, u64 down, u64 held, u64 mask, int direction) {
-    Uint32 now = SDL_GetTicks();
-    if (down & mask) {
-        state.repeatDirection = direction;
-        state.repeatAt = now + 360;
-        return true;
-    }
-    if ((held & mask) && state.repeatDirection == direction && now >= state.repeatAt) {
-        state.repeatAt = now + 90;
-        return true;
-    }
-    return false;
+static const char* uiChoice(const Config& cfg, const char* en, const char* fr, const char* es,
+                            const char* de, const char* it, const char* pt, const char* tr, const char* nl) {
+    if (cfg.language == "fr") return fr;
+    if (cfg.language == "es") return es;
+    if (cfg.language == "de") return de;
+    if (cfg.language == "it") return it;
+    if (cfg.language == "pt") return pt;
+    if (cfg.language == "tr") return tr;
+    if (cfg.language == "nl") return nl;
+    return en;
 }
+
+static const char* uiText(const Config& cfg, const char* key) {
+    if (!strcmp(key, "ready")) return uiChoice(cfg,"READY","PRÊT","LISTO","BEREIT","PRONTO","PRONTO","HAZIR","GEREED");
+    if (!strcmp(key, "thinking")) return uiChoice(cfg,"THINKING...","RÉFLEXION...","PENSANDO...","DENKT NACH...","RIFLESSIONE...","PENSANDO...","DÜŞÜNÜYOR...","DENKT NA...");
+    if (!strcmp(key, "welcome")) return uiChoice(cfg,"Welcome to ChatbotNX","Bienvenue sur ChatbotNX","Bienvenido a ChatbotNX","Willkommen bei ChatbotNX","Benvenuto su ChatbotNX","Bem-vindo ao ChatbotNX","ChatbotNX'e hoş geldiniz","Welkom bij ChatbotNX");
+    if (!strcmp(key, "start")) return uiChoice(cfg,"Press A to write a message.","Appuyez sur A pour écrire un message.","Pulsa A para escribir un mensaje.","Drücke A, um eine Nachricht zu schreiben.","Premi A per scrivere un messaggio.","Prima A para escrever uma mensagem.","Mesaj yazmak için A'ya basın.","Druk op A om een bericht te schrijven.");
+    if (!strcmp(key, "write")) return uiChoice(cfg,"A  Write","A  Écrire","A  Escribir","A  Schreiben","A  Scrivi","A  Escrever","A  Yaz","A  Schrijven");
+    if (!strcmp(key, "new")) return uiChoice(cfg,"X  New","X  Nouveau","X  Nuevo","X  Neu","X  Nuovo","X  Novo","X  Yeni","X  Nieuw");
+    if (!strcmp(key, "conversations")) return uiChoice(cfg,"Conversations","Conversations","Conversaciones","Gespräche","Conversazioni","Conversas","Sohbetler","Gesprekken");
+    if (!strcmp(key, "options")) return uiChoice(cfg,"Options","Options","Opciones","Optionen","Opzioni","Opções","Seçenekler","Opties");
+    if (!strcmp(key, "back")) return uiChoice(cfg,"B  Back","B  Retour","B  Volver","B  Zurück","B  Indietro","B  Voltar","B  Geri","B  Terug");
+    if (!strcmp(key, "model")) return uiChoice(cfg,"AI model","Modèle IA","Modelo de IA","KI-Modell","Modello IA","Modelo de IA","Yapay zekâ modeli","AI-model");
+    if (!strcmp(key, "language")) return uiChoice(cfg,"Language","Langue","Idioma","Sprache","Lingua","Idioma","Dil","Taal");
+    if (!strcmp(key, "usage")) return uiChoice(cfg,"Usage and quota","Usage et quota","Uso y cuota","Nutzung und Kontingent","Utilizzo e quota","Uso e cota","Kullanım ve kota","Gebruik en quotum");
+    if (!strcmp(key, "token")) return uiChoice(cfg,"Change Puter token","Modifier le jeton Puter","Cambiar token de Puter","Puter-Token ändern","Cambia token Puter","Alterar token Puter","Puter jetonunu değiştir","Puter-token wijzigen");
+    if (!strcmp(key, "analyze")) return uiChoice(cfg,"Analyze latest screenshot","Analyser la dernière capture","Analizar última captura","Letzten Screenshot analysieren","Analizza ultima schermata","Analisar última captura","Son ekran görüntüsünü analiz et","Laatste screenshot analyseren");
+    if (!strcmp(key, "quit")) return uiChoice(cfg,"Quit ChatbotNX","Quitter ChatbotNX","Salir de ChatbotNX","ChatbotNX beenden","Esci da ChatbotNX","Sair do ChatbotNX","ChatbotNX'ten çık","ChatbotNX afsluiten");
+    if (!strcmp(key, "choose_model")) return uiChoice(cfg,"Choose AI model","Choisir le modèle IA","Elegir modelo de IA","KI-Modell wählen","Scegli modèle IA","Escolher modelo de IA","Yapay zekâ modelini seçin","AI-model kiezen");
+    if (!strcmp(key, "model_note")) return uiChoice(cfg,"Cost and capabilities vary by model.","Le coût et les capacités varient selon le modèle.","El coste y las capacités varían según le modèle.","Kosten und Fähigkeiten variieren je nach Modell.","Costi e capacità variano per modèle.","Custo e capacités variam conforme le modèle.","Maliyet ve yetenekler modele göre değişir.","Kosten en mogelijkheden variëren per model.");
+    if (!strcmp(key, "response_language")) return uiChoice(cfg,"Response language","Langue des réponses","Idioma de respuesta","Antwortsprache","Lingua di risposta","Idioma de resposta","Yanıt dili","Antwoordtaal");
+    if (!strcmp(key, "languages_available")) return uiChoice(cfg,"28 languages available","28 langues disponibles","28 idiomas disponibles","28 Sprachen verfügbar","28 lingue disponibili","28 idiomas disponíveis","28 dil mevcut","28 talen beschikbaar");
+    if (!strcmp(key, "usage_title")) return uiChoice(cfg,"ChatbotNX usage","Usage ChatbotNX","Uso de ChatbotNX","ChatbotNX-Nutzung","Utilizzo ChatbotNX","Uso do ChatbotNX","ChatbotNX kullanımı","ChatbotNX-gebruik");
+    if (!strcmp(key, "refresh")) return uiChoice(cfg,"A Refresh","A Actualiser","A Actualizar","A Aktualisieren","A Aggiorna","A Atualizar","A Yenile","A Vernieuwen");
+    if (!strcmp(key, "usage_quota")) return uiChoice(cfg,"Quota used","Quota utilisé","Cuota utilizada","Kontingent genutzt","Quota utilizzata","Cota utilizada","Kota kullanıldı","Quotum gebruikt");
+    if (!strcmp(key, "remaining")) return uiChoice(cfg,"Remaining","Restant","Restante","Verbleibend","Rimanente","Restante","Kalan","Resterend");
+    if (!strcmp(key, "usage_info")) return uiChoice(cfg,"Monthly data provided by Puter in real time.","Données mensuelles fournies par Puter en temps réel.","Datos mensuales proporcionados por Puter en tiempo real.","Monatliche Daten von Puter in Echtzeit.","Dati mensili forniti da Puter in tempo reale.","Dados mensais fornecidos por Puter em tempo real.","Puter tarafından gerçek zamanlı aylık veriler.","Maandelijkse gegevens van Puter in realtime.");
+    if (!strcmp(key, "saved_conversations")) return uiChoice(cfg,"Saved conversations","Conversations sauvegardées","Conversaciones guardadas","Gespeicherte Gespräche","Conversazioni salvate","Conversas salvas","Kayıtlı sohbetler","Opgeslagen gesprekken");
+    if (!strcmp(key, "none_saved")) return uiChoice(cfg,"No saved conversations","Aucune conversation sauvegardée","Sin conversaciones guardadas","Keine gespeicherten Gespräche","Nessuna conversazione salvata","Nenhuma conversa salva","Kayıtlı sohbet yok","Geen opgeslagen gesprekken");
+    if (!strcmp(key, "manage_conversation")) return uiChoice(cfg,"Manage conversation","Gérer la conversation","Gestionar conversación","Gespräch verwalten","Gestisci conversazione","Gerenciar conversa","Sohbeti yönet","Gesprek beheren");
+    if (!strcmp(key, "rename")) return uiChoice(cfg,"Rename","Renommer","Renombrar","Umbenennen","Rinomina","Renomear","Yeniden adlandır","Hernoemen");
+    if (!strcmp(key, "delete")) return uiChoice(cfg,"Delete","Supprimer","Eliminar","Löschen","Elimina","Excluir","Sil","Verwijderen");
+    if (!strcmp(key, "you")) return uiChoice(cfg,"YOU","VOUS","TÚ","DU","TU","VOCÊ","SEN","JIJ");
+    if (!strcmp(key, "error_label")) return uiChoice(cfg,"ERROR","ERREUR","ERROR","FEHLER","ERRORE","ERRO","HATA","FOUT");
+    if (!strcmp(key, "assistant_label")) return "CHATBOTNX";
+    if (!strcmp(key, "new_conversation")) return uiChoice(cfg,"New conversation","Nouvelle conversation","Nueva conversación","Neues Gespräch","Nuova conversazione","Nova conversa","Yeni sohbet","Nieuw gesprek");
+    if (!strcmp(key, "new_conv_status")) return uiChoice(cfg,"New conversation.","Nouvelle conversation.","Nueva conversación.","Neues Gespräch.","Nuova conversazione.","Nova conversa.","Yeni sohbet.","Nieuw gesprek.");
+    if (!strcmp(key, "response_received")) return uiChoice(cfg,"Response received. A: continue","Réponse reçue. A: continuer","Respuesta recibida. A: continuar","Antwort erhalten. A: weiter","Risposta ricevuta. A: continua","Resposta recebida. A: continuar","Yanıt alındı. A: devam","Antwoord ontvangen. A: doorgaan");
+    if (!strcmp(key, "request_failed")) return uiChoice(cfg,"Request failed.","La requête a échoué.","La solicitud ha fallado.","Anfrage fehlgeschlagen.","Richiesta fallita.","A solicitação falhou.","İstek başarısız.","Verzoek mislukt.");
+    if (!strcmp(key, "ai_thinking")) return uiChoice(cfg,"Puter is thinking...","Puter réfléchit...","Puter está pensando...","Puter denkt nach...","Puter sta riflettendo...","Puter está pensando...","Puter düşünüyor...","Puter denkt na...");
+    if (!strcmp(key, "loading_quota")) return uiChoice(cfg,"Loading Puter quota...","Chargement du quota Puter...","Cargando cuota de Puter...","Lade Puter-Kontingent...","Caricamento quota Puter...","Carregando cota Puter...","Puter kotası yükleniyor...","Puter-quotum laden...");
+    if (!strcmp(key, "model_selected")) return uiChoice(cfg,"Model selected: ","Modèle sélectionné : ","Modelo seleccionado: ","Modell ausgewählt: ","Modello selezionato: ","Modelo selecionado: ","Model seçildi: ","Model geselecteerd: ");
+    if (!strcmp(key, "lang_selected")) return uiChoice(cfg,"Language selected: ","Langue sélectionnée : ","Idioma seleccionado: ","Sprache ausgewählt: ","Lingua selezionata: ","Idioma selecionado: ","Dil seçildi: ","Taal geselecteerd: ");
+    if (!strcmp(key, "no_capture")) return uiChoice(cfg,"No capture found in Nintendo/Album.","Aucune capture trouvée dans Nintendo/Album.","Ninguna captura encontrada en Nintendo/Album.","Kein Screenshot in Nintendo/Album gefunden.","Nessuna cattura trouvée dans Nintendo/Album.","Nenhuma captura encontrada em Nintendo/Album.","Nintendo/Album'da ekran görüntüsü bulunamadı.","Geen screenshot gevonden in Nintendo/Album.");
+    if (!strcmp(key, "capture_title")) return uiChoice(cfg,"Screenshot analysis","Analyse d'une capture","Análisis de captura","Screenshot-Analyse","Analisi screenshot","Análise de captura","Ekran görüntüsü analizi","Screenshot-analyse");
+    if (!strcmp(key, "confirm_delete")) return uiChoice(cfg,"Really delete this conversation?","Supprimer cette conversation ?","¿Eliminar esta conversación?","Dieses Gespräch wirklich löschen?","Eliminare questa conversazione?","Excluir esta conversa?","Bu sohbeti silmek istediğinize emin misiniz?","Dit gesprek echt verwijderen?");
+    if (!strcmp(key, "yes_delete")) return uiChoice(cfg,"A  Yes, delete","A  Oui, supprimer","A  Sí, eliminar","A  Ja, löschen","A  Sì, elimina","A  Sim, excluir","A  Evet, sil","A  Ja, verwijderen");
+    if (!strcmp(key, "no_cancel")) return uiChoice(cfg,"B  Cancel","B  Annuler","B  Cancelar","B  Abbrechen","B  Annulla","B  Cancelar","B  İptal","B  Annuleren");
+    if (!strcmp(key, "config_required")) return uiChoice(cfg,"Puter configuration required","Configuration Puter requise","Configuración de Puter necesaria","Puter-Konfiguration erforderlich","Configurazione Puter necessaria","Configuração do Puter nécessaire","Puter yapılandırması gerekli","Puter-configuratie vereist");
+    if (!strcmp(key, "scan_qr")) return uiChoice(cfg,"Scan this QR code with your phone","Scannez ce QR code avec votre téléphone","Escanee este código QR con su teléfono","Scannen Sie diesen QR-Code mit Ihrem Handy","Scansiona questo codice QR con il tuo telefono","Escaneie este código QR com seu celular","Bu QR kodunu telefonunuzla tarayın","Scan deze QR-code met uw telefoon");
+    if (!strcmp(key, "step1")) return uiChoice(cfg,"1. Open the Puter dashboard","1. Ouvrez le tableau de bord Puter","1. Abra el panel de Puter","1. Öffnen Sie das Puter-Dashboard","1. Apri la dashboard di Puter","1. Abra o painel do Puter","1. Puter panelini açın","1. Open het Puter-dashboard");
+    if (!strcmp(key, "step2")) return uiChoice(cfg,"2. Create an API Token","2. Créez un API Token","2. Cree un token de API","2. Erstellen Sie einen API-Token","2. Crea un API Token","2. Crie um API Token","2. Bir API Jetonu oluşturun","2. Maak een API-token aan");
+    if (!strcmp(key, "step3")) return uiChoice(cfg,"3. Save it in config.json","3. Enregistrez-le dans config.json","3. Guárdelo en config.json","3. Speichern Sie ihn in config.json","3. Salvalo in config.json","3. Salve-o em config.json","3. config.json'a kaydedin","3. Sla het op in config.json");
+    if (!strcmp(key, "reload_config")) return uiChoice(cfg,"A  Reload configuration","A  Recharger la configuration","A  Recargar configuración","A  Konfiguration neu laden","A  Ricarica configurazione","A  Recarregar configuração","A  Yapılandırmayı yeniden yükle","A  Configuratie herladen");
+    if (!strcmp(key, "enter_token")) return uiChoice(cfg,"Y  Enter token manually","Y  Saisir le jeton manuellement","Y  Introducir token manualmente","Y  Token manuell eingeben","Y  Inserisci token manualmente","Y  Inserir token manualmente","Y  Jetonu elle girin","Y  Token handmatig invoeren");
+    if (!strcmp(key, "token_hidden")) return uiChoice(cfg,"The token is hidden and never shown in logs.","Le jeton est masqué et ne sera jamais affiché dans les logs.","El token está oculto y nunca se muestra en los registros.","Das Token is verborgen und wird nie in den Logs angezeigt.","Il token è nascosto et ne sera jamais affiché dans les logs.","O token está oculto e nunca é shown nos logs.","Jeton gizlidir et ne sera jamais affiché dans les logs.","Het token is verborgen en wordt nooit in de logs getoond.");
+    if (!strcmp(key, "token_missing")) return uiChoice(cfg,"Token missing: edit /config/chatbotNX/config.json on SD card.","Jeton manquant: editez /config/chatbotNX/config.json sur la carte SD.","Token ausente: edite /config/chatbotNX/config.json en la tarjeta SD.","Token fehlt: Bearbeiten Sie /config/chatbotNX/config.json auf der SD-Karte.","Token mancante: modifica /config/chatbotNX/config.json sulla scheda SD.","Token ausente: edite /config/chatbotNX/config.json no cartão SD.","Jeton eksik: SD karttaki /config/chatbotNX/config.json'ı düzenleyin.","Token ontbreekt: bewerk /config/chatbotNX/config.json op de SD-kaart.");
+    if (!strcmp(key, "token_saved")) return uiChoice(cfg,"Puter token saved. A: start","Jeton Puter enregistré. A: commencer","Token de Puter guardado. A: iniciar","Puter-Token gespeichert. A: starten","Token Puter salvato. A: inizia","Token Puter salvo. A: iniciar","Puter jetonu kaydedildi. A: başla","Puter-token opgeslagen. A: starten");
+    if (!strcmp(key, "config_reloaded")) return uiChoice(cfg,"Configuration reloaded.","Configuration rechargée.","Configuración recargada.","Konfiguration neu geladen.","Configurazione ricaricata.","Configuração recarregada.","Yapılandırma yeniden yüklendi.","Configuratie herladen.");
+    if (!strcmp(key, "add_token_first")) return uiChoice(cfg,"Add your Puter token to config.json first.","Ajoutez d'abord votre jeton Puter dans config.json.","Añada primero su token Puter en config.json.","Fügen Sie zuerst Ihr Puter-Token in config.json hinzu.","Aggiungi prima il tuo token Puter in config.json.","Adicione primeiro o seu token Puter em config.json.","Önce Puter jetonunuzu config.json'a ekleyin.","Voeg eerst uw Puter-token toe aan config.json.");
+    if (!strcmp(key, "save_error")) return uiChoice(cfg,"Unable to save config.json.","Impossible d'enregistrer config.json.","No se puede guardar config.json.","config.json konnte nicht gespeichert werden.","Impossibile salvare config.json.","Não foi possível salvare config.json.","config.json kaydedilemedi.","Kan config.json niet opslaan.");
+
+    return key;
+}
+
+// ============================================================================
+//  UTILITAIRES BAS NIVEAU
+// ============================================================================
 
 static std::string nowText() {
     std::time_t now = std::time(nullptr);
@@ -319,8 +307,259 @@ static std::vector<std::string> splitTabs(const std::string& line) {
     return out;
 }
 
+static std::string jsonEscape(const std::string& value) {
+    std::string out;
+    out.reserve(value.size() + 16);
+    for (unsigned char c : value) {
+        switch (c) {
+            case '"': out += "\\\""; break;
+            case '\\': out += "\\\\"; break;
+            case '\n': out += "\\n"; break;
+            case '\r': out += "\\r"; break;
+            case '\t': out += "\\t"; break;
+            default:
+                if (c >= 0x20) out += (char)c;
+                break;
+        }
+    }
+    return out;
+}
+
+static std::string base64Encode(const std::string& data) {
+    static const char chars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string out;
+    out.reserve((data.size() + 2) / 3 * 4);
+    for (size_t i = 0; i < data.size(); i += 3) {
+        unsigned value = (unsigned char)data[i] << 16;
+        if (i + 1 < data.size()) value |= (unsigned char)data[i + 1] << 8;
+        if (i + 2 < data.size()) value |= (unsigned char)data[i + 2];
+        out += chars[(value >> 18) & 63]; out += chars[(value >> 12) & 63];
+        out += i + 1 < data.size() ? chars[(value >> 6) & 63] : '=';
+        out += i + 2 < data.size() ? chars[value & 63] : '=';
+    }
+    return out;
+}
+
+static bool imageExtension(const std::string& path) {
+    size_t dot = path.find_last_of('.');
+    if (dot == std::string::npos) return false;
+    std::string ext = path.substr(dot);
+    std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+    return ext == ".jpg" || ext == ".jpeg" || ext == ".png";
+}
+
+static unsigned long long albumDateKey(const CapsAlbumFileDateTime& d) {
+    return (((((((unsigned long long)d.year * 13 + d.month) * 32 + d.day) * 24 + d.hour)
+        * 60 + d.minute) * 60 + d.second) * 256 + d.id);
+}
+
 // ============================================================================
-//  PERSISTANCE (CONVERSATIONS & CONFIG)
+//  DESSIN PRINCIPAL (FONCTIONS GRAPHIQUES)
+// ============================================================================
+
+static void drawText(SDL_Renderer* renderer, TTF_Font* font, const std::string& text,
+                     int x, int y, SDL_Color c) {
+    if (text.empty()) return;
+    SDL_Surface* surface = TTF_RenderUTF8_Blended(font, text.c_str(), c);
+    if (!surface) return;
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+    if (texture) {
+        SDL_Rect dst{x, y, surface->w, surface->h};
+        SDL_RenderCopy(renderer, texture, nullptr, &dst);
+        SDL_DestroyTexture(texture);
+    }
+    SDL_FreeSurface(surface);
+}
+
+static std::vector<std::string> wrapText(TTF_Font* font, const std::string& text, int maxWidth) {
+    std::vector<std::string> lines;
+    size_t paragraphStart = 0;
+    while (paragraphStart <= text.size()) {
+        size_t paragraphEnd = text.find('\n', paragraphStart);
+        std::string paragraph = text.substr(paragraphStart,
+            paragraphEnd == std::string::npos ? std::string::npos : paragraphEnd - paragraphStart);
+        std::string line;
+        size_t pos = 0;
+        while (pos < paragraph.size()) {
+            while (pos < paragraph.size() && paragraph[pos] == ' ') ++pos;
+            size_t end = paragraph.find(' ', pos);
+            std::string word = paragraph.substr(pos, end == std::string::npos ? std::string::npos : end - pos);
+            std::string candidate = line.empty() ? word : line + " " + word;
+            int width = 0;
+            TTF_SizeUTF8(font, candidate.c_str(), &width, nullptr);
+            if (!line.empty() && width > maxWidth) {
+                lines.push_back(line);
+                line = word;
+            } else {
+                line = candidate;
+            }
+            if (end == std::string::npos) break;
+            pos = end + 1;
+        }
+        if (!line.empty()) lines.push_back(line);
+        else if (paragraph.empty()) lines.push_back("");
+        if (paragraphEnd == std::string::npos) break;
+        paragraphStart = paragraphEnd + 1;
+    }
+    return lines;
+}
+
+static void fillRect(SDL_Renderer* renderer, int x, int y, int w, int h, SDL_Color c) {
+    SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
+    SDL_Rect rect{x, y, w, h};
+    SDL_RenderFillRect(renderer, &rect);
+}
+
+static void fillRoundedRect(SDL_Renderer* renderer, int x, int y, int w, int h, int r, SDL_Color c) {
+    if (r <= 0 || w <= 0 || h <= 0) { fillRect(renderer, x, y, w, h, c); return; }
+    r = std::min(r, std::min(w / 2, h / 2));
+    SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
+    
+    SDL_Rect rects[3] = {
+        {x + r, y, w - 2 * r, h},
+        {x, y + r, r, h - 2 * r},
+        {x + w - r, y + r, r, h - 2 * r}
+    };
+    SDL_RenderFillRects(renderer, rects, 3);
+    
+    for (int dy = 0; dy < r; dy++) {
+        int dx = (int)std::sqrt((double)(r * r - (r - dy) * (r - dy)));
+        SDL_RenderDrawLine(renderer, x + r - dx, y + dy, x + r, y + dy);
+        SDL_RenderDrawLine(renderer, x + w - r, y + dy, x + w - r + dx - 1, y + dy);
+        SDL_RenderDrawLine(renderer, x + r - dx, y + h - dy - 1, x + r, y + h - dy - 1);
+        SDL_RenderDrawLine(renderer, x + w - r, y + h - dy - 1, x + w - r + dx - 1, y + h - dy - 1);
+    }
+}
+
+static void drawRoundedRect(SDL_Renderer* renderer, int x, int y, int w, int h, int r, SDL_Color c) {
+    if (r <= 0 || w <= 0 || h <= 0) {
+        SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
+        SDL_Rect rect{x, y, w, h};
+        SDL_RenderDrawRect(renderer, &rect);
+        return;
+    }
+    r = std::min(r, std::min(w / 2, h / 2));
+    SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
+    
+    SDL_RenderDrawLine(renderer, x + r, y, x + w - r - 1, y);
+    SDL_RenderDrawLine(renderer, x + r, y + h - 1, x + w - r - 1, y + h - 1);
+    SDL_RenderDrawLine(renderer, x, y + r, x, y + h - r - 1);
+    SDL_RenderDrawLine(renderer, x + w - 1, y + r, x + w - 1, y + h - r - 1);
+    
+    for (int dy = 0; dy < r; dy++) {
+        int dx = (int)std::sqrt((double)(r * r - (r - dy) * (r - dy)));
+        SDL_RenderDrawPoint(renderer, x + r - dx, y + dy);
+        SDL_RenderDrawPoint(renderer, x + w - r + dx - 1, y + dy);
+        SDL_RenderDrawPoint(renderer, x + r - dx, y + h - dy - 1);
+        SDL_RenderDrawPoint(renderer, x + w - r + dx - 1, y + h - dy - 1);
+    }
+}
+
+static void drawButtonIcon(SDL_Renderer* renderer, TTF_Font* font, const std::string& label, int cx, int cy, SDL_Color bg) {
+    int r = 13;
+    fillRoundedRect(renderer, cx - r, cy - r, r * 2, r * 2, r, bg);
+    int w = 0, h = 0;
+    TTF_SizeUTF8(font, label.c_str(), &w, &h);
+    drawText(renderer, font, label, cx - w / 2, cy - h / 2 - 1, Theme::textPrimary);
+}
+
+static void drawSystemButtonIcon(SDL_Renderer* renderer, TTF_Font* font, const std::string& label, int cx, int cy) {
+    int w = 24, h = 16;
+    fillRoundedRect(renderer, cx - w / 2, cy - h / 2, w, h, 4, Theme::btnSystem);
+    int tw = 0, th = 0;
+    TTF_SizeUTF8(font, label.c_str(), &tw, &th);
+    drawText(renderer, font, label, cx - tw / 2, cy - th / 2 - 2, Theme::textPrimary);
+}
+
+static bool languageNeedsUnicodeFont(const std::string& code) {
+    return code == "ar" || code == "he" || code == "hi" || code == "vi" || code == "th" ||
+           code == "zh-CN" || code == "zh-TW" || code == "ko";
+}
+
+static int messageHeight(TTF_Font* font, const Message& message, int width) {
+    return 44 + (int)wrapText(font, message.text, width - 36).size() * 27;
+}
+
+static void drawScrollbar(SDL_Renderer* renderer, int x, int viewY, int viewH, int contentH, int scrollOffset) {
+    if (contentH <= viewH) return;
+    int trackH = viewH - 20;
+    int thumbH = std::max(30, trackH * viewH / contentH);
+    int maxScroll = contentH - viewH;
+    int thumbY = 10 + (scrollOffset * (trackH - thumbH)) / std::max(1, maxScroll);
+
+    fillRoundedRect(renderer, x, viewY + 10, Theme::scrollW, trackH, Theme::scrollW / 2, Theme::scrollTrack);
+    fillRoundedRect(renderer, x, viewY + thumbY, Theme::scrollW, thumbH, Theme::scrollW / 2, Theme::scrollThumb);
+}
+
+// ============================================================================
+//  ALBUM PHOTO RECURSIF
+// ============================================================================
+
+static void findLatestImageRec(const std::string& directory, int depth,
+                               std::string& bestPath, time_t& bestTime) {
+    if (depth > 6) return;
+    DIR* dir = opendir(directory.c_str());
+    if (!dir) return;
+    dirent* entry;
+    while ((entry = readdir(dir))) {
+        if (!strcmp(entry->d_name, ".") || !strcmp(entry->d_name, "..")) continue;
+        std::string path = directory + "/" + entry->d_name;
+        struct stat st{};
+        if (stat(path.c_str(), &st) != 0) continue;
+        if (S_ISDIR(st.st_mode)) findLatestImageRec(path, depth + 1, bestPath, bestTime);
+        else if (imageExtension(path) && st.st_mtime >= bestTime) { bestTime = st.st_mtime; bestPath = path; }
+    }
+    closedir(dir);
+}
+
+static std::string loadLatestImageFromAlbumService() {
+    Result rc = capsaInitialize();
+    if (R_FAILED(rc)) { printf("[ALBUM] capsaInitialize: 0x%08x\n", rc); return {}; }
+    CapsAlbumEntry best{};
+    bool found = false;
+    unsigned long long bestKey = 0;
+    for (CapsAlbumStorage storage : {CapsAlbumStorage_Sd, CapsAlbumStorage_Nand}) {
+        u64 count = 0;
+        rc = capsaGetAlbumFileCount(storage, &count);
+        if (R_FAILED(rc) || count == 0 || count > 20000) continue;
+        std::vector<CapsAlbumEntry> entries((size_t)count);
+        u64 written = 0;
+        rc = capsaGetAlbumFileList(storage, &written, entries.data(), count);
+        if (R_FAILED(rc)) continue;
+        for (u64 i = 0; i < written; ++i) {
+            u8 type = entries[i].file_id.content;
+            if (type != CapsAlbumFileContents_ScreenShot && type != CapsAlbumFileContents_ExtraScreenShot) continue;
+            unsigned long long key = albumDateKey(entries[i].file_id.datetime);
+            if (!found || key > bestKey) { best = entries[i]; bestKey = key; found = true; }
+        }
+    }
+    std::string result;
+    if (found && best.size > 0 && best.size <= 16 * 1024 * 1024) {
+        std::vector<unsigned char> bytes((size_t)best.size);
+        u64 actual = 0;
+        rc = capsaLoadAlbumFile(&best.file_id, &actual, bytes.data(), bytes.size());
+        if (R_SUCCEEDED(rc) && actual > 0) {
+            result = std::string(CONFIG_DIR) + "/latest_capture.jpg";
+            FILE* f = fopen(result.c_str(), "wb");
+            if (!f || fwrite(bytes.data(), 1, (size_t)actual, f) != actual) result.clear();
+            if (f) fclose(f);
+        }
+    }
+    capsaExit();
+    return result;
+}
+
+static std::string findLatestAlbumImage() {
+    std::string serviceImage = loadLatestImageFromAlbumService();
+    if (!serviceImage.empty()) return serviceImage;
+    std::string path;
+    time_t latest = 0;
+    findLatestImageRec("sdmc:/Nintendo/Album", 0, path, latest);
+    return path;
+}
+
+// ============================================================================
+//  PERSISTANCE / CONVERSATIONS / CONFIG
 // ============================================================================
 
 static bool saveConversations(const std::vector<Conversation>& conversations) {
@@ -342,7 +581,6 @@ static bool saveConversations(const std::vector<Conversation>& conversations) {
     return true;
 }
 
-// FIX: Lecture dynamique sans buffer fixe — plus de troncation silencieuse
 static std::string readLineFromFile(FILE* f) {
     std::string line;
     int c;
@@ -359,7 +597,6 @@ static std::vector<Conversation> loadConversations() {
     if (!f) return out;
     Conversation current;
     bool active = false;
-    // Read header line
     readLineFromFile(f);
     while (!feof(f)) {
         std::string line = readLineFromFile(f);
@@ -462,6 +699,19 @@ static Config loadConfig(bool& created) {
     return cfg;
 }
 
+static bool saveConfig(const Config& cfg) {
+    mkdir("sdmc:/config", 0777);
+    mkdir(CONFIG_DIR, 0777);
+    FILE* f = fopen(CONFIG_PATH, "wb");
+    if (!f) return false;
+    std::string json = "{\n  \"puter_token\": \"" + jsonEscape(cfg.token)
+        + "\",\n  \"model\": \"" + jsonEscape(cfg.model)
+        + "\",\n  \"language\": \"" + jsonEscape(cfg.language) + "\"\n}\n";
+    bool ok = fwrite(json.data(), 1, json.size(), f) == json.size();
+    fclose(f);
+    return ok;
+}
+
 static void storeCurrentConversation(AppState& state) {
     if (state.conversationId.empty() || state.messages.empty()) return;
     std::string updated = nowText();
@@ -515,52 +765,8 @@ static std::string cleanAssistantText(const std::string& text) {
 }
 
 // ============================================================================
-//  JSON — Échappement et parsing
+//  JSON PARSING
 // ============================================================================
-
-static std::string jsonEscape(const std::string& value) {
-    std::string out;
-    out.reserve(value.size() + 16);
-    for (unsigned char c : value) {
-        switch (c) {
-            case '"': out += "\\\""; break;
-            case '\\': out += "\\\\"; break;
-            case '\n': out += "\\n"; break;
-            case '\r': out += "\\r"; break;
-            case '\t': out += "\\t"; break;
-            default:
-                if (c >= 0x20) out += (char)c;
-                break;
-        }
-    }
-    return out;
-}
-
-// FIX: saveConfig utilise jsonEscape pour prévenir l'injection JSON
-static bool saveConfig(const Config& cfg) {
-    mkdir("sdmc:/config", 0777);
-    mkdir(CONFIG_DIR, 0777);
-    FILE* f = fopen(CONFIG_PATH, "wb");
-    if (!f) return false;
-    std::string json = "{\n  \"puter_token\": \"" + jsonEscape(cfg.token)
-        + "\",\n  \"model\": \"" + jsonEscape(cfg.model)
-        + "\",\n  \"language\": \"" + jsonEscape(cfg.language) + "\"\n}\n";
-    bool ok = fwrite(json.data(), 1, json.size(), f) == json.size();
-    fclose(f);
-    return ok;
-}
-
-static void appendUtf8(std::string& out, unsigned int cp) {
-    if (cp <= 0x7F) out += (char)cp;
-    else if (cp <= 0x7FF) {
-        out += (char)(0xC0 | (cp >> 6));
-        out += (char)(0x80 | (cp & 0x3F));
-    } else {
-        out += (char)(0xE0 | (cp >> 12));
-        out += (char)(0x80 | ((cp >> 6) & 0x3F));
-        out += (char)(0x80 | (cp & 0x3F));
-    }
-}
 
 static bool parseJsonStringAt(const std::string& json, size_t quote, std::string& out) {
     if (quote >= json.size() || json[quote] != '"') return false;
@@ -594,7 +800,16 @@ static bool parseJsonStringAt(const std::string& json, size_t quote, std::string
                     else if (h >= 'A' && h <= 'F') cp |= (unsigned)(h - 'A' + 10);
                     else return false;
                 }
-                appendUtf8(out, cp);
+                // inline helper cp to utf8
+                if (cp <= 0x7F) out += (char)cp;
+                else if (cp <= 0x7FF) {
+                    out += (char)(0xC0 | (cp >> 6));
+                    out += (char)(0x80 | (cp & 0x3F));
+                } else {
+                    out += (char)(0xE0 | (cp >> 12));
+                    out += (char)(0x80 | ((cp >> 6) & 0x3F));
+                    out += (char)(0x80 | (cp & 0x3F));
+                }
                 break;
             }
             default: return false;
@@ -602,6 +817,10 @@ static bool parseJsonStringAt(const std::string& json, size_t quote, std::string
     }
     return false;
 }
+
+// ============================================================================
+//  API CLIENT ET PROTOCOLE PUTER
+// ============================================================================
 
 static std::string extractAssistantText(const std::string& json) {
     size_t choices = json.find("\"choices\"");
@@ -628,108 +847,6 @@ static std::string extractApiError(const std::string& json) {
     parseJsonStringAt(json, quote, out);
     return out;
 }
-
-// ============================================================================
-//  ALBUM / IMAGE
-// ============================================================================
-
-static std::string base64Encode(const std::string& data) {
-    static const char chars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    std::string out;
-    out.reserve((data.size() + 2) / 3 * 4);
-    for (size_t i = 0; i < data.size(); i += 3) {
-        unsigned value = (unsigned char)data[i] << 16;
-        if (i + 1 < data.size()) value |= (unsigned char)data[i + 1] << 8;
-        if (i + 2 < data.size()) value |= (unsigned char)data[i + 2];
-        out += chars[(value >> 18) & 63]; out += chars[(value >> 12) & 63];
-        out += i + 1 < data.size() ? chars[(value >> 6) & 63] : '=';
-        out += i + 2 < data.size() ? chars[value & 63] : '=';
-    }
-    return out;
-}
-
-static bool imageExtension(const std::string& path) {
-    size_t dot = path.find_last_of('.');
-    if (dot == std::string::npos) return false;
-    std::string ext = path.substr(dot);
-    std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
-    return ext == ".jpg" || ext == ".jpeg" || ext == ".png";
-}
-
-static void findLatestImageRec(const std::string& directory, int depth,
-                               std::string& bestPath, time_t& bestTime) {
-    if (depth > 6) return;
-    DIR* dir = opendir(directory.c_str());
-    if (!dir) return;
-    dirent* entry;
-    while ((entry = readdir(dir))) {
-        if (!strcmp(entry->d_name, ".") || !strcmp(entry->d_name, "..")) continue;
-        std::string path = directory + "/" + entry->d_name;
-        struct stat st{};
-        if (stat(path.c_str(), &st) != 0) continue;
-        if (S_ISDIR(st.st_mode)) findLatestImageRec(path, depth + 1, bestPath, bestTime);
-        else if (imageExtension(path) && st.st_mtime >= bestTime) { bestTime = st.st_mtime; bestPath = path; }
-    }
-    closedir(dir);
-}
-
-static unsigned long long albumDateKey(const CapsAlbumFileDateTime& d) {
-    return (((((((unsigned long long)d.year * 13 + d.month) * 32 + d.day) * 24 + d.hour)
-        * 60 + d.minute) * 60 + d.second) * 256 + d.id);
-}
-
-static std::string loadLatestImageFromAlbumService() {
-    Result rc = capsaInitialize();
-    if (R_FAILED(rc)) { printf("[ALBUM] capsaInitialize: 0x%08x\n", rc); return {}; }
-    CapsAlbumEntry best{};
-    bool found = false;
-    unsigned long long bestKey = 0;
-    for (CapsAlbumStorage storage : {CapsAlbumStorage_Sd, CapsAlbumStorage_Nand}) {
-        u64 count = 0;
-        rc = capsaGetAlbumFileCount(storage, &count);
-        printf("[ALBUM] stockage=%d count=%llu rc=0x%08x\n", (int)storage,
-               (unsigned long long)count, rc);
-        if (R_FAILED(rc) || count == 0 || count > 20000) continue;
-        std::vector<CapsAlbumEntry> entries((size_t)count);
-        u64 written = 0;
-        rc = capsaGetAlbumFileList(storage, &written, entries.data(), count);
-        if (R_FAILED(rc)) continue;
-        for (u64 i = 0; i < written; ++i) {
-            u8 type = entries[i].file_id.content;
-            if (type != CapsAlbumFileContents_ScreenShot && type != CapsAlbumFileContents_ExtraScreenShot) continue;
-            unsigned long long key = albumDateKey(entries[i].file_id.datetime);
-            if (!found || key > bestKey) { best = entries[i]; bestKey = key; found = true; }
-        }
-    }
-    std::string result;
-    if (found && best.size > 0 && best.size <= 16 * 1024 * 1024) {
-        std::vector<unsigned char> bytes((size_t)best.size);
-        u64 actual = 0;
-        rc = capsaLoadAlbumFile(&best.file_id, &actual, bytes.data(), bytes.size());
-        if (R_SUCCEEDED(rc) && actual > 0) {
-            result = std::string(CONFIG_DIR) + "/latest_capture.jpg";
-            FILE* f = fopen(result.c_str(), "wb");
-            if (!f || fwrite(bytes.data(), 1, (size_t)actual, f) != actual) result.clear();
-            if (f) fclose(f);
-        } else printf("[ALBUM] chargement: 0x%08x\n", rc);
-    }
-    capsaExit();
-    return result;
-}
-
-static std::string findLatestAlbumImage() {
-    std::string serviceImage = loadLatestImageFromAlbumService();
-    if (!serviceImage.empty()) return serviceImage;
-    std::string path;
-    time_t latest = 0;
-    findLatestImageRec("sdmc:/Nintendo/Album", 0, path, latest);
-    printf("[ALBUM] fallback SD: %s\n", path.empty() ? "aucune image" : path.c_str());
-    return path;
-}
-
-// ============================================================================
-//  API PUTER
-// ============================================================================
 
 static std::string buildRequest(const Config& cfg, const std::vector<Message>& history,
                                 const std::string& imagePath) {
@@ -770,7 +887,6 @@ static double jsonNumberAfter(const std::string& json, const char* key, size_t s
     return std::strtod(json.c_str() + pos + 1, nullptr);
 }
 
-// FIX: fetchPuterUsage retourne maintenant le résultat sans toucher directement au state
 static bool fetchPuterUsageImpl(const std::string& token, double& allowance, double& remaining, std::string& error) {
     CURL* curl = curl_easy_init();
     if (!curl) { error = "Client HTTPS indisponible."; return false; }
@@ -796,12 +912,6 @@ static bool fetchPuterUsageImpl(const std::string& token, double& allowance, dou
     if (allowance <= 0) { error = "Réponse Puter illisible."; return false; }
     return true;
 }
-
-// FIX: Thread dédié pour le chargement du quota — plus de freeze UI
-struct QuotaJob {
-    AppState* state;
-    std::string token;
-};
 
 static int SDLCALL quotaThread(void* userdata) {
     QuotaJob* job = static_cast<QuotaJob*>(userdata);
@@ -837,8 +947,6 @@ static void startQuotaFetch(AppState& state) {
 
 static bool callPuter(const Config& cfg, const std::vector<Message>& history,
                       const std::string& imagePath, std::string& answer, std::string& error) {
-    printf("[API] Initialisation HTTPS...\n");
-    fflush(stdout);
     CURL* curl = curl_easy_init();
     if (!curl) {
         error = "Impossible d'initialiser le client HTTPS.";
@@ -846,8 +954,6 @@ static bool callPuter(const Config& cfg, const std::vector<Message>& history,
     }
     std::string response;
     std::string body = buildRequest(cfg, history, imagePath);
-    printf("[API] Requete prete (%zu octets, %zu messages)\n", body.size(), history.size());
-    fflush(stdout);
     std::string auth = "Authorization: Bearer " + cfg.token;
     curl_slist* headers = nullptr;
     headers = curl_slist_append(headers, auth.c_str());
@@ -864,14 +970,9 @@ static bool callPuter(const Config& cfg, const std::vector<Message>& history,
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 90L);
     curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatbotNX/2.0");
 
-    printf("[API] Connexion a Puter...\n");
-    fflush(stdout);
     CURLcode cc = curl_easy_perform(curl);
     long status = 0;
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
-    printf("[API] Termine: curl=%d, HTTP=%ld, reponse=%zu octets\n",
-           (int)cc, status, response.size());
-    fflush(stdout);
     curl_slist_free_all(headers);
     curl_easy_cleanup(curl);
 
@@ -887,25 +988,14 @@ static bool callPuter(const Config& cfg, const std::vector<Message>& history,
     answer = extractAssistantText(response);
     if (answer.empty()) {
         error = "Réponse Puter illisible.";
-        printf("[API] Reponse inattendue (%zu octets)\n", response.size());
         return false;
     }
     answer = cleanAssistantText(answer);
     return true;
 }
 
-struct RequestJob {
-    AppState* state;
-    Config config;
-    std::vector<Message> history;
-    std::string imagePath;
-};
-
 static int SDLCALL requestThread(void* userdata) {
     RequestJob* job = static_cast<RequestJob*>(userdata);
-    printf("[API] Thread demarre avec une pile dediee.\n");
-    fflush(stdout);
-
     std::string answer, error;
     bool ok = callPuter(job->config, job->history, job->imagePath, answer, error);
     {
@@ -923,8 +1013,6 @@ static void startRequest(AppState& state, const std::string& imagePath = {}) {
     if (state.busy.exchange(true)) return;
     state.status = uiText(state.config, "ai_thinking");
     RequestJob* job = new RequestJob{&state, state.config, state.messages, imagePath};
-    printf("[API] Creation du thread reseau...\n");
-    fflush(stdout);
     SDL_Thread* thread = SDL_CreateThreadWithStackSize(
         requestThread, "puter-http", 2 * 1024 * 1024, job);
     if (!thread) {
@@ -940,7 +1028,7 @@ static void startRequest(AppState& state, const std::string& imagePath = {}) {
 }
 
 // ============================================================================
-//  CLAVIER SWITCH
+//  CLAVIER SYSTEM
 // ============================================================================
 
 static bool openKeyboard(std::string& output) {
@@ -978,391 +1066,429 @@ static bool openTokenKeyboard(std::string& output) {
 }
 
 // ============================================================================
-//  RENDERING — Primitives de dessin améliorées
-// ============================================================================
-
-static SDL_Color sdlColor(Uint8 r, Uint8 g, Uint8 b, Uint8 a = 255) {
-    return SDL_Color{r, g, b, a};
-}
-
-static void fillRect(SDL_Renderer* renderer, int x, int y, int w, int h, SDL_Color c) {
-    SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
-    SDL_Rect rect{x, y, w, h};
-    SDL_RenderFillRect(renderer, &rect);
-}
-
-// Rectangle avec coins arrondis — l'amélioration UI la plus visible
-static void fillRoundedRect(SDL_Renderer* renderer, int x, int y, int w, int h, int r, SDL_Color c) {
-    if (r <= 0 || w <= 0 || h <= 0) { fillRect(renderer, x, y, w, h, c); return; }
-    r = std::min(r, std::min(w / 2, h / 2));
-    SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
-    // Corps central + flancs
-    SDL_Rect rects[3] = {
-        {x + r, y, w - 2 * r, h},
-        {x, y + r, r, h - 2 * r},
-        {x + w - r, y + r, r, h - 2 * r}
-    };
-    SDL_RenderFillRects(renderer, rects, 3);
-    // Quatre coins arrondis
-    int cx[4] = {x + r, x + w - r - 1, x + r, x + w - r - 1};
-    int cy[4] = {y + r, y + r, y + h - r - 1, y + h - r - 1};
-    for (int corner = 0; corner < 4; corner++) {
-        for (int dy = -r; dy <= 0; dy++) {
-            int dx = (int)std::sqrt((double)(r * r - dy * dy));
-            // Top corners
-            if (corner < 2) {
-                int startX = (corner == 0) ? cx[corner] - dx : cx[corner] - dx;
-                int endX = cx[corner] + dx;
-                SDL_RenderDrawLine(renderer, startX, cy[corner] + dy, endX, cy[corner] + dy);
-            }
-        }
-        for (int dy = 0; dy <= r; dy++) {
-            int dx = (int)std::sqrt((double)(r * r - dy * dy));
-            // Bottom corners
-            if (corner >= 2) {
-                int startX = cx[corner] - dx;
-                int endX = cx[corner] + dx;
-                SDL_RenderDrawLine(renderer, startX, cy[corner] + dy, endX, cy[corner] + dy);
-            }
-        }
-    }
-}
-
-static void drawText(SDL_Renderer* renderer, TTF_Font* font, const std::string& text,
-                     int x, int y, SDL_Color c) {
-    if (text.empty()) return;
-    SDL_Surface* surface = TTF_RenderUTF8_Blended(font, text.c_str(), c);
-    if (!surface) return;
-    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
-    if (texture) {
-        SDL_Rect dst{x, y, surface->w, surface->h};
-        SDL_RenderCopy(renderer, texture, nullptr, &dst);
-        SDL_DestroyTexture(texture);
-    }
-    SDL_FreeSurface(surface);
-}
-
-static std::vector<std::string> wrapText(TTF_Font* font, const std::string& text, int maxWidth) {
-    std::vector<std::string> lines;
-    size_t paragraphStart = 0;
-    while (paragraphStart <= text.size()) {
-        size_t paragraphEnd = text.find('\n', paragraphStart);
-        std::string paragraph = text.substr(paragraphStart,
-            paragraphEnd == std::string::npos ? std::string::npos : paragraphEnd - paragraphStart);
-        std::string line;
-        size_t pos = 0;
-        while (pos < paragraph.size()) {
-            while (pos < paragraph.size() && paragraph[pos] == ' ') ++pos;
-            size_t end = paragraph.find(' ', pos);
-            std::string word = paragraph.substr(pos, end == std::string::npos ? std::string::npos : end - pos);
-            std::string candidate = line.empty() ? word : line + " " + word;
-            int width = 0;
-            TTF_SizeUTF8(font, candidate.c_str(), &width, nullptr);
-            if (!line.empty() && width > maxWidth) {
-                lines.push_back(line);
-                line = word;
-            } else {
-                line = candidate;
-            }
-            if (end == std::string::npos) break;
-            pos = end + 1;
-        }
-        if (!line.empty()) lines.push_back(line);
-        else if (paragraph.empty()) lines.push_back("");
-        if (paragraphEnd == std::string::npos) break;
-        paragraphStart = paragraphEnd + 1;
-    }
-    return lines;
-}
-
-static int messageHeight(TTF_Font* font, const Message& message, int width) {
-    return 42 + (int)wrapText(font, message.text, width - 36).size() * 27;
-}
-
-static bool languageNeedsUnicodeFont(const std::string& code) {
-    return code == "ar" || code == "he" || code == "hi" || code == "vi" || code == "th" ||
-           code == "zh-CN" || code == "zh-TW" || code == "ko";
-}
-
-// Dessine une scrollbar verticale élégante
-static void drawScrollbar(SDL_Renderer* renderer, int x, int viewH, int contentH, int scrollOffset) {
-    if (contentH <= viewH) return;  // Pas besoin de scrollbar
-    int trackH = viewH - 20;
-    int thumbH = std::max(30, trackH * viewH / contentH);
-    int maxScroll = contentH - viewH;
-    int thumbY = 10 + (scrollOffset * (trackH - thumbH)) / std::max(1, maxScroll);
-
-    // Track (piste)
-    fillRoundedRect(renderer, x, Theme::headerH + 10, Theme::scrollW, trackH,
-                    Theme::scrollW / 2, Theme::scrollTrack);
-    // Thumb (curseur)
-    fillRoundedRect(renderer, x, Theme::headerH + thumbY, Theme::scrollW, thumbH,
-                    Theme::scrollW / 2, Theme::scrollThumb);
-}
-
-// ============================================================================
-//  RENDERING — Application principale
+//  RENDERING — Rendu App
 // ============================================================================
 
 static void renderApp(SDL_Renderer* renderer, TTF_Font* font, TTF_Font* small,
                       TTF_Font* unicodeFont, TTF_Font* unicodeSmall,
                       SDL_Texture* qrTexture, AppState& state) {
     const int width = 1280;
-    const int chatAreaTop = Theme::headerH + 2;
-    const int chatAreaH = 720 - chatAreaTop - Theme::footerH;
+    const int chatAreaTop = Theme::headerH;
+    const int chatAreaH = 720 - Theme::headerH - Theme::inputH;
+    const int mainPaneX = Theme::sidebarW;
+    const int mainPaneW = width - Theme::sidebarW;
+    
     TTF_Font* bodyFont = languageNeedsUnicodeFont(state.config.language) && unicodeFont ? unicodeFont : font;
     TTF_Font* bodySmall = languageNeedsUnicodeFont(state.config.language) && unicodeSmall ? unicodeSmall : small;
 
-    // Fond principal
+    // Fond global
     SDL_SetRenderDrawColor(renderer, Theme::bgDeep.r, Theme::bgDeep.g, Theme::bgDeep.b, 255);
     SDL_RenderClear(renderer);
 
-    // ─── HEADER ───
-    // Gradient header subtil (deux bandes)
-    fillRect(renderer, 0, 0, width, Theme::headerH / 2, sdlColor(28, 26, 62));
-    fillRect(renderer, 0, Theme::headerH / 2, width, Theme::headerH / 2, sdlColor(22, 21, 52));
-    // Ligne accent
-    fillRect(renderer, 0, Theme::headerH - 2, width, 2, Theme::accentLight);
-    // Logo
-    fillRoundedRect(renderer, 22, 11, 42, 42, 8, Theme::accentPrimary);
-    drawText(renderer, font, "NX", 27, 17, Theme::textPrimary);
-    drawText(renderer, font, "ChatbotNX", 80, 16, Theme::textAccent);
-    // Titre de la conversation (tronqué)
-    drawText(renderer, small, state.conversationTitle, 260, 23, Theme::accentGlow);
-    // Indicateur de statut
-    SDL_Color statusColor = state.busy.load() ? Theme::warning : Theme::success;
-    const char* statusLabel = uiText(state.config, state.busy.load() ? "thinking" : "ready");
-    // Pastille de statut (petit cercle)
-    fillRoundedRect(renderer, 1095, 26, 10, 10, 5, statusColor);
-    drawText(renderer, small, statusLabel, 1112, 22, statusColor);
+    // ==========================================
+    //  1. SIDEBAR (GAUCHE - 320px)
+    // ==========================================
+    fillRect(renderer, 0, 0, Theme::sidebarW, 720, Theme::bgSidebar);
+    fillRect(renderer, Theme::sidebarW - 1, 0, 1, 720, Theme::accentMuted); // Séparateur
 
-    // ─── ZONE DE CHAT ───
-    SDL_Rect clip{0, chatAreaTop, width, chatAreaH};
-    SDL_RenderSetClipRect(renderer, &clip);
-    int contentWidth = 820;
-    int totalHeight = 26;
-    for (const Message& m : state.messages) totalHeight += messageHeight(bodyFont, m, contentWidth);
-    int maxScroll = std::max(0, totalHeight - chatAreaH + 20);
-    state.scrollOffset = std::max(0, std::min(state.scrollOffset, maxScroll));
-    int y = chatAreaTop + 20 - state.scrollOffset;
+    // En-tête Sidebar
+    fillRoundedRect(renderer, 15, 12, 40, 40, 8, Theme::accentCyan);
+    drawText(renderer, font, "NX", 22, 19, Theme::bgDeep);
+    drawText(renderer, font, "ChatbotNX", 68, 18, Theme::textPrimary);
 
-    if (state.messages.empty()) {
-        // Écran d'accueil
-        drawText(renderer, font, uiText(state.config, "welcome"), 430, 280, Theme::textPrimary);
-        drawText(renderer, small, uiText(state.config, "start"), 405, 318, Theme::textMuted);
+    // Bouton de modèle dans la Sidebar (Interactif)
+    drawText(renderer, bodySmall, "MODÈLE SELECTIONNÉ", 20, 68, Theme::textMuted);
+    fillRoundedRect(renderer, 15, 88, Theme::sidebarW - 30, 48, 8, Theme::bgCard);
+    drawRoundedRect(renderer, 15, 88, Theme::sidebarW - 30, 48, 8, Theme::accentMuted);
+    drawText(renderer, small, state.config.model, 30, 102, Theme::textAccent);
+    drawText(renderer, small, "v", Theme::sidebarW - 35, 101, Theme::textSecondary); // flèche bas
+
+    // Section Conversations
+    drawText(renderer, bodySmall, uiText(state.config, "conversations"), 20, 152, Theme::textMuted);
+    
+    int convY = 172;
+    int first = std::max(0, state.conversationSelection - 7);
+    
+    if (state.conversations.empty()) {
+        drawText(renderer, small, uiText(state.config, "none_saved"), 30, convY + 10, Theme::textMuted);
     } else {
-        for (const Message& m : state.messages) {
-            bool user = m.role == "user";
-            bool isError = m.role == "error";
-            std::vector<std::string> lines = wrapText(bodyFont, m.text, contentWidth - 36);
-            int bubbleH = 30 + (int)lines.size() * 27;
-            int x = user ? width - contentWidth - Theme::chatPad : Theme::chatPad;
-            int bubbleW = contentWidth;
-            SDL_Color bg = user ? Theme::bubbleUser : (isError ? Theme::errorBg : Theme::bubbleAssistant);
-
-            // Bulle avec coins arrondis
-            fillRoundedRect(renderer, x, y, bubbleW, bubbleH, Theme::bubbleR, bg);
-
-            // Label (traduit)
-            std::string label = user ? uiText(state.config, "you")
-                              : (isError ? uiText(state.config, "error_label")
-                                         : uiText(state.config, "assistant_label"));
-            if (!m.timestamp.empty()) label += "  " + m.timestamp;
-            drawText(renderer, bodySmall, label,
-                     x + 18, y + 8, user ? Theme::textAccent : Theme::accentGlow);
-            int textY = y + 32;
-            for (const std::string& line : lines) {
-                drawText(renderer, bodyFont, line, x + 18, textY, Theme::textPrimary);
-                textY += 27;
+        for (int i = first; i < (int)state.conversations.size() && i < first + 7; ++i) {
+            const Conversation& c = state.conversations[i];
+            bool active = (c.id == state.conversationId);
+            
+            SDL_Color itemBg = active ? Theme::bgElevated : Theme::bgSidebar;
+            if (state.menuSelection == i && state.screen == Screen::Chat) itemBg = Theme::bgCard; // Hover focus
+            
+            fillRoundedRect(renderer, 15, convY, Theme::sidebarW - 30, 52, 6, itemBg);
+            if (active) {
+                fillRect(renderer, 15, convY + 8, 3, 36, Theme::accentCyan);
             }
-            y += bubbleH + 12;
+            
+            std::string displayTitle = c.title;
+            if (displayTitle.size() > 24) displayTitle = displayTitle.substr(0, 21) + "...";
+            drawText(renderer, small, displayTitle, 30, convY + 10, Theme::textPrimary);
+            drawText(renderer, bodySmall, c.updated, 30, convY + 30, Theme::textMuted);
+            
+            convY += 58;
         }
     }
-    SDL_RenderSetClipRect(renderer, nullptr);
 
-    // Scrollbar
-    drawScrollbar(renderer, width - 14, chatAreaH, totalHeight, state.scrollOffset);
+    // Bas de la Sidebar (Boutons d'action)
+    fillRect(renderer, 0, 630, Theme::sidebarW, 90, Theme::bgSidebar);
+    fillRect(renderer, 0, 630, Theme::sidebarW - 1, 1, Theme::accentMuted);
 
-    // ─── FOOTER ───
-    fillRect(renderer, 0, 720 - Theme::footerH, width, Theme::footerH, sdlColor(14, 14, 26));
-    fillRect(renderer, 0, 720 - Theme::footerH, width, 1, Theme::accentSubtle);
-    drawText(renderer, small, state.status, 26, 720 - Theme::footerH + 12, Theme::textMuted);
+    // X : Nouveau Chat
+    fillRoundedRect(renderer, 15, 646, 135, 48, 8, Theme::bgCard);
+    drawRoundedRect(renderer, 15, 646, 135, 48, 8, Theme::accentMuted);
+    drawButtonIcon(renderer, small, "X", 35, 670, Theme::btnX);
+    drawText(renderer, small, uiText(state.config, "new"), 58, 660, Theme::textPrimary);
 
-    int footerY = 720 - Theme::footerH + 42;
-    drawText(renderer, font, uiText(state.config, "write"), 26, footerY, Theme::textPrimary);
-    drawText(renderer, font, uiText(state.config, "new"), 190, footerY, Theme::textPrimary);
-    drawText(renderer, font, uiText(state.config, "conversations"), 390, footerY, Theme::textPrimary);
-    drawText(renderer, font, uiText(state.config, "scroll"), 700, footerY, Theme::textPrimary);
-    drawText(renderer, font, std::string("+  ") + uiText(state.config, "options"), 1050, footerY, Theme::textPrimary);
+    // + : Options
+    fillRoundedRect(renderer, 168, 646, 135, 48, 8, Theme::bgCard);
+    drawRoundedRect(renderer, 168, 646, 135, 48, 8, Theme::accentMuted);
+    drawSystemButtonIcon(renderer, small, "+", 188, 670);
+    drawText(renderer, small, uiText(state.config, "options"), 212, 660, Theme::textPrimary);
 
-    // ─── MODAL: Token manquant ───
+    // ==========================================
+    //  2. PANNEAU DE CHAT DROITE (960px)
+    // ==========================================
+    
+    // Si la configuration initiale est requise
     if (state.config.token.empty()) {
-        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        fillRect(renderer, 0, 0, width, 720, sdlColor(0, 0, 0, 185));
-        fillRoundedRect(renderer, 150, 92, 980, 536, Theme::borderR, Theme::bgCard);
-        fillRect(renderer, 150, 92, 980, 4, Theme::accentPrimary);
-        drawText(renderer, font, uiText(state.config, "config_required"), 190, 120, Theme::textAccent);
+        fillRoundedRect(renderer, mainPaneX + 40, 40, mainPaneW - 80, 640, Theme::borderR, Theme::bgCard);
+        drawRoundedRect(renderer, mainPaneX + 40, 40, mainPaneW - 80, 640, Theme::borderR, Theme::accentMuted);
+        
+        drawText(renderer, font, uiText(state.config, "config_required"), mainPaneX + 80, 80, Theme::textAccent);
+        
         if (qrTexture) {
-            SDL_Rect qrDst{190, 175, 288, 288};
+            SDL_Rect qrDst{mainPaneX + 80, 150, 260, 260};
             SDL_RenderCopy(renderer, qrTexture, nullptr, &qrDst);
         }
-        drawText(renderer, small, uiText(state.config, "scan_qr"), 190, 476, Theme::textMuted);
-        drawText(renderer, small, "puter.com/dashboard#account", 190, 504, Theme::accentGlow);
-        drawText(renderer, font, uiText(state.config, "step1"), 535, 188, Theme::textPrimary);
-        drawText(renderer, font, uiText(state.config, "step2"), 535, 233, Theme::textPrimary);
-        drawText(renderer, font, uiText(state.config, "step3"), 535, 278, Theme::textPrimary);
-        drawText(renderer, small, "/config/chatbotNX/config.json", 565, 316, Theme::accentGlow);
-        drawText(renderer, font, uiText(state.config, "reload_config"), 535, 400, Theme::success);
-        drawText(renderer, font, uiText(state.config, "enter_token"), 535, 445, Theme::warning);
-        drawText(renderer, font, "+  Quit", 535, 490, Theme::textPrimary);
-        drawText(renderer, small, uiText(state.config, "token_hidden"), 535, 550, Theme::textMuted);
+        drawText(renderer, small, uiText(state.config, "scan_qr"), mainPaneX + 80, 430, Theme::textMuted);
+        drawText(renderer, small, "puter.com/dashboard#account", mainPaneX + 80, 455, Theme::accentCyan);
+
+        int listX = mainPaneX + 380;
+        drawText(renderer, font, uiText(state.config, "step1"), listX, 150, Theme::textPrimary);
+        drawText(renderer, font, uiText(state.config, "step2"), listX, 205, Theme::textPrimary);
+        drawText(renderer, font, uiText(state.config, "step3"), listX, 260, Theme::textPrimary);
+        drawText(renderer, small, "/config/chatbotNX/config.json", listX + 30, 295, Theme::textAccent);
+
+        int btnY = 380;
+        fillRoundedRect(renderer, listX, btnY, 400, 46, 8, Theme::bgElevated);
+        drawButtonIcon(renderer, small, "A", listX + 25, btnY + 23, Theme::btnA);
+        drawText(renderer, small, uiText(state.config, "reload_config"), listX + 55, btnY + 14, Theme::textPrimary);
+
+        fillRoundedRect(renderer, listX, btnY + 60, 400, 46, 8, Theme::bgElevated);
+        drawButtonIcon(renderer, small, "Y", listX + 25, btnY + 83, Theme::btnY);
+        drawText(renderer, small, uiText(state.config, "enter_token"), listX + 55, btnY + 74, Theme::textPrimary);
+
+        drawText(renderer, small, uiText(state.config, "token_hidden"), mainPaneX + 80, 620, Theme::textMuted);
+        SDL_RenderPresent(renderer);
+        return;
     }
 
-    // ─── MODALES D'OPTIONS ───
-    auto modal = [&](const std::string& title) {
-        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        fillRect(renderer, 0, 0, width, 720, sdlColor(0, 0, 0, 190));
-        fillRoundedRect(renderer, Theme::modalPadX, Theme::modalPadY, Theme::modalW, Theme::modalH,
-                        Theme::borderR, Theme::bgCard);
-        fillRect(renderer, Theme::modalPadX, Theme::modalPadY, Theme::modalW, 4, Theme::accentLight);
-        drawText(renderer, font, title, Theme::modalPadX + 40, Theme::modalPadY + 30, Theme::textAccent);
-        drawText(renderer, small, uiText(state.config, "back"), Theme::modalPadX + Theme::modalW - 120,
-                 Theme::modalPadY + 33, Theme::textMuted);
-    };
+    // ─── ÉCRAN : CHAT ACTIF ───
+    if (state.screen == Screen::Chat) {
+        fillRect(renderer, mainPaneX, 0, mainPaneW, Theme::headerH, Theme::bgDeep);
+        fillRect(renderer, mainPaneX, Theme::headerH - 1, mainPaneW, 1, Theme::accentMuted);
+        
+        drawText(renderer, font, state.conversationTitle, mainPaneX + 40, 20, Theme::textPrimary);
+        
+        SDL_Color statusColor = state.busy.load() ? Theme::warning : Theme::success;
+        const char* statusLabel = uiText(state.config, state.busy.load() ? "thinking" : "ready");
+        fillRoundedRect(renderer, width - 180, 29, 10, 10, 5, statusColor);
+        drawText(renderer, small, statusLabel, width - 160, 25, statusColor);
 
-    auto row = [&](const std::string& text, int index, int yPos, bool highlighted = false) {
-        Uint32 now = SDL_GetTicks();
-        bool touchFlash = (state.touchFlashIndex == index && now < state.touchFlashUntil);
-        if (state.menuSelection == index || touchFlash) {
-            fillRoundedRect(renderer, Theme::modalPadX + 20, yPos - 7,
-                            Theme::modalW - 40, 42, 8,
-                            touchFlash ? Theme::accentLight : Theme::accentSubtle);
+        // Rendu des messages
+        SDL_Rect clip{mainPaneX, chatAreaTop, mainPaneW, chatAreaH};
+        SDL_RenderSetClipRect(renderer, &clip);
+        
+        int chatPadX = 40;
+        int maxBubbleW = 680;
+        int totalHeight = 26;
+        for (const Message& m : state.messages) totalHeight += messageHeight(bodyFont, m, maxBubbleW);
+
+        if (state.messages.empty()) {
+            drawText(renderer, font, uiText(state.config, "welcome"), mainPaneX + 280, 260, Theme::textPrimary);
+            drawText(renderer, small, uiText(state.config, "start"), mainPaneX + 270, 305, Theme::textMuted);
+        } else {
+            int y = chatAreaTop + 20 - state.scrollOffset;
+            for (const Message& m : state.messages) {
+                bool user = m.role == "user";
+                bool isError = m.role == "error";
+                
+                std::vector<std::string> lines = wrapText(bodyFont, m.text, maxBubbleW - 36);
+                
+                int actualMaxW = 0;
+                for (const auto& line : lines) {
+                    int lw = 0;
+                    TTF_SizeUTF8(bodyFont, line.c_str(), &lw, nullptr);
+                    if (lw > actualMaxW) actualMaxW = lw;
+                }
+                int bubbleW = std::max(120, actualMaxW + 36);
+                int bubbleH = 32 + (int)lines.size() * 27;
+                
+                int x = user ? width - bubbleW - chatPadX - 10 : mainPaneX + chatPadX;
+                SDL_Color bg = user ? Theme::bubbleUser : (isError ? Theme::errorBg : Theme::bubbleAssist);
+                
+                fillRoundedRect(renderer, x, y, bubbleW, bubbleH, Theme::borderR, bg);
+                if (!user && !isError) {
+                    drawRoundedRect(renderer, x, y, bubbleW, bubbleH, Theme::borderR, Theme::accentMuted);
+                }
+
+                std::string label = user ? uiText(state.config, "you")
+                                  : (isError ? uiText(state.config, "error_label")
+                                             : uiText(state.config, "assistant_label"));
+                if (!m.timestamp.empty()) label += "  " + m.timestamp;
+                drawText(renderer, bodySmall, label, x + 18, y + 8, user ? Theme::textAccent : Theme::accentCyan);
+                
+                int textY = y + 32;
+                for (const std::string& line : lines) {
+                    drawText(renderer, bodyFont, line, x + 18, textY, Theme::textPrimary);
+                    textY += 27;
+                }
+                
+                y += bubbleH + 15;
+            }
         }
-        drawText(renderer, font, text, Theme::modalPadX + 45, yPos, Theme::textPrimary);
-    };
+        SDL_RenderSetClipRect(renderer, nullptr);
 
-    if (!state.config.token.empty() && state.screen == Screen::Options) {
-        modal(uiText(state.config, "options"));
-        std::string languageName = state.config.language;
-        for (const auto& language : LANGUAGES) if (state.config.language == language.code) languageName = language.name;
-        int baseY = Theme::modalPadY + 90;
-        row(std::string(uiText(state.config, "model")) + "     " + state.config.model, 0, baseY);
-        row(std::string(uiText(state.config, "language")) + "        " + languageName, 1, baseY + Theme::menuItemH);
-        row(uiText(state.config, "usage"), 2, baseY + Theme::menuItemH * 2);
-        row(uiText(state.config, "token"), 3, baseY + Theme::menuItemH * 3);
-        row(uiText(state.config, "analyze"), 4, baseY + Theme::menuItemH * 4);
-        row(uiText(state.config, "quit"), 5, baseY + Theme::menuItemH * 5);
-        drawText(renderer, small, uiText(state.config, "choose"),
-                 Theme::modalPadX + 40, Theme::modalPadY + Theme::modalH - 50, Theme::textMuted);
+        drawScrollbar(renderer, width - 12, chatAreaTop, chatAreaH, totalHeight, state.scrollOffset);
 
+        // Barre d'envoi en bas
+        int sendY = 720 - Theme::inputH;
+        fillRect(renderer, mainPaneX, sendY, mainPaneW, Theme::inputH, Theme::bgSidebar);
+        fillRect(renderer, mainPaneX, sendY, mainPaneW, 1, Theme::accentMuted);
+
+        fillRoundedRect(renderer, mainPaneX + 30, sendY + 16, mainPaneW - 60, 48, 8, Theme::bgDeep);
+        drawRoundedRect(renderer, mainPaneX + 30, sendY + 16, mainPaneW - 60, 48, 8, Theme::accentMuted);
+        
+        drawButtonIcon(renderer, small, "A", mainPaneX + 55, sendY + 40, Theme::btnA);
+        drawText(renderer, small, uiText(state.config, "start"), mainPaneX + 85, sendY + 30, Theme::textSecondary);
+        
+        drawText(renderer, small, state.status, mainPaneX + 30, sendY - 25, Theme::textMuted);
+
+    // ─── ÉCRAN : REGLAGES/OPTIONS ───
+    } else if (state.screen == Screen::Options) {
+        fillRect(renderer, mainPaneX, 0, mainPaneW, Theme::headerH, Theme::bgDeep);
+        fillRect(renderer, mainPaneX, Theme::headerH - 1, mainPaneW, 1, Theme::accentMuted);
+        drawText(renderer, font, uiText(state.config, "options"), mainPaneX + 40, 20, Theme::textAccent);
+
+        int baseY = 100;
+        int cardH = 68;
+        int gap = 16;
+        
+        auto renderOptionCard = [&](const std::string& title, const std::string& desc, int index) {
+            int yPos = baseY + index * (cardH + gap);
+            bool focused = (state.menuSelection == index);
+            
+            SDL_Color cardBg = focused ? Theme::bgHover : Theme::bgCard;
+            fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, cardH, 8, cardBg);
+            drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, cardH, 8, focused ? Theme::accentCyan : Theme::accentMuted);
+            
+            drawText(renderer, font, title, mainPaneX + 68, yPos + 12, Theme::textPrimary);
+            drawText(renderer, small, desc, mainPaneX + 68, yPos + 40, Theme::textSecondary);
+            
+            drawText(renderer, small, ">", width - 80, yPos + 24, Theme::textMuted);
+        };
+
+        std::string langName = state.config.language;
+        for (const auto& l : LANGUAGES) if (state.config.language == l.code) langName = l.name;
+
+        renderOptionCard(uiText(state.config, "model"), state.config.model, 0);
+        renderOptionCard(uiText(state.config, "language"), langName, 1);
+        renderOptionCard(uiText(state.config, "usage"), "Consulter le quota mensuel gratuit", 2);
+        renderOptionCard(uiText(state.config, "token"), "Mettre à jour le jeton d'accès Puter", 3);
+        renderOptionCard(uiText(state.config, "analyze"), "Analyser la dernière capture d'écran de l'album", 4);
+        renderOptionCard(uiText(state.config, "quit"), "Quitter proprement l'application", 5);
+
+        int footerY = 720 - Theme::inputH;
+        fillRect(renderer, mainPaneX, footerY, mainPaneW, Theme::inputH, Theme::bgSidebar);
+        fillRect(renderer, mainPaneX, footerY, mainPaneW, 1, Theme::accentMuted);
+        drawButtonIcon(renderer, small, "A", mainPaneX + 50, footerY + 40, Theme::btnA);
+        drawText(renderer, small, "Valider", mainPaneX + 80, footerY + 31, Theme::textPrimary);
+        drawButtonIcon(renderer, small, "B", mainPaneX + 200, footerY + 40, Theme::btnB);
+        drawText(renderer, small, uiText(state.config, "back"), mainPaneX + 230, footerY + 31, Theme::textPrimary);
+
+    // ─── ÉCRAN : CHOIX DU MODÈLE ───
     } else if (state.screen == Screen::Models) {
-        modal(uiText(state.config, "choose_model"));
-        int baseY = Theme::modalPadY + 80;
-        for (int i = 0; i < MODEL_COUNT; ++i) row(MODELS[i], i, baseY + i * Theme::menuItemH);
-        drawText(renderer, small, uiText(state.config, "model_note"),
-                 Theme::modalPadX + 40, Theme::modalPadY + Theme::modalH - 70, Theme::textMuted);
-        drawText(renderer, small, uiText(state.config, "choose"),
-                 Theme::modalPadX + 40, Theme::modalPadY + Theme::modalH - 40, Theme::textMuted);
+        fillRect(renderer, mainPaneX, 0, mainPaneW, Theme::headerH, Theme::bgDeep);
+        fillRect(renderer, mainPaneX, Theme::headerH - 1, mainPaneW, 1, Theme::accentMuted);
+        drawText(renderer, font, uiText(state.config, "choose_model"), mainPaneX + 40, 20, Theme::textAccent);
 
-    } else if (state.screen == Screen::Languages) {
-        modal(uiText(state.config, "response_language"));
-        int first = std::max(0, state.languageSelection - 7);
-        int baseY = Theme::modalPadY + 80;
-        for (int i = first; i < LANGUAGE_COUNT && i < first + 8; ++i) {
-            state.menuSelection = state.languageSelection;
-            int yPos = baseY + (i - first) * Theme::menuItemH;
-            if (state.menuSelection == i)
-                fillRoundedRect(renderer, Theme::modalPadX + 20, yPos - 7,
-                                Theme::modalW - 40, 42, 8, Theme::accentSubtle);
-            drawText(renderer, unicodeFont ? unicodeFont : font, LANGUAGES[i].name,
-                     Theme::modalPadX + 45, yPos, Theme::textPrimary);
+        int baseY = 100;
+        int itemH = 50;
+        for (int i = 0; i < MODEL_COUNT; ++i) {
+            int yPos = baseY + i * 60;
+            bool activeModel = (state.config.model == MODELS[i]);
+            bool focused = (state.modelSelection == i);
+            
+            SDL_Color itemBg = focused ? Theme::bgHover : (activeModel ? Theme::bgElevated : Theme::bgCard);
+            fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, itemH, 6, itemBg);
+            drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, itemH, 6, activeModel ? Theme::accentCyan : Theme::accentMuted);
+            
+            drawText(renderer, font, MODELS[i], mainPaneX + 70, yPos + 12, Theme::textPrimary);
+            if (activeModel) {
+                drawText(renderer, small, "Actif", width - 120, yPos + 16, Theme::success);
+            }
         }
-        drawText(renderer, small,
-                 std::string(uiText(state.config, "languages_available")) + "     " + uiText(state.config, "choose"),
-                 Theme::modalPadX + 40, Theme::modalPadY + Theme::modalH - 40, Theme::textMuted);
+        
+        drawText(renderer, small, uiText(state.config, "model_note"), mainPaneX + 40, 600, Theme::textMuted);
 
+        int footerY = 720 - Theme::inputH;
+        fillRect(renderer, mainPaneX, footerY, mainPaneW, Theme::inputH, Theme::bgSidebar);
+        fillRect(renderer, mainPaneX, footerY, mainPaneW, 1, Theme::accentMuted);
+        drawButtonIcon(renderer, small, "A", mainPaneX + 50, footerY + 40, Theme::btnA);
+        drawText(renderer, small, "Choisir", mainPaneX + 80, footerY + 31, Theme::textPrimary);
+        drawButtonIcon(renderer, small, "B", mainPaneX + 200, footerY + 40, Theme::btnB);
+        drawText(renderer, small, uiText(state.config, "back"), mainPaneX + 230, footerY + 31, Theme::textPrimary);
+
+    // ─── ÉCRAN : CHOIX DE LA LANGUE ───
+    } else if (state.screen == Screen::Languages) {
+        fillRect(renderer, mainPaneX, 0, mainPaneW, Theme::headerH, Theme::bgDeep);
+        fillRect(renderer, mainPaneX, Theme::headerH - 1, mainPaneW, 1, Theme::accentMuted);
+        drawText(renderer, font, uiText(state.config, "response_language"), mainPaneX + 40, 20, Theme::textAccent);
+
+        int firstL = std::max(0, state.languageSelection - 7);
+        int baseY = 100;
+        int itemH = 50;
+        
+        for (int i = firstL; i < LANGUAGE_COUNT && i < firstL + 8; ++i) {
+            int yPos = baseY + (i - firstL) * 58;
+            bool activeLang = (state.config.language == LANGUAGES[i].code);
+            bool focused = (state.languageSelection == i);
+            
+            SDL_Color itemBg = focused ? Theme::bgHover : (activeLang ? Theme::bgElevated : Theme::bgCard);
+            fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, itemH, 6, itemBg);
+            drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, itemH, 6, activeLang ? Theme::accentCyan : Theme::accentMuted);
+            
+            drawText(renderer, font, LANGUAGES[i].name, mainPaneX + 70, yPos + 12, Theme::textPrimary);
+            if (activeLang) {
+                drawText(renderer, small, "Actif", width - 120, yPos + 16, Theme::success);
+            }
+        }
+
+        int footerY = 720 - Theme::inputH;
+        fillRect(renderer, mainPaneX, footerY, mainPaneW, Theme::inputH, Theme::bgSidebar);
+        fillRect(renderer, mainPaneX, footerY, mainPaneW, 1, Theme::accentMuted);
+        drawButtonIcon(renderer, small, "A", mainPaneX + 50, footerY + 40, Theme::btnA);
+        drawText(renderer, small, "Choisir", mainPaneX + 80, footerY + 31, Theme::textPrimary);
+        drawButtonIcon(renderer, small, "B", mainPaneX + 200, footerY + 40, Theme::btnB);
+        drawText(renderer, small, uiText(state.config, "back"), mainPaneX + 230, footerY + 31, Theme::textPrimary);
+
+    // ─── ÉCRAN : QUOTA & STATS ───
     } else if (state.screen == Screen::Usage) {
-        modal(uiText(state.config, "usage_title"));
-        int baseY = Theme::modalPadY + 90;
+        fillRect(renderer, mainPaneX, 0, mainPaneW, Theme::headerH, Theme::bgDeep);
+        fillRect(renderer, mainPaneX, Theme::headerH - 1, mainPaneW, 1, Theme::accentMuted);
+        drawText(renderer, font, uiText(state.config, "usage_title"), mainPaneX + 40, 20, Theme::textAccent);
+
+        int cardY = 120;
+        fillRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, 420, Theme::borderR, Theme::bgCard);
+        drawRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, 420, Theme::borderR, Theme::accentMuted);
+
         if (state.quotaBusy.load()) {
-            drawText(renderer, font, uiText(state.config, "loading_quota"), Theme::modalPadX + 50, baseY + 30, Theme::warning);
+            drawText(renderer, font, uiText(state.config, "loading_quota"), mainPaneX + 80, cardY + 50, Theme::warning);
         } else if (state.quotaLoaded) {
             double used = state.quotaAllowance - state.quotaRemaining;
             double percent = state.quotaAllowance > 0 ? used * 100.0 / state.quotaAllowance : 0;
+            
             char line[128];
             snprintf(line, sizeof(line), "%s : %.1f %%", uiText(state.config, "usage_quota"), percent);
-            drawText(renderer, font, line, Theme::modalPadX + 50, baseY + 10, Theme::textPrimary);
+            drawText(renderer, font, line, mainPaneX + 80, cardY + 50, Theme::textPrimary);
+            
             snprintf(line, sizeof(line), "%s : %.2f / %.2f USD",
                      uiText(state.config, "remaining"),
                      state.quotaRemaining / 100000000.0,
                      state.quotaAllowance / 100000000.0);
-            drawText(renderer, font, line, Theme::modalPadX + 50, baseY + 60, Theme::success);
-            // Barre de progression arrondie
-            int barX = Theme::modalPadX + 50;
-            int barW = Theme::modalW - 100;
-            fillRoundedRect(renderer, barX, baseY + 110, barW, 18, 9, Theme::bgElevated);
-            int filledW = (int)(barW * std::min(1.0, used / state.quotaAllowance));
-            if (filledW > 0)
-                fillRoundedRect(renderer, barX, baseY + 110, filledW, 18, 9, Theme::accentPrimary);
+            drawText(renderer, font, line, mainPaneX + 80, cardY + 110, Theme::success);
+            
+            int barW = mainPaneW - 240;
+            fillRoundedRect(renderer, mainPaneX + 80, cardY + 180, barW, 24, 12, Theme::bgDeep);
+            int fillW = (int)(barW * std::min(1.0, used / state.quotaAllowance));
+            if (fillW > 0) {
+                fillRoundedRect(renderer, mainPaneX + 80, cardY + 180, fillW, 24, 12, Theme::accentCyan);
+            }
+            
+            char statsStr[256];
+            snprintf(statsStr, sizeof(statsStr), "Requêtes effectuées : %lu", state.requestCount);
+            drawText(renderer, small, statsStr, mainPaneX + 80, cardY + 250, Theme::textSecondary);
+            snprintf(statsStr, sizeof(statsStr), "Tokens estimés envoyés : %lu tokens", state.estimatedTokens);
+            drawText(renderer, small, statsStr, mainPaneX + 80, cardY + 290, Theme::textSecondary);
         } else {
-            drawText(renderer, font, state.quotaError, Theme::modalPadX + 50, baseY + 30, Theme::error);
+            drawText(renderer, font, state.quotaError, mainPaneX + 80, cardY + 50, Theme::error);
         }
-        drawText(renderer, small, uiText(state.config, "usage_info"),
-                 Theme::modalPadX + 50, Theme::modalPadY + Theme::modalH - 130, Theme::textMuted);
-        drawText(renderer, small, uiText(state.config, "refresh"),
-                 Theme::modalPadX + 50, Theme::modalPadY + Theme::modalH - 90, Theme::accentGlow);
-        drawText(renderer, small, uiText(state.config, "back"),
-                 Theme::modalPadX + 50, Theme::modalPadY + Theme::modalH - 50, Theme::textMuted);
 
-    } else if (state.screen == Screen::Conversations) {
-        modal(uiText(state.config, "saved_conversations"));
-        int baseY = Theme::modalPadY + 80;
-        if (state.conversations.empty())
-            drawText(renderer, font, uiText(state.config, "none_saved"),
-                     Theme::modalPadX + 50, baseY + 30, Theme::textMuted);
-        int first = std::max(0, state.conversationSelection - 7);
-        for (int i = first; i < (int)state.conversations.size() && i < first + 8; ++i) {
-            state.menuSelection = state.conversationSelection;
-            const Conversation& c = state.conversations[i];
-            row(c.title + "   " + c.updated, i, baseY + (i - first) * Theme::menuItemH);
-        }
-        drawText(renderer, small, uiText(state.config, "conv_actions"),
-                 Theme::modalPadX + 40, Theme::modalPadY + Theme::modalH - 40, Theme::textMuted);
+        drawText(renderer, small, uiText(state.config, "usage_info"), mainPaneX + 80, cardY + 360, Theme::textMuted);
 
-    } else if (state.screen == Screen::ConversationActions) {
-        modal(uiText(state.config, "manage_conversation"));
-        if (state.conversationSelection < (int)state.conversations.size())
-            drawText(renderer, small, state.conversations[state.conversationSelection].title,
-                     Theme::modalPadX + 50, Theme::modalPadY + 80, Theme::accentGlow);
-        int baseY = Theme::modalPadY + 130;
-        row(uiText(state.config, "rename"), 0, baseY);
-        row(uiText(state.config, "delete"), 1, baseY + Theme::menuItemH + 10);
-        drawText(renderer, small, uiText(state.config, "confirm_actions"),
-                 Theme::modalPadX + 40, Theme::modalPadY + Theme::modalH - 40, Theme::textMuted);
+        int footerY = 720 - Theme::inputH;
+        fillRect(renderer, mainPaneX, footerY, mainPaneW, Theme::inputH, Theme::bgSidebar);
+        fillRect(renderer, mainPaneX, footerY, mainPaneW, 1, Theme::accentMuted);
+        drawButtonIcon(renderer, small, "A", mainPaneX + 50, footerY + 40, Theme::btnA);
+        drawText(renderer, small, "Actualiser", mainPaneX + 80, footerY + 31, Theme::textPrimary);
+        drawButtonIcon(renderer, small, "B", mainPaneX + 200, footerY + 40, Theme::btnB);
+        drawText(renderer, small, uiText(state.config, "back"), mainPaneX + 230, footerY + 31, Theme::textPrimary);
+    }
 
-    } else if (state.screen == Screen::ConfirmDelete) {
-        // Dialogue de confirmation de suppression
+    // ─── DIALOGUE : CONFIRMER LA SUPPRESSION ───
+    if (state.screen == Screen::ConfirmDelete) {
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        fillRect(renderer, 0, 0, width, 720, sdlColor(0, 0, 0, 200));
-        int dlgW = 560, dlgH = 240;
-        int dlgX = (width - dlgW) / 2, dlgY = (720 - dlgH) / 2;
+        SDL_Color maskColor = {0, 0, 0, 180};
+        fillRect(renderer, 0, 0, width, 720, maskColor);
+        
+        int dlgW = 540, dlgH = 260;
+        int dlgX = (width - dlgW) / 2;
+        int dlgY = (720 - dlgH) / 2;
+        
         fillRoundedRect(renderer, dlgX, dlgY, dlgW, dlgH, Theme::borderR, Theme::bgCard);
-        fillRect(renderer, dlgX, dlgY, dlgW, 4, Theme::error);
-        drawText(renderer, font, uiText(state.config, "confirm_delete"),
-                 dlgX + 30, dlgY + 40, Theme::textPrimary);
-        if (state.conversationSelection < (int)state.conversations.size())
-            drawText(renderer, small, state.conversations[state.conversationSelection].title,
-                     dlgX + 30, dlgY + 80, Theme::accentGlow);
-        drawText(renderer, font, uiText(state.config, "yes_delete"), dlgX + 30, dlgY + 140, Theme::error);
-        drawText(renderer, font, uiText(state.config, "no_cancel"), dlgX + 30, dlgY + 185, Theme::textMuted);
+        drawRoundedRect(renderer, dlgX, dlgY, dlgW, dlgH, Theme::borderR, Theme::error);
+        
+        drawText(renderer, font, uiText(state.config, "confirm_delete"), dlgX + 40, dlgY + 40, Theme::textPrimary);
+        if (state.conversationSelection < (int)state.conversations.size()) {
+            std::string delTitle = state.conversations[state.conversationSelection].title;
+            if (delTitle.size() > 36) delTitle = delTitle.substr(0, 33) + "...";
+            drawText(renderer, small, delTitle, dlgX + 40, dlgY + 90, Theme::accentCyan);
+        }
+        
+        int btnW = 460;
+        fillRoundedRect(renderer, dlgX + 40, dlgY + 135, btnW, 46, 6, Theme::errorBg);
+        drawRoundedRect(renderer, dlgX + 40, dlgY + 135, btnW, 46, 6, Theme::error);
+        drawButtonIcon(renderer, small, "A", dlgX + 65, dlgY + 158, Theme::btnA);
+        drawText(renderer, small, uiText(state.config, "yes_delete"), dlgX + 95, dlgY + 149, Theme::textPrimary);
+
+        fillRoundedRect(renderer, dlgX + 40, dlgY + 190, btnW, 46, 6, Theme::bgElevated);
+        drawRoundedRect(renderer, dlgX + 40, dlgY + 190, btnW, 46, 6, Theme::accentMuted);
+        drawButtonIcon(renderer, small, "B", dlgX + 65, dlgY + 213, Theme::btnB);
+        drawText(renderer, small, uiText(state.config, "no_cancel"), dlgX + 95, dlgY + 204, Theme::textPrimary);
+    }
+
+    // Modal global transparent de secours
+    if (state.screen != Screen::Chat && state.screen != Screen::Options && state.screen != Screen::Models &&
+        state.screen != Screen::Languages && state.screen != Screen::Usage && state.screen != Screen::ConfirmDelete) {
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        SDL_Color fallbackMask = {0, 0, 0, 190};
+        fillRect(renderer, 0, 0, width, 720, fallbackMask);
     }
 
     SDL_RenderPresent(renderer);
 }
 
 // ============================================================================
-//  BOUCLE PRINCIPALE
+//  MAIN METHOD / LOOP
 // ============================================================================
+
+static bool repeatNavigation(AppState& state, u64 down, u64 held, u64 mask, int direction) {
+    Uint32 now = SDL_GetTicks();
+    if (down & mask) {
+        state.repeatDirection = direction;
+        state.repeatAt = now + 360;
+        return true;
+    }
+    if ((held & mask) && state.repeatDirection == direction && now >= state.repeatAt) {
+        state.repeatAt = now + 90;
+        return true;
+    }
+    return false;
+}
 
 int main(int argc, char** argv) {
     socketInitializeDefault();
@@ -1378,17 +1504,20 @@ int main(int argc, char** argv) {
     state.conversationId = newId();
     state.conversationTitle = uiText(state.config, "new_conversation");
     state.conversationCreated = nowText();
+    
     for (const Conversation& c : state.conversations) {
         for (const Message& m : c.messages) {
             state.estimatedTokens += (unsigned long)(m.text.size() / 4 + 1);
             if (m.role == "assistant") ++state.requestCount;
         }
     }
+    
     if (state.config.token.empty()) {
         state.status = uiText(state.config, "token_missing");
     } else {
-        state.status = std::string("A : ") + uiText(state.config, "write") + "  |  " + state.config.model;
+        state.status = std::string("A: ") + uiText(state.config, "write") + "  |  " + state.config.model;
     }
+    
     printf("[CFG] %s, modele=%s, token=%s\n", CONFIG_PATH, state.config.model.c_str(),
            state.config.token.empty() ? "absent" : "present");
 
@@ -1410,25 +1539,28 @@ int main(int argc, char** argv) {
         plExit();
         return 1;
     }
+    
     SDL_Window* window = SDL_CreateWindow("ChatbotNX", SDL_WINDOWPOS_CENTERED,
         SDL_WINDOWPOS_CENTERED, 1280, 720, SDL_WINDOW_FULLSCREEN);
     SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    
     SDL_RWops* rwFont = SDL_RWFromConstMem(fontData.address, (int)fontData.size);
     SDL_RWops* rwSmall = SDL_RWFromConstMem(fontData.address, (int)fontData.size);
+    
     TTF_Font* font = TTF_OpenFontRW(rwFont, 1, 22);
-    TTF_Font* small = TTF_OpenFontRW(rwSmall, 1, 17);
+    TTF_Font* small = TTF_OpenFontRW(rwSmall, 1, 16);
     TTF_Font* unicodeFont = R_SUCCEEDED(romfsRc) ? TTF_OpenFont("romfs:/unifont-17.0.05.otf", 22) : nullptr;
-    TTF_Font* unicodeSmall = R_SUCCEEDED(romfsRc) ? TTF_OpenFont("romfs:/unifont-17.0.05.otf", 17) : nullptr;
+    TTF_Font* unicodeSmall = R_SUCCEEDED(romfsRc) ? TTF_OpenFont("romfs:/unifont-17.0.05.otf", 16) : nullptr;
+    
     SDL_Texture* qrTexture = nullptr;
     if (R_SUCCEEDED(romfsRc)) {
         SDL_Surface* qrSurface = SDL_LoadBMP("romfs:/puter_dashboard_qr.bmp");
         if (qrSurface) {
             qrTexture = SDL_CreateTextureFromSurface(renderer, qrSurface);
             SDL_FreeSurface(qrSurface);
-        } else {
-            printf("[QR] SDL_LoadBMP: %s\n", SDL_GetError());
         }
     }
+    
     if (!window || !renderer || !font || !small) {
         printf("[SDL] Creation UI: %s / %s\n", SDL_GetError(), TTF_GetError());
         return 1;
@@ -1444,61 +1576,83 @@ int main(int argc, char** argv) {
         u64 down = padGetButtonsDown(&pad);
         u64 held = padGetButtons(&pad);
         SDL_Event event;
+        
+        int first = std::max(0, state.conversationSelection - 7);
+        int firstL = std::max(0, state.languageSelection - 7);
+        
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_FINGERDOWN) {
                 int tx = (int)(event.tfinger.x * 1280.0f);
                 int ty = (int)(event.tfinger.y * 720.0f);
-                state.touchActive = true; state.lastTouchY = event.tfinger.y;
-                if (state.config.token.empty()) {
-                    if (tx > 500 && ty >= 380 && ty < 445) down |= HidNpadButton_A;
-                    else if (tx > 500 && ty >= 445 && ty < 500) down |= HidNpadButton_Y;
-                    else if (tx > 500 && ty >= 500 && ty < 550) down |= HidNpadButton_Plus;
-                } else if (state.screen != Screen::Chat && state.screen != Screen::ConfirmDelete
-                           && tx > 900 && ty < 165) {
-                    down |= HidNpadButton_B;
-                } else if (state.screen == Screen::Chat && ty >= 720 - Theme::footerH) {
-                    if (tx < 175) down |= HidNpadButton_A;
-                    else if (tx < 380) down |= HidNpadButton_X;
-                    else if (tx < 680) down |= HidNpadButton_Minus;
-                    else if (tx > 990) down |= HidNpadButton_Plus;
-                } else if (state.screen == Screen::Chat && ty > 70 && ty < 620 && state.messages.empty()) {
-                    down |= HidNpadButton_A;
-                } else if (state.screen == Screen::Options && ty >= 155 && ty <= 500) {
-                    state.menuSelection = std::min(5, std::max(0, (ty - 155) / 55));
-                    state.touchFlashIndex = state.menuSelection;
-                    state.touchFlashUntil = SDL_GetTicks() + 200;
-                    down |= HidNpadButton_A;
-                } else if (state.screen == Screen::Models && ty >= 150 && ty <= 525) {
-                    state.modelSelection = std::min(MODEL_COUNT - 1, std::max(0, (ty - 150) / 48));
-                    state.menuSelection = state.modelSelection;
-                    state.touchFlashIndex = state.modelSelection;
-                    state.touchFlashUntil = SDL_GetTicks() + 200;
-                    down |= HidNpadButton_A;
-                } else if (state.screen == Screen::Languages && ty >= 150 && ty <= 535) {
-                    int first = std::max(0, state.languageSelection - 7);
-                    state.languageSelection = std::min(LANGUAGE_COUNT - 1,
-                        first + std::max(0, (ty - 150) / 48));
-                    state.menuSelection = state.languageSelection;
-                    state.touchFlashIndex = state.languageSelection;
-                    state.touchFlashUntil = SDL_GetTicks() + 200;
-                    down |= HidNpadButton_A;
-                } else if (state.screen == Screen::Usage && ty >= 380 && ty <= 455) {
-                    down |= HidNpadButton_A;
-                } else if (state.screen == Screen::Conversations && ty >= 560) {
-                    if (tx < 430) down |= HidNpadButton_B;
-                    else if (tx < 760) down |= HidNpadButton_X;
-                    else down |= HidNpadButton_Plus;
-                } else if (state.screen == Screen::Conversations && ty >= 150 && ty <= 555) {
-                    int first = std::max(0, state.conversationSelection - 7);
-                    state.conversationSelection = std::min((int)state.conversations.size() - 1,
-                        first + std::max(0, (ty - 150) / 48));
-                    if (state.conversationSelection >= 0) down |= HidNpadButton_A;
-                } else if (state.screen == Screen::ConversationActions && ty >= 210 && ty <= 335) {
-                    state.menuSelection = ty < 275 ? 0 : 1; down |= HidNpadButton_A;
-                } else if (state.screen == Screen::ConfirmDelete) {
-                    int dlgY = (720 - 240) / 2;
-                    if (ty >= dlgY + 130 && ty < dlgY + 175) down |= HidNpadButton_A;
-                    else if (ty >= dlgY + 175 && ty < dlgY + 220) down |= HidNpadButton_B;
+                state.touchActive = true; 
+                state.lastTouchY = event.tfinger.y;
+                
+                // ─── 1. INTERACTION TACTILE SUR LA SIDEBAR ───
+                if (tx < Theme::sidebarW) {
+                    if (state.config.token.empty()) {
+                        // Pas d'actions
+                    } else if (ty >= 88 && ty < 136) {
+                        state.screen = Screen::Models;
+                        state.modelSelection = 0;
+                        for (int i = 0; i < MODEL_COUNT; ++i) if (state.config.model == MODELS[i]) state.modelSelection = i;
+                    } else if (ty >= 172 && ty < 580) {
+                        int idx = first + (ty - 172) / 58;
+                        if (idx >= 0 && idx < (int)state.conversations.size()) {
+                            state.conversationSelection = idx;
+                            loadConversation(state, idx);
+                            state.screen = Screen::Chat;
+                        }
+                    } else if (ty >= 646 && ty < 694) {
+                        if (tx < 150) {
+                            down |= HidNpadButton_X;
+                        } else if (tx >= 168) {
+                            down |= HidNpadButton_Plus;
+                        }
+                    }
+                }
+                // ─── 2. INTERACTION TACTILE SUR LE PANNEAU DROIT ───
+                else {
+                    if (state.config.token.empty()) {
+                        int listX = Theme::sidebarW + 380;
+                        if (tx >= listX && tx < listX + 400) {
+                            if (ty >= 380 && ty < 426) down |= HidNpadButton_A;
+                            else if (ty >= 440 && ty < 486) down |= HidNpadButton_Y;
+                        }
+                    } else if (state.screen == Screen::Chat) {
+                        if (ty >= 720 - Theme::inputH) {
+                            down |= HidNpadButton_A;
+                        }
+                    } else if (state.screen == Screen::Options && ty >= 100 && ty < 600) {
+                        int opt = (ty - 100) / 84;
+                        if (opt >= 0 && opt <= 5) {
+                            state.menuSelection = opt;
+                            state.touchFlashIndex = opt;
+                            state.touchFlashUntil = SDL_GetTicks() + 200;
+                            down |= HidNpadButton_A;
+                        }
+                    } else if (state.screen == Screen::Models && ty >= 100 && ty < 550) {
+                        int idx = (ty - 100) / 60;
+                        if (idx >= 0 && idx < MODEL_COUNT) {
+                            state.modelSelection = idx;
+                            down |= HidNpadButton_A;
+                        }
+                    } else if (state.screen == Screen::Languages && ty >= 100 && ty < 580) {
+                        int idx = firstL + (ty - 100) / 58;
+                        if (idx >= 0 && idx < LANGUAGE_COUNT) {
+                            state.languageSelection = idx;
+                            down |= HidNpadButton_A;
+                        }
+                    } else if (state.screen == Screen::Usage) {
+                        int footerY = 720 - Theme::inputH;
+                        if (ty >= footerY) {
+                            if (tx >= Theme::sidebarW + 50 && tx < Theme::sidebarW + 180) down |= HidNpadButton_A; // Refresh
+                            else if (tx >= Theme::sidebarW + 200 && tx < Theme::sidebarW + 320) down |= HidNpadButton_B; // Back
+                        }
+                    } else if (state.screen == Screen::ConfirmDelete) {
+                        int dlgY = (720 - 260) / 2;
+                        if (ty >= dlgY + 135 && ty < dlgY + 181) down |= HidNpadButton_A;
+                        else if (ty >= dlgY + 190 && ty < dlgY + 236) down |= HidNpadButton_B;
+                    }
                 }
             } else if (event.type == SDL_FINGERMOTION && state.touchActive && state.screen == Screen::Chat) {
                 float delta = event.tfinger.y - state.lastTouchY;
@@ -1506,13 +1660,14 @@ int main(int argc, char** argv) {
                 state.lastTouchY = event.tfinger.y;
             } else if (event.type == SDL_FINGERUP) state.touchActive = false;
         }
+
         const u64 upMask = HidNpadButton_Up | HidNpadButton_StickLUp | HidNpadButton_StickRUp;
         const u64 downMask = HidNpadButton_Down | HidNpadButton_StickLDown | HidNpadButton_StickRDown;
         if (!(held & (upMask | downMask))) state.repeatDirection = 0;
         bool navUp = repeatNavigation(state, down, held, upMask, -1);
         bool navDown = repeatNavigation(state, down, held, downMask, 1);
 
-        // ─── GESTION DES ÉCRANS ───
+        // ─── LOGIQUE DE CONTRÔLE ───
         if (state.config.token.empty()) {
             if (down & HidNpadButton_Plus) running = false;
             if ((down & HidNpadButton_A) && !state.busy.load()) {
@@ -1530,156 +1685,141 @@ int main(int argc, char** argv) {
                     else { state.config.token.clear(); state.status = uiText(state.config, "save_error"); }
                 }
             }
-        } else if (state.screen == Screen::Chat) {
-            if (down & HidNpadButton_Plus) { state.screen = Screen::Options; state.menuSelection = 0; }
-            if (down & HidNpadButton_Minus) {
-                storeCurrentConversation(state);
-                state.screen = Screen::Conversations; state.conversationSelection = 0;
+        } else {
+            if (down & HidNpadButton_X) {
+                if (!state.busy.load()) {
+                    beginConversation(state);
+                    state.status = uiText(state.config, "new_conv_status");
+                    state.screen = Screen::Chat;
+                }
+            }
+            if (down & HidNpadButton_Plus) {
+                state.screen = Screen::Options;
                 state.menuSelection = 0;
             }
-            if ((down & HidNpadButton_X) && !state.busy.load()) {
-                beginConversation(state);
-                state.status = uiText(state.config, "new_conv_status");
-            }
-            if ((down & HidNpadButton_A) && !state.busy.load()) {
-                std::string input;
-                if (openKeyboard(input)) {
-                    if (state.messages.empty()) {
-                        state.conversationTitle = input.substr(0, std::min((size_t)36, input.size()));
-                    }
-                    state.messages.push_back({"user", input, nowText()});
-                    state.estimatedTokens += (unsigned long)(input.size() / 4 + 1);
-                    storeCurrentConversation(state);
-                    state.scrollOffset = 1000000;
-                    startRequest(state);
-                }
-            }
-            if (held & (HidNpadButton_Up | HidNpadButton_StickLUp)) state.scrollOffset -= 12;
-            if (held & (HidNpadButton_Down | HidNpadButton_StickLDown)) state.scrollOffset += 12;
 
-        } else if (state.screen == Screen::Options) {
-            if (navUp) state.menuSelection = std::max(0, state.menuSelection - 1);
-            if (navDown) state.menuSelection = std::min(5, state.menuSelection + 1);
-            if (down & HidNpadButton_B) state.screen = Screen::Chat;
-            if (down & HidNpadButton_A) {
-                if (state.menuSelection == 0) {
-                    state.screen = Screen::Models;
-                    state.modelSelection = 0;
-                    for (int i = 0; i < MODEL_COUNT; ++i) if (state.config.model == MODELS[i]) state.modelSelection = i;
-                    state.menuSelection = state.modelSelection;
-                } else if (state.menuSelection == 1) {
-                    state.screen = Screen::Languages;
-                    state.languageSelection = 0;
-                    for (int i = 0; i < LANGUAGE_COUNT; ++i)
-                        if (state.config.language == LANGUAGES[i].code) state.languageSelection = i;
-                    state.menuSelection = state.languageSelection;
-                } else if (state.menuSelection == 2) {
-                    state.status = uiText(state.config, "loading_quota");
-                    startQuotaFetch(state);  // FIX: async au lieu de bloquant
-                    state.screen = Screen::Usage;
-                } else if (state.menuSelection == 3) {
-                    std::string token;
-                    if (openTokenKeyboard(token)) { state.config.token = token; saveConfig(state.config); }
-                } else if (state.menuSelection == 4) {
-                    std::string image = findLatestAlbumImage();
-                    if (image.empty()) {
-                        state.status = uiText(state.config, "no_capture");
-                        state.screen = Screen::Chat;
-                    } else {
-                        std::string question;
-                        if (openKeyboard(question)) {
-                            if (state.messages.empty()) state.conversationTitle = uiText(state.config, "capture_title");
-                            state.messages.push_back({"user", "[Capture] " + question, nowText()});
-                            state.estimatedTokens += (unsigned long)(question.size() / 4 + 1);
-                            storeCurrentConversation(state);
-                            state.screen = Screen::Chat;
-                            state.scrollOffset = 1000000;
-                            startRequest(state, image);
+            if (state.screen == Screen::Chat) {
+                if (down & HidNpadButton_Minus) {
+                    state.screen = Screen::Options;
+                    state.menuSelection = 0;
+                }
+                if ((down & HidNpadButton_A) && !state.busy.load()) {
+                    std::string input;
+                    if (openKeyboard(input)) {
+                        if (state.messages.empty()) {
+                            state.conversationTitle = input.substr(0, std::min((size_t)28, input.size()));
                         }
+                        state.messages.push_back({"user", input, nowText()});
+                        state.estimatedTokens += (unsigned long)(input.size() / 4 + 1);
+                        storeCurrentConversation(state);
+                        state.scrollOffset = 1000000;
+                        startRequest(state);
                     }
-                } else running = false;
-            }
-        } else if (state.screen == Screen::Models) {
-            if (navUp) state.modelSelection = std::max(0, state.modelSelection - 1);
-            if (navDown) state.modelSelection = std::min(MODEL_COUNT - 1, state.modelSelection + 1);
-            state.menuSelection = state.modelSelection;
-            if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 0; }
-            if (down & HidNpadButton_A) {
-                state.config.model = MODELS[state.modelSelection]; saveConfig(state.config);
-                state.status = uiText(state.config, "model_selected") + state.config.model;
-                state.screen = Screen::Chat;
-            }
-        } else if (state.screen == Screen::Languages) {
-            if (navUp)
-                state.languageSelection = std::max(0, state.languageSelection - 1);
-            if (navDown)
-                state.languageSelection = std::min(LANGUAGE_COUNT - 1, state.languageSelection + 1);
-            state.menuSelection = state.languageSelection;
-            if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 1; }
-            if (down & HidNpadButton_A) {
-                state.config.language = LANGUAGES[state.languageSelection].code;
-                saveConfig(state.config);
-                state.status = uiText(state.config, "lang_selected")
-                    + std::string(LANGUAGES[state.languageSelection].name);
-                state.screen = Screen::Chat;
-            }
-        } else if (state.screen == Screen::Usage) {
-            if (down & HidNpadButton_A) startQuotaFetch(state);  // FIX: async
-            if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 2; }
-        } else if (state.screen == Screen::Conversations) {
-            int last = std::max(0, (int)state.conversations.size() - 1);
-            if (navUp) state.conversationSelection = std::max(0, state.conversationSelection - 1);
-            if (navDown) state.conversationSelection = std::min(last, state.conversationSelection + 1);
-            if (down & HidNpadButton_B) state.screen = Screen::Chat;
-            if (down & HidNpadButton_X) { beginConversation(state); state.screen = Screen::Chat; }
-            if ((down & HidNpadButton_A) && !state.conversations.empty()) {
-                loadConversation(state, state.conversationSelection); state.screen = Screen::Chat;
-            }
-            if ((down & HidNpadButton_Plus) && !state.conversations.empty()) {
-                state.screen = Screen::ConversationActions; state.menuSelection = 0;
-            }
-        } else if (state.screen == Screen::ConversationActions) {
-            if (navUp) state.menuSelection = 0;
-            if (navDown) state.menuSelection = 1;
-            if (down & HidNpadButton_B) { state.screen = Screen::Conversations; state.menuSelection = state.conversationSelection; }
-            if ((down & HidNpadButton_A) && state.conversationSelection < (int)state.conversations.size()) {
-                if (state.menuSelection == 0) {
-                    // Renommer
-                    Conversation& selected = state.conversations[state.conversationSelection];
-                    std::string name;
-                    if (openKeyboard(name) && !name.empty()) {
-                        selected.title = name.substr(0, std::min((size_t)48, name.size()));
-                        if (selected.id == state.conversationId) state.conversationTitle = selected.title;
-                        saveConversations(state.conversations);
+                }
+                
+                if (held & (HidNpadButton_Up | HidNpadButton_StickLUp)) state.scrollOffset -= 12;
+                if (held & (HidNpadButton_Down | HidNpadButton_StickLDown)) state.scrollOffset += 12;
+
+                if (down & HidNpadButton_Left) {
+                    if (state.conversationSelection > 0) {
+                        state.conversationSelection--;
+                        loadConversation(state, state.conversationSelection);
                     }
-                    state.screen = Screen::Conversations;
-                } else {
-                    // FIX: Confirmation avant suppression
+                }
+                if (down & HidNpadButton_Right) {
+                    if (state.conversationSelection < (int)state.conversations.size() - 1) {
+                        state.conversationSelection++;
+                        loadConversation(state, state.conversationSelection);
+                    }
+                }
+                
+                if (down & HidNpadButton_L) {
                     state.screen = Screen::ConfirmDelete;
                 }
-            }
-        } else if (state.screen == Screen::ConfirmDelete) {
-            if (down & HidNpadButton_B) {
-                // Annuler
-                state.screen = Screen::ConversationActions;
-                state.menuSelection = 1;
-            }
-            if (down & HidNpadButton_A) {
-                // Confirmer la suppression
-                if (state.conversationSelection < (int)state.conversations.size()) {
-                    bool wasCurrent = state.conversations[state.conversationSelection].id == state.conversationId;
-                    state.conversations.erase(state.conversations.begin() + state.conversationSelection);
-                    saveConversations(state.conversations);
-                    if (wasCurrent) {
-                        state.messages.clear();
-                        state.conversationId = newId();
-                        state.conversationTitle = uiText(state.config, "new_conversation");
-                        state.conversationCreated = nowText();
-                    }
-                    state.conversationSelection = std::min(state.conversationSelection,
-                        std::max(0, (int)state.conversations.size() - 1));
+
+            } else if (state.screen == Screen::Options) {
+                if (navUp) state.menuSelection = std::max(0, state.menuSelection - 1);
+                if (navDown) state.menuSelection = std::min(5, state.menuSelection + 1);
+                if (down & HidNpadButton_B) state.screen = Screen::Chat;
+                if (down & HidNpadButton_A) {
+                    if (state.menuSelection == 0) {
+                        state.screen = Screen::Models;
+                        state.modelSelection = 0;
+                        for (int i = 0; i < MODEL_COUNT; ++i) if (state.config.model == MODELS[i]) state.modelSelection = i;
+                    } else if (state.menuSelection == 1) {
+                        state.screen = Screen::Languages;
+                        state.languageSelection = 0;
+                        for (int i = 0; i < LANGUAGE_COUNT; ++i)
+                            if (state.config.language == LANGUAGES[i].code) state.languageSelection = i;
+                    } else if (state.menuSelection == 2) {
+                        state.status = uiText(state.config, "loading_quota");
+                        startQuotaFetch(state);
+                        state.screen = Screen::Usage;
+                    } else if (state.menuSelection == 3) {
+                        std::string token;
+                        if (openTokenKeyboard(token)) { state.config.token = token; saveConfig(state.config); }
+                    } else if (state.menuSelection == 4) {
+                        std::string image = findLatestAlbumImage();
+                        if (image.empty()) {
+                            state.status = uiText(state.config, "no_capture");
+                            state.screen = Screen::Chat;
+                        } else {
+                            std::string question;
+                            if (openKeyboard(question)) {
+                                if (state.messages.empty()) state.conversationTitle = uiText(state.config, "capture_title");
+                                state.messages.push_back({"user", "[Capture] " + question, nowText()});
+                                state.estimatedTokens += (unsigned long)(question.size() / 4 + 1);
+                                storeCurrentConversation(state);
+                                state.screen = Screen::Chat;
+                                state.scrollOffset = 1000000;
+                                startRequest(state, image);
+                            }
+                        }
+                    } else running = false;
                 }
-                state.screen = Screen::Conversations;
+            } else if (state.screen == Screen::Models) {
+                if (navUp) state.modelSelection = std::max(0, state.modelSelection - 1);
+                if (navDown) state.modelSelection = std::min(MODEL_COUNT - 1, state.modelSelection + 1);
+                if (down & HidNpadButton_B) state.screen = Screen::Options;
+                if (down & HidNpadButton_A) {
+                    state.config.model = MODELS[state.modelSelection];
+                    saveConfig(state.config);
+                    state.status = uiText(state.config, "model_selected") + state.config.model;
+                    state.screen = Screen::Chat;
+                }
+            } else if (state.screen == Screen::Languages) {
+                if (navUp) state.languageSelection = std::max(0, state.languageSelection - 1);
+                if (navDown) state.languageSelection = std::min(LANGUAGE_COUNT - 1, state.languageSelection + 1);
+                if (down & HidNpadButton_B) state.screen = Screen::Options;
+                if (down & HidNpadButton_A) {
+                    state.config.language = LANGUAGES[state.languageSelection].code;
+                    saveConfig(state.config);
+                    state.status = uiText(state.config, "lang_selected") + std::string(LANGUAGES[state.languageSelection].name);
+                    state.screen = Screen::Chat;
+                }
+            } else if (state.screen == Screen::Usage) {
+                if (down & HidNpadButton_A) startQuotaFetch(state);
+                if (down & HidNpadButton_B) state.screen = Screen::Options;
+            } else if (state.screen == Screen::ConfirmDelete) {
+                if (down & HidNpadButton_B) {
+                    state.screen = Screen::Chat;
+                }
+                if (down & HidNpadButton_A) {
+                    if (state.conversationSelection < (int)state.conversations.size()) {
+                        bool wasCurrent = state.conversations[state.conversationSelection].id == state.conversationId;
+                        state.conversations.erase(state.conversations.begin() + state.conversationSelection);
+                        saveConversations(state.conversations);
+                        if (wasCurrent) {
+                            state.messages.clear();
+                            state.conversationId = newId();
+                            state.conversationTitle = uiText(state.config, "new_conversation");
+                            state.conversationCreated = nowText();
+                        }
+                        state.conversationSelection = std::min(state.conversationSelection,
+                            std::max(0, (int)state.conversations.size() - 1));
+                    }
+                    state.screen = Screen::Chat;
+                }
             }
         }
 
@@ -1698,14 +1838,6 @@ int main(int argc, char** argv) {
                 state.resultReady = false;
                 state.scrollOffset = 1000000;
                 storeCurrentConversation(state);
-            }
-        }
-
-        // Résultat quota async
-        {
-            std::lock_guard<std::mutex> lock(state.quotaMutex);
-            if (state.quotaResultReady) {
-                state.quotaResultReady = false;
             }
         }
 
