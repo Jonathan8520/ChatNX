@@ -27,7 +27,7 @@ CXXFLAGS	:= $(CFLAGS) -fno-rtti -std=gnu++17 -pthread
 ASFLAGS	:=	-g $(ARCH)
 LDFLAGS	=	-specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 
-LIBS	:= -lnx
+LIBS	:= -lSDL2_ttf -lharfbuzz -lfreetype -lbz2 -lpng16 -lSDL2 -lEGL -lglapi -ldrm_nouveau -lcurl -lz -lm -lnx
 
 #---------------------------------------------------------------------------------
 LIBDIRS	:= $(PORTLIBS) $(LIBNX)
