@@ -1,0 +1,21 @@
+# Build artifacts
+build/
+*.o
+*.elf
+*.nro
+*.nacp
+*.pfs0
+
+# Config with secrets (NEVER commit tokens!)
+config.json
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+.DS_Store
+
+# Debug logs
+*.log

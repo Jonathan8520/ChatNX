@@ -1,0 +1,18 @@
+# Normalize line endings for all text files
+* text=auto
+
+# Force LF for source code
+*.cpp text eol=lf
+*.h text eol=lf
+*.c text eol=lf
+*.json text eol=lf
+Makefile text eol=lf
+
+# Binary files
+*.nro binary
+*.elf binary
+*.nacp binary
+*.pfs0 binary
+*.o binary
+*.otf binary
+*.bmp binary

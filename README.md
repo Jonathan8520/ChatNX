@@ -1,24 +1,24 @@
 # 🤖 ChatbotNX
 
-**Assistant IA sur Nintendo Switch** — Un chatbot homebrew qui utilise [Puter.js](https://puter.com) pour accéder à l'intelligence artificielle, directement depuis votre Switch.
+**Assistant IA sur Nintendo Switch** — Un chatbot homebrew natif (SDL2 + libcurl) qui utilise l'API [Puter](https://puter.com) pour accéder à l'intelligence artificielle, directement depuis votre Switch.
 
 ---
 
 ## 📋 Comment ça marche
 
 ```
-┌──────────────────┐     ┌──────────────────┐     ┌──────────────────┐
-│   Switch (.nro)  │────▶│   WebApplet      │────▶│   Puter Cloud    │
-│   Serveur HTTP   │◀────│   (Navigateur)   │◀────│   (IA gratuite)  │
-│   local          │     │   + chat.html    │     │                  │
-└──────────────────┘     └──────────────────┘     └──────────────────┘
+┌──────────────────┐     ┌──────────────────┐
+│   Switch (.nro)  │────▶│   Puter Cloud    │
+│   UI SDL2        │◀────│   (IA gratuite)  │
+│   libcurl HTTPS  │     │   OpenAI-compat. │
+└──────────────────┘     └──────────────────┘
 ```
 
-1. L'app `.nro` démarre un **serveur HTTP local** sur la Switch (port 8080)
-2. Quand vous appuyez sur **A**, le **navigateur système** (WebApplet) s'ouvre
-3. Le navigateur charge la page de chat servie par le serveur local
-4. La page utilise **Puter.js** (chargé depuis internet) pour appeler l'IA
-5. Vous discutez directement dans le navigateur — le clavier virtuel apparaît en tapant sur le champ de texte
+L'app `.nro` fonctionne entièrement en natif :
+1. **UI SDL2** avec rendering GPU pour afficher le chat
+2. **libcurl** pour appeler l'API Puter en HTTPS directement
+3. **Clavier système** (swkbd) pour la saisie de texte
+4. **Conversations sauvegardées** sur la carte SD entre les sessions
 
 ---
 
@@ -27,64 +27,53 @@
 ### Prérequis
 - Nintendo Switch avec **Custom Firmware** (Atmosphère)
 - Connexion **WiFi** active
-- Un **compte Puter** gratuit (créé automatiquement au premier lancement)
+- Un **compte Puter** gratuit + API Token ([puter.com/dashboard](https://puter.com/dashboard))
 
-### Lancement via NetLoader (nxlink)
+### Installation
 
-Plutôt que de copier le fichier manuellement sur la carte SD, il est recommandé d'utiliser **NetLoader** (via l'application Homebrew Menu sur votre Switch) et **nxlink** sur votre PC pour envoyer et exécuter le `.nro` directement sur le réseau.
+Copiez `chatbotNX.nro` dans le dossier `/switch/` de votre carte SD, ou utilisez **NetLoader** :
 
-1. Lancez le **Homebrew Menu** sur votre Switch.
-2. Appuyez sur **Y** (ou le bouton correspondant) pour démarrer le **NetLoader**. L'adresse IP de votre Switch s'affiche à l'écran.
-3. Envoyez le fichier depuis votre PC avec la commande suivante :
-   
-   **Depuis MSYS2 / bash** :
-   ```bash
-   nxlink chatbotNX.nro -a <IP_DE_LA_SWITCH>
-   ```
+```bash
+# Depuis MSYS2 / bash
+nxlink chatbotNX.nro -a <IP_DE_LA_SWITCH>
 
-   **Depuis PowerShell** :
-   ```powershell
-   & C:\devkitpro\tools\bin\nxlink.exe chatbotNX.nro -s
-   ```
-
-> 💡 Le code utilise `nxlinkStdio()` pour rediriger la console de débugging (`printf`) directement sur votre PC dans le terminal où vous avez lancé `nxlink`.
+# Depuis PowerShell
+& C:\devkitpro\tools\bin\nxlink.exe chatbotNX.nro -s
+```
 
 ### Contrôles
+
 | Bouton | Action |
 |--------|--------|
-| **A** | Ouvrir le chatbot (lance le navigateur) |
-| **+** | Quitter l'application |
-| **B** | Fermer le navigateur (retour au menu) |
+| **A** | Écrire un message / Confirmer |
+| **X** | Nouvelle conversation |
+| **-** | Liste des conversations |
+| **+** | Options |
+| **B** | Retour |
+| **↑/↓** | Défiler / Naviguer |
+| **Y** | Saisir le token (écran config) |
 
-### Conseils
-- En **mode portable**, tapez sur le champ de texte pour faire apparaître le clavier
-- L'historique est **sauvegardé** entre les ouvertures du navigateur (tant que l'app tourne)
-- Si vous avez une erreur d'authentification, connectez-vous à votre compte Puter dans le navigateur
+> 💡 En **mode portable**, le tactile est supporté : tapez sur les boutons, scrollez le chat avec le doigt.
 
 ---
 
 ## 🔧 Compilation
 
 ### Prérequis
-- [devkitPro](https://devkitpro.org/wiki/Getting_Started) installé avec le package **switch-dev**
-- La variable `DEVKITPRO` doit être définie (ex: `C:/devkitpro`)
+- [devkitPro](https://devkitpro.org/wiki/Getting_Started) avec le package **switch-dev**
+- Packages portlibs : `switch-sdl2`, `switch-sdl2_ttf`, `switch-curl`
 
 ### Compiler
 
-**Depuis MSYS2** (recommandé — installé avec devkitPro) :
 ```bash
+# Depuis MSYS2 (recommandé)
 make clean && make
-```
 
-**Depuis PowerShell** (Windows) :
-```powershell
+# Depuis PowerShell
 make clean; make
 ```
 
-> ⚠️ **PowerShell** n'accepte pas `&&`. Utilisez `;` à la place, ou ouvrez le terminal **MSYS2** fourni avec devkitPro (menu Démarrer → devkitPro → MSYS2).
-
-### Résultat
-Le fichier `chatbotNX.nro` est créé à la racine du projet. C'est le fichier à copier sur la carte SD.
+Le fichier `chatbotNX.nro` est créé à la racine du projet.
 
 ---
 
@@ -92,48 +81,66 @@ Le fichier `chatbotNX.nro` est créé à la racine du projet. C'est le fichier �
 
 ```
 chatbotNX/
+├── .gitignore            # Exclut binaires et secrets
 ├── Makefile              # Configuration de compilation (devkitPro/libnx)
+├── config.example.json   # Template de configuration (sans token)
 ├── source/
-│   └── main.cpp          # App native : serveur HTTP + lancement WebApplet
+│   └── main.cpp          # Application complète (UI + API + persistance)
 ├── romfs/
-│   └── chat.html         # Interface de chat (embarquée dans le .nro)
-└── plan_chatbot_nro_puter.txt  # Notes d'architecture (référence)
+│   ├── unifont-17.0.05.otf   # Police Unicode (CJK, arabe, etc.)
+│   ├── puter_dashboard_qr.bmp # QR code vers Puter
+│   └── UNIFONT-LICENSE.txt
+└── README.md
 ```
+
+### Configuration
+
+Au premier lancement, l'app crée `sdmc:/config/chatbotNX/config.json` :
+
+```json
+{
+  "puter_token": "VOTRE_TOKEN_ICI",
+  "model": "gpt-5.4-nano",
+  "language": "fr"
+}
+```
+
+> ⚠️ **Ne commitez jamais votre token !** Le fichier `config.json` est dans le `.gitignore`.
 
 ---
 
 ## 🛠️ Détails techniques
 
-### Serveur HTTP (main.cpp)
-- Serveur HTTP minimal en C++ pur, optimisé pour libnx
-- Utilise `select()` pour un shutdown propre (pas de thread zombie)
-- Gestion des lectures TCP partielles (boucle recv avec Content-Length)
-- Thread-safe : `std::mutex` sur toutes les données partagées
-- Routes : `GET /` (page HTML), `POST /save` (sauvegarder l'historique), `GET /history` (restaurer l'historique)
+### Architecture
+- **UI SDL2** : Rendu GPU natif avec rectangles arrondis, scrollbar, animations tactiles
+- **libcurl** : Appels HTTPS directs à l'API Puter (pas de WebApplet)
+- **Thread-safe** : Requêtes API et chargement de quota dans des threads dédiés avec mutex
+- **Persistance** : Format `.cnx` personnalisé pour les conversations (sauvegarde sur carte SD)
 
-### Interface chat (chat.html)
-- UI dark/gaming conçue pour l'écran 1280×720 de la Switch
-- CSS avec préfixes `-webkit-` pour le moteur WebKit (NetFront NX) de la Switch
-- Conversation multi-tours avec mémoire de contexte
-- Timeout de 90 secondes sur les réponses IA
-- Pas de dépendance externe sauf Puter.js (chargé depuis CDN)
+### Fonctionnalités
+- 7 modèles IA (GPT, Claude, Gemini, DeepSeek)
+- 28 langues supportées (UI traduite en 8 langues, réponses IA en 28)
+- Analyse de screenshots (album Nintendo → envoi en base64)
+- Gestion des conversations (créer, renommer, supprimer avec confirmation)
+- Suivi du quota Puter en temps réel
 
-### WebApplet
-- Utilise le **captive portal** (`webWifiCreate`) plutôt que le navigateur standard
-- Contourne le test de connectivité Nintendo (compatible 90DNS/Exosphere)
-- L'URL locale de la Switch est passée comme `conntest_url` pour éviter la fermeture automatique
+### Sécurité
+- Le token n'est jamais affiché dans les logs
+- `saveConfig` utilise l'échappement JSON pour prévenir les injections
+- Le token est saisi via le clavier mot de passe de la Switch
 
 ---
 
 ## ⚠️ Limitations connues
 
-- Le moteur JavaScript du navigateur Switch est **ancien** (WebKit/NetFront NX) — certaines fonctionnalités JS modernes peuvent ne pas fonctionner
-- **Puter.js** nécessite une connexion internet et un compte utilisateur
-- L'historique de chat est perdu quand l'app `.nro` se ferme (sauvegarde en mémoire uniquement)
+- Le quota Puter est partagé entre tous les modèles
+- L'historique de chat est conservé tant que l'app tourne et sauvegardé sur la carte SD
 - Le clavier virtuel fonctionne mieux en **mode portable** qu'en mode dock
+- Certains caractères Unicode (emoji 4 octets) sont filtrés pour compatibilité
 
 ---
 
 ## 📄 Licence
 
-Projet personnel / homebrew. Puter.js est utilisé sous sa propre licence ([puter.com](https://puter.com)).
+Projet personnel / homebrew. Puter est utilisé sous sa propre licence ([puter.com](https://puter.com)).
+La police Unifont est sous licence GPL avec exception d'intégration (voir `romfs/UNIFONT-LICENSE.txt`).
