@@ -1,0 +1,122 @@
+#include "util.h"
+
+#include <algorithm>
+#include <cstring>
+#include <ctime>
+
+std::string nowText() {
+    std::time_t now = std::time(nullptr);
+    std::tm tm{};
+    localtime_r(&now, &tm);
+    char out[32];
+    std::strftime(out, sizeof(out), "%Y-%m-%d %H:%M", &tm);
+    return out;
+}
+
+std::string newId() {
+    static unsigned counter = 0;
+    return std::to_string((unsigned long long)std::time(nullptr)) + "-" + std::to_string(++counter);
+}
+
+std::string storageEscape(const std::string& value) {
+    std::string out;
+    for (char c : value) {
+        if (c == '\\') out += "\\\\";
+        else if (c == '\n') out += "\\n";
+        else if (c == '\r') out += "\\r";
+        else if (c == '\t') out += "\\t";
+        else out += c;
+    }
+    return out;
+}
+
+std::string storageUnescape(const std::string& value) {
+    std::string out;
+    for (size_t i = 0; i < value.size(); ++i) {
+        if (value[i] != '\\' || i + 1 >= value.size()) { out += value[i]; continue; }
+        char c = value[++i];
+        if (c == 'n') out += '\n';
+        else if (c == 'r') out += '\r';
+        else if (c == 't') out += '\t';
+        else out += c;
+    }
+    return out;
+}
+
+std::vector<std::string> splitTabs(const std::string& line) {
+    std::vector<std::string> out;
+    size_t start = 0;
+    while (true) {
+        size_t end = line.find('\t', start);
+        out.push_back(line.substr(start, end == std::string::npos ? std::string::npos : end - start));
+        if (end == std::string::npos) break;
+        start = end + 1;
+    }
+    return out;
+}
+
+std::string jsonEscape(const std::string& value) {
+    std::string out;
+    out.reserve(value.size() + 16);
+    for (unsigned char c : value) {
+        switch (c) {
+            case '"':  out += "\\\""; break;
+            case '\\': out += "\\\\"; break;
+            case '\n': out += "\\n"; break;
+            case '\r': out += "\\r"; break;
+            case '\t': out += "\\t"; break;
+            default:
+                if (c >= 0x20) out += (char)c;
+                break;
+        }
+    }
+    return out;
+}
+
+std::string base64Encode(const std::string& data) {
+    static const char chars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string out;
+    out.reserve((data.size() + 2) / 3 * 4);
+    for (size_t i = 0; i < data.size(); i += 3) {
+        unsigned value = (unsigned char)data[i] << 16;
+        if (i + 1 < data.size()) value |= (unsigned char)data[i + 1] << 8;
+        if (i + 2 < data.size()) value |= (unsigned char)data[i + 2];
+        out += chars[(value >> 18) & 63]; out += chars[(value >> 12) & 63];
+        out += i + 1 < data.size() ? chars[(value >> 6) & 63] : '=';
+        out += i + 2 < data.size() ? chars[value & 63] : '=';
+    }
+    return out;
+}
+
+bool imageExtension(const std::string& path) {
+    size_t dot = path.find_last_of('.');
+    if (dot == std::string::npos) return false;
+    std::string ext = path.substr(dot);
+    std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+    return ext == ".jpg" || ext == ".jpeg" || ext == ".png";
+}
+
+std::string readFile(const char* path) {
+    FILE* f = fopen(path, "rb");
+    if (!f) return {};
+    fseek(f, 0, SEEK_END);
+    long size = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    std::string out;
+    if (size > 0) {
+        out.resize((size_t)size);
+        fread(&out[0], 1, out.size(), f);
+    }
+    fclose(f);
+    return out;
+}
+
+std::string readLineFromFile(FILE* f) {
+    std::string line;
+    int c;
+    while ((c = fgetc(f)) != EOF) {
+        if (c == '\n') break;
+        if (c != '\r') line += (char)c;
+    }
+    return line;
+}

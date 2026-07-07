@@ -1,13 +1,22 @@
-# Build artifacts
+# Build artifacts (devkitPro / libnx)
 build/
 *.o
 *.elf
 *.nro
+*.nso
 *.nacp
 *.pfs0
+*.map
+*.lst
 
 # Config with secrets (NEVER commit tokens!)
 config.json
+
+# Runtime scratch written on the console
+latest_capture.jpg
+
+# Local dev notes / planning scratch (kept off the repo)
+plan_*.txt
 
 # IDE / OS
 .vscode/

@@ -1,146 +1,85 @@
-# 🤖 ChatbotNX
+# ChatbotNX
 
-**Assistant IA sur Nintendo Switch** — Un chatbot homebrew natif (SDL2 + libcurl) qui utilise l'API [Puter](https://puter.com) pour accéder à l'intelligence artificielle, directement depuis votre Switch.
+An AI chat client for the Nintendo Switch (homebrew). A native `.nro` app written
+in C++ with SDL2 and libcurl that talks to [Puter](https://puter.com)'s AI gateway
+over HTTPS, directly from the console.
 
----
+Unofficial homebrew project, not affiliated with Nintendo.
 
-## 📋 Comment ça marche
+## Requirements
 
-```
-┌──────────────────┐     ┌──────────────────┐
-│   Switch (.nro)  │────▶│   Puter Cloud    │
-│   UI SDL2        │◀────│   (IA gratuite)  │
-│   libcurl HTTPS  │     │   OpenAI-compat. │
-└──────────────────┘     └──────────────────┘
-```
+- Nintendo Switch on Custom Firmware (Atmosphère)
+- A Wi-Fi connection
+- A Puter account and an API token ([puter.com/dashboard](https://puter.com/dashboard))
 
-L'app `.nro` fonctionne entièrement en natif :
-1. **UI SDL2** avec rendering GPU pour afficher le chat
-2. **libcurl** pour appeler l'API Puter en HTTPS directement
-3. **Clavier système** (swkbd) pour la saisie de texte
-4. **Conversations sauvegardées** sur la carte SD entre les sessions
+## Installation
 
----
-
-## 🎮 Utilisation sur Switch
-
-### Prérequis
-- Nintendo Switch avec **Custom Firmware** (Atmosphère)
-- Connexion **WiFi** active
-- Un **compte Puter** gratuit + API Token ([puter.com/dashboard](https://puter.com/dashboard))
-
-### Installation
-
-Copiez `chatbotNX.nro` dans le dossier `/switch/` de votre carte SD, ou utilisez **NetLoader** :
-
-```bash
-# Depuis MSYS2 / bash
-nxlink chatbotNX.nro -a <IP_DE_LA_SWITCH>
-
-# Depuis PowerShell
-& C:\devkitpro\tools\bin\nxlink.exe chatbotNX.nro -s
-```
-
-### Contrôles
-
-| Bouton | Action |
-|--------|--------|
-| **A** | Écrire un message / Confirmer |
-| **X** | Nouvelle conversation |
-| **-** | Liste des conversations |
-| **+** | Options |
-| **B** | Retour |
-| **↑/↓** | Défiler / Naviguer |
-| **Y** | Saisir le token (écran config) |
-
-> 💡 En **mode portable**, le tactile est supporté : tapez sur les boutons, scrollez le chat avec le doigt.
-
----
-
-## 🔧 Compilation
-
-### Prérequis
-- [devkitPro](https://devkitpro.org/wiki/Getting_Started) avec le package **switch-dev**
-- Packages portlibs : `switch-sdl2`, `switch-sdl2_ttf`, `switch-curl`
-
-### Compiler
-
-```bash
-# Depuis MSYS2 (recommandé)
-make clean && make
-
-# Depuis PowerShell
-make clean; make
-```
-
-Le fichier `chatbotNX.nro` est créé à la racine du projet.
-
----
-
-## 📁 Structure du projet
+Copy `chatbotNX.nro` into the `/switch/` folder on the SD card, or send it over
+the network with nxlink:
 
 ```
-chatbotNX/
-├── .gitignore            # Exclut binaires et secrets
-├── Makefile              # Configuration de compilation (devkitPro/libnx)
-├── config.example.json   # Template de configuration (sans token)
-├── source/
-│   └── main.cpp          # Application complète (UI + API + persistance)
-├── romfs/
-│   ├── unifont-17.0.05.otf   # Police Unicode (CJK, arabe, etc.)
-│   ├── puter_dashboard_qr.bmp # QR code vers Puter
-│   └── UNIFONT-LICENSE.txt
-└── README.md
+nxlink chatbotNX.nro -a <switch-ip>
 ```
 
-### Configuration
-
-Au premier lancement, l'app crée `sdmc:/config/chatbotNX/config.json` :
+On first launch the app creates `sdmc:/config/chatbotNX/config.json`. You can enter
+the token from inside the app (Y on the config screen) or edit that file directly:
 
 ```json
 {
-  "puter_token": "VOTRE_TOKEN_ICI",
+  "puter_token": "<your token>",
   "model": "gpt-5.4-nano",
   "language": "fr"
 }
 ```
 
-> ⚠️ **Ne commitez jamais votre token !** Le fichier `config.json` est dans le `.gitignore`.
+The token is never displayed or written to logs, and `config.json` is git-ignored.
 
----
+## Controls
 
-## 🛠️ Détails techniques
+| Button | Action                        |
+|--------|-------------------------------|
+| A      | Write a message / confirm     |
+| B      | Back                          |
+| X      | New conversation              |
+| +      | Options                       |
+| −      | Show/hide the sidebar         |
+| L      | Delete the conversation       |
+| ↑ / ↓  | Scroll / navigate             |
+| Y      | Enter the token (config screen) |
 
-### Architecture
-- **UI SDL2** : Rendu GPU natif avec rectangles arrondis, scrollbar, animations tactiles
-- **libcurl** : Appels HTTPS directs à l'API Puter (pas de WebApplet)
-- **Thread-safe** : Requêtes API et chargement de quota dans des threads dédiés avec mutex
-- **Persistance** : Format `.cnx` personnalisé pour les conversations (sauvegarde sur carte SD)
+In handheld mode the touchscreen works: tap the buttons, scroll the chat with a finger.
 
-### Fonctionnalités
-- 7 modèles IA (GPT, Claude, Gemini, DeepSeek)
-- 28 langues supportées (UI traduite en 8 langues, réponses IA en 28)
-- Analyse de screenshots (album Nintendo → envoi en base64)
-- Gestion des conversations (créer, renommer, supprimer avec confirmation)
-- Suivi du quota Puter en temps réel
+## Building
 
-### Sécurité
-- Le token n'est jamais affiché dans les logs
-- `saveConfig` utilise l'échappement JSON pour prévenir les injections
-- Le token est saisi via le clavier mot de passe de la Switch
+Requires [devkitPro](https://devkitpro.org) with `switch-dev` and the portlibs
+`switch-sdl2`, `switch-sdl2_ttf`, `switch-curl`. From the devkitPro shell:
 
----
+```
+make            # or: ./scripts/build.sh
+```
 
-## ⚠️ Limitations connues
+The `.nro` is produced at the project root.
 
-- Le quota Puter est partagé entre tous les modèles
-- L'historique de chat est conservé tant que l'app tourne et sauvegardé sur la carte SD
-- Le clavier virtuel fonctionne mieux en **mode portable** qu'en mode dock
-- Certains caractères Unicode (emoji 4 octets) sont filtrés pour compatibilité
+## Code layout
 
----
+Headers live in `include/`, implementations in `source/`:
 
-## 📄 Licence
+- `main` — initialization, main loop, input (pad + touch)
+- `ui` — screen rendering and touch hit-tests (geometry in `theme.h`)
+- `gfx` — drawing primitives (text, anti-aliased rounded rectangles)
+- `net` — Puter client (chat and quota, on detached threads)
+- `store` — persistence of conversations and config on the SD card
+- `i18n` — translations (UI in 8 languages, AI responses in 28)
+- `util`, `json`, `album`, `keyboard` — helpers (strings, parsing, screenshots, keyboard)
 
-Projet personnel / homebrew. Puter est utilisé sous sa propre licence ([puter.com](https://puter.com)).
-La police Unifont est sous licence GPL avec exception d'intégration (voir `romfs/UNIFONT-LICENSE.txt`).
+## Notes
+
+- The Puter quota is shared across all models.
+- Conversations are saved on the SD card (custom `.cnx` format).
+- The on-screen keyboard behaves better in handheld mode than docked.
+- Responses are shown as plain text (any Markdown is stripped).
+
+## License
+
+Code under the MIT license (see [LICENSE](LICENSE)). The bundled Unifont font is
+under its own license (see `romfs/UNIFONT-LICENSE.txt`).

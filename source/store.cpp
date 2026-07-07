@@ -1,0 +1,150 @@
+#include "store.h"
+#include "constants.h"
+#include "i18n.h"
+#include "json.h"
+#include "util.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <cstring>
+#include <sys/stat.h>
+
+bool saveConversations(const std::vector<Conversation>& conversations) {
+    mkdir("sdmc:/config", 0777);
+    mkdir(CONFIG_DIR, 0777);
+    FILE* f = fopen(HISTORY_PATH, "wb");
+    if (!f) return false;
+    fputs("CHATBOTNX2\n", f);
+    for (const Conversation& c : conversations) {
+        fprintf(f, "C\t%s\t%s\t%s\t%s\n", storageEscape(c.id).c_str(),
+                storageEscape(c.title).c_str(), storageEscape(c.created).c_str(),
+                storageEscape(c.updated).c_str());
+        for (const Message& m : c.messages)
+            fprintf(f, "M\t%s\t%s\t%s\n", storageEscape(m.role).c_str(),
+                    storageEscape(m.timestamp).c_str(), storageEscape(m.text).c_str());
+        fputs("E\n", f);
+    }
+    fclose(f);
+    return true;
+}
+
+std::vector<Conversation> loadConversations() {
+    std::vector<Conversation> out;
+    FILE* f = fopen(HISTORY_PATH, "rb");
+    if (!f) return out;
+    Conversation current;
+    bool active = false;
+    readLineFromFile(f);  // version header
+    while (!feof(f)) {
+        std::string line = readLineFromFile(f);
+        if (line.empty() && feof(f)) break;
+        std::vector<std::string> p = splitTabs(line);
+        if (p.size() >= 5 && p[0] == "C") {
+            current = Conversation{};
+            current.id = storageUnescape(p[1]); current.title = storageUnescape(p[2]);
+            current.created = storageUnescape(p[3]); current.updated = storageUnescape(p[4]);
+            active = true;
+        } else if (active && p.size() >= 4 && p[0] == "M") {
+            current.messages.push_back({storageUnescape(p[1]), storageUnescape(p[3]), storageUnescape(p[2])});
+        } else if (active && p[0] == "E") {
+            out.push_back(current); active = false;
+        }
+    }
+    if (active) out.push_back(current);
+    fclose(f);
+    return out;
+}
+
+static bool writeConfigTemplate() {
+    mkdir("sdmc:/config", 0777);
+    mkdir(CONFIG_DIR, 0777);
+    FILE* f = fopen(CONFIG_PATH, "wb");
+    if (!f) return false;
+    const char* tpl =
+        "{\n"
+        "  \"puter_token\": \"PASTE_YOUR_TOKEN_HERE\",\n"
+        "  \"model\": \"gpt-5.4-nano\",\n"
+        "  \"language\": \"fr\"\n"
+        "}\n";
+    fwrite(tpl, 1, strlen(tpl), f);
+    fclose(f);
+    return true;
+}
+
+Config loadConfig(bool& created) {
+    created = false;
+    std::string json = readFile(CONFIG_PATH);
+    if (json.empty()) {
+        created = writeConfigTemplate();
+        json = readFile(CONFIG_PATH);
+    }
+    Config cfg;
+    cfg.token = jsonStringValue(json, "puter_token");
+    std::string model = jsonStringValue(json, "model");
+    std::string language = jsonStringValue(json, "language");
+    if (!model.empty()) cfg.model = model;
+    if (!language.empty()) cfg.language = language;
+    if (cfg.token == "PASTE_YOUR_TOKEN_HERE") cfg.token.clear();
+    return cfg;
+}
+
+bool saveConfig(const Config& cfg) {
+    mkdir("sdmc:/config", 0777);
+    mkdir(CONFIG_DIR, 0777);
+    FILE* f = fopen(CONFIG_PATH, "wb");
+    if (!f) return false;
+    std::string json = "{\n  \"puter_token\": \"" + jsonEscape(cfg.token)
+        + "\",\n  \"model\": \"" + jsonEscape(cfg.model)
+        + "\",\n  \"language\": \"" + jsonEscape(cfg.language) + "\"\n}\n";
+    bool ok = fwrite(json.data(), 1, json.size(), f) == json.size();
+    fclose(f);
+    return ok;
+}
+
+void updateSelectionToCurrent(AppState& state) {
+    for (size_t i = 0; i < state.conversations.size(); ++i) {
+        if (state.conversations[i].id == state.conversationId) {
+            state.conversationSelection = (int)i;
+            return;
+        }
+    }
+}
+
+void storeCurrentConversation(AppState& state) {
+    if (state.conversationId.empty() || state.messages.empty()) return;
+    std::string updated = nowText();
+    auto it = std::find_if(state.conversations.begin(), state.conversations.end(),
+        [&](const Conversation& c) { return c.id == state.conversationId; });
+    Conversation snapshot{state.conversationId, state.conversationTitle,
+        state.conversationCreated, updated, state.messages};
+    if (it == state.conversations.end()) {
+        state.conversations.insert(state.conversations.begin(), snapshot);
+    } else {
+        *it = snapshot;
+        std::rotate(state.conversations.begin(), it, it + 1);
+    }
+    saveConversations(state.conversations);
+    updateSelectionToCurrent(state);
+}
+
+void beginConversation(AppState& state) {
+    storeCurrentConversation(state);
+    state.messages.clear();
+    state.conversationId = newId();
+    state.conversationTitle = uiText(state.config, "new_conversation");
+    state.conversationCreated = nowText();
+    state.scrollOffset = 0;
+    state.conversationSelection = 0;
+}
+
+void loadConversation(AppState& state, int index) {
+    if (index < 0 || index >= (int)state.conversations.size()) return;
+    const Conversation target = state.conversations[index];
+    storeCurrentConversation(state);
+    state.conversationId = target.id;
+    state.conversationTitle = target.title;
+    state.conversationCreated = target.created;
+    state.messages = target.messages;
+    state.scrollOffset = 1000000;
+    updateSelectionToCurrent(state);
+}

@@ -1,0 +1,217 @@
+#include "net.h"
+#include "constants.h"
+#include "i18n.h"
+#include "json.h"
+#include "util.h"
+
+#include <SDL2/SDL.h>
+#include <curl/curl.h>
+
+#include <algorithm>
+#include <mutex>
+#include <string>
+#include <vector>
+
+// System prompt: honest about what the app is (a homebrew via Puter, not an
+// official service) and tailored to the display constraints (plain text, narrow
+// screen). The renderer can't display Markdown, so we ask the model to avoid it.
+static std::string systemPrompt(const Config& cfg) {
+    return std::string(
+        "You are the assistant inside ChatbotNX, an unofficial homebrew app running on a "
+        "Nintendo Switch and talking to the Puter AI gateway. You are not a Nintendo product. "
+        "Reply only in the language with ISO code \"") + cfg.language + "\". "
+        "Be concise and practical — the screen is small. "
+        "Use plain text only: no Markdown, no code fences, no asterisks, no headings.";
+}
+
+static std::string buildRequest(const Config& cfg, const std::vector<Message>& history,
+                                const std::string& imagePath) {
+    std::string body = "{\"model\":\"" + jsonEscape(cfg.model) + "\",\"messages\":[";
+    body += "{\"role\":\"system\",\"content\":\"" + jsonEscape(systemPrompt(cfg)) + "\"}";
+    size_t start = history.size() > 16 ? history.size() - 16 : 0;
+    for (size_t i = start; i < history.size(); ++i) {
+        body += ",{\"role\":\"" + jsonEscape(history[i].role) + "\",\"content\":";
+        if (!imagePath.empty() && i + 1 == history.size() && history[i].role == "user") {
+            std::string bytes = readFile(imagePath.c_str());
+            std::string mime = imagePath.size() >= 4 && imagePath.substr(imagePath.size() - 4) == ".png"
+                ? "image/png" : "image/jpeg";
+            std::string encoded = base64Encode(bytes);
+            body += "[{\"type\":\"text\",\"text\":\"" + jsonEscape(history[i].text) + "\"},";
+            if (cfg.model.find("claude") != std::string::npos) {
+                body += "{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\""
+                    + mime + "\",\"data\":\"" + encoded + "\"}}]";
+            } else {
+                body += "{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:" + mime
+                    + ";base64," + encoded + "\"}}]";
+            }
+        } else body += "\"" + jsonEscape(history[i].text) + "\"";
+        body += "}";
+    }
+    body += "],\"temperature\":0.4,\"max_tokens\":700}";
+    return body;
+}
+
+// Strips any residual Markdown from the response (the renderer shows plain text).
+static std::string cleanAssistantText(const std::string& text) {
+    std::string out;
+    for (size_t i = 0; i < text.size();) {
+        unsigned char c = (unsigned char)text[i];
+        if (i + 1 < text.size() && ((text[i] == '*' && text[i+1] == '*') ||
+            (text[i] == '_' && text[i+1] == '_'))) { i += 2; continue; }
+        if (text[i] == '`') { ++i; continue; }
+        if ((i == 0 || text[i-1] == '\n') && text[i] == '#') {
+            while (i < text.size() && (text[i] == '#' || text[i] == ' ')) ++i;
+            continue;
+        }
+        int bytes = c < 0x80 ? 1 : ((c & 0xE0) == 0xC0 ? 2 : ((c & 0xF0) == 0xE0 ? 3 : 4));
+        if (bytes == 4) { i += std::min((size_t)4, text.size() - i); continue; }
+        out.append(text, i, std::min((size_t)bytes, text.size() - i));
+        i += bytes;
+    }
+    return out;
+}
+
+static size_t curlWrite(char* ptr, size_t size, size_t nmemb, void* userdata) {
+    size_t bytes = size * nmemb;
+    static_cast<std::string*>(userdata)->append(ptr, bytes);
+    return bytes;
+}
+
+// ---- Quota -----------------------------------------------------------------
+
+static bool fetchPuterUsageImpl(const std::string& token, double& allowance,
+                                double& remaining, std::string& error) {
+    CURL* curl = curl_easy_init();
+    if (!curl) { error = "HTTPS client unavailable."; return false; }
+    std::string response;
+    std::string auth = "Authorization: Bearer " + token;
+    curl_slist* headers = curl_slist_append(nullptr, auth.c_str());
+    curl_easy_setopt(curl, CURLOPT_URL, USAGE_URL);
+    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curlWrite);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 20L);
+    CURLcode cc = curl_easy_perform(curl);
+    long status = 0; curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+    curl_slist_free_all(headers); curl_easy_cleanup(curl);
+    if (cc != CURLE_OK || status != 200) {
+        error = cc != CURLE_OK ? curl_easy_strerror(cc) : "HTTP " + std::to_string(status);
+        return false;
+    }
+    size_t info = response.find("\"allowanceInfo\"");
+    allowance = jsonNumberAfter(response, "monthUsageAllowance", info);
+    remaining = jsonNumberAfter(response, "remaining", info);
+    if (allowance <= 0) { error = "Could not read the Puter response."; return false; }
+    return true;
+}
+
+static int SDLCALL quotaThread(void* userdata) {
+    QuotaJob* job = static_cast<QuotaJob*>(userdata);
+    double allowance = 0, remaining = 0;
+    std::string error;
+    bool ok = fetchPuterUsageImpl(job->token, allowance, remaining, error);
+    {
+        std::lock_guard<std::mutex> lock(job->state->quotaMutex);
+        if (ok) {
+            job->state->quotaAllowance = allowance;
+            job->state->quotaRemaining = remaining;
+            job->state->quotaLoaded = true;
+            job->state->quotaError.clear();
+        } else {
+            job->state->quotaLoaded = false;
+            job->state->quotaError = error;
+        }
+        job->state->quotaResultReady = true;
+    }
+    job->state->quotaBusy.store(false);
+    delete job;
+    return 0;
+}
+
+void startQuotaFetch(AppState& state) {
+    if (state.quotaBusy.exchange(true)) return;
+    state.quotaResultReady = false;
+    QuotaJob* job = new QuotaJob{&state, state.config.token};
+    SDL_Thread* t = SDL_CreateThread(quotaThread, "quota-http", job);
+    if (!t) { delete job; state.quotaBusy.store(false); return; }
+    SDL_DetachThread(t);
+}
+
+// ---- Chat request ----------------------------------------------------------
+
+static bool callPuter(const Config& cfg, const std::vector<Message>& history,
+                      const std::string& imagePath, std::string& answer, std::string& error) {
+    CURL* curl = curl_easy_init();
+    if (!curl) { error = "Failed to initialize the HTTPS client."; return false; }
+    std::string response;
+    std::string body = buildRequest(cfg, history, imagePath);
+    std::string auth = "Authorization: Bearer " + cfg.token;
+    curl_slist* headers = nullptr;
+    headers = curl_slist_append(headers, auth.c_str());
+    headers = curl_slist_append(headers, "Content-Type: application/json; charset=utf-8");
+
+    curl_easy_setopt(curl, CURLOPT_URL, API_URL);
+    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+    curl_easy_setopt(curl, CURLOPT_POST, 1L);
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, body.c_str());
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, (long)body.size());
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curlWrite);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 90L);
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatbotNX/2.0");
+
+    CURLcode cc = curl_easy_perform(curl);
+    long status = 0;
+    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+    curl_slist_free_all(headers);
+    curl_easy_cleanup(curl);
+
+    if (cc != CURLE_OK) {
+        error = std::string("Network error: ") + curl_easy_strerror(cc);
+        return false;
+    }
+    if (status < 200 || status >= 300) {
+        error = extractApiError(response);
+        if (error.empty()) error = "Puter HTTP error " + std::to_string(status);
+        return false;
+    }
+    answer = extractAssistantText(response);
+    if (answer.empty()) { error = "Could not read the Puter response."; return false; }
+    answer = cleanAssistantText(answer);
+    return true;
+}
+
+static int SDLCALL requestThread(void* userdata) {
+    RequestJob* job = static_cast<RequestJob*>(userdata);
+    std::string answer, error;
+    bool ok = callPuter(job->config, job->history, job->imagePath, answer, error);
+    {
+        std::lock_guard<std::mutex> lock(job->state->resultMutex);
+        job->state->resultText  = ok ? answer : error;
+        job->state->resultError = !ok;
+        job->state->resultReady = true;
+    }
+    job->state->busy.store(false);
+    delete job;
+    return 0;
+}
+
+void startRequest(AppState& state, const std::string& imagePath) {
+    if (state.busy.exchange(true)) return;
+    state.status = uiText(state.config, "ai_thinking");
+    RequestJob* job = new RequestJob{&state, state.config, state.messages, imagePath};
+    SDL_Thread* thread = SDL_CreateThreadWithStackSize(
+        requestThread, "puter-http", 2 * 1024 * 1024, job);
+    if (!thread) {
+        delete job;
+        state.busy.store(false);
+        std::lock_guard<std::mutex> lock(state.resultMutex);
+        state.resultText  = std::string("Failed to start the request: ") + SDL_GetError();
+        state.resultError = true;
+        state.resultReady = true;
+        return;
+    }
+    SDL_DetachThread(thread);
+}

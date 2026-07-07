@@ -1,0 +1,22 @@
+#pragma once
+#include <cstdio>
+#include <string>
+#include <vector>
+
+// ============================================================================
+//  LOW-LEVEL UTILITIES — time, ids, escaping, base64, file I/O.
+// ============================================================================
+
+std::string nowText();                                  // "YYYY-MM-DD HH:MM"
+std::string newId();                                    // unique increasing id
+
+std::string storageEscape(const std::string& value);   // .cnx format (tab-separated)
+std::string storageUnescape(const std::string& value);
+std::vector<std::string> splitTabs(const std::string& line);
+
+std::string jsonEscape(const std::string& value);
+std::string base64Encode(const std::string& data);
+bool imageExtension(const std::string& path);
+
+std::string readFile(const char* path);
+std::string readLineFromFile(FILE* f);

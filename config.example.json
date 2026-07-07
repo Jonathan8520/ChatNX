@@ -1,5 +1,5 @@
 {
-  "puter_token": "COLLEZ_VOTRE_JETON_ICI",
+  "puter_token": "PASTE_YOUR_TOKEN_HERE",
   "model": "gpt-5.4-nano",
   "language": "fr"
 }

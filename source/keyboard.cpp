@@ -1,0 +1,40 @@
+#include "keyboard.h"
+#include "i18n.h"
+
+#include <switch.h>
+
+#include <vector>
+
+bool openKeyboard(const Config& cfg, std::string& output) {
+    SwkbdConfig keyboard;
+    Result rc = swkbdCreate(&keyboard, 0);
+    if (R_FAILED(rc)) return false;
+    swkbdConfigMakePresetDefault(&keyboard);
+    swkbdConfigSetHeaderText(&keyboard, uiText(cfg, "kbd_msg_header"));
+    swkbdConfigSetGuideText(&keyboard, uiText(cfg, "kbd_msg_guide"));
+    swkbdConfigSetOkButtonText(&keyboard, uiText(cfg, "kbd_msg_ok"));
+    swkbdConfigSetStringLenMax(&keyboard, 1800);
+    std::vector<char> buffer(2048, 0);
+    rc = swkbdShow(&keyboard, buffer.data(), buffer.size());
+    swkbdClose(&keyboard);
+    if (R_FAILED(rc) || buffer[0] == '\0') return false;
+    output.assign(buffer.data());
+    return true;
+}
+
+bool openTokenKeyboard(const Config& cfg, std::string& output) {
+    SwkbdConfig keyboard;
+    Result rc = swkbdCreate(&keyboard, 0);
+    if (R_FAILED(rc)) return false;
+    swkbdConfigMakePresetPassword(&keyboard);
+    swkbdConfigSetHeaderText(&keyboard, uiText(cfg, "kbd_token_header"));
+    swkbdConfigSetGuideText(&keyboard, uiText(cfg, "kbd_token_guide"));
+    swkbdConfigSetOkButtonText(&keyboard, uiText(cfg, "kbd_token_ok"));
+    swkbdConfigSetStringLenMax(&keyboard, 1024);
+    std::vector<char> buffer(1100, 0);
+    rc = swkbdShow(&keyboard, buffer.data(), buffer.size());
+    swkbdClose(&keyboard);
+    if (R_FAILED(rc) || buffer[0] == '\0') return false;
+    output.assign(buffer.data());
+    return true;
+}

@@ -1,0 +1,99 @@
+#pragma once
+#include <SDL2/SDL.h>
+#include <atomic>
+#include <mutex>
+#include <string>
+#include <vector>
+
+// ============================================================================
+//  DATA MODEL — configuration, messages, conversations, global state.
+// ============================================================================
+
+struct Config {
+    std::string token;
+    std::string model    = "gpt-5.4-nano";
+    std::string language = "fr";
+};
+
+struct Message {
+    std::string role;      // "user" | "assistant" | "error"
+    std::string text;
+    std::string timestamp;
+};
+
+struct Conversation {
+    std::string id;
+    std::string title;
+    std::string created;
+    std::string updated;
+    std::vector<Message> messages;
+};
+
+enum class Screen { Chat, Options, Models, Languages, Usage, ConfirmDelete };
+
+struct AppState {
+    Config config;
+    std::vector<Message> messages;
+    std::vector<Conversation> conversations;
+    std::string conversationId;
+    std::string conversationTitle;
+    std::string conversationCreated;
+
+    Screen screen = Screen::Chat;
+    int menuSelection         = 0;
+    int conversationSelection = 0;
+    int modelSelection        = 0;
+    int languageSelection     = 0;
+
+    unsigned long requestCount    = 0;
+    unsigned long estimatedTokens = 0;
+    double quotaAllowance = 0;
+    double quotaRemaining = 0;
+    bool   quotaLoaded    = false;
+    std::string quotaError;
+
+    // Touch input
+    bool  touchActive = false;
+    float lastTouchY  = 0;
+
+    // Navigation auto-repeat (D-pad held)
+    int    repeatDirection = 0;
+    Uint32 repeatAt        = 0;
+
+    // Async AI request
+    std::atomic<bool> busy{false};
+    std::mutex  resultMutex;
+    bool        resultReady = false;
+    std::string resultText;
+    bool        resultError = false;
+    std::string status;
+    int         scrollOffset = 0;
+
+    // Sidebar focus & navigation
+    bool sidebarActive        = false;
+    int  sidebarSelection     = 1;   // 0: model, 1: list, 2: bottom buttons
+    int  sidebarBottomSelection = 0; // 0: new, 1: options
+    bool sidebarVisible       = true;
+    int  sidebarOffset        = 0;
+
+    // Touch feedback
+    Uint32 touchFlashUntil = 0;
+    int    touchFlashIndex = -1;
+
+    // Async quota fetch
+    std::atomic<bool> quotaBusy{false};
+    std::mutex quotaMutex;
+    bool       quotaResultReady = false;
+};
+
+struct QuotaJob {
+    AppState*   state;
+    std::string token;
+};
+
+struct RequestJob {
+    AppState*   state;
+    Config      config;
+    std::vector<Message> history;
+    std::string imagePath;
+};
