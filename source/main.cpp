@@ -383,8 +383,8 @@ int main(int, char**) {
                     } else state.sidebarSelection = 0;
                 }
                 if (state.sidebarSelection == 2) {
-                    if (down & (HidNpadButton_Left | HidNpadButton_StickLLeft)) state.sidebarBottomSelection = 0;
-                    if (down & (HidNpadButton_Right | HidNpadButton_StickLRight)) state.sidebarBottomSelection = 1;
+                    if (down & (HidNpadButton_Left | HidNpadButton_StickLLeft | HidNpadButton_StickRLeft)) state.sidebarBottomSelection = 0;
+                    if (down & (HidNpadButton_Right | HidNpadButton_StickLRight | HidNpadButton_StickRRight)) state.sidebarBottomSelection = 1;
                 }
                 if (down & HidNpadButton_A) {
                     if (state.sidebarSelection == 0) {
