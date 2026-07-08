@@ -66,3 +66,9 @@ kbd_msg_ok	Kirim
 kbd_token_header	Token Puter
 kbd_token_guide	Tempel token dari dasbor Puter Anda.
 kbd_token_ok	Simpan
+
+mic_hold	Tahan R untuk berbicara
+mic_recording	Merekam...
+mic_transcribing	Mentranskripsi...
+mic_no_device	Mikrofon tidak terdeteksi (headset USB diperlukan).
+mic_error	Transkripsi gagal.

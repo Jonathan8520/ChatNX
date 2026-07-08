@@ -66,3 +66,9 @@ kbd_msg_ok	Send
 kbd_token_header	Puter-token
 kbd_token_guide	Lim inn tokenen fra Puter-panelet ditt.
 kbd_token_ok	Lagre
+
+mic_hold	Hold R for a snakke
+mic_recording	Tar opp...
+mic_transcribing	Transkriberer...
+mic_no_device	Ingen mikrofon funnet (USB-headset kreves).
+mic_error	Transkripsjonen mislyktes.

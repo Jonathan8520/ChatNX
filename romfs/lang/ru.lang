@@ -66,3 +66,9 @@ kbd_msg_ok	Отправить
 kbd_token_header	Токен Puter
 kbd_token_guide	Вставьте токен из панели Puter.
 kbd_token_ok	Сохранить
+
+mic_hold	Удерживайте R для записи
+mic_recording	Запись...
+mic_transcribing	Транскрипция...
+mic_no_device	Микрофон не обнаружен (нужна USB-гарнитура).
+mic_error	Ошибка транскрипции.

@@ -66,3 +66,9 @@ kbd_msg_ok	Enviar
 kbd_token_header	Token Puter
 kbd_token_guide	Cole o token do painel do Puter.
 kbd_token_ok	Guardar
+
+mic_hold	Segure R para falar
+mic_recording	Gravando...
+mic_transcribing	Transcrevendo...
+mic_no_device	Nenhum microfone detectado (headset USB necessario).
+mic_error	Falha na transcricao.

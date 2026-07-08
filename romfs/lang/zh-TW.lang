@@ -66,3 +66,9 @@ kbd_msg_ok	傳送
 kbd_token_header	Puter 權杖
 kbd_token_guide	貼上來自 Puter 儀表板的權杖。
 kbd_token_ok	儲存
+
+mic_hold	按住R說話
+mic_recording	錄音中...
+mic_transcribing	轉寫中...
+mic_no_device	未偵測到麥克風（需要USB耳機）。
+mic_error	轉寫失敗。

@@ -66,3 +66,9 @@ kbd_msg_ok	שלח
 kbd_token_header	אסימון Puter
 kbd_token_guide	הדבק את האסימון מלוח הבקרה של Puter.
 kbd_token_ok	שמור
+
+mic_hold	החזק R כדי לדבר
+mic_recording	מקליט...
+mic_transcribing	מתמלל...
+mic_no_device	לא זוהה מיקרופון (נדרשות אוזניות USB).
+mic_error	התמלול נכשל.

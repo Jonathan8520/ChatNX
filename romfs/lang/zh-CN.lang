@@ -66,3 +66,9 @@ kbd_msg_ok	发送
 kbd_token_header	Puter 令牌
 kbd_token_guide	粘贴来自 Puter 仪表板的令牌。
 kbd_token_ok	保存
+
+mic_hold	按住R说话
+mic_recording	录音中...
+mic_transcribing	转写中...
+mic_no_device	未检测到麦克风（需要USB耳机）。
+mic_error	转写失败。

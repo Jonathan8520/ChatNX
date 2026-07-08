@@ -66,3 +66,9 @@ kbd_msg_ok	ส่ง
 kbd_token_header	โทเคน Puter
 kbd_token_guide	วางโทเคนจากแดชบอร์ด Puter ของคุณ
 kbd_token_ok	บันทึก
+
+mic_hold	กด R ค้างเพื่อพูด
+mic_recording	กำลังบันทึก...
+mic_transcribing	กำลังถอดเสียง...
+mic_no_device	ไม่พบไมโครโฟน (ต้องใช้ชุดหูฟัง USB)
+mic_error	การถอดเสียงล้มเหลว

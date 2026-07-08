@@ -182,6 +182,9 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         if (state.busy.load()) {
             int th = 0; measureText(small, uiText(state.config, "thinking"), nullptr, &th);
             drawText(renderer, small, uiText(state.config, "thinking"), width - 190, Theme::headerH / 2 - th / 2, Theme::warning);
+        } else if (state.sttBusy.load()) {
+            int th = 0; measureText(small, uiText(state.config, "mic_transcribing"), nullptr, &th);
+            drawText(renderer, small, uiText(state.config, "mic_transcribing"), width - 230, Theme::headerH / 2 - th / 2, Theme::accentCyan);
         }
 
         SDL_Rect clip{mainPaneX, chatAreaTop, mainPaneW, chatAreaH};
@@ -245,15 +248,49 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         int sendY = Theme::screenH - Theme::inputH;
         fillRect(renderer, mainPaneX, sendY, mainPaneW, Theme::inputH, Theme::bgSidebar);
         fillRect(renderer, mainPaneX, sendY, mainPaneW, 1, Theme::accentMuted);
-        fillRoundedRect(renderer, mainPaneX + 30, sendY + 16, mainPaneW - 60, 48, 8, Theme::bgDeep);
-        drawRoundedRect(renderer, mainPaneX + 30, sendY + 16, mainPaneW - 60, 48, 8, Theme::accentMuted);
-        int cy = sendY + 40;
-        drawButtonIcon(renderer, small, "A", mainPaneX + 55, cy, Theme::btnA);
-        drawText(renderer, small, uiText(state.config, "start"), mainPaneX + 85, cy - 9, Theme::textSecondary);
-        // Subtle "- List" reminder on the right of the pad.
-        const char* listHint = uiText(state.config, "list");
-        int lh = 0; measureText(small, listHint, &lh, nullptr);
-        drawText(renderer, small, listHint, width - lh - 45, cy - 9, Theme::textMuted);
+
+        if (state.recording) {
+            // Pulsating red REC indicator
+            Uint32 elapsed = SDL_GetTicks() - state.recordingStart;
+            bool pulse = (elapsed / 500) % 2 == 0;  // blink every 500ms
+            SDL_Color recColor = pulse ? Theme::error : SDL_Color{180, 40, 40, 255};
+
+            fillRoundedRect(renderer, mainPaneX + 30, sendY + 16, mainPaneW - 60, 48, 8, Theme::errorBg);
+            drawRoundedRect(renderer, mainPaneX + 30, sendY + 16, mainPaneW - 60, 48, 8, Theme::error);
+
+            // Red circle (REC dot)
+            int dotCx = mainPaneX + 60;
+            int dotCy = sendY + 40;
+            fillRoundedRect(renderer, dotCx - 5, dotCy - 5, 10, 10, 5, recColor);
+
+            // "REC" text
+            drawText(renderer, small, uiText(state.config, "mic_recording"), dotCx + 14, dotCy - 9, recColor);
+
+            // Elapsed time (e.g. "3s")
+            char elapsedStr[16];
+            snprintf(elapsedStr, sizeof(elapsedStr), "%us", elapsed / 1000);
+            int tw = 0; measureText(small, elapsedStr, &tw, nullptr);
+            drawText(renderer, small, elapsedStr, width - tw - 50, dotCy - 9, Theme::textMuted);
+        } else {
+            fillRoundedRect(renderer, mainPaneX + 30, sendY + 16, mainPaneW - 60, 48, 8, Theme::bgDeep);
+            drawRoundedRect(renderer, mainPaneX + 30, sendY + 16, mainPaneW - 60, 48, 8, Theme::accentMuted);
+            int cy = sendY + 40;
+            drawButtonIcon(renderer, small, "A", mainPaneX + 55, cy, Theme::btnA);
+            drawText(renderer, small, uiText(state.config, "start"), mainPaneX + 85, cy - 9, Theme::textSecondary);
+
+            // "R: Mic" hint (only if microphone is available)
+            if (state.micAvailable && !state.busy.load() && !state.sttBusy.load()) {
+                const char* micHint = uiText(state.config, "mic_hold");
+                int mw = 0; measureText(small, micHint, &mw, nullptr);
+                drawShoulderButtonIcon(renderer, small, "R", width - mw - 70, cy, Theme::btnSystem);
+                drawText(renderer, small, micHint, width - mw - 45, cy - 9, Theme::textMuted);
+            } else {
+                // Subtle "- List" reminder on the right of the pad.
+                const char* listHint = uiText(state.config, "list");
+                int lh = 0; measureText(small, listHint, &lh, nullptr);
+                drawText(renderer, small, listHint, width - lh - 45, cy - 9, Theme::textMuted);
+            }
+        }
 
     // ─── OPTIONS ───
     } else if (state.screen == Screen::Options) {

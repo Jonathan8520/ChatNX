@@ -66,3 +66,9 @@ kbd_msg_ok	Lähetä
 kbd_token_header	Puter-token
 kbd_token_guide	Liitä token Puter-paneelistasi.
 kbd_token_ok	Tallenna
+
+mic_hold	Pida R puhuaksesi
+mic_recording	Nauhoittaa...
+mic_transcribing	Litteroidaan...
+mic_no_device	Mikrofonia ei havaittu (USB-kuulokkeet vaaditaan).
+mic_error	Litterointi epaonnistui.

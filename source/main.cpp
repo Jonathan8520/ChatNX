@@ -8,11 +8,13 @@
 #include <string>
 
 #include "album.h"
+#include "audio.h"
 #include "gfx.h"
 #include "constants.h"
 #include "i18n.h"
 #include "keyboard.h"
 #include "net.h"
+#include "stt.h"
 #include "store.h"
 #include "theme.h"
 #include "types.h"
@@ -70,11 +72,15 @@ int main(int, char**) {
     Result plRc = plInitialize(PlServiceType_User);
     if (R_FAILED(plRc)) { printf("[FONT] plInitialize: 0x%08x\n", plRc); return 1; }
 
-    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0 || TTF_Init() != 0) {
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) != 0 || TTF_Init() != 0) {
         printf("[SDL] Init: %s / %s\n", SDL_GetError(), TTF_GetError());
         plExit();
         return 1;
     }
+
+    // Audio input (USB headset microphone)
+    audioInit();
+    state.micAvailable = audioHasDevice();
 
     SDL_Window* window = SDL_CreateWindow("ChatNX", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                           Theme::screenW, Theme::screenH, SDL_WINDOW_FULLSCREEN);
@@ -135,6 +141,16 @@ int main(int, char**) {
         u64 down = padGetButtonsDown(&pad);
         u64 held = padGetButtons(&pad);
         SDL_Event event;
+
+        // Detect a hot-plugged USB mic, but ONLY while none is known yet. Once a
+        // device is found we stop polling: listing inputs while the capture
+        // device is open is unreliable and can spuriously report "no device"
+        // (which would wrongly hide the R hint after the first dictation).
+        if (!state.micAvailable && !state.recording && !state.sttBusy.load()
+                && SDL_GetTicks() >= state.micCheckAt) {
+            state.micAvailable = audioHasDevice();
+            state.micCheckAt   = SDL_GetTicks() + 1500;
+        }
 
         const int sidebarRight = Theme::sidebarW + state.sidebarOffset;
         const int mainPaneX = sidebarRight;
@@ -391,7 +407,7 @@ int main(int, char**) {
                 }
                 if (down & HidNpadButton_B) state.sidebarActive = false;
             } else if (state.screen == Screen::Chat) {
-                if ((down & HidNpadButton_A) && !state.busy.load()) {
+                if ((down & HidNpadButton_A) && !state.busy.load() && !state.recording) {
                     std::string input;
                     if (openKeyboard(state.config, input)) {
                         if (state.messages.empty())
@@ -403,8 +419,38 @@ int main(int, char**) {
                         startRequest(state);
                     }
                 }
+
+                // ── Voice dictation: hold R to record ──
+                if ((down & HidNpadButton_R) && !state.recording && !state.busy.load() && !state.sttBusy.load()) {
+                    if (state.micAvailable) {
+                        audioStartCapture();
+                        state.recording = true;
+                        state.recordingStart = SDL_GetTicks();
+                        state.status = uiText(state.config, "mic_recording");
+                    } else {
+                        state.status = uiText(state.config, "mic_no_device");
+                    }
+                }
+                if (state.recording && !(held & HidNpadButton_R)) {
+                    std::vector<uint8_t> wav = audioStopCapture();
+                    state.recording = false;
+                    if (!wav.empty()) {
+                        startTranscription(state, std::move(wav));
+                    } else {
+                        state.status = uiText(state.config, "mic_error");
+                    }
+                }
+                // Auto-stop after 15 seconds
+                if (state.recording && SDL_GetTicks() - state.recordingStart > 15000) {
+                    std::vector<uint8_t> wav = audioStopCapture();
+                    state.recording = false;
+                    if (!wav.empty()) {
+                        startTranscription(state, std::move(wav));
+                    }
+                }
+
                 int speed = 32;
-                if (held & (HidNpadButton_ZL | HidNpadButton_ZR | HidNpadButton_L | HidNpadButton_R)) {
+                if (held & (HidNpadButton_ZL | HidNpadButton_ZR | HidNpadButton_L)) {
                     speed = 120;
                 }
                 if (held & upMask) state.scrollOffset -= speed;
@@ -506,6 +552,28 @@ int main(int, char**) {
             }
         }
 
+        // ── STT (voice transcription) results ──
+        {
+            std::lock_guard<std::mutex> lock(state.sttMutex);
+            if (state.sttResultReady) {
+                if (state.sttResultError) {
+                    state.status = uiText(state.config, "mic_error");
+                } else if (!state.sttResultText.empty()) {
+                    // Inject the transcribed text as a user message and send
+                    std::string input = state.sttResultText;
+                    if (state.messages.empty())
+                        state.conversationTitle = input.substr(0, std::min((size_t)28, input.size()));
+                    state.messages.push_back({"user", input, nowText()});
+                    state.estimatedTokens += (unsigned long)(input.size() / 4 + 1);
+                    storeCurrentConversation(state);
+                    state.scrollOffset = 1000000;
+                    startRequest(state);
+                    state.status = uiText(state.config, "ai_thinking");
+                }
+                state.sttResultReady = false;
+            }
+        }
+
         // Ensure viewport follows selection for D-pad/Joystick navigation
         {
             // Sidebar
@@ -532,8 +600,9 @@ int main(int, char**) {
         SDL_Delay(16);
     }
 
-    while (state.busy.load()) SDL_Delay(20);
+    while (state.busy.load() || state.sttBusy.load()) SDL_Delay(20);
     storeCurrentConversation(state);
+    audioExit();
     clearTextureCache();
     if (qrTexture) SDL_DestroyTexture(qrTexture);
     for (TTF_Font* f : fonts.body.fonts)  TTF_CloseFont(f);

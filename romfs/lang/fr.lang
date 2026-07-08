@@ -66,3 +66,9 @@ kbd_msg_ok	Envoyer
 kbd_token_header	Jeton Puter
 kbd_token_guide	Collez le jeton créé sur le tableau de bord Puter.
 kbd_token_ok	Enregistrer
+
+mic_hold	Maintenez R pour parler
+mic_recording	Enregistrement...
+mic_transcribing	Transcription...
+mic_no_device	Aucun micro detecte (casque USB requis).
+mic_error	Echec de la transcription.

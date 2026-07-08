@@ -66,3 +66,9 @@ kbd_msg_ok	भेजें
 kbd_token_header	Puter टोकन
 kbd_token_guide	अपने Puter डैशबोर्ड से टोकन पेस्ट करें।
 kbd_token_ok	सहेजें
+
+mic_hold	बोलने के लिए R दबाए रखें
+mic_recording	रिकॉर्ड हो रहा है...
+mic_transcribing	ट्रांसक्रिप्शन...
+mic_no_device	कोई माइक्रोफ़ोन नहीं मिला (USB हेडसेट आवश्यक)।
+mic_error	ट्रांसक्रिप्शन विफल।

@@ -66,3 +66,9 @@ kbd_msg_ok	Verzenden
 kbd_token_header	Puter-token
 kbd_token_guide	Plak het token uit het Puter-dashboard.
 kbd_token_ok	Opslaan
+
+mic_hold	Houd R ingedrukt om te spreken
+mic_recording	Opname...
+mic_transcribing	Transcriptie...
+mic_no_device	Geen microfoon gedetecteerd (USB-headset vereist).
+mic_error	Transcriptie mislukt.

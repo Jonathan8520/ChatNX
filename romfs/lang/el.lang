@@ -66,3 +66,9 @@ kbd_msg_ok	Αποστολή
 kbd_token_header	Token Puter
 kbd_token_guide	Επικολλήστε το token από τον πίνακα Puter.
 kbd_token_ok	Αποθήκευση
+
+mic_hold	Κρατήστε R για ομιλία
+mic_recording	Εγγραφή...
+mic_transcribing	Μεταγραφή...
+mic_no_device	Δεν βρέθηκε μικρόφωνο (απαιτείται USB ακουστικά).
+mic_error	Η μεταγραφή απέτυχε.

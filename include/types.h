@@ -1,6 +1,7 @@
 #pragma once
 #include <SDL2/SDL.h>
 #include <atomic>
+#include <cstdint>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -86,6 +87,19 @@ struct AppState {
     std::atomic<bool> quotaBusy{false};
     std::mutex quotaMutex;
     bool       quotaResultReady = false;
+
+    // Voice recording (audin capture)
+    bool   recording      = false;
+    bool   micAvailable   = false;
+    Uint32 recordingStart = 0;
+    Uint32 micCheckAt     = 0;   // throttle for USB-mic hot-plug re-detection
+
+    // Async speech-to-text
+    std::atomic<bool> sttBusy{false};
+    std::mutex  sttMutex;
+    bool        sttResultReady = false;
+    std::string sttResultText;
+    bool        sttResultError = false;
 };
 
 struct QuotaJob {
@@ -98,4 +112,11 @@ struct RequestJob {
     Config      config;
     std::vector<Message> history;
     std::string imagePath;
+};
+
+struct TranscriptionJob {
+    AppState*              state;
+    std::string            token;
+    std::string            language;
+    std::vector<uint8_t>   wavData;
 };

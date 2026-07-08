@@ -66,3 +66,9 @@ kbd_msg_ok	Gönder
 kbd_token_header	Puter jetonu
 kbd_token_guide	Puter panelinden jetonu yapıştırın.
 kbd_token_ok	Kaydet
+
+mic_hold	Konusmak icin R'yi basin
+mic_recording	Kayit...
+mic_transcribing	Metne donusturuluyor...
+mic_no_device	Mikrofon bulunamadi (USB kulaklik gerekli).
+mic_error	Metne donusturme basarisiz.

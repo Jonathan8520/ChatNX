@@ -66,3 +66,9 @@ kbd_msg_ok	送信
 kbd_token_header	Puter トークン
 kbd_token_guide	Puter ダッシュボードのトークンを貼り付けてください。
 kbd_token_ok	保存
+
+mic_hold	Rを押しながら話す
+mic_recording	録音中...
+mic_transcribing	文字起こし中...
+mic_no_device	マイクが検出されません（USBヘッドセットが必要）。
+mic_error	文字起こしに失敗しました。

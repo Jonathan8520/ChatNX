@@ -66,3 +66,9 @@ kbd_msg_ok	Trimite
 kbd_token_header	Token Puter
 kbd_token_guide	Lipește tokenul din panoul Puter.
 kbd_token_ok	Salvează
+
+mic_hold	Tineti R pentru a vorbi
+mic_recording	Inregistrare...
+mic_transcribing	Transcriere...
+mic_no_device	Niciun microfon detectat (casti USB necesare).
+mic_error	Transcrierea a esuat.

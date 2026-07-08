@@ -66,3 +66,9 @@ kbd_msg_ok	Wyślij
 kbd_token_header	Token Puter
 kbd_token_guide	Wklej token z panelu Puter.
 kbd_token_ok	Zapisz
+
+mic_hold	Przytrzymaj R, aby mowic
+mic_recording	Nagrywanie...
+mic_transcribing	Transkrypcja...
+mic_no_device	Nie wykryto mikrofonu (wymagany zestaw USB).
+mic_error	Transkrypcja nie powiodla sie.

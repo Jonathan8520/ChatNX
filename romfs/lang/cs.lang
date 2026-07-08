@@ -66,3 +66,9 @@ kbd_msg_ok	Odeslat
 kbd_token_header	Token Puter
 kbd_token_guide	Vložte token z panelu Puter.
 kbd_token_ok	Uložit
+
+mic_hold	Drzte R pro mluveni
+mic_recording	Nahravani...
+mic_transcribing	Prepis...
+mic_no_device	Mikrofon nenalezen (vyzadovan USB headset).
+mic_error	Prepis selhal.

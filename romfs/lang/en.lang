@@ -66,3 +66,9 @@ kbd_msg_ok	Send
 kbd_token_header	Puter token
 kbd_token_guide	Paste the token from your Puter dashboard.
 kbd_token_ok	Save
+
+mic_hold	Hold R to speak
+mic_recording	Recording...
+mic_transcribing	Transcribing...
+mic_no_device	No microphone detected (USB headset required).
+mic_error	Transcription failed.
