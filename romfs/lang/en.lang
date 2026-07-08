@@ -24,6 +24,9 @@ usage_quota	Quota used
 remaining	Remaining
 usage_info	Monthly data provided by Puter in real time.
 none_saved	No saved conversations
+edit	Edit
+edit_conversation	Edit conversation
+rename	Rename
 delete	Delete
 you	YOU
 error_label	ERROR
@@ -66,9 +69,16 @@ kbd_msg_ok	Send
 kbd_token_header	Puter token
 kbd_token_guide	Paste the token from your Puter dashboard.
 kbd_token_ok	Save
+kbd_title_header	Rename conversation
+kbd_title_guide	Enter the new title.
+kbd_title_ok	Rename
 
 mic_hold	Hold R to speak
 mic_recording	Recording...
 mic_transcribing	Transcribing...
 mic_no_device	No microphone detected (USB headset required).
 mic_error	Transcription failed.
+screenshot_short	Screenshot
+select_capture	Screenshot
+view_capture	View screenshot
+mic_short	Speak

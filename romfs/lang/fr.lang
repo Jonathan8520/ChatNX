@@ -24,6 +24,9 @@ usage_quota	Quota utilisé
 remaining	Restant
 usage_info	Données mensuelles fournies par Puter en temps réel.
 none_saved	Aucune conversation sauvegardée
+edit	Modifier
+edit_conversation	Modifier la conversation
+rename	Renommer
 delete	Supprimer
 you	VOUS
 error_label	ERREUR
@@ -66,9 +69,16 @@ kbd_msg_ok	Envoyer
 kbd_token_header	Jeton Puter
 kbd_token_guide	Collez le jeton créé sur le tableau de bord Puter.
 kbd_token_ok	Enregistrer
+kbd_title_header	Renommer la conversation
+kbd_title_guide	Saisissez le nouveau titre.
+kbd_title_ok	Renommer
 
 mic_hold	Maintenez R pour parler
 mic_recording	Enregistrement...
 mic_transcribing	Transcription...
 mic_no_device	Aucun micro detecte (casque USB requis).
 mic_error	Echec de la transcription.
+screenshot_short	Capture
+select_capture	Capture
+view_capture	Voir la capture
+mic_short	Parler

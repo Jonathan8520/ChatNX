@@ -72,3 +72,13 @@ mic_recording	Tar opp...
 mic_transcribing	Transkriberer...
 mic_no_device	Ingen mikrofon funnet (USB-headset kreves).
 mic_error	Transkripsjonen mislyktes.
+edit	Rediger
+edit_conversation	Rediger samtale
+rename	Gi nytt navn
+kbd_title_header	Gi samtalen nytt navn
+kbd_title_guide	Skriv inn den nye tittelen.
+kbd_title_ok	Gi nytt navn
+screenshot_short	Skjermbilde
+select_capture	Skjermbilde
+view_capture	Vis skjermbilde
+mic_short	Snakk

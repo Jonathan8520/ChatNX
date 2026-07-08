@@ -1,4 +1,5 @@
 #pragma once
+#include <switch.h>
 #include <SDL2/SDL.h>
 #include <atomic>
 #include <cstdint>
@@ -20,6 +21,14 @@ struct Message {
     std::string role;      // "user" | "assistant" | "error"
     std::string text;
     std::string timestamp;
+    std::string imagePath;
+};
+
+struct AppScreenshot {
+    std::string path;
+    std::string label;
+    bool isService;
+    CapsAlbumEntry serviceEntry;
 };
 
 struct Conversation {
@@ -30,7 +39,7 @@ struct Conversation {
     std::vector<Message> messages;
 };
 
-enum class Screen { Chat, Options, Models, Languages, Usage, ConfirmDelete };
+enum class Screen { Chat, Options, Models, Languages, Usage, ConversationMenu, ConfirmDelete, Screenshots, ImageViewer };
 
 struct AppState {
     Config config;
@@ -45,6 +54,7 @@ struct AppState {
     int conversationSelection = 0;
     int modelSelection        = 0;
     int languageSelection     = 0;
+    int screenshotSelection   = 0;
 
     unsigned long requestCount    = 0;
     unsigned long estimatedTokens = 0;
@@ -69,8 +79,12 @@ struct AppState {
     bool        resultError = false;
     std::string status;
     int         scrollOffset = 0;
+    int         selectedImageMessage = -1;
+    std::string imageViewerPath;
     int         sidebarFirstIndex = 0;
     int         languageFirstIndex = 0;
+    int         screenshotFirstIndex = 0;
+    std::vector<AppScreenshot> screenshotEntries;
 
     // Sidebar focus & navigation
     bool sidebarActive        = false;
@@ -100,6 +114,12 @@ struct AppState {
     bool        sttResultReady = false;
     std::string sttResultText;
     bool        sttResultError = false;
+
+    float deleteDialogScale = 0.0f;
+    bool deleteDialogClosing = false;
+    int deleteDialogPendingAction = 0;
+    int deleteDialogSelection = 1;
+    float chatFadeOpacity = 0.0f;
 };
 
 struct QuotaJob {

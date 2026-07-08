@@ -72,3 +72,13 @@ mic_recording	Spelar in...
 mic_transcribing	Transkriberar...
 mic_no_device	Ingen mikrofon hittades (USB-headset kravs).
 mic_error	Transkription misslyckades.
+edit	Redigera
+edit_conversation	Redigera konversation
+rename	Byt namn
+kbd_title_header	Byt namn på konversation
+kbd_title_guide	Ange den nya titeln.
+kbd_title_ok	Byt namn
+screenshot_short	Skärmbild
+select_capture	Skärmbild
+view_capture	Visa skärmbild
+mic_short	Tala

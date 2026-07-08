@@ -72,3 +72,13 @@ mic_recording	กำลังบันทึก...
 mic_transcribing	กำลังถอดเสียง...
 mic_no_device	ไม่พบไมโครโฟน (ต้องใช้ชุดหูฟัง USB)
 mic_error	การถอดเสียงล้มเหลว
+edit	แก้ไข
+edit_conversation	แก้ไขการสนทนา
+rename	เปลี่ยนชื่อ
+kbd_title_header	เปลี่ยนชื่อการสนทนา
+kbd_title_guide	ป้อนชื่อใหม่
+kbd_title_ok	เปลี่ยนชื่อ
+screenshot_short	ภาพหน้าจอ
+select_capture	ภาพหน้าจอ
+view_capture	ดูภาพหน้าจอ
+mic_short	พูด

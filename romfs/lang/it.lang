@@ -72,3 +72,13 @@ mic_recording	Registrazione...
 mic_transcribing	Trascrizione...
 mic_no_device	Nessun microfono rilevato (cuffie USB richieste).
 mic_error	Trascrizione fallita.
+edit	Modifica
+edit_conversation	Modifica conversazione
+rename	Rinomina
+kbd_title_header	Rinomina conversazione
+kbd_title_guide	Inserisci il nuovo titolo.
+kbd_title_ok	Rinomina
+screenshot_short	Cattura
+select_capture	Cattura
+view_capture	Vedi cattura
+mic_short	Parla

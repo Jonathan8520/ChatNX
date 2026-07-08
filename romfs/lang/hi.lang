@@ -72,3 +72,13 @@ mic_recording	रिकॉर्ड हो रहा है...
 mic_transcribing	ट्रांसक्रिप्शन...
 mic_no_device	कोई माइक्रोफ़ोन नहीं मिला (USB हेडसेट आवश्यक)।
 mic_error	ट्रांसक्रिप्शन विफल।
+edit	संपादित करें
+edit_conversation	वार्तालाप संपादित करें
+rename	नाम बदलें
+kbd_title_header	वार्तालाप का नाम बदलें
+kbd_title_guide	नया शीर्षक दर्ज करें।
+kbd_title_ok	नाम बदलें
+screenshot_short	स्क्रीनशॉट
+select_capture	स्क्रीनशॉट
+view_capture	स्क्रीनशॉट देखें
+mic_short	बोलें

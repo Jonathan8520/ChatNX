@@ -1,8 +1,10 @@
 #include "util.h"
+#include "constants.h"
 
 #include <algorithm>
 #include <cstring>
 #include <ctime>
+#include <sys/stat.h>
 
 std::string nowText() {
     std::time_t now = std::time(nullptr);
@@ -119,4 +121,30 @@ std::string readLineFromFile(FILE* f) {
         if (c != '\r') line += (char)c;
     }
     return line;
+}
+
+bool copyFile(const std::string& src, const std::string& dst) {
+    mkdir("sdmc:/config", 0777);
+    mkdir(CONFIG_DIR, 0777);
+    mkdir((std::string(CONFIG_DIR) + "/images").c_str(), 0777);
+
+    FILE* fsrc = fopen(src.c_str(), "rb");
+    if (!fsrc) return false;
+    FILE* fdst = fopen(dst.c_str(), "wb");
+    if (!fdst) {
+        fclose(fsrc);
+        return false;
+    }
+    char buf[8192];
+    size_t bytes;
+    while ((bytes = fread(buf, 1, sizeof(buf), fsrc)) > 0) {
+        if (fwrite(buf, 1, bytes, fdst) != bytes) {
+            fclose(fsrc);
+            fclose(fdst);
+            return false;
+        }
+    }
+    fclose(fsrc);
+    fclose(fdst);
+    return true;
 }

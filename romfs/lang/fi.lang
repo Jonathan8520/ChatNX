@@ -72,3 +72,13 @@ mic_recording	Nauhoittaa...
 mic_transcribing	Litteroidaan...
 mic_no_device	Mikrofonia ei havaittu (USB-kuulokkeet vaaditaan).
 mic_error	Litterointi epaonnistui.
+edit	Muokkaa
+edit_conversation	Muokkaa keskustelua
+rename	Nimeä uudelleen
+kbd_title_header	Nimeä keskustelu uudelleen
+kbd_title_guide	Anna uusi otsikko.
+kbd_title_ok	Nimeä uudelleen
+screenshot_short	Kuvakaappaus
+select_capture	Kuvakaappaus
+view_capture	Näytä kuvakaappaus
+mic_short	Puhu

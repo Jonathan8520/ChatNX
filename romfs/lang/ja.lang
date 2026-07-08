@@ -72,3 +72,13 @@ mic_recording	録音中...
 mic_transcribing	文字起こし中...
 mic_no_device	マイクが検出されません（USBヘッドセットが必要）。
 mic_error	文字起こしに失敗しました。
+edit	編集
+edit_conversation	会話を編集
+rename	名前を変更
+kbd_title_header	会話の名前を変更
+kbd_title_guide	新しいタイトルを入力してください。
+kbd_title_ok	変更
+screenshot_short	キャプチャ
+select_capture	キャプチャ
+view_capture	キャプチャを表示
+mic_short	話す

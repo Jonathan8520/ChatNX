@@ -20,6 +20,7 @@ void migrateLegacyConfig() {
 bool saveConversations(const std::vector<Conversation>& conversations) {
     mkdir("sdmc:/config", 0777);
     mkdir(CONFIG_DIR, 0777);
+    mkdir((std::string(CONFIG_DIR) + "/images").c_str(), 0777);
     FILE* f = fopen(HISTORY_PATH, "wb");
     if (!f) return false;
     fputs("CHATBOTNX2\n", f);
@@ -28,8 +29,9 @@ bool saveConversations(const std::vector<Conversation>& conversations) {
                 storageEscape(c.title).c_str(), storageEscape(c.created).c_str(),
                 storageEscape(c.updated).c_str());
         for (const Message& m : c.messages)
-            fprintf(f, "M\t%s\t%s\t%s\n", storageEscape(m.role).c_str(),
-                    storageEscape(m.timestamp).c_str(), storageEscape(m.text).c_str());
+            fprintf(f, "M\t%s\t%s\t%s\t%s\n", storageEscape(m.role).c_str(),
+                    storageEscape(m.timestamp).c_str(), storageEscape(m.text).c_str(),
+                    storageEscape(m.imagePath).c_str());
         fputs("E\n", f);
     }
     fclose(f);
@@ -53,7 +55,11 @@ std::vector<Conversation> loadConversations() {
             current.created = storageUnescape(p[3]); current.updated = storageUnescape(p[4]);
             active = true;
         } else if (active && p.size() >= 4 && p[0] == "M") {
-            current.messages.push_back({storageUnescape(p[1]), storageUnescape(p[3]), storageUnescape(p[2])});
+            std::string role = storageUnescape(p[1]);
+            std::string timestamp = storageUnescape(p[2]);
+            std::string text = storageUnescape(p[3]);
+            std::string imgPath = (p.size() >= 5) ? storageUnescape(p[4]) : "";
+            current.messages.push_back({role, text, timestamp, imgPath});
         } else if (active && p[0] == "E") {
             out.push_back(current); active = false;
         }
@@ -153,6 +159,8 @@ void beginConversation(AppState& state) {
     state.conversationTitle = uiText(state.config, "new_conversation");
     state.conversationCreated = nowText();
     state.scrollOffset = 0;
+    state.selectedImageMessage = -1;
+    state.imageViewerPath.clear();
     state.conversationSelection = 0;
 }
 
@@ -165,5 +173,7 @@ void loadConversation(AppState& state, int index) {
     state.conversationCreated = target.created;
     state.messages = target.messages;
     state.scrollOffset = 1000000;
+    state.selectedImageMessage = -1;
+    state.imageViewerPath.clear();
     updateSelectionToCurrent(state);
 }

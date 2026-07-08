@@ -1,5 +1,6 @@
 #include "gfx.h"
 #include "theme.h"
+#include "stb_image.h"
 
 #include <algorithm>
 #include <cmath>
@@ -35,9 +36,12 @@ struct TextureCacheEntry {
     SDL_Texture* texture;
     int w;
     int h;
+    int ascent;
 };
 
 static std::unordered_map<TextureKey, TextureCacheEntry> g_textureCache;
+static std::unordered_map<std::string, SDL_Texture*> g_imageCache;
+SDL_Texture* g_dialogTexture = nullptr;
 
 void clearTextureCache() {
     for (auto& pair : g_textureCache) {
@@ -46,6 +50,106 @@ void clearTextureCache() {
         }
     }
     g_textureCache.clear();
+
+    for (auto& pair : g_imageCache) {
+        if (pair.second) {
+            SDL_DestroyTexture(pair.second);
+        }
+    }
+    g_imageCache.clear();
+
+    if (g_dialogTexture) {
+        SDL_DestroyTexture(g_dialogTexture);
+        g_dialogTexture = nullptr;
+    }
+}
+
+SDL_Texture* getOrLoadImageTexture(SDL_Renderer* renderer, const std::string& path) {
+    if (path.empty()) return nullptr;
+    auto it = g_imageCache.find(path);
+    if (it != g_imageCache.end()) return it->second;
+
+    int w = 0, h = 0, channels = 0;
+    unsigned char* data = stbi_load(path.c_str(), &w, &h, &channels, 4); // Force RGBA
+    if (!data) {
+        printf("[GFX] Failed to load image %s: %s\n", path.c_str(), stbi_failure_reason());
+        g_imageCache[path] = nullptr;
+        return nullptr;
+    }
+
+    SDL_Surface* surface = SDL_CreateRGBSurfaceFrom(
+        data, w, h, 32, w * 4,
+        0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000
+    );
+    SDL_Texture* texture = nullptr;
+    if (surface) {
+        texture = SDL_CreateTextureFromSurface(renderer, surface);
+        SDL_FreeSurface(surface);
+    }
+    stbi_image_free(data);
+
+    g_imageCache[path] = texture;
+    return texture;
+}
+
+static std::string getThumbnailCacheKey(const AppScreenshot& entry) {
+    if (entry.isService) {
+        char buf[128];
+        snprintf(buf, sizeof(buf), "svc_thumb_%04d%02d%02d_%02d%02d%02d_%02d",
+                 entry.serviceEntry.file_id.datetime.year,
+                 entry.serviceEntry.file_id.datetime.month,
+                 entry.serviceEntry.file_id.datetime.day,
+                 entry.serviceEntry.file_id.datetime.hour,
+                 entry.serviceEntry.file_id.datetime.minute,
+                 entry.serviceEntry.file_id.datetime.second,
+                 entry.serviceEntry.file_id.datetime.id);
+        return buf;
+    } else {
+        return "file_thumb_" + entry.path;
+    }
+}
+
+SDL_Texture* getOrLoadScreenshotThumbnail(SDL_Renderer* renderer, const AppScreenshot& entry) {
+    std::string key = getThumbnailCacheKey(entry);
+    auto it = g_imageCache.find(key);
+    if (it != g_imageCache.end()) return it->second;
+
+    unsigned char* data = nullptr;
+    int w = 0, h = 0, channels = 0;
+
+    if (entry.isService) {
+        Result rc = capsaInitialize();
+        if (R_SUCCEEDED(rc)) {
+            std::vector<unsigned char> bytes(512 * 1024); // 512 KB
+            u64 actual = 0;
+            rc = capsaLoadAlbumFileThumbnail(&entry.serviceEntry.file_id, &actual, bytes.data(), bytes.size());
+            if (R_SUCCEEDED(rc) && actual > 0) {
+                data = stbi_load_from_memory(bytes.data(), (int)actual, &w, &h, &channels, 4);
+            }
+            capsaExit();
+        }
+    } else {
+        data = stbi_load(entry.path.c_str(), &w, &h, &channels, 4);
+    }
+
+    if (!data) {
+        g_imageCache[key] = nullptr;
+        return nullptr;
+    }
+
+    SDL_Surface* surface = SDL_CreateRGBSurfaceFrom(
+        data, w, h, 32, w * 4,
+        0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000
+    );
+    SDL_Texture* texture = nullptr;
+    if (surface) {
+        texture = SDL_CreateTextureFromSurface(renderer, surface);
+        SDL_FreeSurface(surface);
+    }
+    stbi_image_free(data);
+
+    g_imageCache[key] = texture;
+    return texture;
 }
 
 // ============================================================================
@@ -176,7 +280,7 @@ static void setFontDir(TTF_Font* f, bool rtl) {
 // Render `text` with per-glyph fallback (and pragmatic RTL) into one texture.
 static SDL_Texture* renderChainTexture(SDL_Renderer* renderer, const FontChain& chain,
                                        const std::string& text, SDL_Color c,
-                                       int* outW, int* outH) {
+                                       int* outW, int* outH, int* outAscent) {
     std::vector<TextRun> runs = splitRuns(chain, text);
     if (runs.empty()) return nullptr;
     bool baseRTL = baseIsRTL(text);
@@ -189,6 +293,7 @@ static SDL_Texture* renderChainTexture(SDL_Renderer* renderer, const FontChain& 
         SDL_Texture* t = SDL_CreateTextureFromSurface(renderer, s);
         *outW = s->w;
         *outH = s->h;
+        *outAscent = TTF_FontAscent(runs[0].font);
         SDL_FreeSurface(s);
         return t;
     }
@@ -229,6 +334,7 @@ static SDL_Texture* renderChainTexture(SDL_Renderer* renderer, const FontChain& 
             texture = SDL_CreateTextureFromSurface(renderer, composite);
             *outW = composite->w;
             *outH = composite->h;
+            *outAscent = maxAscent;
             SDL_FreeSurface(composite);
         }
     }
@@ -243,19 +349,23 @@ void drawText(SDL_Renderer* renderer, const FontChain& font, const std::string& 
     TextureKey key{text, c, font.primary()};
     auto it = g_textureCache.find(key);
     SDL_Texture* texture = nullptr;
-    int w = 0, h = 0;
+    int w = 0, h = 0, ascent = 0;
 
     if (it != g_textureCache.end()) {
         texture = it->second.texture;
         w = it->second.w;
         h = it->second.h;
+        ascent = it->second.ascent;
     } else {
-        texture = renderChainTexture(renderer, font, text, c, &w, &h);
+        texture = renderChainTexture(renderer, font, text, c, &w, &h, &ascent);
         if (!texture) return;
-        g_textureCache[key] = {texture, w, h};
+        g_textureCache[key] = {texture, w, h, ascent};
     }
 
-    SDL_Rect dst{x, y, w, h};
+    int primaryAscent = font.primary() ? TTF_FontAscent(font.primary()) : 0;
+    int offsetY = primaryAscent - ascent;
+
+    SDL_Rect dst{x, y + offsetY, w, h};
     SDL_RenderCopy(renderer, texture, nullptr, &dst);
 }
 
@@ -419,8 +529,14 @@ void drawSwitchActionButton(SDL_Renderer* renderer, const FontChain& font, const
     drawTextEllipsized(renderer, font, labelText, x + 48, cy - 9, w - 56, Theme::textPrimary);
 }
 
+// True rendered bubble height (matches ui.cpp): 32 header/padding + text lines,
+// plus the image thumbnail when present. Callers add the 15 px inter-bubble gap.
 int messageHeight(const FontChain& font, const Message& message, int width) {
-    return 44 + (int)wrapText(font, message.text, width - 36).size() * 27;
+    int height = 32 + (int)wrapText(font, message.text, width - 36).size() * 27;
+    if (!message.imagePath.empty()) {
+        height += 169 + 15;
+    }
+    return height;
 }
 
 void drawScrollbar(SDL_Renderer* renderer, int x, int viewY, int viewH,

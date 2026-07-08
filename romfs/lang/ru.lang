@@ -72,3 +72,13 @@ mic_recording	Запись...
 mic_transcribing	Транскрипция...
 mic_no_device	Микрофон не обнаружен (нужна USB-гарнитура).
 mic_error	Ошибка транскрипции.
+edit	Изменить
+edit_conversation	Изменить беседу
+rename	Переименовать
+kbd_title_header	Переименовать беседу
+kbd_title_guide	Введите новый заголовок.
+kbd_title_ok	Переименовать
+screenshot_short	Снимок
+select_capture	Снимок
+view_capture	Открыть снимок
+mic_short	Говорить

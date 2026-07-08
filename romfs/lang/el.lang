@@ -72,3 +72,13 @@ mic_recording	Εγγραφή...
 mic_transcribing	Μεταγραφή...
 mic_no_device	Δεν βρέθηκε μικρόφωνο (απαιτείται USB ακουστικά).
 mic_error	Η μεταγραφή απέτυχε.
+edit	Επεξεργασία
+edit_conversation	Επεξεργασία συνομιλίας
+rename	Μετονομασία
+kbd_title_header	Μετονομασία συνομιλίας
+kbd_title_guide	Εισαγάγετε τον νέο τίτλο.
+kbd_title_ok	Μετονομασία
+screenshot_short	Στιγμιότυπο
+select_capture	Στιγμιότυπο
+view_capture	Προβολή στιγμιότυπου
+mic_short	Ομιλία

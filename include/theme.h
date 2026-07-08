@@ -61,19 +61,20 @@ namespace Theme {
 
 // Geometry shared between drawing and touch hit-testing.
 namespace Layout {
-    // Sidebar: model selector
-    inline constexpr int modelBtnY = 88;
+    // Sidebar: model selector (below the header divider at Theme::headerH)
+    inline constexpr int modelBtnY = 100;
     inline constexpr int modelBtnH = 48;
 
     // Sidebar: conversation list
-    inline constexpr int convListY   = 172;  // Y of the first row
+    inline constexpr int convListY   = 180;  // Y of the first row
     inline constexpr int convRowH    = 58;   // vertical step between rows
     inline constexpr int convCardH   = 52;   // height of one card
     inline constexpr int convVisible = 7;    // rows visible at once
 
-    // Sidebar: bottom action bar
-    inline constexpr int bottomBarY = 630;
-    inline constexpr int bottomBtnY = 646;
+    // Sidebar: bottom action bar (top edge aligned with the main input bar at
+    // Theme::screenH - Theme::inputH, so the two footer dividers form one line)
+    inline constexpr int bottomBarY = 640;
+    inline constexpr int bottomBtnY = 656;
     inline constexpr int bottomBtnH = 48;
     inline constexpr int bottomBtnW = 135;
 
@@ -82,7 +83,7 @@ namespace Layout {
     inline constexpr int optCardH = 68;
     inline constexpr int optGap   = 16;
     inline constexpr int optStep  = optCardH + optGap;  // 84
-    inline constexpr int optCount = 6;
+    inline constexpr int optCount = 5;
 
     // Models screen
     inline constexpr int modBaseY = 100;
@@ -94,6 +95,12 @@ namespace Layout {
     inline constexpr int langRowH    = 50;
     inline constexpr int langStep    = 58;
     inline constexpr int langVisible = 8;
+
+    // Screenshots screen
+    inline constexpr int scrBaseY   = 100;
+    inline constexpr int scrRowH    = 50;
+    inline constexpr int scrStep    = 58;
+    inline constexpr int scrVisible = 8;
 
     // Confirmation dialog
     inline constexpr int dlgW = 540;

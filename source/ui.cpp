@@ -19,6 +19,26 @@ static int convFirst(const AppState& s) {
 static int langFirst(const AppState& s) {
     return std::max(0, std::min(s.languageFirstIndex, LANGUAGE_COUNT - Layout::langVisible));
 }
+static int scrFirst(const AppState& s) {
+    int total = (int)s.screenshotEntries.size();
+    int totalRows = (total + 2) / 3;
+    return std::max(0, std::min(s.screenshotFirstIndex, totalRows - 2));
+}
+
+static SDL_Rect fitRect(int srcW, int srcH, int dstX, int dstY, int dstW, int dstH) {
+    if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0) return SDL_Rect{dstX, dstY, 0, 0};
+    float scale = std::min((float)dstW / (float)srcW, (float)dstH / (float)srcH);
+    int w = std::max(1, (int)(srcW * scale));
+    int h = std::max(1, (int)(srcH * scale));
+    return SDL_Rect{dstX + (dstW - w) / 2, dstY + (dstH - h) / 2, w, h};
+}
+
+static bool hasChatImage(const AppState& state) {
+    for (const Message& message : state.messages) {
+        if (!message.imagePath.empty()) return true;
+    }
+    return false;
+}
 
 // Down chevron drawn with strokes (no dependency on a font glyph).
 static void drawChevronDown(SDL_Renderer* r, int cx, int cy, SDL_Color c) {
@@ -83,13 +103,16 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     const int sx = state.sidebarOffset;  // horizontal offset (slide animation)
     fillRect(renderer, sx, 0, Theme::sidebarW, Theme::screenH, Theme::bgSidebar);
     fillRect(renderer, Theme::sidebarW - 1 + sx, 0, 1, Theme::screenH, Theme::accentMuted);
+    // Header divider, aligned with the main pane's header line (drawHeader) so
+    // the two form one continuous rule across the top of the screen.
+    fillRect(renderer, sx, Theme::headerH - 1, Theme::sidebarW, 1, Theme::accentMuted);
 
     fillRoundedRect(renderer, 15 + sx, 12, 40, 40, 8, Theme::accentCyan);
     drawText(renderer, font, "NX", 22 + sx, 19, Theme::bgDeep);
     drawText(renderer, font, "ChatNX", 68 + sx, 18, Theme::textPrimary);
 
-    // Model selector
-    drawText(renderer, bodySmall, uiText(state.config, "selected_model_label"), 20 + sx, 68, Theme::textMuted);
+    // Model selector (below the header divider)
+    drawText(renderer, bodySmall, uiText(state.config, "selected_model_label"), 20 + sx, 80, Theme::textMuted);
     bool modelFocused = (state.sidebarActive && state.sidebarSelection == 0);
     fillRoundedRect(renderer, 15 + sx, Layout::modelBtnY, Theme::sidebarW - 30, Layout::modelBtnH, 8, Theme::bgCard);
     drawRoundedRect(renderer, 15 + sx, Layout::modelBtnY, Theme::sidebarW - 30, Layout::modelBtnH, 8,
@@ -99,7 +122,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     drawChevronDown(renderer, Theme::sidebarW - 30 + sx, Layout::modelBtnY + Layout::modelBtnH / 2, Theme::textSecondary);
 
     // Conversation list
-    drawText(renderer, bodySmall, uiText(state.config, "conversations"), 20 + sx, 152, Theme::textMuted);
+    drawText(renderer, bodySmall, uiText(state.config, "conversations"), 20 + sx, 160, Theme::textMuted);
     if (state.conversations.empty()) {
         drawText(renderer, small, uiText(state.config, "none_saved"), 30 + sx, Layout::convListY + 10, Theme::textMuted);
     } else {
@@ -118,10 +141,14 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             drawTextEllipsized(renderer, small, c.title, 30 + sx, rowY + 8, Theme::sidebarW - 55, Theme::textPrimary);
             drawText(renderer, bodySmall, c.updated, 30 + sx, rowY + 30, Theme::textMuted);
         }
+        int convAreaH = Layout::convVisible * Layout::convRowH - 6;
+        int totalConvH = (int)state.conversations.size() * Layout::convRowH;
+        int scrollOffset = convFirst(state) * Layout::convRowH;
+        drawScrollbar(renderer, Theme::sidebarW - 12 + sx, Layout::convListY, convAreaH, totalConvH, scrollOffset);
     }
 
-    // Bottom action bar
-    fillRect(renderer, sx, Layout::bottomBarY, Theme::sidebarW, 90, Theme::bgSidebar);
+    // Bottom action bar (top edge aligned with the main input bar)
+    fillRect(renderer, sx, Layout::bottomBarY, Theme::sidebarW, Theme::screenH - Layout::bottomBarY, Theme::bgSidebar);
     fillRect(renderer, sx, Layout::bottomBarY, Theme::sidebarW - 1, 1, Theme::accentMuted);
     bool newBtnFocused = (state.sidebarActive && state.sidebarSelection == 2 && state.sidebarBottomSelection == 0);
     bool optBtnFocused = (state.sidebarActive && state.sidebarSelection == 2 && state.sidebarBottomSelection == 1);
@@ -130,12 +157,12 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     drawSwitchActionButton(renderer, small, "+", uiText(state.config, "options"),
                            168 + sx, Layout::bottomBtnY, Layout::bottomBtnW, Layout::bottomBtnH, Theme::btnSystem, optBtnFocused);
 
-    // Contextual "L: delete" hint
+    // Contextual "Y: edit" hint
     if (state.sidebarActive && state.sidebarSelection == 1 && !state.conversations.empty()) {
-        int cyL = 604;
-        drawShoulderButtonIcon(renderer, small, "L", 35 + sx, cyL, Theme::btnSystem);
-        int dh = 0; measureText(small, uiText(state.config, "delete"), nullptr, &dh);
-        drawText(renderer, small, uiText(state.config, "delete"), 58 + sx, cyL - dh / 2 - 1, Theme::textPrimary);
+        int cyY = 604;
+        drawButtonIcon(renderer, small, "Y", 35 + sx, cyY, Theme::btnY);
+        int dh = 0; measureText(small, uiText(state.config, "edit"), nullptr, &dh);
+        drawText(renderer, small, uiText(state.config, "edit"), 58 + sx, cyY - dh / 2 - 1, Theme::textPrimary);
     }
 
     // ==========================================================
@@ -177,7 +204,25 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     }
 
     // ─── CHAT ───
-    if (state.screen == Screen::Chat) {
+    if (state.screen == Screen::ImageViewer) {
+        fillRect(renderer, 0, 0, Theme::screenW, Theme::screenH, SDL_Color{0, 0, 0, 255});
+        SDL_Texture* imgTex = getOrLoadImageTexture(renderer, state.imageViewerPath);
+        if (imgTex) {
+            int imgW = 0, imgH = 0;
+            SDL_QueryTexture(imgTex, nullptr, nullptr, &imgW, &imgH);
+            SDL_Rect dst = fitRect(imgW, imgH, 18, 18, Theme::screenW - 36, Theme::screenH - 96);
+            SDL_RenderCopy(renderer, imgTex, nullptr, &dst);
+        }
+        fillRect(renderer, 0, Theme::screenH - Theme::inputH, Theme::screenW, Theme::inputH, Theme::bgSidebar);
+        fillRect(renderer, 0, Theme::screenH - Theme::inputH, Theme::screenW, 1, Theme::accentMuted);
+        int cy = Theme::screenH - Theme::inputH / 2;
+        drawButtonIcon(renderer, small, "B", 55, cy, Theme::btnB);
+        drawText(renderer, small, uiText(state.config, "back"), 85, cy - 9, Theme::textPrimary);
+        SDL_RenderPresent(renderer);
+        return;
+    }
+
+    if (state.screen == Screen::Chat || state.screen == Screen::ConversationMenu || state.screen == Screen::ConfirmDelete) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, state.conversationTitle, Theme::textPrimary);
         if (state.busy.load()) {
             int th = 0; measureText(small, uiText(state.config, "thinking"), nullptr, &th);
@@ -192,10 +237,12 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
 
         const int chatPadX = 40;
         const int maxBubbleW = 680;
-        int totalHeight = 26;
-        for (const Message& m : state.messages) totalHeight += messageHeight(bodyFont, m, maxBubbleW);
+        int totalHeight = 20;  // top padding (matches the +20 start offset below)
+        for (const Message& m : state.messages)
+            totalHeight += messageHeight(bodyFont, m, maxBubbleW) + 15;  // bubble + inter-bubble gap
+        totalHeight += 20;     // bottom breathing room so the last bubble clears the input bar
 
-        int maxScroll = std::max(0, totalHeight - chatAreaH + 20);
+        int maxScroll = std::max(0, totalHeight - chatAreaH);
         state.scrollOffset = std::max(0, std::min(state.scrollOffset, maxScroll));
 
         if (state.messages.empty()) {
@@ -208,7 +255,8 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             drawText(renderer, bodySmall, w2, mainPaneX + (mainPaneW - tw2) / 2, 295, Theme::textMuted);
         } else {
             int y = chatAreaTop + 20 - state.scrollOffset;
-            for (const Message& m : state.messages) {
+            for (int msgIndex = 0; msgIndex < (int)state.messages.size(); ++msgIndex) {
+                const Message& m = state.messages[msgIndex];
                 bool user    = m.role == "user";
                 bool isError = m.role == "error";
                 std::string label = user ? uiText(state.config, "you")
@@ -224,8 +272,12 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                     int lw = 0; measureText(bodyFont, line.c_str(), &lw, nullptr);
                     if (lw > actualMaxW) actualMaxW = lw;
                 }
-                int bubbleW = std::max(120, actualMaxW + 36);
+                int minBubbleW = m.imagePath.empty() ? 120 : 336;
+                int bubbleW = std::max(minBubbleW, actualMaxW + 36);
                 int bubbleH = 32 + (int)lines.size() * 27;
+                if (!m.imagePath.empty()) {
+                    bubbleH += 169 + 15;
+                }
                 int x = user ? width - bubbleW - chatPadX - 10 : mainPaneX + chatPadX;
                 SDL_Color bg = user ? Theme::bubbleUser : (isError ? Theme::errorBg : Theme::bubbleAssist);
 
@@ -237,6 +289,21 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                 for (const std::string& line : lines) {
                     drawText(renderer, bodyFont, line, x + 18, textY, Theme::textPrimary);
                     textY += 27;
+                }
+                if (!m.imagePath.empty()) {
+                    SDL_Texture* imgTex = getOrLoadImageTexture(renderer, m.imagePath);
+                    if (imgTex) {
+                        SDL_Rect dstRect{ x + 18, textY + 5, 300, 169 };
+                        SDL_RenderCopy(renderer, imgTex, nullptr, &dstRect);
+                        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+                        SDL_Color border = (state.selectedImageMessage == msgIndex) ? Theme::accentCyan : Theme::accentMuted;
+                        SDL_SetRenderDrawColor(renderer, border.r, border.g, border.b, border.a);
+                        SDL_RenderDrawRect(renderer, &dstRect);
+                        if (state.selectedImageMessage == msgIndex) {
+                            SDL_Rect outer{dstRect.x - 3, dstRect.y - 3, dstRect.w + 6, dstRect.h + 6};
+                            SDL_RenderDrawRect(renderer, &outer);
+                        }
+                    }
                 }
                 y += bubbleH + 15;
             }
@@ -276,19 +343,41 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             drawRoundedRect(renderer, mainPaneX + 30, sendY + 16, mainPaneW - 60, 48, 8, Theme::accentMuted);
             int cy = sendY + 40;
             drawButtonIcon(renderer, small, "A", mainPaneX + 55, cy, Theme::btnA);
-            drawText(renderer, small, uiText(state.config, "start"), mainPaneX + 85, cy - 9, Theme::textSecondary);
+            drawText(renderer, small,
+                     state.selectedImageMessage >= 0 ? uiText(state.config, "view_capture") : uiText(state.config, "start"),
+                     mainPaneX + 85, cy - 9, Theme::textSecondary);
 
-            // "R: Mic" hint (only if microphone is available)
-            if (state.micAvailable && !state.busy.load() && !state.sttBusy.load()) {
-                const char* micHint = uiText(state.config, "mic_hold");
-                int mw = 0; measureText(small, micHint, &mw, nullptr);
-                drawShoulderButtonIcon(renderer, small, "R", width - mw - 70, cy, Theme::btnSystem);
-                drawText(renderer, small, micHint, width - mw - 45, cy - 9, Theme::textMuted);
-            } else {
-                // Subtle "- List" reminder on the right of the pad.
-                const char* listHint = uiText(state.config, "list");
-                int lh = 0; measureText(small, listHint, &lh, nullptr);
-                drawText(renderer, small, listHint, width - lh - 45, cy - 9, Theme::textMuted);
+            // R (Mic) and L (Screenshot) hints
+            if (!state.busy.load() && !state.sttBusy.load()) {
+                int rightX = width - 45;
+
+                // 1. Draw R (Mic) if available
+                if (state.micAvailable) {
+                    const char* micText = uiText(state.config, "mic_short");
+                    int mw = 0; measureText(small, micText, &mw, nullptr);
+                    rightX -= mw;
+                    drawText(renderer, small, micText, rightX, cy - 9, Theme::textMuted);
+                    rightX -= 25;
+                    drawShoulderButtonIcon(renderer, small, "R", rightX, cy, Theme::btnSystem);
+                    rightX -= 30; // Spacing between L and R hints
+                }
+
+                // 2. Draw L (Screenshot)
+                const char* scrText = uiText(state.config, "screenshot_short");
+                int sw = 0; measureText(small, scrText, &sw, nullptr);
+                rightX -= sw;
+                drawText(renderer, small, scrText, rightX, cy - 9, Theme::textMuted);
+                rightX -= 25;
+                drawShoulderButtonIcon(renderer, small, "L", rightX, cy, Theme::btnSystem);
+
+                if (state.selectedImageMessage < 0 && hasChatImage(state)) {
+                    const char* viewText = uiText(state.config, "select_capture");
+                    int vw = 0; measureText(small, viewText, &vw, nullptr);
+                    rightX -= 30 + vw;
+                    drawText(renderer, small, viewText, rightX, cy - 9, Theme::textMuted);
+                    rightX -= 24;
+                    drawButtonIcon(renderer, small, ">", rightX, cy, Theme::btnSystem);
+                }
             }
         }
 
@@ -306,7 +395,6 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             {uiText(state.config, "language"), langName,           false},
             {uiText(state.config, "usage"),    "",                 true},
             {uiText(state.config, "token"),    "",                 true},
-            {uiText(state.config, "analyze"),  "",                 true},
             {uiText(state.config, "quit"),     "",                 true},
         };
         for (int i = 0; i < Layout::optCount; ++i) {
@@ -414,36 +502,129 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             {"A", Theme::btnA, uiText(state.config, "refresh")},
             {"B", Theme::btnB, uiText(state.config, "back")},
         });
+
+    // ─── SCREENSHOTS ───
+    } else if (state.screen == Screen::Screenshots) {
+        drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "capture_title"), Theme::textAccent);
+        int totalScr = (int)state.screenshotEntries.size();
+        if (state.screenshotEntries.empty()) {
+            drawText(renderer, font, uiText(state.config, "none_saved"), mainPaneX + 70, Layout::scrBaseY + 20, Theme::textMuted);
+        } else {
+            int cardW = 260, cardH = 190;
+            int gapX = 35, gapY = 30;
+            int baseY = 120;
+            int gridW = 3 * cardW + 2 * gapX;
+            int baseX = mainPaneX + (mainPaneW - gridW) / 2;
+
+            int firstRow = scrFirst(state);
+            for (int r = 0; r < 2; ++r) {
+                for (int c = 0; c < 3; ++c) {
+                    int idx = (firstRow + r) * 3 + c;
+                    if (idx >= totalScr) break;
+                    int x = baseX + c * (cardW + gapX);
+                    int y = baseY + r * (cardH + gapY);
+
+                    bool focused = (state.screenshotSelection == idx && !state.sidebarActive);
+                    SDL_Color itemBg = focused ? Theme::bgHover : Theme::bgCard;
+
+                    fillRoundedRect(renderer, x, y, cardW, cardH, 8, itemBg);
+                    drawRoundedRect(renderer, x, y, cardW, cardH, 8,
+                                    focused ? Theme::accentCyan : Theme::accentMuted);
+
+                    SDL_Texture* thumbTex = getOrLoadScreenshotThumbnail(renderer, state.screenshotEntries[idx]);
+                    if (thumbTex) {
+                        SDL_Rect thumbRect{ x + 10, y + 10, 240, 135 };
+                        SDL_RenderCopy(renderer, thumbTex, nullptr, &thumbRect);
+                        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+                        SDL_SetRenderDrawColor(renderer, Theme::accentMuted.r, Theme::accentMuted.g, Theme::accentMuted.b, Theme::accentMuted.a);
+                        SDL_RenderDrawRect(renderer, &thumbRect);
+                    } else {
+                        fillRect(renderer, x + 10, y + 10, 240, 135, Theme::bgDeep);
+                        int placeholderW = 0, placeholderH = 0;
+                        measureText(small, "N/A", &placeholderW, &placeholderH);
+                        drawText(renderer, small, "N/A", x + 10 + (240 - placeholderW)/2, y + 10 + (135 - placeholderH)/2, Theme::textMuted);
+                    }
+
+                    int tw = 0, th = 0;
+                    measureText(small, state.screenshotEntries[idx].label.c_str(), &tw, &th);
+                    drawText(renderer, small, state.screenshotEntries[idx].label, x + 10 + (240 - tw) / 2, y + 155, Theme::textPrimary);
+                }
+            }
+            int totalRows = (totalScr + 2) / 3;
+            drawScrollbar(renderer, width - 12, baseY, 410,
+                          totalRows * 220, firstRow * 220);
+        }
+
+        drawControlBar(renderer, small, mainPaneX, mainPaneW, {
+            {"A", Theme::btnA, uiText(state.config, "choose")},
+            {"B", Theme::btnB, uiText(state.config, "back")},
+        });
+    }
+
+    // Main pane dim overlay when sidebar is active
+    if (state.chatFadeOpacity > 0.0f) {
+        int dimW = width - mainPaneX;
+        if (dimW > 0) {
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+            Uint8 alpha = (Uint8)(120 * state.chatFadeOpacity);
+            fillRect(renderer, mainPaneX, 0, dimW, Theme::screenH, SDL_Color{0, 0, 0, alpha});
+        }
     }
 
     // ─── DIALOG: CONFIRM DELETE ───
-    if (state.screen == Screen::ConfirmDelete) {
-        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        fillRect(renderer, 0, 0, width, Theme::screenH, SDL_Color{0, 0, 0, 180});
-
+    if (state.screen == Screen::ConversationMenu || state.screen == Screen::ConfirmDelete) {
         int dlgW = Layout::dlgW, dlgH = Layout::dlgH;
-        int dlgX = (width - dlgW) / 2;
-        int dlgY = (Theme::screenH - dlgH) / 2;
-        fillRoundedRect(renderer, dlgX, dlgY, dlgW, dlgH, Theme::borderR, Theme::bgCard);
-        drawRoundedRect(renderer, dlgX, dlgY, dlgW, dlgH, Theme::borderR, Theme::error);
-
-        drawText(renderer, font, uiText(state.config, "confirm_delete"), dlgX + 40, dlgY + 40, Theme::textPrimary);
-        if (state.conversationSelection < (int)state.conversations.size()) {
-            drawTextEllipsized(renderer, small, state.conversations[state.conversationSelection].title,
-                               dlgX + 40, dlgY + 90, dlgW - 80, Theme::accentCyan);
+        if (!g_dialogTexture) {
+            g_dialogTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, dlgW, dlgH);
         }
-        int btnW = 460;
-        fillRoundedRect(renderer, dlgX + 40, dlgY + 135, btnW, 46, 6, Theme::errorBg);
-        drawRoundedRect(renderer, dlgX + 40, dlgY + 135, btnW, 46, 6, Theme::error);
-        drawButtonIcon(renderer, small, "A", dlgX + 65, dlgY + 158, Theme::btnA);
-        int dw = 0; measureText(small, uiText(state.config, "yes_delete"), nullptr, &dw);
-        drawText(renderer, small, uiText(state.config, "yes_delete"), dlgX + 95, dlgY + 158 - dw / 2 - 1, Theme::textPrimary);
+        if (g_dialogTexture) {
+            SDL_SetRenderTarget(renderer, g_dialogTexture);
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+            SDL_RenderClear(renderer);
 
-        fillRoundedRect(renderer, dlgX + 40, dlgY + 190, btnW, 46, 6, Theme::bgElevated);
-        drawRoundedRect(renderer, dlgX + 40, dlgY + 190, btnW, 46, 6, Theme::accentMuted);
-        drawButtonIcon(renderer, small, "B", dlgX + 65, dlgY + 213, Theme::btnB);
-        int cw = 0; measureText(small, uiText(state.config, "no_cancel"), nullptr, &cw);
-        drawText(renderer, small, uiText(state.config, "no_cancel"), dlgX + 95, dlgY + 213 - cw / 2 - 1, Theme::textPrimary);
+            fillRoundedRect(renderer, 0, 0, dlgW, dlgH, Theme::borderR, Theme::bgCard);
+            drawRoundedRect(renderer, 0, 0, dlgW, dlgH, Theme::borderR,
+                            state.screen == Screen::ConfirmDelete ? Theme::error : Theme::accentCyan);
+
+            drawText(renderer, font, uiText(state.config,
+                     state.screen == Screen::ConfirmDelete ? "confirm_delete" : "edit_conversation"),
+                     40, 40, Theme::textPrimary);
+            if (state.conversationSelection < (int)state.conversations.size()) {
+                drawTextEllipsized(renderer, small, state.conversations[state.conversationSelection].title,
+                                   40, 90, dlgW - 80, Theme::accentCyan);
+            }
+            int btnW = 460;
+            bool menu = state.screen == Screen::ConversationMenu;
+            SDL_Color fillY = (state.deleteDialogSelection == 0) ? Theme::bgHover : (menu ? Theme::bgElevated : Theme::errorBg);
+            SDL_Color borderY = (state.deleteDialogSelection == 0) ? Theme::accentCyan : (menu ? Theme::accentMuted : Theme::error);
+            fillRoundedRect(renderer, 40, 135, btnW, 46, 6, fillY);
+            drawRoundedRect(renderer, 40, 135, btnW, 46, 6, borderY);
+            drawButtonIcon(renderer, small, "A", 65, 158, Theme::btnA);
+            int dw = 0; measureText(small, uiText(state.config, menu ? "rename" : "yes_delete"), nullptr, &dw);
+            drawText(renderer, small, uiText(state.config, menu ? "rename" : "yes_delete"), 95, 158 - dw / 2 - 1, Theme::textPrimary);
+
+            SDL_Color fillN = (state.deleteDialogSelection == 1) ? Theme::bgHover : Theme::bgElevated;
+            SDL_Color borderN = (state.deleteDialogSelection == 1) ? Theme::accentCyan : (menu ? Theme::error : Theme::accentMuted);
+            fillRoundedRect(renderer, 40, 190, btnW, 46, 6, fillN);
+            drawRoundedRect(renderer, 40, 190, btnW, 46, 6, borderN);
+            drawButtonIcon(renderer, small, menu ? "Y" : "B", 65, 213, menu ? Theme::btnY : Theme::btnB);
+            int cw = 0; measureText(small, uiText(state.config, menu ? "delete" : "no_cancel"), nullptr, &cw);
+            drawText(renderer, small, uiText(state.config, menu ? "delete" : "no_cancel"), 95, 213 - cw / 2 - 1, Theme::textPrimary);
+
+            SDL_SetRenderTarget(renderer, nullptr);
+            SDL_SetTextureBlendMode(g_dialogTexture, SDL_BLENDMODE_BLEND);
+
+            Uint8 textureAlpha = (Uint8)(255 * state.deleteDialogScale);
+            SDL_SetTextureAlphaMod(g_dialogTexture, textureAlpha);
+
+            int alpha = (int)(180 * state.deleteDialogScale);
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+            fillRect(renderer, 0, 0, width, Theme::screenH, SDL_Color{0, 0, 0, (Uint8)alpha});
+
+            SDL_Rect dstRect{ (width - dlgW) / 2, (Theme::screenH - dlgH) / 2, dlgW, dlgH };
+            SDL_RenderCopy(renderer, g_dialogTexture, nullptr, &dstRect);
+        }
     }
 
     SDL_RenderPresent(renderer);
@@ -474,4 +655,70 @@ int uiHitLanguage(const AppState& state, int ty) {
     if (ty < Layout::langBaseY || ty >= Layout::langBaseY + Layout::langVisible * Layout::langStep) return -1;
     int idx = langFirst(state) + (ty - Layout::langBaseY) / Layout::langStep;
     return (idx >= 0 && idx < LANGUAGE_COUNT) ? idx : -1;
+}
+
+int uiHitScreenshot(const AppState& state, int tx, int ty) {
+    int total = (int)state.screenshotEntries.size();
+    if (total == 0) return -1;
+
+    const int mainPaneX = Theme::sidebarW + state.sidebarOffset;
+    const int mainPaneW = Theme::screenW - mainPaneX;
+    
+    int cardW = 260, cardH = 190;
+    int gapX = 35, gapY = 30;
+    int baseY = 120;
+    int gridW = 3 * cardW + 2 * gapX;
+    int baseX = mainPaneX + (mainPaneW - gridW) / 2;
+
+    int firstRow = scrFirst(state);
+    for (int r = 0; r < 2; ++r) {
+        for (int c = 0; c < 3; ++c) {
+            int idx = (firstRow + r) * 3 + c;
+            if (idx >= total) break;
+            int x = baseX + c * (cardW + gapX);
+            int y = baseY + r * (cardH + gapY);
+            if (tx >= x && tx < x + cardW && ty >= y && ty < y + cardH) {
+                return idx;
+            }
+        }
+    }
+    return -1;
+}
+
+int uiHitChatImage(const AppState& state, const FontChain& font, int tx, int ty) {
+    const int mainPaneX = Theme::sidebarW + state.sidebarOffset;
+    const int chatAreaTop = Theme::headerH;
+    const int chatAreaH = Theme::screenH - Theme::headerH - Theme::inputH;
+    if (tx < mainPaneX || tx >= Theme::screenW || ty < chatAreaTop || ty >= chatAreaTop + chatAreaH) return -1;
+
+    const int chatPadX = 40;
+    const int maxBubbleW = 680;
+    int y = chatAreaTop + 20 - state.scrollOffset;
+    for (int i = 0; i < (int)state.messages.size(); ++i) {
+        const Message& m = state.messages[i];
+        std::string label = (m.role == "user") ? uiText(state.config, "you")
+                          : ((m.role == "error") ? uiText(state.config, "error_label")
+                                                 : uiText(state.config, "assistant_label"));
+        if (!m.timestamp.empty()) label += "  " + m.timestamp;
+        int labelW = 0;
+        measureText(font, label, &labelW, nullptr);
+        std::vector<std::string> lines = wrapText(font, m.text, maxBubbleW - 36);
+        int actualMaxW = labelW;
+        for (const std::string& line : lines) {
+            int lineW = 0;
+            measureText(font, line, &lineW, nullptr);
+            actualMaxW = std::max(actualMaxW, lineW);
+        }
+        int minBubbleW = m.imagePath.empty() ? 120 : 336;
+        int bubbleW = std::max(minBubbleW, actualMaxW + 36);
+        int bubbleH = 32 + (int)lines.size() * 27;
+        if (!m.imagePath.empty()) bubbleH += 169 + 15;
+        int x = (m.role == "user") ? Theme::screenW - bubbleW - chatPadX - 10 : mainPaneX + chatPadX;
+        if (!m.imagePath.empty()) {
+            SDL_Rect img{ x + 18, y + 32 + (int)lines.size() * 27 + 5, 300, 169 };
+            if (tx >= img.x && tx < img.x + img.w && ty >= img.y && ty < img.y + img.h) return i;
+        }
+        y += bubbleH + 15;
+    }
+    return -1;
 }

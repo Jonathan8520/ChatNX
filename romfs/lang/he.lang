@@ -72,3 +72,13 @@ mic_recording	מקליט...
 mic_transcribing	מתמלל...
 mic_no_device	לא זוהה מיקרופון (נדרשות אוזניות USB).
 mic_error	התמלול נכשל.
+edit	עריכה
+edit_conversation	עריכת שיחה
+rename	שינוי שם
+kbd_title_header	שינוי שם השיחה
+kbd_title_guide	הזן את הכותרת החדשה.
+kbd_title_ok	שנה שם
+screenshot_short	צילום מסך
+select_capture	צילום מסך
+view_capture	הצג צילום מסך
+mic_short	דבר

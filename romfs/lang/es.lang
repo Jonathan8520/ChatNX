@@ -72,3 +72,13 @@ mic_recording	Grabando...
 mic_transcribing	Transcribiendo...
 mic_no_device	No se detecto microfono (auriculares USB requeridos).
 mic_error	Error en la transcripcion.
+edit	Editar
+edit_conversation	Editar conversación
+rename	Renombrar
+kbd_title_header	Renombrar conversación
+kbd_title_guide	Escribe el nuevo título.
+kbd_title_ok	Renombrar
+screenshot_short	Captura
+select_capture	Captura
+view_capture	Ver captura
+mic_short	Hablar

@@ -72,3 +72,13 @@ mic_recording	Inregistrare...
 mic_transcribing	Transcriere...
 mic_no_device	Niciun microfon detectat (casti USB necesare).
 mic_error	Transcrierea a esuat.
+edit	Editează
+edit_conversation	Editează conversația
+rename	Redenumește
+kbd_title_header	Redenumește conversația
+kbd_title_guide	Introdu noul titlu.
+kbd_title_ok	Redenumește
+screenshot_short	Captură
+select_capture	Captură
+view_capture	Vezi captura
+mic_short	Vorbește

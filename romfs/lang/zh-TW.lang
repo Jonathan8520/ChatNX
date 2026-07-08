@@ -72,3 +72,13 @@ mic_recording	錄音中...
 mic_transcribing	轉寫中...
 mic_no_device	未偵測到麥克風（需要USB耳機）。
 mic_error	轉寫失敗。
+edit	編輯
+edit_conversation	編輯對話
+rename	重新命名
+kbd_title_header	重新命名對話
+kbd_title_guide	輸入新標題。
+kbd_title_ok	重新命名
+screenshot_short	螢幕截圖
+select_capture	螢幕截圖
+view_capture	檢視螢幕截圖
+mic_short	說話

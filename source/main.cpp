@@ -39,6 +39,45 @@ static bool repeatNavigation(AppState& state, u64 down, u64 held, u64 mask, int 
     return false;
 }
 
+static bool selectedImageIsValid(const AppState& state) {
+    return state.selectedImageMessage >= 0 &&
+           state.selectedImageMessage < (int)state.messages.size() &&
+           !state.messages[state.selectedImageMessage].imagePath.empty();
+}
+
+static bool hasImageMessage(const AppState& state) {
+    for (const Message& message : state.messages) {
+        if (!message.imagePath.empty()) return true;
+    }
+    return false;
+}
+
+static int nextImageMessage(const AppState& state, int after) {
+    int count = (int)state.messages.size();
+    if (count == 0) return -1;
+    for (int step = 1; step <= count; ++step) {
+        int idx = (after + step + count) % count;
+        if (!state.messages[idx].imagePath.empty()) return idx;
+    }
+    return -1;
+}
+
+static void scrollToSelectedImage(AppState& state, const FontChain& font) {
+    if (!selectedImageIsValid(state)) return;
+    const int chatAreaH = Theme::screenH - Theme::headerH - Theme::inputH;
+    const int maxBubbleW = 680;
+    int y = 20;
+    for (int i = 0; i < state.selectedImageMessage; ++i) {
+        y += messageHeight(font, state.messages[i], maxBubbleW) + 15;
+    }
+    int bubbleH = messageHeight(font, state.messages[state.selectedImageMessage], maxBubbleW);
+    if (y < state.scrollOffset + 20) {
+        state.scrollOffset = std::max(0, y - 20);
+    } else if (y + bubbleH > state.scrollOffset + chatAreaH - 20) {
+        state.scrollOffset = std::max(0, y + bubbleH - chatAreaH + 20);
+    }
+}
+
 int main(int, char**) {
     socketInitializeDefault();
     nxlinkStdio();
@@ -209,7 +248,14 @@ int main(int, char**) {
                             else if (ty >= 420 && ty < 466) down |= HidNpadButton_A;
                         }
                     } else if (state.screen == Screen::Chat) {
-                        if (ty >= Theme::screenH - Theme::inputH) down |= HidNpadButton_A;
+                        int msg = uiHitChatImage(state, fonts.body, tx, ty);
+                        if (msg >= 0 && msg < (int)state.messages.size()) {
+                            state.selectedImageMessage = msg;
+                            state.imageViewerPath = state.messages[msg].imagePath;
+                            state.screen = Screen::ImageViewer;
+                        } else if (ty >= Theme::screenH - Theme::inputH) {
+                            down |= HidNpadButton_A;
+                        }
                     } else if (state.screen == Screen::Options) {
                         int opt = uiHitOption(ty);
                         if (opt >= 0) {
@@ -244,10 +290,30 @@ int main(int, char**) {
                                 state.sidebarActive = false;
                             }
                         }
+                    } else if (state.screen == Screen::Screenshots) {
+                        int idx = uiHitScreenshot(state, tx, ty);
+                        if (idx >= 0) {
+                            if (!state.sidebarActive && state.screenshotSelection == idx) {
+                                state.sidebarActive = false;
+                                down |= HidNpadButton_A;
+                            } else {
+                                state.screenshotSelection = idx;
+                                state.sidebarActive = false;
+                            }
+                        }
                     } else if (state.screen == Screen::Usage) {
                         if (ty >= Theme::screenH - Theme::inputH) {
                             if (tx < mainPaneX + 180) down |= HidNpadButton_A;
                             else down |= HidNpadButton_B;
+                        }
+                    } else if (state.screen == Screen::ConversationMenu) {
+                        int dlgY = (Theme::screenH - Layout::dlgH) / 2;
+                        if (ty >= dlgY + 135 && ty < dlgY + 181) {
+                            state.deleteDialogSelection = 0;
+                            down |= HidNpadButton_A;
+                        } else if (ty >= dlgY + 190 && ty < dlgY + 236) {
+                            state.deleteDialogSelection = 1;
+                            down |= HidNpadButton_A;
                         }
                     } else if (state.screen == Screen::ConfirmDelete) {
                         int dlgY = (Theme::screenH - Layout::dlgH) / 2;
@@ -278,6 +344,11 @@ int main(int, char**) {
                         int step = (int)dragAccum;
                         if (state.screen == Screen::Languages)
                             state.languageFirstIndex = std::max(0, std::min(state.languageFirstIndex + step, LANGUAGE_COUNT - Layout::langVisible));
+                        else if (state.screen == Screen::Screenshots) {
+                            int totalScr = (int)state.screenshotEntries.size();
+                            int totalRows = (totalScr + 2) / 3;
+                            state.screenshotFirstIndex = std::max(0, std::min(state.screenshotFirstIndex + step, totalRows - 2));
+                        }
                         else if (state.screen == Screen::Models)
                             state.modelSelection = std::min(MODEL_COUNT - 1, std::max(0, state.modelSelection + step));
                         else if (state.screen == Screen::Options)
@@ -290,11 +361,16 @@ int main(int, char**) {
             }
         }
 
-        const u64 upMask   = HidNpadButton_Up | HidNpadButton_StickLUp | HidNpadButton_StickRUp;
-        const u64 downMask = HidNpadButton_Down | HidNpadButton_StickLDown | HidNpadButton_StickRDown;
-        if (!(held & (upMask | downMask))) state.repeatDirection = 0;
-        bool navUp   = repeatNavigation(state, down, held, upMask, -1);
-        bool navDown = repeatNavigation(state, down, held, downMask, 1);
+        const u64 upMask    = HidNpadButton_Up | HidNpadButton_StickLUp | HidNpadButton_StickRUp;
+        const u64 downMask  = HidNpadButton_Down | HidNpadButton_StickLDown | HidNpadButton_StickRDown;
+        const u64 leftMask  = HidNpadButton_Left | HidNpadButton_StickLLeft | HidNpadButton_StickRLeft;
+        const u64 rightMask = HidNpadButton_Right | HidNpadButton_StickLRight | HidNpadButton_StickRRight;
+
+        if (!(held & (upMask | downMask | leftMask | rightMask))) state.repeatDirection = 0;
+        bool navUp    = repeatNavigation(state, down, held, upMask, -1);
+        bool navDown  = repeatNavigation(state, down, held, downMask, 1);
+        bool navLeft  = repeatNavigation(state, down, held, leftMask, -2);
+        bool navRight = repeatNavigation(state, down, held, rightMask, 2);
 
         // Sidebar slide animation
         if (state.sidebarVisible) {
@@ -334,34 +410,48 @@ int main(int, char**) {
                 if (!state.sidebarVisible) state.sidebarActive = false;
             }
 
-            if ((down & HidNpadButton_L) && state.screen == Screen::Chat) {
-                if (state.sidebarActive && state.sidebarSelection == 1) {
-                    if (!state.conversations.empty() && state.conversationSelection >= 0 &&
-                        state.conversationSelection < (int)state.conversations.size())
-                        state.screen = Screen::ConfirmDelete;
-                } else {
-                    for (size_t i = 0; i < state.conversations.size(); ++i)
-                        if (state.conversations[i].id == state.conversationId) {
-                            state.conversationSelection = (int)i;
-                            state.screen = Screen::ConfirmDelete;
-                            break;
-                        }
+            bool openedConversationMenu = false;
+            if ((down & HidNpadButton_Y) && state.screen == Screen::Chat && state.sidebarActive && state.sidebarSelection == 1) {
+                if (!state.conversations.empty() && state.conversationSelection >= 0 &&
+                    state.conversationSelection < (int)state.conversations.size()) {
+                    state.screen = Screen::ConversationMenu;
+                    state.deleteDialogScale = 0.0f;
+                    state.deleteDialogClosing = false;
+                    state.deleteDialogSelection = 0;
+                    openedConversationMenu = true;
                 }
             }
 
             const u64 leftMask  = HidNpadButton_Left | HidNpadButton_StickLLeft | HidNpadButton_StickRLeft;
             const u64 rightMask = HidNpadButton_Right | HidNpadButton_StickLRight | HidNpadButton_StickRRight;
-            if ((down & leftMask) && !state.sidebarActive && state.sidebarVisible && state.screen == Screen::Chat) {
+            bool openSidebarFromChat = (!state.sidebarActive && state.screen == Screen::Chat &&
+                                        state.selectedImageMessage < 0 && (down & HidNpadButton_B));
+            bool closedSidebarFromRight = false;
+            if (((down & leftMask) || openSidebarFromChat) && !state.sidebarActive && state.sidebarVisible &&
+                (state.screen == Screen::Chat || state.screen == Screen::Options ||
+                 state.screen == Screen::Models || state.screen == Screen::Languages ||
+                 state.screen == Screen::Usage)) {
                 state.sidebarActive = true;
+                state.selectedImageMessage = -1;
                 state.sidebarSelection = 1;
+                if (state.screen != Screen::Chat) {
+                    state.conversationSelection = 0;
+                }
             }
-            if ((down & rightMask) && state.sidebarActive) {
+            if ((down & rightMask) && state.sidebarActive &&
+                (state.screen == Screen::Chat || state.screen == Screen::Options ||
+                state.screen == Screen::Models || state.screen == Screen::Languages ||
+                 state.screen == Screen::Usage)) {
                 if (state.sidebarSelection != 2 || state.sidebarBottomSelection == 1) {
                     state.sidebarActive = false;
+                    closedSidebarFromRight = true;
                 }
             }
 
-            if (state.sidebarActive) {
+            if (state.sidebarActive &&
+                (state.screen == Screen::Chat || state.screen == Screen::Options ||
+                 state.screen == Screen::Models || state.screen == Screen::Languages ||
+                 state.screen == Screen::Usage)) {
                 int convCount = (int)state.conversations.size();
                 if (navUp) {
                     if (state.sidebarSelection == 0) { state.sidebarSelection = 2; state.sidebarBottomSelection = 0; }
@@ -405,9 +495,28 @@ int main(int, char**) {
                         }
                     }
                 }
-                if (down & HidNpadButton_B) state.sidebarActive = false;
+                if ((down & HidNpadButton_B) && !openSidebarFromChat) {
+                    updateSelectionToCurrent(state);
+                    state.screen = Screen::Chat;
+                    state.sidebarSelection = 1;
+                    state.sidebarActive = false;
+                }
             } else if (state.screen == Screen::Chat) {
-                if ((down & HidNpadButton_A) && !state.busy.load() && !state.recording) {
+                if (!selectedImageIsValid(state)) state.selectedImageMessage = -1;
+                if ((down & rightMask) && !closedSidebarFromRight && hasImageMessage(state)) {
+                    state.selectedImageMessage = nextImageMessage(state, state.selectedImageMessage);
+                    scrollToSelectedImage(state, fonts.body);
+                }
+                if ((down & HidNpadButton_B) && state.selectedImageMessage >= 0) {
+                    state.selectedImageMessage = -1;
+                }
+                if ((held & (upMask | downMask)) && state.selectedImageMessage >= 0) {
+                    state.selectedImageMessage = -1;
+                }
+                if ((down & HidNpadButton_A) && selectedImageIsValid(state)) {
+                    state.imageViewerPath = state.messages[state.selectedImageMessage].imagePath;
+                    state.screen = Screen::ImageViewer;
+                } else if ((down & HidNpadButton_A) && !state.busy.load() && !state.recording) {
                     std::string input;
                     if (openKeyboard(state.config, input)) {
                         if (state.messages.empty())
@@ -418,6 +527,12 @@ int main(int, char**) {
                         state.scrollOffset = 1000000;
                         startRequest(state);
                     }
+                }
+                if ((down & HidNpadButton_L) && !state.busy.load() && !state.recording && !state.sttBusy.load()) {
+                    state.screenshotEntries = getAlbumImagesList();
+                    state.screenshotSelection = 0;
+                    state.screenshotFirstIndex = 0;
+                    state.screen = Screen::Screenshots;
                 }
 
                 // ── Voice dictation: hold R to record ──
@@ -450,11 +565,15 @@ int main(int, char**) {
                 }
 
                 int speed = 32;
-                if (held & (HidNpadButton_ZL | HidNpadButton_ZR | HidNpadButton_L)) {
+                if (held & (HidNpadButton_ZL | HidNpadButton_ZR)) {
                     speed = 120;
                 }
                 if (held & upMask) state.scrollOffset -= speed;
                 if (held & downMask) state.scrollOffset += speed;
+            } else if (state.screen == Screen::ImageViewer) {
+                if (down & (HidNpadButton_B | HidNpadButton_A)) {
+                    state.screen = Screen::Chat;
+                }
             } else if (state.screen == Screen::Options) {
                 if (navUp) state.menuSelection = (state.menuSelection - 1 + Layout::optCount) % Layout::optCount;
                 if (navDown) state.menuSelection = (state.menuSelection + 1) % Layout::optCount;
@@ -473,27 +592,12 @@ int main(int, char**) {
                     } else if (state.menuSelection == 3) {
                         std::string token;
                         if (openTokenKeyboard(state.config, token)) { state.config.token = token; saveConfig(state.config); }
-                    } else if (state.menuSelection == 4) {
-                        std::string image = findLatestAlbumImage();
-                        if (image.empty()) { state.status = uiText(state.config, "no_capture"); state.screen = Screen::Chat; }
-                        else {
-                            std::string question;
-                            if (openKeyboard(state.config, question)) {
-                                if (state.messages.empty()) state.conversationTitle = uiText(state.config, "capture_title");
-                                state.messages.push_back({"user", "[Screenshot] " + question, nowText()});
-                                state.estimatedTokens += (unsigned long)(question.size() / 4 + 1);
-                                storeCurrentConversation(state);
-                                state.screen = Screen::Chat;
-                                state.scrollOffset = 1000000;
-                                startRequest(state, image);
-                            }
-                        }
                     } else running = false;
                 }
             } else if (state.screen == Screen::Models) {
                 if (navUp) state.modelSelection = (state.modelSelection - 1 + MODEL_COUNT) % MODEL_COUNT;
                 if (navDown) state.modelSelection = (state.modelSelection + 1) % MODEL_COUNT;
-                if (down & HidNpadButton_B) state.screen = Screen::Options;
+                if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 0; }
                 if (down & HidNpadButton_A) {
                     state.config.model = MODELS[state.modelSelection];
                     saveConfig(state.config);
@@ -503,7 +607,7 @@ int main(int, char**) {
             } else if (state.screen == Screen::Languages) {
                 if (navUp) state.languageSelection = (state.languageSelection - 1 + LANGUAGE_COUNT) % LANGUAGE_COUNT;
                 if (navDown) state.languageSelection = (state.languageSelection + 1) % LANGUAGE_COUNT;
-                if (down & HidNpadButton_B) state.screen = Screen::Options;
+                if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 1; }
                 if (down & HidNpadButton_A) {
                     state.config.language = LANGUAGES[state.languageSelection].code;
                     saveConfig(state.config);
@@ -512,25 +616,81 @@ int main(int, char**) {
                 }
             } else if (state.screen == Screen::Usage) {
                 if (down & HidNpadButton_A) startQuotaFetch(state);
-                if (down & HidNpadButton_B) state.screen = Screen::Options;
-            } else if (state.screen == Screen::ConfirmDelete) {
-                if (down & HidNpadButton_B) state.screen = Screen::Chat;
+                if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 2; }
+            } else if (state.screen == Screen::ConversationMenu) {
+                if (navUp || navDown) {
+                    state.deleteDialogSelection = 1 - state.deleteDialogSelection;
+                }
+                if (down & HidNpadButton_B) {                  // dismiss → fade out
+                    state.deleteDialogClosing = true;
+                    state.deleteDialogPendingAction = 0;
+                }
+                // Menu -> confirm-delete is an in-place content swap (the box is
+                // already shown), so keep the current scale instead of re-animating.
+                if ((down & HidNpadButton_Y) && !openedConversationMenu) {
+                    state.screen = Screen::ConfirmDelete;
+                    state.deleteDialogSelection = 1;
+                }
                 if (down & HidNpadButton_A) {
-                    int convCount = (int)state.conversations.size();
-                    if (state.conversationSelection >= 0 && state.conversationSelection < convCount) {
-                        bool wasCurrent = state.conversations[state.conversationSelection].id == state.conversationId;
-                        state.conversations.erase(state.conversations.begin() + state.conversationSelection);
-                        saveConversations(state.conversations);
-                        if (wasCurrent) {
-                            state.messages.clear();
-                            state.conversationId = newId();
-                            state.conversationTitle = uiText(state.config, "new_conversation");
-                            state.conversationCreated = nowText();
-                        }
-                        state.conversationSelection = std::min(state.conversationSelection,
-                            std::max(0, (int)state.conversations.size() - 1));
+                    if (state.deleteDialogSelection == 0) {    // Rename → fade out, then keyboard
+                        state.deleteDialogClosing = true;
+                        state.deleteDialogPendingAction = 2;
+                    } else {                                   // Delete → confirm content
+                        state.screen = Screen::ConfirmDelete;
+                        state.deleteDialogSelection = 1;
                     }
+                }
+            } else if (state.screen == Screen::ConfirmDelete) {
+                if (navUp || navDown) {
+                    state.deleteDialogSelection = 1 - state.deleteDialogSelection;
+                }
+                if (down & HidNpadButton_B) {
+                    state.deleteDialogClosing = true;
+                    state.deleteDialogPendingAction = 0;
+                }
+                if (down & HidNpadButton_A) {
+                    state.deleteDialogClosing = true;
+                    state.deleteDialogPendingAction = (state.deleteDialogSelection == 0) ? 1 : 0;
+                }
+            } else if (state.screen == Screen::Screenshots) {
+                int totalScr = (int)state.screenshotEntries.size();
+                if (totalScr > 0) {
+                    if (navUp) {
+                        if (state.screenshotSelection >= 3) state.screenshotSelection -= 3;
+                    }
+                    if (navDown) {
+                        if (state.screenshotSelection + 3 < totalScr) state.screenshotSelection += 3;
+                    }
+                    if (navLeft) {
+                        if (state.screenshotSelection > 0) state.screenshotSelection -= 1;
+                    }
+                    if (navRight) {
+                        if (state.screenshotSelection + 1 < totalScr) state.screenshotSelection += 1;
+                    }
+                }
+                if (down & HidNpadButton_B) {
                     state.screen = Screen::Chat;
+                }
+                if ((down & HidNpadButton_A) && totalScr > 0 && state.screenshotSelection >= 0 && state.screenshotSelection < totalScr) {
+                    const auto& entry = state.screenshotEntries[state.screenshotSelection];
+                    std::string image = loadAlbumImage(entry);
+                    if (image.empty()) {
+                        state.status = uiText(state.config, "no_capture");
+                        state.screen = Screen::Chat;
+                    } else {
+                        std::string question;
+                        if (openKeyboard(state.config, question)) {
+                            if (state.messages.empty()) state.conversationTitle = uiText(state.config, "capture_title");
+                            state.messages.push_back({"user", "[Screenshot] " + question, nowText(), image});
+                            state.estimatedTokens += (unsigned long)(question.size() / 4 + 1);
+                            storeCurrentConversation(state);
+                            state.screen = Screen::Chat;
+                            state.scrollOffset = 1000000;
+                            startRequest(state, image);
+                        } else {
+                            remove(image.c_str());  // keyboard cancelled: drop the orphaned copy
+                        }
+                    }
                 }
             }
         }
@@ -594,6 +754,82 @@ int main(int, char**) {
                 state.languageFirstIndex = state.languageSelection - Layout::langVisible + 1;
             }
             state.languageFirstIndex = std::max(0, std::min(state.languageFirstIndex, maxFirstLang));
+
+            // Screenshots scroll viewport (grid-based: 3 columns, 2 rows visible)
+            int totalScr = (int)state.screenshotEntries.size();
+            int totalRows = (totalScr + 2) / 3;
+            int maxFirstRow = std::max(0, totalRows - 2);
+            int selRow = state.screenshotSelection / 3;
+            if (selRow < state.screenshotFirstIndex) {
+                state.screenshotFirstIndex = selRow;
+            } else if (selRow >= state.screenshotFirstIndex + 2) {
+                state.screenshotFirstIndex = selRow - 1;
+            }
+            state.screenshotFirstIndex = std::max(0, std::min(state.screenshotFirstIndex, maxFirstRow));
+        }
+
+        // Dialog (conversation menu / confirm-delete) fade in and out. Both
+        // screens share one animation; on a completed fade-out the pending
+        // action fires: 0 = dismiss, 1 = delete, 2 = rename.
+        if (state.screen == Screen::ConversationMenu || state.screen == Screen::ConfirmDelete) {
+            if (state.deleteDialogClosing) {
+                state.deleteDialogScale -= 0.15f;
+                if (state.deleteDialogScale <= 0.0f) {
+                    state.deleteDialogScale = 0.0f;
+                    state.deleteDialogClosing = false;
+                    int action = state.deleteDialogPendingAction;
+                    state.screen = Screen::Chat;
+                    if (action == 1) {                         // delete conversation
+                        state.sidebarActive = false;
+                        int convCount = (int)state.conversations.size();
+                        if (state.conversationSelection >= 0 && state.conversationSelection < convCount) {
+                            const auto& targetConv = state.conversations[state.conversationSelection];
+                            for (const auto& m : targetConv.messages) {
+                                if (!m.imagePath.empty()) remove(m.imagePath.c_str());
+                            }
+                            bool wasCurrent = targetConv.id == state.conversationId;
+                            state.conversations.erase(state.conversations.begin() + state.conversationSelection);
+                            saveConversations(state.conversations);
+                            if (wasCurrent) {
+                                state.messages.clear();
+                                state.conversationId = newId();
+                                state.conversationTitle = uiText(state.config, "new_conversation");
+                                state.conversationCreated = nowText();
+                            }
+                            state.conversationSelection = std::min(state.conversationSelection,
+                                std::max(0, (int)state.conversations.size() - 1));
+                        }
+                    } else if (action == 2) {                  // rename conversation
+                        state.sidebarActive = true;
+                        if (state.conversationSelection >= 0 &&
+                            state.conversationSelection < (int)state.conversations.size()) {
+                            std::string title;
+                            if (openTitleKeyboard(state.config,
+                                    state.conversations[state.conversationSelection].title, title)) {
+                                Conversation& target = state.conversations[state.conversationSelection];
+                                target.title = title.substr(0, std::min((size_t)80, title.size()));
+                                target.updated = nowText();
+                                if (target.id == state.conversationId) state.conversationTitle = target.title;
+                                saveConversations(state.conversations);
+                            }
+                        }
+                    } else {                                   // dismiss
+                        state.sidebarActive = true;
+                    }
+                }
+            } else {
+                state.deleteDialogScale += 0.15f;
+                if (state.deleteDialogScale > 1.0f) state.deleteDialogScale = 1.0f;
+            }
+        }
+
+        // Update chat dim opacity
+        if (state.sidebarActive) {
+            state.chatFadeOpacity += 0.12f;
+            if (state.chatFadeOpacity > 1.0f) state.chatFadeOpacity = 1.0f;
+        } else {
+            state.chatFadeOpacity -= 0.12f;
+            if (state.chatFadeOpacity < 0.0f) state.chatFadeOpacity = 0.0f;
         }
 
         renderApp(renderer, fonts, qrTexture, state);

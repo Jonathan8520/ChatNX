@@ -72,3 +72,13 @@ mic_recording	Opname...
 mic_transcribing	Transcriptie...
 mic_no_device	Geen microfoon gedetecteerd (USB-headset vereist).
 mic_error	Transcriptie mislukt.
+edit	Bewerken
+edit_conversation	Gesprek bewerken
+rename	Hernoemen
+kbd_title_header	Gesprek hernoemen
+kbd_title_guide	Voer de nieuwe titel in.
+kbd_title_ok	Hernoemen
+screenshot_short	Screenshot
+select_capture	Screenshot
+view_capture	Screenshot bekijken
+mic_short	Spreken

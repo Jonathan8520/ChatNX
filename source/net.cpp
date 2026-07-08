@@ -31,9 +31,13 @@ static std::string buildRequest(const Config& cfg, const std::vector<Message>& h
     size_t start = history.size() > 16 ? history.size() - 16 : 0;
     for (size_t i = start; i < history.size(); ++i) {
         body += ",{\"role\":\"" + jsonEscape(history[i].role) + "\",\"content\":";
-        if (!imagePath.empty() && i + 1 == history.size() && history[i].role == "user") {
-            std::string bytes = readFile(imagePath.c_str());
-            std::string mime = imagePath.size() >= 4 && imagePath.substr(imagePath.size() - 4) == ".png"
+        std::string msgImagePath = history[i].imagePath;
+        if (msgImagePath.empty() && i + 1 == history.size() && !imagePath.empty()) {
+            msgImagePath = imagePath;
+        }
+        if (!msgImagePath.empty() && history[i].role == "user") {
+            std::string bytes = readFile(msgImagePath.c_str());
+            std::string mime = msgImagePath.size() >= 4 && msgImagePath.substr(msgImagePath.size() - 4) == ".png"
                 ? "image/png" : "image/jpeg";
             std::string encoded = base64Encode(bytes);
             body += "[{\"type\":\"text\",\"text\":\"" + jsonEscape(history[i].text) + "\"},";

@@ -72,3 +72,13 @@ mic_recording	Kayit...
 mic_transcribing	Metne donusturuluyor...
 mic_no_device	Mikrofon bulunamadi (USB kulaklik gerekli).
 mic_error	Metne donusturme basarisiz.
+edit	Düzenle
+edit_conversation	Sohbeti düzenle
+rename	Yeniden adlandır
+kbd_title_header	Sohbeti yeniden adlandır
+kbd_title_guide	Yeni başlığı girin.
+kbd_title_ok	Yeniden adlandır
+screenshot_short	Ekran görüntüsü
+select_capture	Ekran görüntüsü
+view_capture	Ekran görüntüsünü gör
+mic_short	Konuş

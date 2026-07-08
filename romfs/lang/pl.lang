@@ -72,3 +72,13 @@ mic_recording	Nagrywanie...
 mic_transcribing	Transkrypcja...
 mic_no_device	Nie wykryto mikrofonu (wymagany zestaw USB).
 mic_error	Transkrypcja nie powiodla sie.
+edit	Edytuj
+edit_conversation	Edytuj rozmowę
+rename	Zmień nazwę
+kbd_title_header	Zmień nazwę rozmowy
+kbd_title_guide	Wpisz nowy tytuł.
+kbd_title_ok	Zmień nazwę
+screenshot_short	Zrzut ekranu
+select_capture	Zrzut ekranu
+view_capture	Zobacz zrzut
+mic_short	Mów

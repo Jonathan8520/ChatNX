@@ -72,3 +72,13 @@ mic_recording	녹음 중...
 mic_transcribing	변환 중...
 mic_no_device	마이크를 찾을 수 없습니다 (USB 헤드셋 필요).
 mic_error	변환에 실패했습니다.
+edit	편집
+edit_conversation	대화 편집
+rename	이름 변경
+kbd_title_header	대화 이름 변경
+kbd_title_guide	새 제목을 입력하세요.
+kbd_title_ok	변경
+screenshot_short	캡처
+select_capture	캡처
+view_capture	캡처 보기
+mic_short	말하기

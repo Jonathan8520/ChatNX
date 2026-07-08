@@ -38,3 +38,21 @@ bool openTokenKeyboard(const Config& cfg, std::string& output) {
     output.assign(buffer.data());
     return true;
 }
+
+bool openTitleKeyboard(const Config& cfg, const std::string& initial, std::string& output) {
+    SwkbdConfig keyboard;
+    Result rc = swkbdCreate(&keyboard, 0);
+    if (R_FAILED(rc)) return false;
+    swkbdConfigMakePresetDefault(&keyboard);
+    swkbdConfigSetHeaderText(&keyboard, uiText(cfg, "kbd_title_header"));
+    swkbdConfigSetGuideText(&keyboard, uiText(cfg, "kbd_title_guide"));
+    swkbdConfigSetOkButtonText(&keyboard, uiText(cfg, "kbd_title_ok"));
+    swkbdConfigSetStringLenMax(&keyboard, 80);
+    swkbdConfigSetInitialText(&keyboard, initial.c_str());
+    std::vector<char> buffer(128, 0);
+    rc = swkbdShow(&keyboard, buffer.data(), buffer.size());
+    swkbdClose(&keyboard);
+    if (R_FAILED(rc) || buffer[0] == '\0') return false;
+    output.assign(buffer.data());
+    return true;
+}

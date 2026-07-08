@@ -72,3 +72,13 @@ mic_recording	جارٍ التسجيل...
 mic_transcribing	جارٍ النسخ...
 mic_no_device	لم يتم اكتشاف ميكروفون (يلزم سماعة USB).
 mic_error	فشل النسخ الصوتي.
+edit	تعديل
+edit_conversation	تعديل المحادثة
+rename	إعادة تسمية
+kbd_title_header	إعادة تسمية المحادثة
+kbd_title_guide	أدخل العنوان الجديد.
+kbd_title_ok	إعادة تسمية
+screenshot_short	لقطة
+select_capture	لقطة
+view_capture	عرض اللقطة
+mic_short	تحدّث

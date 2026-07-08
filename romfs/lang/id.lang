@@ -72,3 +72,13 @@ mic_recording	Merekam...
 mic_transcribing	Mentranskripsi...
 mic_no_device	Mikrofon tidak terdeteksi (headset USB diperlukan).
 mic_error	Transkripsi gagal.
+edit	Edit
+edit_conversation	Edit percakapan
+rename	Ganti nama
+kbd_title_header	Ganti nama percakapan
+kbd_title_guide	Masukkan judul baru.
+kbd_title_ok	Ganti nama
+screenshot_short	Tangkapan
+select_capture	Tangkapan
+view_capture	Lihat tangkapan
+mic_short	Bicara

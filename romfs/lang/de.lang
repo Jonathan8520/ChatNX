@@ -72,3 +72,13 @@ mic_recording	Aufnahme...
 mic_transcribing	Transkription...
 mic_no_device	Kein Mikrofon erkannt (USB-Headset erforderlich).
 mic_error	Transkription fehlgeschlagen.
+edit	Bearbeiten
+edit_conversation	Gespräch bearbeiten
+rename	Umbenennen
+kbd_title_header	Gespräch umbenennen
+kbd_title_guide	Gib den neuen Titel ein.
+kbd_title_ok	Umbenennen
+screenshot_short	Screenshot
+select_capture	Screenshot
+view_capture	Screenshot ansehen
+mic_short	Sprechen

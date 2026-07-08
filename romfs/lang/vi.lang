@@ -72,3 +72,13 @@ mic_recording	Đang ghi âm...
 mic_transcribing	Đang phiên âm...
 mic_no_device	Không phát hiện micro (cần tai nghe USB).
 mic_error	Phiên âm thất bại.
+edit	Chỉnh sửa
+edit_conversation	Chỉnh sửa cuộc trò chuyện
+rename	Đổi tên
+kbd_title_header	Đổi tên cuộc trò chuyện
+kbd_title_guide	Nhập tiêu đề mới.
+kbd_title_ok	Đổi tên
+screenshot_short	Ảnh chụp
+select_capture	Ảnh chụp
+view_capture	Xem ảnh chụp
+mic_short	Nói

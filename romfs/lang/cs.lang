@@ -72,3 +72,13 @@ mic_recording	Nahravani...
 mic_transcribing	Prepis...
 mic_no_device	Mikrofon nenalezen (vyzadovan USB headset).
 mic_error	Prepis selhal.
+edit	Upravit
+edit_conversation	Upravit konverzaci
+rename	Přejmenovat
+kbd_title_header	Přejmenovat konverzaci
+kbd_title_guide	Zadejte nový název.
+kbd_title_ok	Přejmenovat
+screenshot_short	Snímek
+select_capture	Snímek
+view_capture	Zobrazit snímek
+mic_short	Mluvit

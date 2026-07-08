@@ -72,3 +72,13 @@ mic_recording	Gravando...
 mic_transcribing	Transcrevendo...
 mic_no_device	Nenhum microfone detectado (headset USB necessario).
 mic_error	Falha na transcricao.
+edit	Editar
+edit_conversation	Editar conversa
+rename	Renomear
+kbd_title_header	Renomear conversa
+kbd_title_guide	Introduza o novo título.
+kbd_title_ok	Renomear
+screenshot_short	Captura
+select_capture	Captura
+view_capture	Ver captura
+mic_short	Falar

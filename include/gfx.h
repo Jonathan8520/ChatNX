@@ -47,3 +47,6 @@ int  messageHeight(const FontChain& font, const Message& message, int width);
 void drawScrollbar(SDL_Renderer* renderer, int x, int viewY, int viewH,
                    int contentH, int scrollOffset);
 void clearTextureCache();
+SDL_Texture* getOrLoadImageTexture(SDL_Renderer* renderer, const std::string& path);
+SDL_Texture* getOrLoadScreenshotThumbnail(SDL_Renderer* renderer, const AppScreenshot& entry);
+extern SDL_Texture* g_dialogTexture;

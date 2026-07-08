@@ -20,3 +20,4 @@ bool imageExtension(const std::string& path);
 
 std::string readFile(const char* path);
 std::string readLineFromFile(FILE* f);
+bool copyFile(const std::string& src, const std::string& dst);
