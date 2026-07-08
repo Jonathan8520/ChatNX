@@ -1,0 +1,68 @@
+ready	GOTOWE
+thinking	MYŚLENIE...
+welcome	Witaj w ChatNX
+start	Naciśnij A, aby napisać wiadomość.
+write	Napisz
+new	Nowy
+conversations	Rozmowy
+options	Opcje
+back	Wstecz
+list	-  Lista
+model	Model AI
+language	Język
+usage	Zużycie i limit
+token	Zmień token Puter
+analyze	Analizuj ostatni zrzut ekranu
+quit	Zamknij ChatNX
+choose_model	Wybierz model AI
+model_note	Koszt i możliwości zależą od modelu.
+response_language	Język odpowiedzi
+languages_available	28 dostępnych języków
+usage_title	Zużycie ChatNX
+refresh	Odśwież
+usage_quota	Wykorzystany limit
+remaining	Pozostało
+usage_info	Dane miesięczne dostarczane przez Puter w czasie rzeczywistym.
+none_saved	Brak zapisanych rozmów
+delete	Usuń
+you	TY
+error_label	BŁĄD
+assistant_label	CHATNX
+new_conversation	Nowa rozmowa
+new_conv_status	Nowa rozmowa.
+response_received	Odpowiedź otrzymana. A: kontynuuj
+request_failed	Żądanie nie powiodło się.
+ai_thinking	Generowanie odpowiedzi...
+loading_quota	Ładowanie limitu Puter...
+model_selected	Wybrany model: 
+lang_selected	Wybrany język: 
+no_capture	Nie znaleziono zrzutu ekranu w Nintendo/Album.
+capture_title	Analiza zrzutu ekranu
+confirm_delete	Na pewno usunąć tę rozmowę?
+yes_delete	Tak, usuń
+no_cancel	Anuluj
+config_required	Wymagana konfiguracja Puter
+scan_qr	Zeskanuj ten kod QR telefonem
+step1	1. Otwórz panel Puter
+step2	2. Utwórz token API
+step3	3. Wprowadź go poniżej (Y)
+reload_config	Wczytaj ponownie konfigurację
+enter_token	Wprowadź token
+token_hidden	Token pozostaje ukryty i nigdy nie pojawia się w logach.
+token_missing	Brak tokenu: naciśnij Y, aby go wprowadzić.
+token_saved	Token Puter zapisany. A: start
+config_reloaded	Konfiguracja wczytana ponownie.
+add_token_first	Najpierw dodaj swój token Puter (Y).
+save_error	Nie można zapisać config.json.
+selected_model_label	MODEL
+active_label	Aktywny
+validate	Wybierz
+choose	Wybierz
+requests	Wysłane żądania
+tokens_est	Szacowane wysłane tokeny
+kbd_msg_header	Wiadomość do ChatNX
+kbd_msg_guide	Wpisz wiadomość, a następnie potwierdź.
+kbd_msg_ok	Wyślij
+kbd_token_header	Token Puter
+kbd_token_guide	Wklej token z panelu Puter.
+kbd_token_ok	Zapisz

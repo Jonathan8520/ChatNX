@@ -1,0 +1,68 @@
+ready	HAZIR
+thinking	DÜŞÜNÜYOR...
+welcome	ChatNX'e hoş geldiniz
+start	Mesaj yazmak için A'ya basın.
+write	Yaz
+new	Yeni
+conversations	Sohbetler
+options	Seçenekler
+back	Geri
+list	-  Liste
+model	Yapay zekâ modeli
+language	Dil
+usage	Kullanım ve kota
+token	Puter jetonunu değiştir
+analyze	Son ekran görüntüsünü analiz et
+quit	ChatNX'ten çık
+choose_model	Yapay zekâ modelini seçin
+model_note	Maliyet ve yetenekler modele göre değişir.
+response_language	Yanıt dili
+languages_available	28 dil mevcut
+usage_title	ChatNX kullanımı
+refresh	Yenile
+usage_quota	Kota kullanıldı
+remaining	Kalan
+usage_info	Puter tarafından gerçek zamanlı aylık veriler.
+none_saved	Kayıtlı sohbet yok
+delete	Sil
+you	SEN
+error_label	HATA
+assistant_label	CHATNX
+new_conversation	Yeni sohbet
+new_conv_status	Yeni sohbet.
+response_received	Yanıt alındı. A: devam
+request_failed	İstek başarısız.
+ai_thinking	Yanıt oluşturuluyor...
+loading_quota	Puter kotası yükleniyor...
+model_selected	Model seçildi: 
+lang_selected	Dil seçildi: 
+no_capture	Nintendo/Album'da ekran görüntüsü bulunamadı.
+capture_title	Ekran görüntüsü analizi
+confirm_delete	Bu sohbeti silmek istediğinize emin misiniz?
+yes_delete	Evet, sil
+no_cancel	İptal
+config_required	Puter yapılandırması gerekli
+scan_qr	Bu QR kodunu telefonunuzla tarayın
+step1	1. Puter panelini açın
+step2	2. Bir API jetonu oluşturun
+step3	3. Aşağıya girin (Y)
+reload_config	Yapılandırmayı yeniden yükle
+enter_token	Jetonu gir
+token_hidden	Jeton gizli kalır ve günlüklerde asla görünmez.
+token_missing	Jeton eksik: girmek için Y'ye basın.
+token_saved	Puter jetonu kaydedildi. A: başla
+config_reloaded	Yapılandırma yeniden yüklendi.
+add_token_first	Önce Puter jetonunuzu ekleyin (Y).
+save_error	config.json kaydedilemedi.
+selected_model_label	MODEL
+active_label	Aktif
+validate	Seç
+choose	Seç
+requests	Gönderilen istekler
+tokens_est	Gönderilen tahmini token
+kbd_msg_header	ChatNX'e mesaj
+kbd_msg_guide	Mesajınızı yazın ve onaylayın.
+kbd_msg_ok	Gönder
+kbd_token_header	Puter jetonu
+kbd_token_guide	Puter panelinden jetonu yapıştırın.
+kbd_token_ok	Kaydet

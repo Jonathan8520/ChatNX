@@ -1,0 +1,68 @@
+ready	KLAR
+thinking	TÄNKER...
+welcome	Välkommen till ChatNX
+start	Tryck på A för att skriva ett meddelande.
+write	Skriv
+new	Ny
+conversations	Konversationer
+options	Alternativ
+back	Tillbaka
+list	-  Lista
+model	AI-modell
+language	Språk
+usage	Användning och kvot
+token	Ändra Puter-token
+analyze	Analysera senaste skärmbilden
+quit	Avsluta ChatNX
+choose_model	Välj AI-modell
+model_note	Kostnad och funktioner varierar beroende på modell.
+response_language	Svarsspråk
+languages_available	28 språk tillgängliga
+usage_title	ChatNX-användning
+refresh	Uppdatera
+usage_quota	Använd kvot
+remaining	Återstår
+usage_info	Månadsdata tillhandahålls av Puter i realtid.
+none_saved	Inga sparade konversationer
+delete	Radera
+you	DU
+error_label	FEL
+assistant_label	CHATNX
+new_conversation	Ny konversation
+new_conv_status	Ny konversation.
+response_received	Svar mottaget. A: fortsätt
+request_failed	Begäran misslyckades.
+ai_thinking	Genererar ett svar...
+loading_quota	Läser in Puter-kvot...
+model_selected	Vald modell: 
+lang_selected	Valt språk: 
+no_capture	Ingen skärmbild hittades i Nintendo/Album.
+capture_title	Analys av skärmbild
+confirm_delete	Vill du verkligen radera den här konversationen?
+yes_delete	Ja, radera
+no_cancel	Avbryt
+config_required	Puter-konfiguration krävs
+scan_qr	Skanna den här QR-koden med din telefon
+step1	1. Öppna Puter-panelen
+step2	2. Skapa en API-token
+step3	3. Ange den nedan (Y)
+reload_config	Läs in konfiguration igen
+enter_token	Ange token
+token_hidden	Token förblir dold och visas aldrig i loggarna.
+token_missing	Token saknas: tryck på Y för att ange den.
+token_saved	Puter-token sparad. A: starta
+config_reloaded	Konfigurationen har lästs in igen.
+add_token_first	Lägg först till din Puter-token (Y).
+save_error	Det gick inte att spara config.json.
+selected_model_label	MODELL
+active_label	Aktiv
+validate	Välj
+choose	Välj
+requests	Skickade förfrågningar
+tokens_est	Uppskattade skickade tokens
+kbd_msg_header	Meddelande till ChatNX
+kbd_msg_guide	Skriv ditt meddelande och bekräfta sedan.
+kbd_msg_ok	Skicka
+kbd_token_header	Puter-token
+kbd_token_guide	Klistra in token från din Puter-panel.
+kbd_token_ok	Spara

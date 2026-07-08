@@ -1,0 +1,68 @@
+ready	PRÊT
+thinking	RÉFLEXION...
+welcome	Bienvenue sur ChatNX
+start	Appuyez sur A pour écrire un message.
+write	Écrire
+new	Nouveau
+conversations	Conversations
+options	Options
+back	Retour
+list	-  Liste
+model	Modèle IA
+language	Langue
+usage	Usage et quota
+token	Modifier le jeton Puter
+analyze	Analyser la dernière capture
+quit	Quitter ChatNX
+choose_model	Choisir le modèle IA
+model_note	Le coût et les capacités varient selon le modèle.
+response_language	Langue des réponses
+languages_available	28 langues disponibles
+usage_title	Usage ChatNX
+refresh	Actualiser
+usage_quota	Quota utilisé
+remaining	Restant
+usage_info	Données mensuelles fournies par Puter en temps réel.
+none_saved	Aucune conversation sauvegardée
+delete	Supprimer
+you	VOUS
+error_label	ERREUR
+assistant_label	CHATNX
+new_conversation	Nouvelle conversation
+new_conv_status	Nouvelle conversation.
+response_received	Réponse reçue. A: continuer
+request_failed	La requête a échoué.
+ai_thinking	Génération de la réponse...
+loading_quota	Chargement du quota Puter...
+model_selected	Modèle sélectionné : 
+lang_selected	Langue sélectionnée : 
+no_capture	Aucune capture trouvée dans Nintendo/Album.
+capture_title	Analyse d'une capture
+confirm_delete	Supprimer cette conversation ?
+yes_delete	Oui, supprimer
+no_cancel	Annuler
+config_required	Configuration Puter requise
+scan_qr	Scannez ce QR code avec votre téléphone
+step1	1. Ouvrez le tableau de bord Puter
+step2	2. Créez un jeton API
+step3	3. Saisissez-le ci-dessous (Y)
+reload_config	Recharger la configuration
+enter_token	Saisir le jeton
+token_hidden	Le jeton reste masqué et n'apparaît jamais dans les logs.
+token_missing	Jeton manquant : appuyez sur Y pour le saisir.
+token_saved	Jeton Puter enregistré. A: commencer
+config_reloaded	Configuration rechargée.
+add_token_first	Ajoutez d'abord votre jeton Puter (Y).
+save_error	Impossible d'enregistrer config.json.
+selected_model_label	MODÈLE
+active_label	Actif
+validate	Choisir
+choose	Choisir
+requests	Requêtes envoyées
+tokens_est	Tokens estimés envoyés
+kbd_msg_header	Message pour ChatNX
+kbd_msg_guide	Écrivez votre message puis validez.
+kbd_msg_ok	Envoyer
+kbd_token_header	Jeton Puter
+kbd_token_guide	Collez le jeton créé sur le tableau de bord Puter.
+kbd_token_ok	Enregistrer

@@ -1,0 +1,68 @@
+ready	準備完了
+thinking	思考中...
+welcome	ChatNX へようこそ
+start	A ボタンでメッセージを書く。
+write	書く
+new	新規
+conversations	会話
+options	オプション
+back	戻る
+list	-  リスト
+model	AI モデル
+language	言語
+usage	使用量とクォータ
+token	Puter トークンを変更
+analyze	最新のスクリーンショットを分析
+quit	ChatNX を終了
+choose_model	AI モデルを選択
+model_note	コストと機能はモデルによって異なります。
+response_language	応答言語
+languages_available	28 言語に対応
+usage_title	ChatNX の使用状況
+refresh	更新
+usage_quota	使用済みクォータ
+remaining	残り
+usage_info	月間データは Puter がリアルタイムで提供します。
+none_saved	保存された会話はありません
+delete	削除
+you	あなた
+error_label	エラー
+assistant_label	CHATNX
+new_conversation	新しい会話
+new_conv_status	新しい会話。
+response_received	応答を受信しました。A: 続行
+request_failed	リクエストに失敗しました。
+ai_thinking	応答を生成中...
+loading_quota	Puter クォータを読み込み中...
+model_selected	選択されたモデル：
+lang_selected	選択された言語：
+no_capture	Nintendo/Album にスクリーンショットが見つかりません。
+capture_title	スクリーンショット分析
+confirm_delete	この会話を本当に削除しますか？
+yes_delete	はい、削除
+no_cancel	キャンセル
+config_required	Puter の設定が必要です
+scan_qr	この QR コードをスマートフォンでスキャン
+step1	1. Puter ダッシュボードを開く
+step2	2. API トークンを作成
+step3	3. 下に入力 (Y)
+reload_config	設定を再読み込み
+enter_token	トークンを入力
+token_hidden	トークンは非表示のまま、ログに表示されることはありません。
+token_missing	トークンがありません：Y を押して入力してください。
+token_saved	Puter トークンを保存しました。A: 開始
+config_reloaded	設定を再読み込みしました。
+add_token_first	先に Puter トークンを追加してください (Y)。
+save_error	config.json を保存できません。
+selected_model_label	モデル
+active_label	使用中
+validate	選択
+choose	選択
+requests	送信したリクエスト
+tokens_est	送信した推定トークン
+kbd_msg_header	ChatNX へのメッセージ
+kbd_msg_guide	メッセージを入力して確定してください。
+kbd_msg_ok	送信
+kbd_token_header	Puter トークン
+kbd_token_guide	Puter ダッシュボードのトークンを貼り付けてください。
+kbd_token_ok	保存

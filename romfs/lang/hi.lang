@@ -1,0 +1,68 @@
+ready	तैयार
+thinking	सोच रहा है...
+welcome	ChatNX में आपका स्वागत है
+start	संदेश लिखने के लिए A दबाएँ।
+write	लिखें
+new	नया
+conversations	वार्तालाप
+options	विकल्प
+back	वापस
+list	-  सूची
+model	AI मॉडल
+language	भाषा
+usage	उपयोग और कोटा
+token	Puter टोकन बदलें
+analyze	नवीनतम स्क्रीनशॉट का विश्लेषण करें
+quit	ChatNX से बाहर निकलें
+choose_model	AI मॉडल चुनें
+model_note	लागत और क्षमताएँ मॉडल के अनुसार बदलती हैं।
+response_language	उत्तर की भाषा
+languages_available	28 भाषाएँ उपलब्ध
+usage_title	ChatNX उपयोग
+refresh	ताज़ा करें
+usage_quota	उपयोग किया गया कोटा
+remaining	शेष
+usage_info	मासिक डेटा Puter द्वारा वास्तविक समय में प्रदान किया जाता है।
+none_saved	कोई सहेजा गया वार्तालाप नहीं
+delete	हटाएँ
+you	आप
+error_label	त्रुटि
+assistant_label	CHATNX
+new_conversation	नया वार्तालाप
+new_conv_status	नया वार्तालाप।
+response_received	उत्तर प्राप्त हुआ। A: जारी रखें
+request_failed	अनुरोध विफल रहा।
+ai_thinking	उत्तर बनाया जा रहा है...
+loading_quota	Puter कोटा लोड हो रहा है...
+model_selected	चयनित मॉडल: 
+lang_selected	चयनित भाषा: 
+no_capture	Nintendo/Album में कोई स्क्रीनशॉट नहीं मिला।
+capture_title	स्क्रीनशॉट विश्लेषण
+confirm_delete	क्या वाकई इस वार्तालाप को हटाना है?
+yes_delete	हाँ, हटाएँ
+no_cancel	रद्द करें
+config_required	Puter कॉन्फ़िगरेशन आवश्यक
+scan_qr	इस QR कोड को अपने फ़ोन से स्कैन करें
+step1	1. Puter डैशबोर्ड खोलें
+step2	2. एक API टोकन बनाएँ
+step3	3. इसे नीचे दर्ज करें (Y)
+reload_config	कॉन्फ़िगरेशन पुनः लोड करें
+enter_token	टोकन दर्ज करें
+token_hidden	टोकन छिपा रहता है और कभी भी लॉग में नहीं दिखता।
+token_missing	टोकन गायब: दर्ज करने के लिए Y दबाएँ।
+token_saved	Puter टोकन सहेजा गया। A: शुरू करें
+config_reloaded	कॉन्फ़िगरेशन पुनः लोड हो गया।
+add_token_first	पहले अपना Puter टोकन जोड़ें (Y)।
+save_error	config.json सहेजा नहीं जा सका।
+selected_model_label	मॉडल
+active_label	सक्रिय
+validate	चुनें
+choose	चुनें
+requests	भेजे गए अनुरोध
+tokens_est	अनुमानित भेजे गए टोकन
+kbd_msg_header	ChatNX को संदेश
+kbd_msg_guide	अपना संदेश टाइप करें, फिर पुष्टि करें।
+kbd_msg_ok	भेजें
+kbd_token_header	Puter टोकन
+kbd_token_guide	अपने Puter डैशबोर्ड से टोकन पेस्ट करें।
+kbd_token_ok	सहेजें

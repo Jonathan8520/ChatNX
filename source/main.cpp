@@ -69,9 +69,6 @@ int main(int, char**) {
 
     Result plRc = plInitialize(PlServiceType_User);
     if (R_FAILED(plRc)) { printf("[FONT] plInitialize: 0x%08x\n", plRc); return 1; }
-    PlFontData fontData{};
-    Result fontRc = plGetSharedFontByType(&fontData, PlSharedFontType_Standard);
-    if (R_FAILED(fontRc)) { printf("[FONT] plGetSharedFontByType: 0x%08x\n", fontRc); plExit(); return 1; }
 
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0 || TTF_Init() != 0) {
         printf("[SDL] Init: %s / %s\n", SDL_GetError(), TTF_GetError());
@@ -83,11 +80,39 @@ int main(int, char**) {
                                           Theme::screenW, Theme::screenH, SDL_WINDOW_FULLSCREEN);
     SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 
+    // Build the font chains. Each Nintendo shared font is opened at both sizes
+    // and appended in fallback priority order; per-glyph fallback (gfx.cpp) then
+    // picks the first font that provides each character. GNU Unifont is the last
+    // resort for scripts the Switch doesn't ship (Thai, Arabic, Hebrew, …).
     Fonts fonts;
-    fonts.body  = TTF_OpenFontRW(SDL_RWFromConstMem(fontData.address, (int)fontData.size), 1, 22);
-    fonts.small = TTF_OpenFontRW(SDL_RWFromConstMem(fontData.address, (int)fontData.size), 1, 16);
-    fonts.uniBody  = R_SUCCEEDED(romfsRc) ? TTF_OpenFont("romfs:/unifont-17.0.05.otf", 22) : nullptr;
-    fonts.uniSmall = R_SUCCEEDED(romfsRc) ? TTF_OpenFont("romfs:/unifont-17.0.05.otf", 16) : nullptr;
+    auto addSharedFont = [&](PlSharedFontType type) {
+        PlFontData fd{};
+        if (R_FAILED(plGetSharedFontByType(&fd, type))) return;
+        if (TTF_Font* b = TTF_OpenFontRW(SDL_RWFromConstMem(fd.address, (int)fd.size), 1, 22))
+            fonts.body.fonts.push_back(b);
+        if (TTF_Font* s = TTF_OpenFontRW(SDL_RWFromConstMem(fd.address, (int)fd.size), 1, 16))
+            fonts.small.fonts.push_back(s);
+    };
+    auto addRomfsFont = [&](const char* path) {
+        if (R_FAILED(romfsRc)) return;
+        if (TTF_Font* b = TTF_OpenFont(path, 22)) fonts.body.fonts.push_back(b);
+        if (TTF_Font* s = TTF_OpenFont(path, 16)) fonts.small.fonts.push_back(s);
+    };
+    addSharedFont(PlSharedFontType_Standard);              // Latin + Japanese (primary)
+    addSharedFont(PlSharedFontType_ChineseSimplified);
+    addSharedFont(PlSharedFontType_ExtChineseSimplified);
+    addSharedFont(PlSharedFontType_ChineseTraditional);
+    addSharedFont(PlSharedFontType_KO);                    // Korean
+    // Noto fills the scripts the Switch doesn't ship, with real typographic
+    // quality (HarfBuzz handles Thai/Devanagari shaping; Arabic/Hebrew glyphs are
+    // correct here too, right-to-left reordering is handled in gfx.cpp).
+    // NotoSans also covers the Latin gaps the Nintendo font lacks (Vietnamese
+    // precomposed vowels, Greek); it replaces the far heavier GNU Unifont.
+    addRomfsFont("romfs:/NotoSans.ttf");
+    addRomfsFont("romfs:/NotoSansArabic.ttf");
+    addRomfsFont("romfs:/NotoSansHebrew.ttf");
+    addRomfsFont("romfs:/NotoSansThai.ttf");
+    addRomfsFont("romfs:/NotoSansDevanagari.ttf");
 
     SDL_Texture* qrTexture = nullptr;
     if (R_SUCCEEDED(romfsRc)) {
@@ -95,7 +120,7 @@ int main(int, char**) {
         if (qrSurface) { qrTexture = SDL_CreateTextureFromSurface(renderer, qrSurface); SDL_FreeSurface(qrSurface); }
     }
 
-    if (!window || !renderer || !fonts.body || !fonts.small) {
+    if (!window || !renderer || !fonts.body.primary() || !fonts.small.primary()) {
         printf("[SDL] UI creation: %s / %s\n", SDL_GetError(), TTF_GetError());
         return 1;
     }
@@ -511,10 +536,8 @@ int main(int, char**) {
     storeCurrentConversation(state);
     clearTextureCache();
     if (qrTexture) SDL_DestroyTexture(qrTexture);
-    if (fonts.uniSmall) TTF_CloseFont(fonts.uniSmall);
-    if (fonts.uniBody)  TTF_CloseFont(fonts.uniBody);
-    TTF_CloseFont(fonts.small);
-    TTF_CloseFont(fonts.body);
+    for (TTF_Font* f : fonts.body.fonts)  TTF_CloseFont(f);
+    for (TTF_Font* f : fonts.small.fonts) TTF_CloseFont(f);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     TTF_Quit();

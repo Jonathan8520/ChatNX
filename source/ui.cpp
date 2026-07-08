@@ -11,13 +11,6 @@
 
 // ---- Internal helpers ------------------------------------------------------
 
-static TTF_Font* pickBody(const Fonts& f, const AppState& s) {
-    return languageNeedsUnicodeFont(s.config.language) && f.uniBody ? f.uniBody : f.body;
-}
-static TTF_Font* pickSmall(const Fonts& f, const AppState& s) {
-    return languageNeedsUnicodeFont(s.config.language) && f.uniSmall ? f.uniSmall : f.small;
-}
-
 // Scroll window: returns the viewport starting index.
 static int convFirst(const AppState& s) {
     int total = (int)s.conversations.size();
@@ -37,7 +30,7 @@ static void drawChevronDown(SDL_Renderer* r, int cx, int cy, SDL_Color c) {
     SDL_RenderDrawLine(r, cx, cy + 4, cx + 5, cy - 1);
 }
 
-static void drawHeader(SDL_Renderer* r, TTF_Font* font, int paneX, int paneW,
+static void drawHeader(SDL_Renderer* r, const FontChain& font, int paneX, int paneW,
                        const std::string& title, SDL_Color titleColor) {
     fillRect(r, paneX, 0, paneW, Theme::headerH, Theme::bgDeep);
     fillRect(r, paneX, Theme::headerH - 1, paneW, 1, Theme::accentMuted);
@@ -47,7 +40,7 @@ static void drawHeader(SDL_Renderer* r, TTF_Font* font, int paneX, int paneW,
 struct Hint { const char* btn; SDL_Color color; const char* label; };
 
 // Unified control bar (replaces the 4 copy-pasted footers).
-static void drawControlBar(SDL_Renderer* r, TTF_Font* small, int paneX, int paneW,
+static void drawControlBar(SDL_Renderer* r, const FontChain& small, int paneX, int paneW,
                            const std::vector<Hint>& hints) {
     int footerY = Theme::screenH - Theme::inputH;
     fillRect(r, paneX, footerY, paneW, Theme::inputH, Theme::bgSidebar);
@@ -57,7 +50,7 @@ static void drawControlBar(SDL_Renderer* r, TTF_Font* small, int paneX, int pane
     for (const Hint& h : hints) {
         drawButtonIcon(r, small, h.btn, x, cy, h.color);
         int tw = 0, th = 0;
-        TTF_SizeUTF8(small, h.label, &tw, &th);
+        measureText(small, h.label, &tw, &th);
         drawText(r, small, h.label, x + 20, cy - th / 2 - 1, Theme::textPrimary);
         x += 20 + tw + 44;
     }
@@ -73,10 +66,13 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     const int mainPaneX = Theme::sidebarW + state.sidebarOffset;
     const int mainPaneW = width - mainPaneX;
 
-    TTF_Font* font  = fonts.body;
-    TTF_Font* small = fonts.small;
-    TTF_Font* bodyFont  = pickBody(fonts, state);
-    TTF_Font* bodySmall = pickSmall(fonts, state);
+    // Per-glyph fallback means one chain renders every script correctly, so the
+    // old "pick a font for the active language" distinction is gone: body/small
+    // are simply the two size chains.
+    const FontChain& font  = fonts.body;
+    const FontChain& small = fonts.small;
+    const FontChain& bodyFont  = fonts.body;
+    const FontChain& bodySmall = fonts.small;
 
     SDL_SetRenderDrawColor(renderer, Theme::bgDeep.r, Theme::bgDeep.g, Theme::bgDeep.b, 255);
     SDL_RenderClear(renderer);
@@ -138,7 +134,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     if (state.sidebarActive && state.sidebarSelection == 1 && !state.conversations.empty()) {
         int cyL = 604;
         drawShoulderButtonIcon(renderer, small, "L", 35 + sx, cyL, Theme::btnSystem);
-        int dh = 0; TTF_SizeUTF8(small, uiText(state.config, "delete"), nullptr, &dh);
+        int dh = 0; measureText(small, uiText(state.config, "delete"), nullptr, &dh);
         drawText(renderer, small, uiText(state.config, "delete"), 58 + sx, cyL - dh / 2 - 1, Theme::textPrimary);
     }
 
@@ -167,12 +163,12 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         int btnY = 360;
         fillRoundedRect(renderer, listX, btnY, 400, 46, 8, Theme::bgElevated);
         drawButtonIcon(renderer, small, "Y", listX + 25, btnY + 23, Theme::btnY);
-        int eh = 0; TTF_SizeUTF8(small, uiText(state.config, "enter_token"), nullptr, &eh);
+        int eh = 0; measureText(small, uiText(state.config, "enter_token"), nullptr, &eh);
         drawText(renderer, small, uiText(state.config, "enter_token"), listX + 55, btnY + 23 - eh / 2 - 1, Theme::textPrimary);
 
         fillRoundedRect(renderer, listX, btnY + 60, 400, 46, 8, Theme::bgElevated);
         drawButtonIcon(renderer, small, "A", listX + 25, btnY + 83, Theme::btnA);
-        int rh = 0; TTF_SizeUTF8(small, uiText(state.config, "reload_config"), nullptr, &rh);
+        int rh = 0; measureText(small, uiText(state.config, "reload_config"), nullptr, &rh);
         drawText(renderer, small, uiText(state.config, "reload_config"), listX + 55, btnY + 83 - rh / 2 - 1, Theme::textPrimary);
 
         drawText(renderer, small, uiText(state.config, "token_hidden"), mainPaneX + 80, 620, Theme::textMuted);
@@ -184,7 +180,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     if (state.screen == Screen::Chat) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, state.conversationTitle, Theme::textPrimary);
         if (state.busy.load()) {
-            int th = 0; TTF_SizeUTF8(small, uiText(state.config, "thinking"), nullptr, &th);
+            int th = 0; measureText(small, uiText(state.config, "thinking"), nullptr, &th);
             drawText(renderer, small, uiText(state.config, "thinking"), width - 190, Theme::headerH / 2 - th / 2, Theme::warning);
         }
 
@@ -203,8 +199,8 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             const char* w1 = uiText(state.config, "welcome");
             const char* w2 = uiText(state.config, "start");
             int tw1 = 0, tw2 = 0;
-            TTF_SizeUTF8(bodyFont, w1, &tw1, nullptr);
-            TTF_SizeUTF8(bodySmall, w2, &tw2, nullptr);
+            measureText(bodyFont, w1, &tw1, nullptr);
+            measureText(bodySmall, w2, &tw2, nullptr);
             drawText(renderer, bodyFont, w1, mainPaneX + (mainPaneW - tw1) / 2, 250, Theme::textPrimary);
             drawText(renderer, bodySmall, w2, mainPaneX + (mainPaneW - tw2) / 2, 295, Theme::textMuted);
         } else {
@@ -218,11 +214,11 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                 if (!m.timestamp.empty()) label += "  " + m.timestamp;
 
                 int lwLabel = 0;
-                TTF_SizeUTF8(bodySmall, label.c_str(), &lwLabel, nullptr);
+                measureText(bodySmall, label.c_str(), &lwLabel, nullptr);
                 std::vector<std::string> lines = wrapText(bodyFont, m.text, maxBubbleW - 36);
                 int actualMaxW = lwLabel;
                 for (const std::string& line : lines) {
-                    int lw = 0; TTF_SizeUTF8(bodyFont, line.c_str(), &lw, nullptr);
+                    int lw = 0; measureText(bodyFont, line.c_str(), &lw, nullptr);
                     if (lw > actualMaxW) actualMaxW = lw;
                 }
                 int bubbleW = std::max(120, actualMaxW + 36);
@@ -256,7 +252,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         drawText(renderer, small, uiText(state.config, "start"), mainPaneX + 85, cy - 9, Theme::textSecondary);
         // Subtle "- List" reminder on the right of the pad.
         const char* listHint = uiText(state.config, "list");
-        int lh = 0; TTF_SizeUTF8(small, listHint, &lh, nullptr);
+        int lh = 0; measureText(small, listHint, &lh, nullptr);
         drawText(renderer, small, listHint, width - lh - 45, cy - 9, Theme::textMuted);
 
     // ─── OPTIONS ───
@@ -288,7 +284,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             if (rows[i].isAction) {
                 drawChevronDown(renderer, width - 80, yPos + Layout::optCardH / 2, Theme::textMuted);
             } else {
-                int vw = 0; TTF_SizeUTF8(bodySmall, rows[i].value.c_str(), &vw, nullptr);
+                int vw = 0; measureText(bodySmall, rows[i].value.c_str(), &vw, nullptr);
                 int maxVW = mainPaneW - 300;
                 if (vw > maxVW) vw = maxVW;
                 drawTextEllipsized(renderer, bodySmall, rows[i].value, width - 60 - vw,
@@ -403,13 +399,13 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         fillRoundedRect(renderer, dlgX + 40, dlgY + 135, btnW, 46, 6, Theme::errorBg);
         drawRoundedRect(renderer, dlgX + 40, dlgY + 135, btnW, 46, 6, Theme::error);
         drawButtonIcon(renderer, small, "A", dlgX + 65, dlgY + 158, Theme::btnA);
-        int dw = 0; TTF_SizeUTF8(small, uiText(state.config, "yes_delete"), nullptr, &dw);
+        int dw = 0; measureText(small, uiText(state.config, "yes_delete"), nullptr, &dw);
         drawText(renderer, small, uiText(state.config, "yes_delete"), dlgX + 95, dlgY + 158 - dw / 2 - 1, Theme::textPrimary);
 
         fillRoundedRect(renderer, dlgX + 40, dlgY + 190, btnW, 46, 6, Theme::bgElevated);
         drawRoundedRect(renderer, dlgX + 40, dlgY + 190, btnW, 46, 6, Theme::accentMuted);
         drawButtonIcon(renderer, small, "B", dlgX + 65, dlgY + 213, Theme::btnB);
-        int cw = 0; TTF_SizeUTF8(small, uiText(state.config, "no_cancel"), nullptr, &cw);
+        int cw = 0; measureText(small, uiText(state.config, "no_cancel"), nullptr, &cw);
         drawText(renderer, small, uiText(state.config, "no_cancel"), dlgX + 95, dlgY + 213 - cw / 2 - 1, Theme::textPrimary);
     }
 

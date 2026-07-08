@@ -1,0 +1,68 @@
+ready	GATA
+thinking	SE GÂNDEȘTE...
+welcome	Bine ai venit la ChatNX
+start	Apasă A pentru a scrie un mesaj.
+write	Scrie
+new	Nou
+conversations	Conversații
+options	Opțiuni
+back	Înapoi
+list	-  Listă
+model	Model AI
+language	Limbă
+usage	Utilizare și cotă
+token	Schimbă tokenul Puter
+analyze	Analizează ultima captură de ecran
+quit	Ieși din ChatNX
+choose_model	Alege modelul AI
+model_note	Costul și capacitățile variază în funcție de model.
+response_language	Limba răspunsului
+languages_available	28 de limbi disponibile
+usage_title	Utilizare ChatNX
+refresh	Reîmprospătează
+usage_quota	Cotă utilizată
+remaining	Rămas
+usage_info	Date lunare furnizate de Puter în timp real.
+none_saved	Nicio conversație salvată
+delete	Șterge
+you	TU
+error_label	EROARE
+assistant_label	CHATNX
+new_conversation	Conversație nouă
+new_conv_status	Conversație nouă.
+response_received	Răspuns primit. A: continuă
+request_failed	Cererea a eșuat.
+ai_thinking	Se generează un răspuns...
+loading_quota	Se încarcă cota Puter...
+model_selected	Model selectat: 
+lang_selected	Limbă selectată: 
+no_capture	Nicio captură de ecran găsită în Nintendo/Album.
+capture_title	Analiză captură de ecran
+confirm_delete	Sigur ștergi această conversație?
+yes_delete	Da, șterge
+no_cancel	Anulează
+config_required	Configurare Puter necesară
+scan_qr	Scanează acest cod QR cu telefonul
+step1	1. Deschide panoul Puter
+step2	2. Creează un token API
+step3	3. Introdu-l mai jos (Y)
+reload_config	Reîncarcă configurarea
+enter_token	Introdu tokenul
+token_hidden	Tokenul rămâne ascuns și nu apare niciodată în jurnale.
+token_missing	Token lipsă: apasă Y pentru a-l introduce.
+token_saved	Token Puter salvat. A: pornește
+config_reloaded	Configurare reîncărcată.
+add_token_first	Adaugă mai întâi tokenul Puter (Y).
+save_error	Nu se poate salva config.json.
+selected_model_label	MODEL
+active_label	Activ
+validate	Alege
+choose	Alege
+requests	Cereri trimise
+tokens_est	Tokenuri estimate trimise
+kbd_msg_header	Mesaj către ChatNX
+kbd_msg_guide	Scrie mesajul, apoi confirmă.
+kbd_msg_ok	Trimite
+kbd_token_header	Token Puter
+kbd_token_guide	Lipește tokenul din panoul Puter.
+kbd_token_ok	Salvează

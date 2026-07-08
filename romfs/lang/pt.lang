@@ -1,0 +1,68 @@
+ready	PRONTO
+thinking	A PENSAR...
+welcome	Bem-vindo ao ChatNX
+start	Prima A para escrever uma mensagem.
+write	Escrever
+new	Novo
+conversations	Conversas
+options	Opções
+back	Voltar
+list	-  Lista
+model	Modelo de IA
+language	Idioma
+usage	Uso e cota
+token	Alterar token Puter
+analyze	Analisar última captura
+quit	Sair do ChatNX
+choose_model	Escolher modelo de IA
+model_note	O custo e as capacidades variam conforme o modelo.
+response_language	Idioma de resposta
+languages_available	28 idiomas disponíveis
+usage_title	Uso do ChatNX
+refresh	Atualizar
+usage_quota	Cota utilizada
+remaining	Restante
+usage_info	Dados mensais fornecidos pelo Puter em tempo real.
+none_saved	Nenhuma conversa salva
+delete	Excluir
+you	VOCÊ
+error_label	ERRO
+assistant_label	CHATNX
+new_conversation	Nova conversa
+new_conv_status	Nova conversa.
+response_received	Resposta recebida. A: continuar
+request_failed	A solicitação falhou.
+ai_thinking	A gerar resposta...
+loading_quota	A carregar cota Puter...
+model_selected	Modelo selecionado: 
+lang_selected	Idioma selecionado: 
+no_capture	Nenhuma captura encontrada em Nintendo/Album.
+capture_title	Análise de captura
+confirm_delete	Excluir esta conversa?
+yes_delete	Sim, excluir
+no_cancel	Cancelar
+config_required	Configuração do Puter necessária
+scan_qr	Digitalize este QR code com o telemóvel
+step1	1. Abra o painel do Puter
+step2	2. Crie um token de API
+step3	3. Introduza-o abaixo (Y)
+reload_config	Recarregar configuração
+enter_token	Inserir token
+token_hidden	O token fica oculto e nunca aparece nos logs.
+token_missing	Token em falta: prima Y para inseri-lo.
+token_saved	Token Puter salvo. A: iniciar
+config_reloaded	Configuração recarregada.
+add_token_first	Adicione primeiro o seu token Puter (Y).
+save_error	Não foi possível salvar config.json.
+selected_model_label	MODELO
+active_label	Ativo
+validate	Escolher
+choose	Escolher
+requests	Pedidos enviados
+tokens_est	Tokens estimados enviados
+kbd_msg_header	Mensagem para ChatNX
+kbd_msg_guide	Escreva a mensagem e confirme.
+kbd_msg_ok	Enviar
+kbd_token_header	Token Puter
+kbd_token_guide	Cole o token do painel do Puter.
+kbd_token_ok	Guardar

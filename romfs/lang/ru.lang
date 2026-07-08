@@ -1,0 +1,68 @@
+ready	ГОТОВО
+thinking	ДУМАЮ...
+welcome	Добро пожаловать в ChatNX
+start	Нажмите A, чтобы написать сообщение.
+write	Написать
+new	Новый
+conversations	Беседы
+options	Настройки
+back	Назад
+list	-  Список
+model	Модель ИИ
+language	Язык
+usage	Использование и квота
+token	Изменить токен Puter
+analyze	Анализировать последний снимок экрана
+quit	Выйти из ChatNX
+choose_model	Выберите модель ИИ
+model_note	Стоимость и возможности зависят от модели.
+response_language	Язык ответов
+languages_available	Доступно 28 языков
+usage_title	Использование ChatNX
+refresh	Обновить
+usage_quota	Использованная квота
+remaining	Осталось
+usage_info	Ежемесячные данные предоставлены Puter в реальном времени.
+none_saved	Нет сохранённых бесед
+delete	Удалить
+you	ВЫ
+error_label	ОШИБКА
+assistant_label	CHATNX
+new_conversation	Новая беседа
+new_conv_status	Новая беседа.
+response_received	Ответ получен. A: продолжить
+request_failed	Запрос не удался.
+ai_thinking	Генерация ответа...
+loading_quota	Загрузка квоты Puter...
+model_selected	Выбрана модель: 
+lang_selected	Выбран язык: 
+no_capture	Снимок экрана не найден в Nintendo/Album.
+capture_title	Анализ снимка экрана
+confirm_delete	Действительно удалить эту беседу?
+yes_delete	Да, удалить
+no_cancel	Отмена
+config_required	Требуется настройка Puter
+scan_qr	Отсканируйте этот QR-код телефоном
+step1	1. Откройте панель Puter
+step2	2. Создайте токен API
+step3	3. Введите его ниже (Y)
+reload_config	Перезагрузить конфигурацию
+enter_token	Ввести токен
+token_hidden	Токен остаётся скрытым и никогда не появляется в логах.
+token_missing	Токен отсутствует: нажмите Y, чтобы ввести его.
+token_saved	Токен Puter сохранён. A: старт
+config_reloaded	Конфигурация перезагружена.
+add_token_first	Сначала добавьте свой токен Puter (Y).
+save_error	Не удалось сохранить config.json.
+selected_model_label	МОДЕЛЬ
+active_label	Активно
+validate	Выбрать
+choose	Выбрать
+requests	Отправлено запросов
+tokens_est	Примерно отправлено токенов
+kbd_msg_header	Сообщение для ChatNX
+kbd_msg_guide	Введите сообщение, затем подтвердите.
+kbd_msg_ok	Отправить
+kbd_token_header	Токен Puter
+kbd_token_guide	Вставьте токен из панели Puter.
+kbd_token_ok	Сохранить

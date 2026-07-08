@@ -1,0 +1,68 @@
+ready	جاهز
+thinking	يفكر...
+welcome	مرحبًا بك في ChatNX
+start	اضغط A لكتابة رسالة.
+write	كتابة
+new	جديد
+conversations	المحادثات
+options	الخيارات
+back	رجوع
+list	-  قائمة
+model	نموذج الذكاء الاصطناعي
+language	اللغة
+usage	الاستخدام والحصة
+token	تغيير رمز Puter
+analyze	تحليل أحدث لقطة شاشة
+quit	الخروج من ChatNX
+choose_model	اختر نموذج الذكاء الاصطناعي
+model_note	تختلف التكلفة والقدرات حسب النموذج.
+response_language	لغة الرد
+languages_available	28 لغة متاحة
+usage_title	استخدام ChatNX
+refresh	تحديث
+usage_quota	الحصة المستخدمة
+remaining	المتبقي
+usage_info	بيانات شهرية يوفرها Puter في الوقت الفعلي.
+none_saved	لا توجد محادثات محفوظة
+delete	حذف
+you	أنت
+error_label	خطأ
+assistant_label	CHATNX
+new_conversation	محادثة جديدة
+new_conv_status	محادثة جديدة.
+response_received	تم استلام الرد. A: متابعة
+request_failed	فشل الطلب.
+ai_thinking	جارٍ إنشاء رد...
+loading_quota	جارٍ تحميل حصة Puter...
+model_selected	النموذج المحدد: 
+lang_selected	اللغة المحددة: 
+no_capture	لم يتم العثور على لقطة شاشة في Nintendo/Album.
+capture_title	تحليل لقطة الشاشة
+confirm_delete	هل تريد حقًا حذف هذه المحادثة؟
+yes_delete	نعم، احذف
+no_cancel	إلغاء
+config_required	إعداد Puter مطلوب
+scan_qr	امسح رمز QR هذا بهاتفك
+step1	1. افتح لوحة تحكم Puter
+step2	2. أنشئ رمز API
+step3	3. أدخله أدناه (Y)
+reload_config	إعادة تحميل الإعداد
+enter_token	إدخال الرمز
+token_hidden	يبقى الرمز مخفيًا ولا يظهر أبدًا في السجلات.
+token_missing	الرمز مفقود: اضغط Y لإدخاله.
+token_saved	تم حفظ رمز Puter. A: ابدأ
+config_reloaded	تمت إعادة تحميل الإعداد.
+add_token_first	أضف رمز Puter أولًا (Y).
+save_error	تعذّر حفظ config.json.
+selected_model_label	النموذج
+active_label	نشط
+validate	اختيار
+choose	اختيار
+requests	الطلبات المرسلة
+tokens_est	الرموز المرسلة المقدّرة
+kbd_msg_header	رسالة إلى ChatNX
+kbd_msg_guide	اكتب رسالتك ثم أكّد.
+kbd_msg_ok	إرسال
+kbd_token_header	رمز Puter
+kbd_token_guide	الصق الرمز من لوحة تحكم Puter.
+kbd_token_ok	حفظ

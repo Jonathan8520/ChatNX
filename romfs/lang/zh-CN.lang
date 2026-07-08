@@ -1,0 +1,68 @@
+ready	就绪
+thinking	思考中...
+welcome	欢迎使用 ChatNX
+start	按 A 键写消息。
+write	写消息
+new	新建
+conversations	对话
+options	选项
+back	返回
+list	-  列表
+model	AI 模型
+language	语言
+usage	用量与配额
+token	更改 Puter 令牌
+analyze	分析最新截图
+quit	退出 ChatNX
+choose_model	选择 AI 模型
+model_note	费用和能力因模型而异。
+response_language	回复语言
+languages_available	提供 28 种语言
+usage_title	ChatNX 用量
+refresh	刷新
+usage_quota	已用配额
+remaining	剩余
+usage_info	每月数据由 Puter 实时提供。
+none_saved	没有已保存的对话
+delete	删除
+you	你
+error_label	错误
+assistant_label	CHATNX
+new_conversation	新对话
+new_conv_status	新对话。
+response_received	已收到回复。A: 继续
+request_failed	请求失败。
+ai_thinking	正在生成回复...
+loading_quota	正在加载 Puter 配额...
+model_selected	已选择模型：
+lang_selected	已选择语言：
+no_capture	在 Nintendo/Album 中未找到截图。
+capture_title	截图分析
+confirm_delete	确定删除此对话吗？
+yes_delete	是，删除
+no_cancel	取消
+config_required	需要配置 Puter
+scan_qr	用手机扫描此二维码
+step1	1. 打开 Puter 仪表板
+step2	2. 创建 API 令牌
+step3	3. 在下方输入 (Y)
+reload_config	重新加载配置
+enter_token	输入令牌
+token_hidden	令牌保持隐藏，绝不会出现在日志中。
+token_missing	缺少令牌：按 Y 键输入。
+token_saved	Puter 令牌已保存。A: 开始
+config_reloaded	配置已重新加载。
+add_token_first	请先添加你的 Puter 令牌 (Y)。
+save_error	无法保存 config.json。
+selected_model_label	模型
+active_label	使用中
+validate	选择
+choose	选择
+requests	已发送请求
+tokens_est	估计已发送令牌
+kbd_msg_header	发送给 ChatNX 的消息
+kbd_msg_guide	输入你的消息，然后确认。
+kbd_msg_ok	发送
+kbd_token_header	Puter 令牌
+kbd_token_guide	粘贴来自 Puter 仪表板的令牌。
+kbd_token_ok	保存

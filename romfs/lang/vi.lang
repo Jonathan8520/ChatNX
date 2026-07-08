@@ -1,0 +1,68 @@
+ready	SẴN SÀNG
+thinking	ĐANG NGHĨ...
+welcome	Chào mừng đến với ChatNX
+start	Nhấn A để viết tin nhắn.
+write	Viết
+new	Mới
+conversations	Cuộc trò chuyện
+options	Tùy chọn
+back	Quay lại
+list	-  Danh sách
+model	Mô hình AI
+language	Ngôn ngữ
+usage	Sử dụng và hạn mức
+token	Đổi token Puter
+analyze	Phân tích ảnh chụp màn hình mới nhất
+quit	Thoát ChatNX
+choose_model	Chọn mô hình AI
+model_note	Chi phí và khả năng thay đổi theo mô hình.
+response_language	Ngôn ngữ trả lời
+languages_available	Có sẵn 28 ngôn ngữ
+usage_title	Mức sử dụng ChatNX
+refresh	Làm mới
+usage_quota	Hạn mức đã dùng
+remaining	Còn lại
+usage_info	Dữ liệu hằng tháng do Puter cung cấp theo thời gian thực.
+none_saved	Không có cuộc trò chuyện đã lưu
+delete	Xóa
+you	BẠN
+error_label	LỖI
+assistant_label	CHATNX
+new_conversation	Cuộc trò chuyện mới
+new_conv_status	Cuộc trò chuyện mới.
+response_received	Đã nhận phản hồi. A: tiếp tục
+request_failed	Yêu cầu thất bại.
+ai_thinking	Đang tạo phản hồi...
+loading_quota	Đang tải hạn mức Puter...
+model_selected	Mô hình đã chọn: 
+lang_selected	Ngôn ngữ đã chọn: 
+no_capture	Không tìm thấy ảnh chụp màn hình trong Nintendo/Album.
+capture_title	Phân tích ảnh chụp màn hình
+confirm_delete	Thực sự xóa cuộc trò chuyện này?
+yes_delete	Có, xóa
+no_cancel	Hủy
+config_required	Cần cấu hình Puter
+scan_qr	Quét mã QR này bằng điện thoại của bạn
+step1	1. Mở bảng điều khiển Puter
+step2	2. Tạo token API
+step3	3. Nhập vào bên dưới (Y)
+reload_config	Tải lại cấu hình
+enter_token	Nhập token
+token_hidden	Token luôn được ẩn và không bao giờ xuất hiện trong nhật ký.
+token_missing	Thiếu token: nhấn Y để nhập.
+token_saved	Đã lưu token Puter. A: bắt đầu
+config_reloaded	Đã tải lại cấu hình.
+add_token_first	Thêm token Puter của bạn trước (Y).
+save_error	Không thể lưu config.json.
+selected_model_label	MÔ HÌNH
+active_label	Đang hoạt động
+validate	Chọn
+choose	Chọn
+requests	Yêu cầu đã gửi
+tokens_est	Token ước tính đã gửi
+kbd_msg_header	Tin nhắn đến ChatNX
+kbd_msg_guide	Nhập tin nhắn của bạn, rồi xác nhận.
+kbd_msg_ok	Gửi
+kbd_token_header	Token Puter
+kbd_token_guide	Dán token từ bảng điều khiển Puter của bạn.
+kbd_token_ok	Lưu

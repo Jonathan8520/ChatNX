@@ -1,0 +1,68 @@
+ready	READY
+thinking	THINKING...
+welcome	Welcome to ChatNX
+start	Press A to write a message.
+write	Write
+new	New
+conversations	Conversations
+options	Options
+back	Back
+list	-  List
+model	AI model
+language	Language
+usage	Usage and quota
+token	Change Puter token
+analyze	Analyze latest screenshot
+quit	Quit ChatNX
+choose_model	Choose AI model
+model_note	Cost and capabilities vary by model.
+response_language	Response language
+languages_available	28 languages available
+usage_title	ChatNX usage
+refresh	Refresh
+usage_quota	Quota used
+remaining	Remaining
+usage_info	Monthly data provided by Puter in real time.
+none_saved	No saved conversations
+delete	Delete
+you	YOU
+error_label	ERROR
+assistant_label	CHATNX
+new_conversation	New conversation
+new_conv_status	New conversation.
+response_received	Response received. A: continue
+request_failed	Request failed.
+ai_thinking	Generating a response...
+loading_quota	Loading Puter quota...
+model_selected	Model selected: 
+lang_selected	Language selected: 
+no_capture	No screenshot found in Nintendo/Album.
+capture_title	Screenshot analysis
+confirm_delete	Really delete this conversation?
+yes_delete	Yes, delete
+no_cancel	Cancel
+config_required	Puter configuration required
+scan_qr	Scan this QR code with your phone
+step1	1. Open the Puter dashboard
+step2	2. Create an API token
+step3	3. Enter it below (Y)
+reload_config	Reload configuration
+enter_token	Enter token
+token_hidden	The token stays hidden and never appears in logs.
+token_missing	Token missing: press Y to enter it.
+token_saved	Puter token saved. A: start
+config_reloaded	Configuration reloaded.
+add_token_first	Add your Puter token first (Y).
+save_error	Unable to save config.json.
+selected_model_label	MODEL
+active_label	Active
+validate	Select
+choose	Select
+requests	Requests sent
+tokens_est	Estimated tokens sent
+kbd_msg_header	Message to ChatNX
+kbd_msg_guide	Type your message, then confirm.
+kbd_msg_ok	Send
+kbd_token_header	Puter token
+kbd_token_guide	Paste the token from your Puter dashboard.
+kbd_token_ok	Save

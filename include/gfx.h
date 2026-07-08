@@ -9,29 +9,41 @@
 //  GRAPHICS PRIMITIVES — text, anti-aliased rounded rectangles, icons.
 // ============================================================================
 
-void drawText(SDL_Renderer* renderer, TTF_Font* font, const std::string& text,
+// An ordered list of fonts sharing the same size. Text is rendered with
+// per-glyph fallback: for each character the first font in the chain that
+// actually provides the glyph is used (see gfx.cpp). fonts[0] is the primary
+// font — it defines the baseline metrics and the texture-cache identity.
+struct FontChain {
+    std::vector<TTF_Font*> fonts;  // primary first, then fallbacks
+    TTF_Font* primary() const { return fonts.empty() ? nullptr : fonts.front(); }
+};
+
+void drawText(SDL_Renderer* renderer, const FontChain& font, const std::string& text,
               int x, int y, SDL_Color c);
 
 // Draws `text` truncated on the right with an ellipsis if it exceeds maxWidth (pixels).
-void drawTextEllipsized(SDL_Renderer* renderer, TTF_Font* font, const std::string& text,
+void drawTextEllipsized(SDL_Renderer* renderer, const FontChain& font, const std::string& text,
                         int x, int y, int maxWidth, SDL_Color c);
 
-std::vector<std::string> wrapText(TTF_Font* font, const std::string& text, int maxWidth);
+std::vector<std::string> wrapText(const FontChain& font, const std::string& text, int maxWidth);
+
+// Fallback-aware pixel metrics (drop-in replacement for TTF_SizeUTF8).
+// w and/or h may be null.
+void measureText(const FontChain& font, const std::string& text, int* w, int* h);
 
 void fillRect(SDL_Renderer* renderer, int x, int y, int w, int h, SDL_Color c);
 void fillRoundedRect(SDL_Renderer* renderer, int x, int y, int w, int h, int r, SDL_Color c);
 void drawRoundedRect(SDL_Renderer* renderer, int x, int y, int w, int h, int r, SDL_Color c);
 
-void drawButtonIcon(SDL_Renderer* renderer, TTF_Font* font, const std::string& label,
+void drawButtonIcon(SDL_Renderer* renderer, const FontChain& font, const std::string& label,
                     int cx, int cy, SDL_Color bg);
-void drawShoulderButtonIcon(SDL_Renderer* renderer, TTF_Font* font, const std::string& label,
+void drawShoulderButtonIcon(SDL_Renderer* renderer, const FontChain& font, const std::string& label,
                             int cx, int cy, SDL_Color bg);
-void drawSwitchActionButton(SDL_Renderer* renderer, TTF_Font* font, const std::string& btnText,
+void drawSwitchActionButton(SDL_Renderer* renderer, const FontChain& font, const std::string& btnText,
                             const std::string& labelText, int x, int y, int w, int h,
                             SDL_Color btnBg, bool focused);
 
-bool languageNeedsUnicodeFont(const std::string& code);
-int  messageHeight(TTF_Font* font, const Message& message, int width);
+int  messageHeight(const FontChain& font, const Message& message, int width);
 void drawScrollbar(SDL_Renderer* renderer, int x, int viewY, int viewH,
                    int contentH, int scrollOffset);
 void clearTextureCache();

@@ -1,0 +1,68 @@
+ready	PRONTO
+thinking	RIFLESSIONE...
+welcome	Benvenuto su ChatNX
+start	Premi A per scrivere un messaggio.
+write	Scrivi
+new	Nuovo
+conversations	Conversazioni
+options	Opzioni
+back	Indietro
+list	-  Elenco
+model	Modello IA
+language	Lingua
+usage	Utilizzo e quota
+token	Cambia token Puter
+analyze	Analizza ultima schermata
+quit	Esci da ChatNX
+choose_model	Scegli il modello IA
+model_note	Costi e capacità variano in base al modello.
+response_language	Lingua di risposta
+languages_available	28 lingue disponibili
+usage_title	Utilizzo ChatNX
+refresh	Aggiorna
+usage_quota	Quota utilizzata
+remaining	Rimanente
+usage_info	Dati mensili forniti da Puter in tempo reale.
+none_saved	Nessuna conversazione salvata
+delete	Elimina
+you	TU
+error_label	ERRORE
+assistant_label	CHATNX
+new_conversation	Nuova conversazione
+new_conv_status	Nuova conversazione.
+response_received	Risposta ricevuta. A: continua
+request_failed	Richiesta fallita.
+ai_thinking	Generazione risposta...
+loading_quota	Caricamento quota Puter...
+model_selected	Modello selezionato: 
+lang_selected	Lingua selezionata: 
+no_capture	Nessuno screenshot trovato in Nintendo/Album.
+capture_title	Analisi screenshot
+confirm_delete	Eliminare questa conversazione?
+yes_delete	Sì, elimina
+no_cancel	Annulla
+config_required	Configurazione Puter necessaria
+scan_qr	Scansiona questo codice QR col telefono
+step1	1. Apri la dashboard di Puter
+step2	2. Crea un token API
+step3	3. Inseriscilo qui sotto (Y)
+reload_config	Ricarica configurazione
+enter_token	Inserisci token
+token_hidden	Il token resta nascosto e non compare mai nei log.
+token_missing	Token mancante: premi Y per inserirlo.
+token_saved	Token Puter salvato. A: inizia
+config_reloaded	Configurazione ricaricata.
+add_token_first	Aggiungi prima il tuo token Puter (Y).
+save_error	Impossibile salvare config.json.
+selected_model_label	MODELLO
+active_label	Attivo
+validate	Scegli
+choose	Scegli
+requests	Richieste inviate
+tokens_est	Token stimati inviati
+kbd_msg_header	Messaggio per ChatNX
+kbd_msg_guide	Scrivi il messaggio e conferma.
+kbd_msg_ok	Invia
+kbd_token_header	Token Puter
+kbd_token_guide	Incolla il token dalla dashboard Puter.
+kbd_token_ok	Salva

@@ -2,13 +2,15 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_ttf.h>
 #include "types.h"
+#include "gfx.h"  // FontChain
 
-// Font set: regular + small, with Unicode fallback (CJK, Arabic, etc.).
+// Font set: one chain per size. Each chain carries the Nintendo shared fonts
+// (Latin/Japanese, Chinese Simplified/Traditional, Korean) plus GNU Unifont as
+// a last resort, and renders every string with per-glyph fallback — no need to
+// pick a font per UI language anymore.
 struct Fonts {
-    TTF_Font* body     = nullptr;
-    TTF_Font* small    = nullptr;
-    TTF_Font* uniBody  = nullptr;
-    TTF_Font* uniSmall = nullptr;
+    FontChain body;   // 22 px
+    FontChain small;  // 16 px
 };
 
 // Draws the whole application for the current state.

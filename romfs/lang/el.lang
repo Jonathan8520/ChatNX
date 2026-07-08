@@ -1,0 +1,68 @@
+ready	ΕΤΟΙΜΟ
+thinking	ΣΚΕΦΤΟΜΑΙ...
+welcome	Καλώς ήρθατε στο ChatNX
+start	Πατήστε A για να γράψετε μήνυμα.
+write	Γράψε
+new	Νέα
+conversations	Συνομιλίες
+options	Επιλογές
+back	Πίσω
+list	-  Λίστα
+model	Μοντέλο AI
+language	Γλώσσα
+usage	Χρήση και όριο
+token	Αλλαγή token Puter
+analyze	Ανάλυση τελευταίου στιγμιότυπου
+quit	Έξοδος από το ChatNX
+choose_model	Επιλέξτε μοντέλο AI
+model_note	Το κόστος και οι δυνατότητες διαφέρουν ανά μοντέλο.
+response_language	Γλώσσα απάντησης
+languages_available	28 διαθέσιμες γλώσσες
+usage_title	Χρήση ChatNX
+refresh	Ανανέωση
+usage_quota	Όριο που χρησιμοποιήθηκε
+remaining	Υπόλοιπο
+usage_info	Μηνιαία δεδομένα από το Puter σε πραγματικό χρόνο.
+none_saved	Καμία αποθηκευμένη συνομιλία
+delete	Διαγραφή
+you	ΕΣΥ
+error_label	ΣΦΑΛΜΑ
+assistant_label	CHATNX
+new_conversation	Νέα συνομιλία
+new_conv_status	Νέα συνομιλία.
+response_received	Ελήφθη απάντηση. A: συνέχεια
+request_failed	Το αίτημα απέτυχε.
+ai_thinking	Δημιουργία απάντησης...
+loading_quota	Φόρτωση ορίου Puter...
+model_selected	Επιλεγμένο μοντέλο: 
+lang_selected	Επιλεγμένη γλώσσα: 
+no_capture	Δεν βρέθηκε στιγμιότυπο στο Nintendo/Album.
+capture_title	Ανάλυση στιγμιότυπου
+confirm_delete	Διαγραφή αυτής της συνομιλίας;
+yes_delete	Ναι, διαγραφή
+no_cancel	Άκυρο
+config_required	Απαιτείται διαμόρφωση Puter
+scan_qr	Σαρώστε αυτόν τον κωδικό QR με το τηλέφωνό σας
+step1	1. Ανοίξτε τον πίνακα Puter
+step2	2. Δημιουργήστε ένα token API
+step3	3. Εισαγάγετέ το παρακάτω (Y)
+reload_config	Επαναφόρτωση διαμόρφωσης
+enter_token	Εισαγωγή token
+token_hidden	Το token παραμένει κρυφό και δεν εμφανίζεται ποτέ στα αρχεία καταγραφής.
+token_missing	Λείπει το token: πατήστε Y για εισαγωγή.
+token_saved	Το token Puter αποθηκεύτηκε. A: έναρξη
+config_reloaded	Η διαμόρφωση επαναφορτώθηκε.
+add_token_first	Προσθέστε πρώτα το token Puter (Y).
+save_error	Αδυναμία αποθήκευσης του config.json.
+selected_model_label	ΜΟΝΤΕΛΟ
+active_label	Ενεργό
+validate	Επιλογή
+choose	Επιλογή
+requests	Αιτήματα που στάλθηκαν
+tokens_est	Εκτιμώμενα tokens που στάλθηκαν
+kbd_msg_header	Μήνυμα προς ChatNX
+kbd_msg_guide	Πληκτρολογήστε το μήνυμά σας και επιβεβαιώστε.
+kbd_msg_ok	Αποστολή
+kbd_token_header	Token Puter
+kbd_token_guide	Επικολλήστε το token από τον πίνακα Puter.
+kbd_token_ok	Αποθήκευση

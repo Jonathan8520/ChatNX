@@ -8,7 +8,7 @@
 struct TextureKey {
     std::string text;
     SDL_Color color;
-    TTF_Font* font;
+    TTF_Font* font;  // the chain's primary font — see FontChain::primary()
 
     bool operator==(const TextureKey& o) const {
         return text == o.text &&
@@ -48,11 +48,199 @@ void clearTextureCache() {
     g_textureCache.clear();
 }
 
-void drawText(SDL_Renderer* renderer, TTF_Font* font, const std::string& text,
+// ============================================================================
+//  Per-glyph font fallback
+//
+//  A string is split into runs of consecutive codepoints that share the same
+//  font (the first font in the chain that provides the glyph). Each run is
+//  rendered on its own, then the runs are composited side by side on a shared
+//  baseline. This lets a single label mix, say, Latin (Nintendo Standard) with
+//  Korean (Nintendo KO) or Thai (Unifont) without any tofu.
+// ============================================================================
+
+struct TextRun {
+    TTF_Font* font;
+    std::string text;
+};
+
+// Decode one UTF-8 codepoint starting at s[i] and advance i past it.
+static Uint32 decodeUTF8(const std::string& s, size_t& i) {
+    unsigned char c = (unsigned char)s[i];
+    Uint32 cp;
+    int extra;
+    if (c < 0x80)            { cp = c;         extra = 0; }
+    else if ((c >> 5) == 0x6)  { cp = c & 0x1F; extra = 1; }
+    else if ((c >> 4) == 0xE)  { cp = c & 0x0F; extra = 2; }
+    else if ((c >> 3) == 0x1E) { cp = c & 0x07; extra = 3; }
+    else { ++i; return 0xFFFD; }
+    ++i;
+    for (int k = 0; k < extra; ++k) {
+        if (i >= s.size() || ((unsigned char)s[i] & 0xC0) != 0x80) return 0xFFFD;
+        cp = (cp << 6) | ((unsigned char)s[i] & 0x3F);
+        ++i;
+    }
+    return cp;
+}
+
+// Combining marks must stay with the base character's font, or an accent could
+// be split onto a different font from the letter it belongs to.
+static bool isCombiningMark(Uint32 cp) {
+    return (cp >= 0x0300 && cp <= 0x036F) || (cp >= 0x1AB0 && cp <= 0x1AFF) ||
+           (cp >= 0x1DC0 && cp <= 0x1DFF) || (cp >= 0x20D0 && cp <= 0x20FF) ||
+           (cp >= 0xFE20 && cp <= 0xFE2F);
+}
+
+static TTF_Font* fontForCodepoint(const FontChain& chain, Uint32 cp) {
+    for (TTF_Font* f : chain.fonts)
+        if (f && TTF_GlyphIsProvided32(f, cp)) return f;
+    return chain.primary();  // nobody has it: draw tofu, but stay consistent
+}
+
+static std::vector<TextRun> splitRuns(const FontChain& chain, const std::string& text) {
+    std::vector<TextRun> runs;
+    TTF_Font* cur = nullptr;
+    size_t i = 0;
+    while (i < text.size()) {
+        size_t start = i;
+        Uint32 cp = decodeUTF8(text, i);
+        TTF_Font* f = (isCombiningMark(cp) && cur) ? cur : fontForCodepoint(chain, cp);
+        if (runs.empty() || f != cur) {
+            runs.push_back({f, std::string()});
+            cur = f;
+        }
+        runs.back().text.append(text, start, i - start);
+    }
+    return runs;
+}
+
+void measureText(const FontChain& chain, const std::string& text, int* w, int* h) {
+    int totalW = 0, maxH = 0;
+    for (const TextRun& run : splitRuns(chain, text)) {
+        int rw = 0, rh = 0;
+        TTF_SizeUTF8(run.font, run.text.c_str(), &rw, &rh);
+        totalW += rw;
+        if (rh > maxH) maxH = rh;
+    }
+    if (maxH == 0)
+        maxH = chain.primary() ? TTF_FontHeight(chain.primary()) : 0;
+    if (w) *w = totalW;
+    if (h) *h = maxH;
+}
+
+// ---- Bidirectional (RTL) support ------------------------------------------
+// Full Unicode bidi needs FriBidi (absent from this toolchain), so we do a
+// pragmatic single-level reordering that covers UI labels well: detect the base
+// direction, shape each run in its own direction (HarfBuzz), and lay the runs
+// out right-to-left when the base is RTL. Correct for standalone Arabic/Hebrew
+// and simple mixes (an Arabic label with a Latin product name); deeply nested
+// bidi is not handled.
+
+static bool isRTLChar(Uint32 cp) {
+    return (cp >= 0x0590 && cp <= 0x05FF) ||   // Hebrew
+           (cp >= 0x0600 && cp <= 0x06FF) ||   // Arabic
+           (cp >= 0x0700 && cp <= 0x074F) ||   // Syriac
+           (cp >= 0x0750 && cp <= 0x077F) ||   // Arabic Supplement
+           (cp >= 0x08A0 && cp <= 0x08FF) ||   // Arabic Extended-A
+           (cp >= 0xFB1D && cp <= 0xFB4F) ||   // Hebrew presentation forms
+           (cp >= 0xFB50 && cp <= 0xFDFF) ||   // Arabic presentation forms-A
+           (cp >= 0xFE70 && cp <= 0xFEFF);     // Arabic presentation forms-B
+}
+
+// A run contains RTL text (runs are script-homogeneous, so any RTL char = RTL run).
+static bool runIsRTL(const std::string& s) {
+    size_t i = 0;
+    while (i < s.size()) if (isRTLChar(decodeUTF8(s, i))) return true;
+    return false;
+}
+
+// Base paragraph direction: RTL if the first strong RTL char precedes any ASCII
+// letter (matches the common "Arabic/Hebrew label, maybe a Latin name" case).
+static bool baseIsRTL(const std::string& s) {
+    size_t i = 0;
+    while (i < s.size()) {
+        Uint32 cp = decodeUTF8(s, i);
+        if (isRTLChar(cp)) return true;
+        if ((cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z')) return false;
+    }
+    return false;
+}
+
+static void setFontDir(TTF_Font* f, bool rtl) {
+#if defined(SDL_TTF_VERSION_ATLEAST) && SDL_TTF_VERSION_ATLEAST(2, 20, 0)
+    TTF_SetFontDirection(f, rtl ? TTF_DIRECTION_RTL : TTF_DIRECTION_LTR);
+#else
+    (void)f; (void)rtl;
+#endif
+}
+
+// Render `text` with per-glyph fallback (and pragmatic RTL) into one texture.
+static SDL_Texture* renderChainTexture(SDL_Renderer* renderer, const FontChain& chain,
+                                       const std::string& text, SDL_Color c,
+                                       int* outW, int* outH) {
+    std::vector<TextRun> runs = splitRuns(chain, text);
+    if (runs.empty()) return nullptr;
+    bool baseRTL = baseIsRTL(text);
+
+    // Fast path: a single font covers the whole string (the common case).
+    if (runs.size() == 1) {
+        setFontDir(runs[0].font, runIsRTL(text));
+        SDL_Surface* s = TTF_RenderUTF8_Blended(runs[0].font, text.c_str(), c);
+        if (!s) return nullptr;
+        SDL_Texture* t = SDL_CreateTextureFromSurface(renderer, s);
+        *outW = s->w;
+        *outH = s->h;
+        SDL_FreeSurface(s);
+        return t;
+    }
+
+    // Mixed scripts: render each run in its own direction, then composite on a
+    // shared baseline. When the base is RTL, lay the runs out in reverse order.
+    std::vector<SDL_Surface*> surfs;
+    surfs.reserve(runs.size());
+    int totalW = 0, maxAscent = 0, maxBelow = 0;
+    for (const TextRun& run : runs) {
+        setFontDir(run.font, runIsRTL(run.text));
+        SDL_Surface* s = TTF_RenderUTF8_Blended(run.font, run.text.c_str(), c);
+        surfs.push_back(s);
+        if (!s) continue;
+        int ascent = TTF_FontAscent(run.font);
+        maxAscent = std::max(maxAscent, ascent);
+        maxBelow  = std::max(maxBelow, s->h - ascent);
+        totalW   += s->w;
+    }
+
+    int totalH = maxAscent + maxBelow;
+    SDL_Texture* texture = nullptr;
+    if (totalW > 0 && totalH > 0) {
+        SDL_Surface* composite = SDL_CreateRGBSurfaceWithFormat(0, totalW, totalH, 32,
+                                                               SDL_PIXELFORMAT_ARGB8888);
+        if (composite) {
+            SDL_FillRect(composite, nullptr, 0);  // transparent background
+            int penX = 0;
+            for (size_t k = 0; k < surfs.size(); ++k) {
+                size_t idx = baseRTL ? surfs.size() - 1 - k : k;  // visual (L→R) order
+                SDL_Surface* s = surfs[idx];
+                if (!s) continue;
+                SDL_Rect dst{penX, maxAscent - TTF_FontAscent(runs[idx].font), s->w, s->h};
+                SDL_SetSurfaceBlendMode(s, SDL_BLENDMODE_NONE);  // copy, runs don't overlap
+                SDL_BlitSurface(s, nullptr, composite, &dst);
+                penX += s->w;
+            }
+            texture = SDL_CreateTextureFromSurface(renderer, composite);
+            *outW = composite->w;
+            *outH = composite->h;
+            SDL_FreeSurface(composite);
+        }
+    }
+    for (SDL_Surface* s : surfs) if (s) SDL_FreeSurface(s);
+    return texture;
+}
+
+void drawText(SDL_Renderer* renderer, const FontChain& font, const std::string& text,
               int x, int y, SDL_Color c) {
     if (text.empty()) return;
 
-    TextureKey key{text, c, font};
+    TextureKey key{text, c, font.primary()};
     auto it = g_textureCache.find(key);
     SDL_Texture* texture = nullptr;
     int w = 0, h = 0;
@@ -62,28 +250,20 @@ void drawText(SDL_Renderer* renderer, TTF_Font* font, const std::string& text,
         w = it->second.w;
         h = it->second.h;
     } else {
-        SDL_Surface* surface = TTF_RenderUTF8_Blended(font, text.c_str(), c);
-        if (!surface) return;
-        texture = SDL_CreateTextureFromSurface(renderer, surface);
-        w = surface->w;
-        h = surface->h;
-        SDL_FreeSurface(surface);
-        if (texture) {
-            g_textureCache[key] = {texture, w, h};
-        } else {
-            return;
-        }
+        texture = renderChainTexture(renderer, font, text, c, &w, &h);
+        if (!texture) return;
+        g_textureCache[key] = {texture, w, h};
     }
 
     SDL_Rect dst{x, y, w, h};
     SDL_RenderCopy(renderer, texture, nullptr, &dst);
 }
 
-void drawTextEllipsized(SDL_Renderer* renderer, TTF_Font* font, const std::string& text,
+void drawTextEllipsized(SDL_Renderer* renderer, const FontChain& font, const std::string& text,
                         int x, int y, int maxWidth, SDL_Color c) {
     if (text.empty()) return;
     int w = 0;
-    TTF_SizeUTF8(font, text.c_str(), &w, nullptr);
+    measureText(font, text, &w, nullptr);
     if (w <= maxWidth) { drawText(renderer, font, text, x, y, c); return; }
     std::string s = text;
     while (!s.empty()) {
@@ -92,12 +272,12 @@ void drawTextEllipsized(SDL_Renderer* renderer, TTF_Font* font, const std::strin
         while (!s.empty() && ((unsigned char)s.back() & 0xC0) == 0x80) s.pop_back();
         std::string cand = s + "\xE2\x80\xA6";  // …
         int cw = 0;
-        TTF_SizeUTF8(font, cand.c_str(), &cw, nullptr);
+        measureText(font, cand, &cw, nullptr);
         if (cw <= maxWidth) { drawText(renderer, font, cand, x, y, c); return; }
     }
 }
 
-std::vector<std::string> wrapText(TTF_Font* font, const std::string& text, int maxWidth) {
+std::vector<std::string> wrapText(const FontChain& font, const std::string& text, int maxWidth) {
     std::vector<std::string> lines;
     size_t paragraphStart = 0;
     while (paragraphStart <= text.size()) {
@@ -112,7 +292,7 @@ std::vector<std::string> wrapText(TTF_Font* font, const std::string& text, int m
             std::string word = paragraph.substr(pos, end == std::string::npos ? std::string::npos : end - pos);
             std::string candidate = line.empty() ? word : line + " " + word;
             int width = 0;
-            TTF_SizeUTF8(font, candidate.c_str(), &width, nullptr);
+            measureText(font, candidate, &width, nullptr);
             if (!line.empty() && width > maxWidth) {
                 lines.push_back(line);
                 line = word;
@@ -209,26 +389,26 @@ void drawRoundedRect(SDL_Renderer* renderer, int x, int y, int w, int h, int r, 
     aaStrokeCorner(renderer, x + w - r, y + h - r, r, x + w - r, y + h - r, c);
 }
 
-void drawButtonIcon(SDL_Renderer* renderer, TTF_Font* font, const std::string& label,
+void drawButtonIcon(SDL_Renderer* renderer, const FontChain& font, const std::string& label,
                     int cx, int cy, SDL_Color bg) {
     int r = 13;
     fillRoundedRect(renderer, cx - r, cy - r, r * 2, r * 2, r, bg);
     int w = 0, h = 0;
-    TTF_SizeUTF8(font, label.c_str(), &w, &h);
+    measureText(font, label, &w, &h);
     drawText(renderer, font, label, cx - w / 2, cy - h / 2 - 1, Theme::textPrimary);
 }
 
-void drawShoulderButtonIcon(SDL_Renderer* renderer, TTF_Font* font, const std::string& label,
+void drawShoulderButtonIcon(SDL_Renderer* renderer, const FontChain& font, const std::string& label,
                             int cx, int cy, SDL_Color bg) {
     int w = 32, h = 18;
     fillRoundedRect(renderer, cx - w / 2, cy - h / 2, w, h, 5, bg);
     drawRoundedRect(renderer, cx - w / 2, cy - h / 2, w, h, 5, Theme::accentMuted);
     int tw = 0, th = 0;
-    TTF_SizeUTF8(font, label.c_str(), &tw, &th);
+    measureText(font, label, &tw, &th);
     drawText(renderer, font, label, cx - tw / 2, cy - th / 2 - 1, Theme::textPrimary);
 }
 
-void drawSwitchActionButton(SDL_Renderer* renderer, TTF_Font* font, const std::string& btnText,
+void drawSwitchActionButton(SDL_Renderer* renderer, const FontChain& font, const std::string& btnText,
                             const std::string& labelText, int x, int y, int w, int h,
                             SDL_Color btnBg, bool focused) {
     fillRoundedRect(renderer, x, y, w, h, 8, focused ? Theme::bgHover : Theme::bgCard);
@@ -239,12 +419,7 @@ void drawSwitchActionButton(SDL_Renderer* renderer, TTF_Font* font, const std::s
     drawTextEllipsized(renderer, font, labelText, x + 48, cy - 9, w - 56, Theme::textPrimary);
 }
 
-bool languageNeedsUnicodeFont(const std::string& code) {
-    return code == "ar" || code == "he" || code == "hi" || code == "vi" || code == "th" ||
-           code == "zh-CN" || code == "zh-TW" || code == "ko";
-}
-
-int messageHeight(TTF_Font* font, const Message& message, int width) {
+int messageHeight(const FontChain& font, const Message& message, int width) {
     return 44 + (int)wrapText(font, message.text, width - 36).size() * 27;
 }
 

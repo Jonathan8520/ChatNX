@@ -1,0 +1,68 @@
+ready	KLAR
+thinking	TÆNKER...
+welcome	Velkommen til ChatNX
+start	Tryk på A for at skrive en besked.
+write	Skriv
+new	Ny
+conversations	Samtaler
+options	Indstillinger
+back	Tilbage
+list	-  Liste
+model	AI-model
+language	Sprog
+usage	Forbrug og kvote
+token	Skift Puter-token
+analyze	Analysér seneste skærmbillede
+quit	Afslut ChatNX
+choose_model	Vælg AI-model
+model_note	Pris og funktioner varierer efter model.
+response_language	Svarsprog
+languages_available	28 sprog tilgængelige
+usage_title	ChatNX-forbrug
+refresh	Opdater
+usage_quota	Brugt kvote
+remaining	Tilbage
+usage_info	Månedlige data leveret af Puter i realtid.
+none_saved	Ingen gemte samtaler
+delete	Slet
+you	DIG
+error_label	FEJL
+assistant_label	CHATNX
+new_conversation	Ny samtale
+new_conv_status	Ny samtale.
+response_received	Svar modtaget. A: fortsæt
+request_failed	Anmodningen mislykkedes.
+ai_thinking	Genererer et svar...
+loading_quota	Indlæser Puter-kvote...
+model_selected	Valgt model: 
+lang_selected	Valgt sprog: 
+no_capture	Intet skærmbillede fundet i Nintendo/Album.
+capture_title	Analyse af skærmbillede
+confirm_delete	Vil du virkelig slette denne samtale?
+yes_delete	Ja, slet
+no_cancel	Annuller
+config_required	Puter-konfiguration påkrævet
+scan_qr	Scan denne QR-kode med din telefon
+step1	1. Åbn Puter-panelet
+step2	2. Opret en API-token
+step3	3. Indtast den nedenfor (Y)
+reload_config	Genindlæs konfiguration
+enter_token	Indtast token
+token_hidden	Token forbliver skjult og vises aldrig i logfilerne.
+token_missing	Token mangler: tryk på Y for at indtaste den.
+token_saved	Puter-token gemt. A: start
+config_reloaded	Konfiguration genindlæst.
+add_token_first	Tilføj først din Puter-token (Y).
+save_error	Kan ikke gemme config.json.
+selected_model_label	MODEL
+active_label	Aktiv
+validate	Vælg
+choose	Vælg
+requests	Sendte anmodninger
+tokens_est	Anslåede sendte tokens
+kbd_msg_header	Besked til ChatNX
+kbd_msg_guide	Skriv din besked, og bekræft.
+kbd_msg_ok	Send
+kbd_token_header	Puter-token
+kbd_token_guide	Indsæt token fra dit Puter-panel.
+kbd_token_ok	Gem

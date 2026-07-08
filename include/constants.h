@@ -25,9 +25,9 @@ struct LanguageChoice { const char* code; const char* name; };
 inline constexpr LanguageChoice LANGUAGES[] = {
     {"fr", "Français"}, {"en", "English"}, {"es", "Español"}, {"de", "Deutsch"},
     {"it", "Italiano"}, {"pt", "Português"}, {"nl", "Nederlands"}, {"tr", "Türkçe"},
-    {"pl", "Polski"}, {"ru", "Russkiy"}, {"uk", "Ukraïns'ka"}, {"cs", "Čeština"},
-    {"ro", "Română"}, {"el", "Elliniká"}, {"ar", "Al-'Arabiyyah"}, {"he", "Ivrit"},
-    {"hi", "Hindi"}, {"id", "Bahasa Indonesia"}, {"vi", "Tiếng Việt"}, {"th", "Thai"},
+    {"pl", "Polski"}, {"ru", "Русский"}, {"uk", "Українська"}, {"cs", "Čeština"},
+    {"ro", "Română"}, {"el", "Ελληνικά"}, {"ar", "العربية"}, {"he", "עברית"},
+    {"hi", "हिन्दी"}, {"id", "Bahasa Indonesia"}, {"vi", "Tiếng Việt"}, {"th", "ไทย"},
     {"zh-CN", "简体中文"}, {"zh-TW", "繁體中文"}, {"ja", "日本語"}, {"ko", "한국어"},
     {"sv", "Svenska"}, {"no", "Norsk"}, {"da", "Dansk"}, {"fi", "Suomi"}
 };

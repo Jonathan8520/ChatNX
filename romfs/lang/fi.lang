@@ -1,0 +1,68 @@
+ready	VALMIS
+thinking	AJATTELEE...
+welcome	Tervetuloa ChatNX:ään
+start	Paina A kirjoittaaksesi viestin.
+write	Kirjoita
+new	Uusi
+conversations	Keskustelut
+options	Asetukset
+back	Takaisin
+list	-  Luettelo
+model	Tekoälymalli
+language	Kieli
+usage	Käyttö ja kiintiö
+token	Vaihda Puter-token
+analyze	Analysoi viimeisin kuvakaappaus
+quit	Sulje ChatNX
+choose_model	Valitse tekoälymalli
+model_note	Hinta ja ominaisuudet vaihtelevat mallin mukaan.
+response_language	Vastauskieli
+languages_available	28 kieltä saatavilla
+usage_title	ChatNX-käyttö
+refresh	Päivitä
+usage_quota	Käytetty kiintiö
+remaining	Jäljellä
+usage_info	Puter tarjoaa kuukausittaiset tiedot reaaliajassa.
+none_saved	Ei tallennettuja keskusteluja
+delete	Poista
+you	SINÄ
+error_label	VIRHE
+assistant_label	CHATNX
+new_conversation	Uusi keskustelu
+new_conv_status	Uusi keskustelu.
+response_received	Vastaus vastaanotettu. A: jatka
+request_failed	Pyyntö epäonnistui.
+ai_thinking	Luodaan vastausta...
+loading_quota	Ladataan Puter-kiintiötä...
+model_selected	Valittu malli: 
+lang_selected	Valittu kieli: 
+no_capture	Kuvakaappausta ei löytynyt kansiosta Nintendo/Album.
+capture_title	Kuvakaappauksen analyysi
+confirm_delete	Poistetaanko tämä keskustelu?
+yes_delete	Kyllä, poista
+no_cancel	Peruuta
+config_required	Puter-määritys vaaditaan
+scan_qr	Skannaa tämä QR-koodi puhelimellasi
+step1	1. Avaa Puter-paneeli
+step2	2. Luo API-token
+step3	3. Syötä se alle (Y)
+reload_config	Lataa määritys uudelleen
+enter_token	Syötä token
+token_hidden	Token pysyy piilossa eikä näy koskaan lokeissa.
+token_missing	Token puuttuu: paina Y syöttääksesi sen.
+token_saved	Puter-token tallennettu. A: aloita
+config_reloaded	Määritys ladattu uudelleen.
+add_token_first	Lisää ensin Puter-token (Y).
+save_error	Tiedoston config.json tallennus epäonnistui.
+selected_model_label	MALLI
+active_label	Aktiivinen
+validate	Valitse
+choose	Valitse
+requests	Lähetetyt pyynnöt
+tokens_est	Arvioidut lähetetyt tokenit
+kbd_msg_header	Viesti ChatNX:lle
+kbd_msg_guide	Kirjoita viestisi ja vahvista.
+kbd_msg_ok	Lähetä
+kbd_token_header	Puter-token
+kbd_token_guide	Liitä token Puter-paneelistasi.
+kbd_token_ok	Tallenna

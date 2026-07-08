@@ -1,0 +1,68 @@
+ready	GEREED
+thinking	DENKT NA...
+welcome	Welkom bij ChatNX
+start	Druk op A om een bericht te schrijven.
+write	Schrijven
+new	Nieuw
+conversations	Gesprekken
+options	Opties
+back	Terug
+list	-  Lijst
+model	AI-model
+language	Taal
+usage	Gebruik en quotum
+token	Puter-token wijzigen
+analyze	Laatste screenshot analyseren
+quit	ChatNX afsluiten
+choose_model	AI-model kiezen
+model_note	Kosten en mogelijkheden variëren per model.
+response_language	Antwoordtaal
+languages_available	28 talen beschikbaar
+usage_title	ChatNX-gebruik
+refresh	Vernieuwen
+usage_quota	Quotum gebruikt
+remaining	Resterend
+usage_info	Maandelijkse gegevens van Puter in realtime.
+none_saved	Geen opgeslagen gesprekken
+delete	Verwijderen
+you	JIJ
+error_label	FOUT
+assistant_label	CHATNX
+new_conversation	Nieuw gesprek
+new_conv_status	Nieuw gesprek.
+response_received	Antwoord ontvangen. A: doorgaan
+request_failed	Verzoek mislukt.
+ai_thinking	Antwoord genereren...
+loading_quota	Puter-quotum laden...
+model_selected	Model geselecteerd: 
+lang_selected	Taal geselecteerd: 
+no_capture	Geen screenshot gevonden in Nintendo/Album.
+capture_title	Screenshot-analyse
+confirm_delete	Dit gesprek echt verwijderen?
+yes_delete	Ja, verwijderen
+no_cancel	Annuleren
+config_required	Puter-configuratie vereist
+scan_qr	Scan deze QR-code met je telefoon
+step1	1. Open het Puter-dashboard
+step2	2. Maak een API-token aan
+step3	3. Voer het hieronder in (Y)
+reload_config	Configuratie herladen
+enter_token	Token invoeren
+token_hidden	Het token blijft verborgen en verschijnt nooit in de logs.
+token_missing	Token ontbreekt: druk op Y om het in te voeren.
+token_saved	Puter-token opgeslagen. A: starten
+config_reloaded	Configuratie herladen.
+add_token_first	Voeg eerst je Puter-token toe (Y).
+save_error	Kan config.json niet opslaan.
+selected_model_label	MODEL
+active_label	Actief
+validate	Kiezen
+choose	Kiezen
+requests	Verzonden verzoeken
+tokens_est	Geschatte verzonden tokens
+kbd_msg_header	Bericht aan ChatNX
+kbd_msg_guide	Typ je bericht en bevestig.
+kbd_msg_ok	Verzenden
+kbd_token_header	Puter-token
+kbd_token_guide	Plak het token uit het Puter-dashboard.
+kbd_token_ok	Opslaan
