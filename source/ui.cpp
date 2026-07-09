@@ -3,6 +3,7 @@
 #include "gfx.h"
 #include "i18n.h"
 #include "theme.h"
+#include "pairing_server.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -177,36 +178,82 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     //  2. MAIN PANEL
     // ==========================================================
 
-    // Initial configuration required
-    if (state.config.token.empty()) {
-        fillRoundedRect(renderer, mainPaneX + 40, 40, mainPaneW - 80, 640, Theme::borderR, Theme::bgCard);
-        drawRoundedRect(renderer, mainPaneX + 40, 40, mainPaneW - 80, 640, Theme::borderR, Theme::accentMuted);
-        drawText(renderer, font, uiText(state.config, "config_required"), mainPaneX + 80, 80, Theme::textAccent);
+    if (state.config.token.empty() && state.screen == Screen::Chat) {
+        drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "config_required"), Theme::textAccent);
+        
+        int cardY = 110;
+        int cardH = 430;
+        fillRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::bgCard);
+        drawRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::accentMuted);
 
+        bool isFr = (state.config.language == "fr");
+        std::string ip = getLocalIP();
+        std::string urlStr = "http://" + ip + ":8080";
+
+        // Left Column: QR Code & URL
+        int qrSize = 220;
+        int qrX = mainPaneX + 80;
+        int qrY = cardY + 40;
+        
         if (qrTexture) {
-            SDL_Rect qrDst{mainPaneX + 80, 150, 260, 260};
+            SDL_Rect qrDst{qrX, qrY, qrSize, qrSize};
             SDL_RenderCopy(renderer, qrTexture, nullptr, &qrDst);
+        } else {
+            int tw = 0, th = 0;
+            std::string loadingStr = isFr ? "Chargement du QR Code..." : "Downloading QR Code...";
+            measureText(small, loadingStr, &tw, &th);
+            drawText(renderer, small, loadingStr, qrX + (qrSize - tw) / 2, qrY + (qrSize - th) / 2, Theme::textMuted);
         }
-        drawText(renderer, small, uiText(state.config, "scan_qr"), mainPaneX + 80, 430, Theme::textMuted);
-        drawText(renderer, small, "puter.com/dashboard", mainPaneX + 80, 455, Theme::accentCyan);
+        
+        int leftTextY = qrY + qrSize + 25;
+        drawText(renderer, small, isFr ? "Ou ouvrez sur votre mobile :" : "Or open on your mobile:", qrX, leftTextY, Theme::textSecondary);
+        drawText(renderer, small, urlStr, qrX, leftTextY + 22, Theme::accentCyan);
 
-        int listX = mainPaneX + 380;
-        drawText(renderer, font, uiText(state.config, "step1"), listX, 160, Theme::textPrimary);
-        drawText(renderer, font, uiText(state.config, "step2"), listX, 215, Theme::textPrimary);
-        drawText(renderer, font, uiText(state.config, "step3"), listX, 270, Theme::textPrimary);
+        // Right Column: Wireless configuration & status
+        int rightColX = mainPaneX + 370;
+        int rightColY = cardY + 40;
+        
+        drawText(renderer, font, isFr ? "Configuration sans fil :" : "Wireless Configuration:", rightColX, rightColY, Theme::textAccent);
+        drawText(renderer, small, isFr ? "1. Connectez Switch & telephone au Wi-Fi" : "1. Connect Switch & phone to same Wi-Fi", rightColX, rightColY + 40, Theme::textPrimary);
+        drawText(renderer, small, isFr ? "2. Scannez le QR code ou ouvrez l'adresse" : "2. Scan the QR code or open the URL", rightColX, rightColY + 75, Theme::textPrimary);
+        drawText(renderer, small, isFr ? "3. Collez le jeton Puter et validez !" : "3. Paste your Puter token and submit!", rightColX, rightColY + 110, Theme::textPrimary);
 
-        int btnY = 360;
-        fillRoundedRect(renderer, listX, btnY, 400, 46, 8, Theme::bgElevated);
-        drawButtonIcon(renderer, small, "Y", listX + 25, btnY + 23, Theme::btnY);
-        int eh = 0; measureText(small, uiText(state.config, "enter_token"), nullptr, &eh);
-        drawText(renderer, small, uiText(state.config, "enter_token"), listX + 55, btnY + 23 - eh / 2 - 1, Theme::textPrimary);
+        int statusY = rightColY + 175;
+        drawText(renderer, small, isFr ? "Statut de la connexion :" : "Connection status:", rightColX, statusY, Theme::textSecondary);
+        
+        std::string statusText;
+        SDL_Color statusColor = Theme::warning;
+        
+        if (!isPairingServerRunning()) {
+            statusText = isFr ? "Serveur inactif" : "Server inactive";
+            statusColor = Theme::error;
+        } else {
+            PairingServerStatus s = getPairingServerStatus();
+            if (s == PairingServerStatus::Waiting) {
+                statusText = isFr ? "En attente de connexion..." : "Waiting for connection...";
+                statusColor = Theme::warning;
+            } else if (s == PairingServerStatus::Connected) {
+                statusText = isFr ? "Telephone connecte (saisie...)" : "Phone connected (typing...)";
+                statusColor = Theme::accentCyan;
+            } else if (s == PairingServerStatus::Received) {
+                statusText = isFr ? "Jeton recu, configuration..." : "Token received, configuring...";
+                statusColor = Theme::success;
+            } else if (s == PairingServerStatus::ErrorInvalid) {
+                statusText = isFr ? "Erreur : Jeton Puter invalide !" : "Error: Invalid Puter token!";
+                statusColor = Theme::error;
+            }
+        }
+        drawText(renderer, small, statusText, rightColX, statusY + 22, statusColor);
 
-        fillRoundedRect(renderer, listX, btnY + 60, 400, 46, 8, Theme::bgElevated);
-        drawButtonIcon(renderer, small, "A", listX + 25, btnY + 83, Theme::btnA);
-        int rh = 0; measureText(small, uiText(state.config, "reload_config"), nullptr, &rh);
-        drawText(renderer, small, uiText(state.config, "reload_config"), listX + 55, btnY + 83 - rh / 2 - 1, Theme::textPrimary);
+        // Bottom hints (Control Bar)
+        std::vector<Hint> hints;
+        hints.push_back({"Y", Theme::btnY, uiText(state.config, "enter_token")});
+        hints.push_back({"A", Theme::btnA, uiText(state.config, "reload_config")});
+        if (!state.backupToken.empty()) {
+            hints.push_back({"B", Theme::btnB, isFr ? "Annuler" : "Cancel"});
+        }
+        drawControlBar(renderer, small, mainPaneX, mainPaneW, hints);
 
-        drawText(renderer, small, uiText(state.config, "token_hidden"), mainPaneX + 80, 620, Theme::textMuted);
         SDL_RenderPresent(renderer);
         return;
     }

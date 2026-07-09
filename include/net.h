@@ -11,3 +11,6 @@ void startRequest(AppState& state, const std::string& imagePath = {});
 
 // Fetches the monthly Puter quota in the background.
 void startQuotaFetch(AppState& state);
+
+// Télécharge l'image du QR Code d'appairage local depuis l'API publique
+bool downloadQRCode(const std::string& ip, std::vector<unsigned char>& outBytes);

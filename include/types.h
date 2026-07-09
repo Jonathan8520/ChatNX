@@ -62,6 +62,7 @@ struct AppState {
     double quotaRemaining = 0;
     bool   quotaLoaded    = false;
     std::string quotaError;
+    std::string backupToken;
 
     // Touch input
     bool  touchActive = false;

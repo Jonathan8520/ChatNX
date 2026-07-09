@@ -20,10 +20,38 @@
 #include "types.h"
 #include "ui.h"
 #include "util.h"
+#include "pairing_server.h"
+#include "stb_image.h"
+#include <thread>
+#include <mutex>
+#include <atomic>
 
 // ============================================================================
 //  MAIN LOOP — initialization, input (pad + touch), rendering.
 // ============================================================================
+
+static std::atomic<bool> g_qrDownloading(false);
+static std::atomic<bool> g_qrBytesReady(false);
+static std::vector<unsigned char> g_qrBytes;
+static std::mutex g_qrBytesMutex;
+static Uint32 g_lastQrRetryAt = 0;
+
+struct QRDownloaderData {
+    std::string ip;
+};
+
+static int SDLCALL qrDownloader(void* data) {
+    QRDownloaderData* job = static_cast<QRDownloaderData*>(data);
+    std::vector<unsigned char> bytes;
+    if (downloadQRCode(job->ip, bytes)) {
+        std::lock_guard<std::mutex> lock(g_qrBytesMutex);
+        g_qrBytes = std::move(bytes);
+        g_qrBytesReady = true;
+    }
+    g_qrDownloading = false;
+    delete job;
+    return 0;
+}
 
 static bool repeatNavigation(AppState& state, u64 down, u64 held, u64 mask, int direction) {
     Uint32 now = SDL_GetTicks();
@@ -160,9 +188,9 @@ int main(int, char**) {
     addRomfsFont("romfs:/NotoSansDevanagari.ttf");
 
     SDL_Texture* qrTexture = nullptr;
-    if (R_SUCCEEDED(romfsRc)) {
-        SDL_Surface* qrSurface = SDL_LoadBMP("romfs:/puter_dashboard_qr.bmp");
-        if (qrSurface) { qrTexture = SDL_CreateTextureFromSurface(renderer, qrSurface); SDL_FreeSurface(qrSurface); }
+
+    if (state.config.token.empty()) {
+        startPairingServer(state);
     }
 
     if (!window || !renderer || !fonts.body.primary() || !fonts.small.primary()) {
@@ -176,6 +204,67 @@ int main(int, char**) {
 
     bool running = true;
     while (running && appletMainLoop()) {
+        if (g_qrBytesReady.load()) {
+            std::vector<unsigned char> bytes;
+            {
+                std::lock_guard<std::mutex> lock(g_qrBytesMutex);
+                bytes = std::move(g_qrBytes);
+                g_qrBytesReady = false;
+            }
+            if (!bytes.empty()) {
+                int w = 0, h = 0, channels = 0;
+                unsigned char* data = stbi_load_from_memory(bytes.data(), (int)bytes.size(), &w, &h, &channels, 4);
+                if (data) {
+                    SDL_Surface* qrSurface = SDL_CreateRGBSurfaceFrom(
+                        data, w, h, 32, w * 4,
+                        0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000
+                    );
+                    if (qrSurface) {
+                        SDL_Texture* newTex = SDL_CreateTextureFromSurface(renderer, qrSurface);
+                        if (newTex) {
+                            if (qrTexture) SDL_DestroyTexture(qrTexture);
+                            qrTexture = newTex;
+                        }
+                        SDL_FreeSurface(qrSurface);
+                    }
+                    stbi_image_free(data);
+                }
+            }
+        }
+
+        if (state.config.token.empty()) {
+            if (!isPairingServerRunning()) {
+                if (qrTexture) {
+                    SDL_DestroyTexture(qrTexture);
+                    qrTexture = nullptr;
+                }
+                startPairingServer(state);
+            }
+            
+            // Auto-downloader & retry logic
+            if (!qrTexture && !g_qrDownloading.load() && SDL_GetTicks() >= g_lastQrRetryAt) {
+                g_qrDownloading = true;
+                g_lastQrRetryAt = SDL_GetTicks() + 4000; // retry every 4 seconds if it fails
+                std::string ip = getLocalIP();
+                QRDownloaderData* job = new QRDownloaderData{ip};
+                SDL_Thread* thread = SDL_CreateThreadWithStackSize(
+                    qrDownloader, "qr-downloader", 512 * 1024, job);
+                if (thread) {
+                    SDL_DetachThread(thread);
+                } else {
+                    g_qrDownloading = false;
+                    delete job;
+                }
+            }
+
+            std::string newToken;
+            if (checkNewToken(newToken)) {
+                state.config.token = newToken;
+                state.status = uiText(state.config, "config_reloaded");
+                stopPairingServer();
+            }
+        }
+
         padUpdate(&pad);
         u64 down = padGetButtonsDown(&pad);
         u64 held = padGetButtons(&pad);
@@ -380,21 +469,54 @@ int main(int, char**) {
         }
 
         // ── Controls ──
-        if (state.config.token.empty()) {
-            if (down & HidNpadButton_Plus) running = false;
+        if (state.config.token.empty() && state.screen == Screen::Chat) {
+            if (down & HidNpadButton_Plus) {
+                state.screen = Screen::Options;
+                state.menuSelection = 0;
+                state.sidebarActive = false;
+            }
+            if (down & HidNpadButton_B) {
+                if (!state.backupToken.empty()) {
+                    state.config.token = state.backupToken;
+                    state.backupToken.clear();
+                    state.screen = Screen::Options;
+                    stopPairingServer();
+                }
+            }
             if ((down & HidNpadButton_A) && !state.busy.load()) {
                 bool created = false;
-                state.config = loadConfig(created);
-                state.status = state.config.token.empty()
-                    ? uiText(state.config, "add_token_first")
-                    : uiText(state.config, "config_reloaded");
+                Config reloaded = loadConfig(created);
+                bool isFr = (state.config.language == "fr");
+                if (!reloaded.token.empty() && (reloaded.token.rfind("eyJ", 0) != 0 || reloaded.token.length() <= 30)) {
+                    state.status = isFr ? "Format de jeton invalide dans config.json !" : "Invalid token format in config.json!";
+                } else {
+                    state.config = reloaded;
+                    state.status = state.config.token.empty()
+                        ? uiText(state.config, "add_token_first")
+                        : uiText(state.config, "config_reloaded");
+                    if (!state.config.token.empty()) {
+                        state.backupToken.clear();
+                        state.screen = Screen::Chat;
+                        stopPairingServer();
+                    }
+                }
             }
             if ((down & HidNpadButton_Y) && !state.busy.load()) {
                 std::string token;
+                bool isFr = (state.config.language == "fr");
                 if (openTokenKeyboard(state.config, token)) {
-                    state.config.token = token;
-                    if (saveConfig(state.config)) state.status = uiText(state.config, "token_saved");
-                    else { state.config.token.clear(); state.status = uiText(state.config, "save_error"); }
+                    if (token.rfind("eyJ", 0) == 0 && token.length() > 30) {
+                        state.config.token = token;
+                        if (saveConfig(state.config)) {
+                            state.status = uiText(state.config, "token_saved");
+                            state.backupToken.clear();
+                            state.screen = Screen::Chat;
+                            stopPairingServer();
+                        }
+                        else { state.config.token.clear(); state.status = uiText(state.config, "save_error"); }
+                    } else {
+                        state.status = isFr ? "Format de jeton invalide !" : "Invalid token format!";
+                    }
                 }
             }
         } else {
@@ -590,8 +712,9 @@ int main(int, char**) {
                         startQuotaFetch(state);
                         state.screen = Screen::Usage;
                     } else if (state.menuSelection == 3) {
-                        std::string token;
-                        if (openTokenKeyboard(state.config, token)) { state.config.token = token; saveConfig(state.config); }
+                        state.backupToken = state.config.token;
+                        state.config.token.clear();
+                        state.screen = Screen::Chat;
                     } else running = false;
                 }
             } else if (state.screen == Screen::Models) {
@@ -836,6 +959,7 @@ int main(int, char**) {
         SDL_Delay(16);
     }
 
+    stopPairingServer();
     while (state.busy.load() || state.sttBusy.load()) SDL_Delay(20);
     storeCurrentConversation(state);
     audioExit();
