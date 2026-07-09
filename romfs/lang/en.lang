@@ -1,4 +1,3 @@
-ready	READY
 thinking	THINKING...
 welcome	Welcome to ChatNX
 start	Press A to write a message.
@@ -7,17 +6,14 @@ new	New
 conversations	Conversations
 options	Options
 back	Back
-list	-  List
 model	AI model
 language	Language
 usage	Usage and quota
 token	Change Puter token
-analyze	Analyze latest screenshot
 quit	Quit ChatNX
 choose_model	Choose AI model
 model_note	Cost and capabilities vary by model.
 response_language	Response language
-languages_available	28 languages available
 usage_title	ChatNX usage
 refresh	Refresh
 usage_quota	Quota used
@@ -45,13 +41,8 @@ confirm_delete	Really delete this conversation?
 yes_delete	Yes, delete
 no_cancel	Cancel
 config_required	Puter configuration required
-scan_qr	Scan this QR code with your phone
-step1	1. Open the Puter dashboard
-step2	2. Create an API token
-step3	3. Enter it below (Y)
 reload_config	Reload configuration
 enter_token	Enter token
-token_hidden	The token stays hidden and never appears in logs.
 token_missing	Token missing: press Y to enter it.
 token_saved	Puter token saved. A: start
 config_reloaded	Configuration reloaded.
@@ -59,7 +50,6 @@ add_token_first	Add your Puter token first (Y).
 save_error	Unable to save config.json.
 selected_model_label	MODEL
 active_label	Active
-validate	Select
 choose	Select
 requests	Requests sent
 tokens_est	Estimated tokens sent
@@ -73,7 +63,6 @@ kbd_title_header	Rename conversation
 kbd_title_guide	Enter the new title.
 kbd_title_ok	Rename
 
-mic_hold	Hold R to speak
 mic_recording	Recording...
 mic_transcribing	Transcribing...
 mic_no_device	No microphone detected (USB headset required).
@@ -92,7 +81,6 @@ err_request	The request was rejected by Puter.
 err_parse	Could not read Puter's response.
 err_client	Could not start the HTTPS client.
 token_invalid_format	Invalid token format (it must start with eyJ).
-cancel	Cancel
 pair_title	Wireless setup
 pair_step1	1. Connect the Switch and your phone to the same Wi-Fi
 pair_step2	2. Scan the QR code or open the address

@@ -71,6 +71,9 @@ struct AppState {
     // Touch input
     bool  touchActive = false;
     float lastTouchY  = 0;
+    float touchStartX = 0;      // press origin; a tap resolves on release, not press
+    float touchStartY = 0;
+    bool  touchMoved  = false;  // set once a touch travels far enough to be a scroll
 
     // Inertial chat scroll: the finger sets a velocity that glides and decays
     // after release, like the FlashNX cover gallery.

@@ -1,4 +1,3 @@
-ready	PŘIPRAVENO
 thinking	PŘEMÝŠLÍM...
 welcome	Vítejte v ChatNX
 start	Stiskněte A pro napsání zprávy.
@@ -7,17 +6,14 @@ new	Nový
 conversations	Konverzace
 options	Možnosti
 back	Zpět
-list	-  Seznam
 model	Model AI
 language	Jazyk
 usage	Využití a kvóta
 token	Změnit token Puter
-analyze	Analyzovat poslední snímek obrazovky
 quit	Ukončit ChatNX
 choose_model	Vyberte model AI
 model_note	Cena a možnosti se liší podle modelu.
 response_language	Jazyk odpovědí
-languages_available	28 dostupných jazyků
 usage_title	Využití ChatNX
 refresh	Obnovit
 usage_quota	Využitá kvóta
@@ -42,13 +38,8 @@ confirm_delete	Opravdu smazat tuto konverzaci?
 yes_delete	Ano, smazat
 no_cancel	Zrušit
 config_required	Vyžadována konfigurace Puter
-scan_qr	Naskenujte tento QR kód telefonem
-step1	1. Otevřete panel Puter
-step2	2. Vytvořte token API
-step3	3. Zadejte jej níže (Y)
 reload_config	Znovu načíst konfiguraci
 enter_token	Zadat token
-token_hidden	Token zůstává skrytý a nikdy se neobjeví v protokolech.
 token_missing	Chybí token: stiskněte Y pro jeho zadání.
 token_saved	Token Puter uložen. A: start
 config_reloaded	Konfigurace znovu načtena.
@@ -56,7 +47,6 @@ add_token_first	Nejprve přidejte svůj token Puter (Y).
 save_error	Nelze uložit config.json.
 selected_model_label	MODEL
 active_label	Aktivní
-validate	Vybrat
 choose	Vybrat
 requests	Odeslané požadavky
 tokens_est	Odhadované odeslané tokeny
@@ -67,7 +57,6 @@ kbd_token_header	Token Puter
 kbd_token_guide	Vložte token z panelu Puter.
 kbd_token_ok	Uložit
 
-mic_hold	Drzte R pro mluveni
 mic_recording	Nahravani...
 mic_transcribing	Prepis...
 mic_no_device	Mikrofon nenalezen (vyzadovan USB headset).

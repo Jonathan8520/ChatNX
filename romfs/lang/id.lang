@@ -1,4 +1,3 @@
-ready	SIAP
 thinking	BERPIKIR...
 welcome	Selamat datang di ChatNX
 start	Tekan A untuk menulis pesan.
@@ -7,17 +6,14 @@ new	Baru
 conversations	Percakapan
 options	Opsi
 back	Kembali
-list	-  Daftar
 model	Model AI
 language	Bahasa
 usage	Penggunaan dan kuota
 token	Ubah token Puter
-analyze	Analisis tangkapan layar terakhir
 quit	Keluar dari ChatNX
 choose_model	Pilih model AI
 model_note	Biaya dan kemampuan bervariasi menurut model.
 response_language	Bahasa respons
-languages_available	28 bahasa tersedia
 usage_title	Penggunaan ChatNX
 refresh	Segarkan
 usage_quota	Kuota terpakai
@@ -42,13 +38,8 @@ confirm_delete	Yakin ingin menghapus percakapan ini?
 yes_delete	Ya, hapus
 no_cancel	Batal
 config_required	Konfigurasi Puter diperlukan
-scan_qr	Pindai kode QR ini dengan ponsel Anda
-step1	1. Buka dasbor Puter
-step2	2. Buat token API
-step3	3. Masukkan di bawah (Y)
 reload_config	Muat ulang konfigurasi
 enter_token	Masukkan token
-token_hidden	Token tetap tersembunyi dan tidak pernah muncul di log.
 token_missing	Token tidak ada: tekan Y untuk memasukkannya.
 token_saved	Token Puter disimpan. A: mulai
 config_reloaded	Konfigurasi dimuat ulang.
@@ -56,7 +47,6 @@ add_token_first	Tambahkan token Puter Anda dulu (Y).
 save_error	Tidak dapat menyimpan config.json.
 selected_model_label	MODEL
 active_label	Aktif
-validate	Pilih
 choose	Pilih
 requests	Permintaan terkirim
 tokens_est	Perkiraan token terkirim
@@ -67,7 +57,6 @@ kbd_token_header	Token Puter
 kbd_token_guide	Tempel token dari dasbor Puter Anda.
 kbd_token_ok	Simpan
 
-mic_hold	Tahan R untuk berbicara
 mic_recording	Merekam...
 mic_transcribing	Mentranskripsi...
 mic_no_device	Mikrofon tidak terdeteksi (headset USB diperlukan).

@@ -1,4 +1,3 @@
-ready	PRÊT
 thinking	RÉFLEXION...
 welcome	Bienvenue sur ChatNX
 start	Appuyez sur A pour écrire un message.
@@ -7,17 +6,14 @@ new	Nouveau
 conversations	Conversations
 options	Options
 back	Retour
-list	-  Liste
 model	Modèle IA
 language	Langue
 usage	Usage et quota
 token	Modifier le jeton Puter
-analyze	Analyser la dernière capture
 quit	Quitter ChatNX
 choose_model	Choisir le modèle IA
 model_note	Le coût et les capacités varient selon le modèle.
 response_language	Langue des réponses
-languages_available	28 langues disponibles
 usage_title	Usage ChatNX
 refresh	Actualiser
 usage_quota	Quota utilisé
@@ -45,13 +41,8 @@ confirm_delete	Supprimer cette conversation ?
 yes_delete	Oui, supprimer
 no_cancel	Annuler
 config_required	Configuration Puter requise
-scan_qr	Scannez ce QR code avec votre téléphone
-step1	1. Ouvrez le tableau de bord Puter
-step2	2. Créez un jeton API
-step3	3. Saisissez-le ci-dessous (Y)
 reload_config	Recharger la configuration
 enter_token	Saisir le jeton
-token_hidden	Le jeton reste masqué et n'apparaît jamais dans les logs.
 token_missing	Jeton manquant : appuyez sur Y pour le saisir.
 token_saved	Jeton Puter enregistré. A: commencer
 config_reloaded	Configuration rechargée.
@@ -59,7 +50,6 @@ add_token_first	Ajoutez d'abord votre jeton Puter (Y).
 save_error	Impossible d'enregistrer config.json.
 selected_model_label	MODÈLE
 active_label	Actif
-validate	Choisir
 choose	Choisir
 requests	Requêtes envoyées
 tokens_est	Tokens estimés envoyés
@@ -73,7 +63,6 @@ kbd_title_header	Renommer la conversation
 kbd_title_guide	Saisissez le nouveau titre.
 kbd_title_ok	Renommer
 
-mic_hold	Maintenez R pour parler
 mic_recording	Enregistrement...
 mic_transcribing	Transcription...
 mic_no_device	Aucun micro detecte (casque USB requis).
@@ -92,7 +81,6 @@ err_request	Requête refusée par Puter.
 err_parse	Impossible de lire la réponse de Puter.
 err_client	Impossible de démarrer le client HTTPS.
 token_invalid_format	Format de jeton invalide (il doit commencer par eyJ).
-cancel	Annuler
 pair_title	Configuration sans fil
 pair_step1	1. Connectez la Switch et votre téléphone au même Wi-Fi
 pair_step2	2. Scannez le QR code ou ouvrez l'adresse

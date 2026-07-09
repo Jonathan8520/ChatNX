@@ -1,4 +1,3 @@
-ready	KLAR
 thinking	TÆNKER...
 welcome	Velkommen til ChatNX
 start	Tryk på A for at skrive en besked.
@@ -7,17 +6,14 @@ new	Ny
 conversations	Samtaler
 options	Indstillinger
 back	Tilbage
-list	-  Liste
 model	AI-model
 language	Sprog
 usage	Forbrug og kvote
 token	Skift Puter-token
-analyze	Analysér seneste skærmbillede
 quit	Afslut ChatNX
 choose_model	Vælg AI-model
 model_note	Pris og funktioner varierer efter model.
 response_language	Svarsprog
-languages_available	28 sprog tilgængelige
 usage_title	ChatNX-forbrug
 refresh	Opdater
 usage_quota	Brugt kvote
@@ -42,13 +38,8 @@ confirm_delete	Vil du virkelig slette denne samtale?
 yes_delete	Ja, slet
 no_cancel	Annuller
 config_required	Puter-konfiguration påkrævet
-scan_qr	Scan denne QR-kode med din telefon
-step1	1. Åbn Puter-panelet
-step2	2. Opret en API-token
-step3	3. Indtast den nedenfor (Y)
 reload_config	Genindlæs konfiguration
 enter_token	Indtast token
-token_hidden	Token forbliver skjult og vises aldrig i logfilerne.
 token_missing	Token mangler: tryk på Y for at indtaste den.
 token_saved	Puter-token gemt. A: start
 config_reloaded	Konfiguration genindlæst.
@@ -56,7 +47,6 @@ add_token_first	Tilføj først din Puter-token (Y).
 save_error	Kan ikke gemme config.json.
 selected_model_label	MODEL
 active_label	Aktiv
-validate	Vælg
 choose	Vælg
 requests	Sendte anmodninger
 tokens_est	Anslåede sendte tokens
@@ -67,7 +57,6 @@ kbd_token_header	Puter-token
 kbd_token_guide	Indsæt token fra dit Puter-panel.
 kbd_token_ok	Gem
 
-mic_hold	Hold R for at tale
 mic_recording	Optager...
 mic_transcribing	Transkriberer...
 mic_no_device	Ingen mikrofon fundet (USB-headset paakraevet).

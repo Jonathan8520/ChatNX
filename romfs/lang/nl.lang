@@ -1,4 +1,3 @@
-ready	GEREED
 thinking	DENKT NA...
 welcome	Welkom bij ChatNX
 start	Druk op A om een bericht te schrijven.
@@ -7,17 +6,14 @@ new	Nieuw
 conversations	Gesprekken
 options	Opties
 back	Terug
-list	-  Lijst
 model	AI-model
 language	Taal
 usage	Gebruik en quotum
 token	Puter-token wijzigen
-analyze	Laatste screenshot analyseren
 quit	ChatNX afsluiten
 choose_model	AI-model kiezen
 model_note	Kosten en mogelijkheden variëren per model.
 response_language	Antwoordtaal
-languages_available	28 talen beschikbaar
 usage_title	ChatNX-gebruik
 refresh	Vernieuwen
 usage_quota	Quotum gebruikt
@@ -42,13 +38,8 @@ confirm_delete	Dit gesprek echt verwijderen?
 yes_delete	Ja, verwijderen
 no_cancel	Annuleren
 config_required	Puter-configuratie vereist
-scan_qr	Scan deze QR-code met je telefoon
-step1	1. Open het Puter-dashboard
-step2	2. Maak een API-token aan
-step3	3. Voer het hieronder in (Y)
 reload_config	Configuratie herladen
 enter_token	Token invoeren
-token_hidden	Het token blijft verborgen en verschijnt nooit in de logs.
 token_missing	Token ontbreekt: druk op Y om het in te voeren.
 token_saved	Puter-token opgeslagen. A: starten
 config_reloaded	Configuratie herladen.
@@ -56,7 +47,6 @@ add_token_first	Voeg eerst je Puter-token toe (Y).
 save_error	Kan config.json niet opslaan.
 selected_model_label	MODEL
 active_label	Actief
-validate	Kiezen
 choose	Kiezen
 requests	Verzonden verzoeken
 tokens_est	Geschatte verzonden tokens
@@ -67,7 +57,6 @@ kbd_token_header	Puter-token
 kbd_token_guide	Plak het token uit het Puter-dashboard.
 kbd_token_ok	Opslaan
 
-mic_hold	Houd R ingedrukt om te spreken
 mic_recording	Opname...
 mic_transcribing	Transcriptie...
 mic_no_device	Geen microfoon gedetecteerd (USB-headset vereist).

@@ -1,4 +1,3 @@
-ready	ГОТОВО
 thinking	ДУМАЮ...
 welcome	Ласкаво просимо до ChatNX
 start	Натисніть A, щоб написати повідомлення.
@@ -7,17 +6,14 @@ new	Новий
 conversations	Розмови
 options	Налаштування
 back	Назад
-list	-  Список
 model	Модель ШІ
 language	Мова
 usage	Використання та квота
 token	Змінити токен Puter
-analyze	Аналізувати останній знімок екрана
 quit	Вийти з ChatNX
 choose_model	Виберіть модель ШІ
 model_note	Вартість і можливості залежать від моделі.
 response_language	Мова відповідей
-languages_available	Доступно 28 мов
 usage_title	Використання ChatNX
 refresh	Оновити
 usage_quota	Використана квота
@@ -42,13 +38,8 @@ confirm_delete	Справді видалити цю розмову?
 yes_delete	Так, видалити
 no_cancel	Скасувати
 config_required	Потрібна конфігурація Puter
-scan_qr	Відскануйте цей QR-код телефоном
-step1	1. Відкрийте панель Puter
-step2	2. Створіть токен API
-step3	3. Введіть його нижче (Y)
 reload_config	Перезавантажити конфігурацію
 enter_token	Ввести токен
-token_hidden	Токен залишається прихованим і ніколи не з'являється в логах.
 token_missing	Токен відсутній: натисніть Y, щоб ввести його.
 token_saved	Токен Puter збережено. A: старт
 config_reloaded	Конфігурацію перезавантажено.
@@ -56,7 +47,6 @@ add_token_first	Спершу додайте свій токен Puter (Y).
 save_error	Не вдалося зберегти config.json.
 selected_model_label	МОДЕЛЬ
 active_label	Активно
-validate	Вибрати
 choose	Вибрати
 requests	Надіслано запитів
 tokens_est	Приблизно надіслано токенів
@@ -67,7 +57,6 @@ kbd_token_header	Токен Puter
 kbd_token_guide	Вставте токен з панелі Puter.
 kbd_token_ok	Зберегти
 
-mic_hold	Утримуйте R для запису
 mic_recording	Запис...
 mic_transcribing	Транскрипцiя...
 mic_no_device	Мiкрофон не виявлено (потрiбна USB-гарнiтура).

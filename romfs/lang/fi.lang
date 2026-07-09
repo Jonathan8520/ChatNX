@@ -1,4 +1,3 @@
-ready	VALMIS
 thinking	AJATTELEE...
 welcome	Tervetuloa ChatNX:ään
 start	Paina A kirjoittaaksesi viestin.
@@ -7,17 +6,14 @@ new	Uusi
 conversations	Keskustelut
 options	Asetukset
 back	Takaisin
-list	-  Luettelo
 model	Tekoälymalli
 language	Kieli
 usage	Käyttö ja kiintiö
 token	Vaihda Puter-token
-analyze	Analysoi viimeisin kuvakaappaus
 quit	Sulje ChatNX
 choose_model	Valitse tekoälymalli
 model_note	Hinta ja ominaisuudet vaihtelevat mallin mukaan.
 response_language	Vastauskieli
-languages_available	28 kieltä saatavilla
 usage_title	ChatNX-käyttö
 refresh	Päivitä
 usage_quota	Käytetty kiintiö
@@ -42,13 +38,8 @@ confirm_delete	Poistetaanko tämä keskustelu?
 yes_delete	Kyllä, poista
 no_cancel	Peruuta
 config_required	Puter-määritys vaaditaan
-scan_qr	Skannaa tämä QR-koodi puhelimellasi
-step1	1. Avaa Puter-paneeli
-step2	2. Luo API-token
-step3	3. Syötä se alle (Y)
 reload_config	Lataa määritys uudelleen
 enter_token	Syötä token
-token_hidden	Token pysyy piilossa eikä näy koskaan lokeissa.
 token_missing	Token puuttuu: paina Y syöttääksesi sen.
 token_saved	Puter-token tallennettu. A: aloita
 config_reloaded	Määritys ladattu uudelleen.
@@ -56,7 +47,6 @@ add_token_first	Lisää ensin Puter-token (Y).
 save_error	Tiedoston config.json tallennus epäonnistui.
 selected_model_label	MALLI
 active_label	Aktiivinen
-validate	Valitse
 choose	Valitse
 requests	Lähetetyt pyynnöt
 tokens_est	Arvioidut lähetetyt tokenit
@@ -67,7 +57,6 @@ kbd_token_header	Puter-token
 kbd_token_guide	Liitä token Puter-paneelistasi.
 kbd_token_ok	Tallenna
 
-mic_hold	Pida R puhuaksesi
 mic_recording	Nauhoittaa...
 mic_transcribing	Litteroidaan...
 mic_no_device	Mikrofonia ei havaittu (USB-kuulokkeet vaaditaan).

@@ -1,4 +1,3 @@
-ready	מוכן
 thinking	חושב...
 welcome	ברוך הבא ל-ChatNX
 start	לחץ A כדי לכתוב הודעה.
@@ -7,17 +6,14 @@ new	חדש
 conversations	שיחות
 options	אפשרויות
 back	חזרה
-list	-  רשימה
 model	מודל AI
 language	שפה
 usage	שימוש ומכסה
 token	שנה את אסימון Puter
-analyze	נתח את צילום המסך האחרון
 quit	צא מ-ChatNX
 choose_model	בחר מודל AI
 model_note	העלות והיכולות משתנות לפי המודל.
 response_language	שפת התגובה
-languages_available	28 שפות זמינות
 usage_title	שימוש ב-ChatNX
 refresh	רענן
 usage_quota	מכסה שנוצלה
@@ -42,13 +38,8 @@ confirm_delete	באמת למחוק את השיחה הזו?
 yes_delete	כן, מחק
 no_cancel	ביטול
 config_required	נדרשת הגדרת Puter
-scan_qr	סרוק קוד QR זה בטלפון שלך
-step1	1. פתח את לוח הבקרה של Puter
-step2	2. צור אסימון API
-step3	3. הזן אותו למטה (Y)
 reload_config	טען מחדש את ההגדרה
 enter_token	הזן אסימון
-token_hidden	האסימון נשאר מוסתר ולעולם אינו מופיע ביומנים.
 token_missing	אסימון חסר: לחץ Y כדי להזין אותו.
 token_saved	אסימון Puter נשמר. A: התחל
 config_reloaded	ההגדרה נטענה מחדש.
@@ -56,7 +47,6 @@ add_token_first	הוסף תחילה את אסימון Puter (Y).
 save_error	לא ניתן לשמור את config.json.
 selected_model_label	מודל
 active_label	פעיל
-validate	בחר
 choose	בחר
 requests	בקשות שנשלחו
 tokens_est	אסימונים משוערים שנשלחו
@@ -67,7 +57,6 @@ kbd_token_header	אסימון Puter
 kbd_token_guide	הדבק את האסימון מלוח הבקרה של Puter.
 kbd_token_ok	שמור
 
-mic_hold	החזק R כדי לדבר
 mic_recording	מקליט...
 mic_transcribing	מתמלל...
 mic_no_device	לא זוהה מיקרופון (נדרשות אוזניות USB).

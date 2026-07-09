@@ -51,6 +51,17 @@ static void drawChevronDown(SDL_Renderer* r, int cx, int cy, SDL_Color c) {
     SDL_RenderDrawLine(r, cx, cy + 4, cx + 5, cy - 1);
 }
 
+// Right chevron (">") — signals "opens another screen", vs the down chevron
+// which signals a dropdown/expand.
+static void drawChevronRight(SDL_Renderer* r, int cx, int cy, SDL_Color c) {
+    SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(r, c.r, c.g, c.b, c.a);
+    SDL_RenderDrawLine(r, cx - 2, cy - 5, cx + 3, cy);
+    SDL_RenderDrawLine(r, cx + 3, cy, cx - 2, cy + 5);
+    SDL_RenderDrawLine(r, cx - 1, cy - 5, cx + 4, cy);
+    SDL_RenderDrawLine(r, cx + 4, cy, cx - 1, cy + 5);
+}
+
 static void drawHeader(SDL_Renderer* r, const FontChain& font, int paneX, int paneW,
                        const std::string& title, SDL_Color titleColor) {
     fillRect(r, paneX, 0, paneW, Theme::headerH, Theme::bgDeep);
@@ -290,7 +301,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         hints.push_back({"Y", Theme::btnY, uiText(state.config, "enter_token")});
         hints.push_back({"A", Theme::btnA, uiText(state.config, "reload_config")});
         if (!state.backupToken.empty()) {
-            hints.push_back({"B", Theme::btnB, uiText(state.config, "cancel")});
+            hints.push_back({"B", Theme::btnB, uiText(state.config, "no_cancel")});
         }
         drawControlBar(renderer, small, mainPaneX, mainPaneW, hints);
 
@@ -319,7 +330,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     }
 
     if (state.screen == Screen::Chat || state.screen == Screen::ConversationMenu || state.screen == Screen::ConfirmDelete) {
-        drawHeader(renderer, font, mainPaneX, mainPaneW, state.conversationTitle, Theme::textPrimary);
+        drawHeader(renderer, font, mainPaneX, mainPaneW, state.conversationTitle, Theme::textAccent);
         if (state.busy.load()) {
             int th = 0; measureText(small, uiText(state.config, "thinking"), nullptr, &th);
             drawText(renderer, small, uiText(state.config, "thinking"), width - 190, Theme::headerH / 2 - th / 2, Theme::warning);
@@ -504,7 +515,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                             (touchFlashing || focused) ? Theme::accentCyan : Theme::accentMuted);
             drawText(renderer, font, rows[i].label, mainPaneX + 68, yPos + Layout::optCardH / 2 - 13, Theme::textPrimary);
             if (rows[i].isAction) {
-                drawChevronDown(renderer, width - 80, yPos + Layout::optCardH / 2, Theme::textMuted);
+                drawChevronRight(renderer, width - 80, yPos + Layout::optCardH / 2, Theme::textMuted);
             } else {
                 int vw = 0; measureText(bodySmall, rows[i].value.c_str(), &vw, nullptr);
                 int maxVW = mainPaneW - 300;
@@ -526,7 +537,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         drawText(renderer, small, authorStr, mainPaneX + (mainPaneW - aw) / 2, 545 + vh + 6, Theme::textMuted);
 
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
-            {"A", Theme::btnA, uiText(state.config, "validate")},
+            {"A", Theme::btnA, uiText(state.config, "choose")},
             {"B", Theme::btnB, uiText(state.config, "back")},
         });
 

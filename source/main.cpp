@@ -287,11 +287,66 @@ int main(int, char**) {
 
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_FINGERDOWN) {
-                int tx = (int)(event.tfinger.x * Theme::screenW);
-                int ty = (int)(event.tfinger.y * Theme::screenH);
+                // The tap action is resolved on release (FINGERUP), and only if the
+                // finger didn't travel far enough to count as a scroll -- so a scroll
+                // that starts on top of a button no longer fires that button.
                 state.touchActive = true;
-                state.lastTouchY = event.tfinger.y;
+                state.lastTouchY  = event.tfinger.y;
+                state.touchStartX = event.tfinger.x;
+                state.touchStartY = event.tfinger.y;
+                state.touchMoved  = false;
                 state.scrollVelocity = 0.0f;  // grabbing the screen stops any glide
+            } else if (event.type == SDL_FINGERMOTION && state.touchActive) {
+                float delta = event.tfinger.y - state.lastTouchY;
+                state.lastTouchY = event.tfinger.y;
+                int tx = (int)(event.tfinger.x * Theme::screenW);
+                // Beyond a small threshold, the gesture is a scroll, not a tap.
+                if (std::abs(event.tfinger.x - state.touchStartX) * Theme::screenW > 12.0f ||
+                    std::abs(event.tfinger.y - state.touchStartY) * Theme::screenH > 12.0f)
+                    state.touchMoved = true;
+
+                if (tx < sidebarRight) {
+                    static float dragAccumSide = 0;
+                    dragAccumSide -= delta * 18.0f;
+                    int total = (int)state.conversations.size();
+                    if (total > 0 && std::abs(dragAccumSide) >= 1.0f) {
+                        int step = (int)dragAccumSide;
+                        state.sidebarFirstIndex = std::max(0, std::min(state.sidebarFirstIndex + step, total - Layout::convVisible));
+                        dragAccumSide -= step;
+                    }
+                } else if (state.screen == Screen::Chat) {
+                    float move = -delta * 900.0f;
+                    state.scrollResidue += move;
+                    int step = (int)state.scrollResidue;
+                    state.scrollOffset += step;
+                    state.scrollResidue -= step;
+                    // Remember the flick speed so the list keeps gliding on release.
+                    state.scrollVelocity = state.scrollVelocity * 0.5f + move * 0.5f;
+                } else {
+                    static float dragAccum = 0;
+                    dragAccum -= delta * 15.0f;
+                    if (std::abs(dragAccum) >= 1.0f) {
+                        int step = (int)dragAccum;
+                        if (state.screen == Screen::Languages)
+                            state.languageFirstIndex = std::max(0, std::min(state.languageFirstIndex + step, LANGUAGE_COUNT - Layout::langVisible));
+                        else if (state.screen == Screen::Screenshots) {
+                            int totalScr = (int)state.screenshotEntries.size();
+                            int totalRows = (totalScr + 2) / 3;
+                            state.screenshotFirstIndex = std::max(0, std::min(state.screenshotFirstIndex + step, totalRows - 2));
+                        }
+                        else if (state.screen == Screen::Models)
+                            state.modelSelection = std::min(MODEL_COUNT - 1, std::max(0, state.modelSelection + step));
+                        else if (state.screen == Screen::Options)
+                            state.menuSelection = std::min(Layout::optCount - 1, std::max(0, state.menuSelection + step));
+                        dragAccum -= step;
+                    }
+                }
+            } else if (event.type == SDL_FINGERUP) {
+                bool wasTap = state.touchActive && !state.touchMoved;
+                state.touchActive = false;
+                if (!wasTap) continue;   // it was a scroll/drag, not a tap
+                int tx = (int)(state.touchStartX * Theme::screenW);
+                int ty = (int)(state.touchStartY * Theme::screenH);
 
                 if (tx < sidebarRight) {
                     // ── Sidebar (always visible) ──
@@ -413,49 +468,6 @@ int main(int, char**) {
                         else if (ty >= dlgY + 190 && ty < dlgY + 236) down |= HidNpadButton_B;
                     }
                 }
-            } else if (event.type == SDL_FINGERMOTION && state.touchActive) {
-                float delta = event.tfinger.y - state.lastTouchY;
-                state.lastTouchY = event.tfinger.y;
-                int tx = (int)(event.tfinger.x * Theme::screenW);
-
-                if (tx < sidebarRight) {
-                    static float dragAccumSide = 0;
-                    dragAccumSide -= delta * 18.0f;
-                    int total = (int)state.conversations.size();
-                    if (total > 0 && std::abs(dragAccumSide) >= 1.0f) {
-                        int step = (int)dragAccumSide;
-                        state.sidebarFirstIndex = std::max(0, std::min(state.sidebarFirstIndex + step, total - Layout::convVisible));
-                        dragAccumSide -= step;
-                    }
-                } else if (state.screen == Screen::Chat) {
-                    float move = -delta * 900.0f;
-                    state.scrollResidue += move;
-                    int step = (int)state.scrollResidue;
-                    state.scrollOffset += step;
-                    state.scrollResidue -= step;
-                    // Remember the flick speed so the list keeps gliding on release.
-                    state.scrollVelocity = state.scrollVelocity * 0.5f + move * 0.5f;
-                } else {
-                    static float dragAccum = 0;
-                    dragAccum -= delta * 15.0f;
-                    if (std::abs(dragAccum) >= 1.0f) {
-                        int step = (int)dragAccum;
-                        if (state.screen == Screen::Languages)
-                            state.languageFirstIndex = std::max(0, std::min(state.languageFirstIndex + step, LANGUAGE_COUNT - Layout::langVisible));
-                        else if (state.screen == Screen::Screenshots) {
-                            int totalScr = (int)state.screenshotEntries.size();
-                            int totalRows = (totalScr + 2) / 3;
-                            state.screenshotFirstIndex = std::max(0, std::min(state.screenshotFirstIndex + step, totalRows - 2));
-                        }
-                        else if (state.screen == Screen::Models)
-                            state.modelSelection = std::min(MODEL_COUNT - 1, std::max(0, state.modelSelection + step));
-                        else if (state.screen == Screen::Options)
-                            state.menuSelection = std::min(Layout::optCount - 1, std::max(0, state.menuSelection + step));
-                        dragAccum -= step;
-                    }
-                }
-            } else if (event.type == SDL_FINGERUP) {
-                state.touchActive = false;
             }
         }
 

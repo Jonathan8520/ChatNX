@@ -1,4 +1,3 @@
-ready	LISTO
 thinking	PENSANDO...
 welcome	Bienvenido a ChatNX
 start	Pulsa A para escribir un mensaje.
@@ -7,17 +6,14 @@ new	Nuevo
 conversations	Conversaciones
 options	Opciones
 back	Volver
-list	-  Lista
 model	Modelo de IA
 language	Idioma
 usage	Uso y cuota
 token	Cambiar token de Puter
-analyze	Analizar última captura
 quit	Salir de ChatNX
 choose_model	Elegir modelo de IA
 model_note	El coste y las capacidades varían según el modelo.
 response_language	Idioma de respuesta
-languages_available	28 idiomas disponibles
 usage_title	Uso de ChatNX
 refresh	Actualizar
 usage_quota	Cuota utilizada
@@ -42,13 +38,8 @@ confirm_delete	¿Eliminar esta conversación?
 yes_delete	Sí, eliminar
 no_cancel	Cancelar
 config_required	Configuración de Puter necesaria
-scan_qr	Escanea este código QR con tu teléfono
-step1	1. Abre el panel de Puter
-step2	2. Crea un token de API
-step3	3. Introdúcelo abajo (Y)
 reload_config	Recargar configuración
 enter_token	Introducir token
-token_hidden	El token permanece oculto y nunca aparece en los registros.
 token_missing	Falta el token: pulsa Y para introducirlo.
 token_saved	Token de Puter guardado. A: iniciar
 config_reloaded	Configuración recargada.
@@ -56,7 +47,6 @@ add_token_first	Añade primero tu token Puter (Y).
 save_error	No se puede guardar config.json.
 selected_model_label	MODELO
 active_label	Activo
-validate	Elegir
 choose	Elegir
 requests	Solicitudes enviadas
 tokens_est	Tokens estimados enviados
@@ -67,7 +57,6 @@ kbd_token_header	Token de Puter
 kbd_token_guide	Pega el token creado en el panel de Puter.
 kbd_token_ok	Guardar
 
-mic_hold	Manten R para hablar
 mic_recording	Grabando...
 mic_transcribing	Transcribiendo...
 mic_no_device	No se detecto microfono (auriculares USB requeridos).

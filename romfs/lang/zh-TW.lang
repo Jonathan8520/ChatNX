@@ -1,4 +1,3 @@
-ready	就緒
 thinking	思考中...
 welcome	歡迎使用 ChatNX
 start	按 A 鍵寫訊息。
@@ -7,17 +6,14 @@ new	新增
 conversations	對話
 options	選項
 back	返回
-list	-  清單
 model	AI 模型
 language	語言
 usage	用量與配額
 token	變更 Puter 權杖
-analyze	分析最新螢幕截圖
 quit	結束 ChatNX
 choose_model	選擇 AI 模型
 model_note	費用和功能因模型而異。
 response_language	回覆語言
-languages_available	提供 28 種語言
 usage_title	ChatNX 用量
 refresh	重新整理
 usage_quota	已用配額
@@ -42,13 +38,8 @@ confirm_delete	確定刪除此對話嗎？
 yes_delete	是，刪除
 no_cancel	取消
 config_required	需要設定 Puter
-scan_qr	用手機掃描此 QR 碼
-step1	1. 開啟 Puter 儀表板
-step2	2. 建立 API 權杖
-step3	3. 在下方輸入 (Y)
 reload_config	重新載入設定
 enter_token	輸入權杖
-token_hidden	權杖保持隱藏，絕不會出現在記錄中。
 token_missing	缺少權杖：按 Y 鍵輸入。
 token_saved	Puter 權杖已儲存。A: 開始
 config_reloaded	設定已重新載入。
@@ -56,7 +47,6 @@ add_token_first	請先新增你的 Puter 權杖 (Y)。
 save_error	無法儲存 config.json。
 selected_model_label	模型
 active_label	使用中
-validate	選擇
 choose	選擇
 requests	已傳送請求
 tokens_est	估計已傳送權杖
@@ -67,7 +57,6 @@ kbd_token_header	Puter 權杖
 kbd_token_guide	貼上來自 Puter 儀表板的權杖。
 kbd_token_ok	儲存
 
-mic_hold	按住R說話
 mic_recording	錄音中...
 mic_transcribing	轉寫中...
 mic_no_device	未偵測到麥克風（需要USB耳機）。

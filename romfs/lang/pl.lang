@@ -1,4 +1,3 @@
-ready	GOTOWE
 thinking	MYŚLENIE...
 welcome	Witaj w ChatNX
 start	Naciśnij A, aby napisać wiadomość.
@@ -7,17 +6,14 @@ new	Nowy
 conversations	Rozmowy
 options	Opcje
 back	Wstecz
-list	-  Lista
 model	Model AI
 language	Język
 usage	Zużycie i limit
 token	Zmień token Puter
-analyze	Analizuj ostatni zrzut ekranu
 quit	Zamknij ChatNX
 choose_model	Wybierz model AI
 model_note	Koszt i możliwości zależą od modelu.
 response_language	Język odpowiedzi
-languages_available	28 dostępnych języków
 usage_title	Zużycie ChatNX
 refresh	Odśwież
 usage_quota	Wykorzystany limit
@@ -42,13 +38,8 @@ confirm_delete	Na pewno usunąć tę rozmowę?
 yes_delete	Tak, usuń
 no_cancel	Anuluj
 config_required	Wymagana konfiguracja Puter
-scan_qr	Zeskanuj ten kod QR telefonem
-step1	1. Otwórz panel Puter
-step2	2. Utwórz token API
-step3	3. Wprowadź go poniżej (Y)
 reload_config	Wczytaj ponownie konfigurację
 enter_token	Wprowadź token
-token_hidden	Token pozostaje ukryty i nigdy nie pojawia się w logach.
 token_missing	Brak tokenu: naciśnij Y, aby go wprowadzić.
 token_saved	Token Puter zapisany. A: start
 config_reloaded	Konfiguracja wczytana ponownie.
@@ -56,7 +47,6 @@ add_token_first	Najpierw dodaj swój token Puter (Y).
 save_error	Nie można zapisać config.json.
 selected_model_label	MODEL
 active_label	Aktywny
-validate	Wybierz
 choose	Wybierz
 requests	Wysłane żądania
 tokens_est	Szacowane wysłane tokeny
@@ -67,7 +57,6 @@ kbd_token_header	Token Puter
 kbd_token_guide	Wklej token z panelu Puter.
 kbd_token_ok	Zapisz
 
-mic_hold	Przytrzymaj R, aby mowic
 mic_recording	Nagrywanie...
 mic_transcribing	Transkrypcja...
 mic_no_device	Nie wykryto mikrofonu (wymagany zestaw USB).
