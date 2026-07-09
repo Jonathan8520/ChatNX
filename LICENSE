@@ -20,5 +20,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The bundled Unifont font (romfs/unifont-17.0.05.otf) is distributed under its
-own license (GPL with font-embedding exception); see romfs/UNIFONT-LICENSE.txt.
+This project bundles third-party assets under their own licenses:
+
+- The Noto Sans fonts (romfs/NotoSans*.ttf) are (c) The Noto Project Authors and
+  distributed under the SIL Open Font License, Version 1.1; the full text is
+  included at romfs/NOTO-OFL-LICENSE.txt.
+- stb_image (include/stb_image.h) by Sean Barrett is released into the public
+  domain (alternatively, the MIT license), see the notice at the top of that file.

@@ -81,5 +81,6 @@ Headers live in `include/`, implementations in `source/`:
 
 ## License
 
-Code under the MIT license (see [LICENSE](LICENSE)). The bundled Unifont font is
-under its own license (see `romfs/UNIFONT-LICENSE.txt`).
+Code under the MIT license (see [LICENSE](LICENSE)). Bundled third-party assets
+keep their own licenses: the Noto Sans fonts under the SIL Open Font License 1.1
+(see `romfs/NOTO-OFL-LICENSE.txt`) and `stb_image` (public domain / MIT).
