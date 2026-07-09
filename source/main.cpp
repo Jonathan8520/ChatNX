@@ -250,7 +250,7 @@ int main(int, char**) {
                 std::string ip = getLocalIP();
                 QRDownloaderData* job = new QRDownloaderData{ip};
                 SDL_Thread* thread = SDL_CreateThreadWithStackSize(
-                    qrDownloader, "qr-downloader", 512 * 1024, job);
+                    qrDownloader, "qr-downloader", 2 * 1024 * 1024, job);
                 if (thread) {
                     SDL_DetachThread(thread);
                 } else {
@@ -323,6 +323,9 @@ int main(int, char**) {
                     // Remember the flick speed so the list keeps gliding on release.
                     state.scrollVelocity = state.scrollVelocity * 0.5f + move * 0.5f;
                 } else {
+                    // Only lists that actually overflow scroll on drag; Options and
+                    // Models fit on screen, so a drag there must NOT move the cursor
+                    // (that was the "can't scroll past the selected row" bug).
                     static float dragAccum = 0;
                     dragAccum -= delta * 15.0f;
                     if (std::abs(dragAccum) >= 1.0f) {
@@ -334,10 +337,6 @@ int main(int, char**) {
                             int totalRows = (totalScr + 2) / 3;
                             state.screenshotFirstIndex = std::max(0, std::min(state.screenshotFirstIndex + step, totalRows - 2));
                         }
-                        else if (state.screen == Screen::Models)
-                            state.modelSelection = std::min(MODEL_COUNT - 1, std::max(0, state.modelSelection + step));
-                        else if (state.screen == Screen::Options)
-                            state.menuSelection = std::min(Layout::optCount - 1, std::max(0, state.menuSelection + step));
                         dragAccum -= step;
                     }
                 }
@@ -893,36 +892,43 @@ int main(int, char**) {
             }
         }
 
-        // Ensure viewport follows selection for D-pad/Joystick navigation
+        // Snap a list's viewport to its selection ONLY when that selection just
+        // moved (D-pad nav or screen entry). Otherwise leave the viewport where
+        // touch scrolling put it, so the finger can scroll past the highlighted
+        // row. Bounds are still clamped every frame.
         {
-            // Sidebar
-            int totalConvs = (int)state.conversations.size();
-            int maxFirstSide = std::max(0, totalConvs - Layout::convVisible);
-            if (state.conversationSelection < state.sidebarFirstIndex) {
-                state.sidebarFirstIndex = state.conversationSelection;
-            } else if (state.conversationSelection >= state.sidebarFirstIndex + Layout::convVisible) {
-                state.sidebarFirstIndex = state.conversationSelection - Layout::convVisible + 1;
+            // Sidebar conversations
+            int maxFirstSide = std::max(0, (int)state.conversations.size() - Layout::convVisible);
+            if (state.conversationSelection != state.lastConvSel) {
+                if (state.conversationSelection < state.sidebarFirstIndex)
+                    state.sidebarFirstIndex = state.conversationSelection;
+                else if (state.conversationSelection >= state.sidebarFirstIndex + Layout::convVisible)
+                    state.sidebarFirstIndex = state.conversationSelection - Layout::convVisible + 1;
+                state.lastConvSel = state.conversationSelection;
             }
             state.sidebarFirstIndex = std::max(0, std::min(state.sidebarFirstIndex, maxFirstSide));
 
             // Languages
             int maxFirstLang = std::max(0, LANGUAGE_COUNT - Layout::langVisible);
-            if (state.languageSelection < state.languageFirstIndex) {
-                state.languageFirstIndex = state.languageSelection;
-            } else if (state.languageSelection >= state.languageFirstIndex + Layout::langVisible) {
-                state.languageFirstIndex = state.languageSelection - Layout::langVisible + 1;
+            if (state.languageSelection != state.lastLangSel) {
+                if (state.languageSelection < state.languageFirstIndex)
+                    state.languageFirstIndex = state.languageSelection;
+                else if (state.languageSelection >= state.languageFirstIndex + Layout::langVisible)
+                    state.languageFirstIndex = state.languageSelection - Layout::langVisible + 1;
+                state.lastLangSel = state.languageSelection;
             }
             state.languageFirstIndex = std::max(0, std::min(state.languageFirstIndex, maxFirstLang));
 
-            // Screenshots scroll viewport (grid-based: 3 columns, 2 rows visible)
-            int totalScr = (int)state.screenshotEntries.size();
-            int totalRows = (totalScr + 2) / 3;
+            // Screenshots (grid: 3 columns, 2 rows visible)
+            int totalRows = ((int)state.screenshotEntries.size() + 2) / 3;
             int maxFirstRow = std::max(0, totalRows - 2);
-            int selRow = state.screenshotSelection / 3;
-            if (selRow < state.screenshotFirstIndex) {
-                state.screenshotFirstIndex = selRow;
-            } else if (selRow >= state.screenshotFirstIndex + 2) {
-                state.screenshotFirstIndex = selRow - 1;
+            if (state.screenshotSelection != state.lastScrSel) {
+                int selRow = state.screenshotSelection / 3;
+                if (selRow < state.screenshotFirstIndex)
+                    state.screenshotFirstIndex = selRow;
+                else if (selRow >= state.screenshotFirstIndex + 2)
+                    state.screenshotFirstIndex = selRow - 1;
+                state.lastScrSel = state.screenshotSelection;
             }
             state.screenshotFirstIndex = std::max(0, std::min(state.screenshotFirstIndex, maxFirstRow));
         }

@@ -104,6 +104,12 @@ struct AppState {
     int         sidebarFirstIndex = 0;
     int         languageFirstIndex = 0;
     int         screenshotFirstIndex = 0;
+    // Last selection per scrollable list: the viewport snaps to the selection
+    // only when it actually moves (D-pad / screen entry), so touch scrolling can
+    // move the view freely past the highlighted row.
+    int         lastConvSel = -1;
+    int         lastLangSel = -1;
+    int         lastScrSel  = -1;
     std::vector<AppScreenshot> screenshotEntries;
 
     // Sidebar focus & navigation

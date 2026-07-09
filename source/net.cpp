@@ -161,7 +161,9 @@ void startQuotaFetch(AppState& state) {
     if (state.quotaBusy.exchange(true)) return;
     state.quotaResultReady = false;
     QuotaJob* job = new QuotaJob{&state, state.config.token, state.config.language};
-    SDL_Thread* t = SDL_CreateThread(quotaThread, "quota-http", job);
+    // curl + mbedTLS need a large stack for the HTTPS handshake, like the chat
+    // and STT threads. The default SDL stack overflows here (crashed on Usage).
+    SDL_Thread* t = SDL_CreateThreadWithStackSize(quotaThread, "quota-http", 2 * 1024 * 1024, job);
     if (!t) { delete job; state.quotaBusy.store(false); return; }
     SDL_DetachThread(t);
 }
