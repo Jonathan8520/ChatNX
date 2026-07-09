@@ -107,9 +107,17 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     // the two form one continuous rule across the top of the screen.
     fillRect(renderer, sx, Theme::headerH - 1, Theme::sidebarW, 1, Theme::accentMuted);
 
-    fillRoundedRect(renderer, 15 + sx, 12, 40, 40, 8, Theme::accentCyan);
-    drawText(renderer, font, "NX", 22 + sx, 19, Theme::bgDeep);
-    drawText(renderer, font, "ChatNX", 68 + sx, 18, Theme::textPrimary);
+    SDL_Texture* logoTex = getOrLoadImageTexture(renderer, "romfs:/logo.png");
+    if (logoTex) {
+        int imgW = 0, imgH = 0;
+        SDL_QueryTexture(logoTex, nullptr, nullptr, &imgW, &imgH);
+        SDL_Rect dst = fitRect(imgW, imgH, 30 + sx, 15, Theme::sidebarW - 60, Theme::headerH - 30);
+        SDL_RenderCopy(renderer, logoTex, nullptr, &dst);
+    } else {
+        fillRoundedRect(renderer, 15 + sx, 12, 40, 40, 8, Theme::accentCyan);
+        drawText(renderer, font, "NX", 22 + sx, 19, Theme::bgDeep);
+        drawText(renderer, font, "ChatNX", 68 + sx, 18, Theme::textPrimary);
+    }
 
     // Model selector (below the header divider)
     drawText(renderer, bodySmall, uiText(state.config, "selected_model_label"), 20 + sx, 80, Theme::textMuted);
@@ -416,6 +424,18 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                                    yPos + Layout::optCardH / 2 - 9, maxVW, Theme::textAccent);
             }
         }
+        
+        // Version and developer signature centered at the bottom
+        int vw = 0, vh = 0;
+        std::string versionStr = "ChatNX v1.0.0";
+        measureText(small, versionStr, &vw, &vh);
+        drawText(renderer, small, versionStr, mainPaneX + (mainPaneW - vw) / 2, 545, Theme::textMuted);
+
+        int aw = 0, ah = 0;
+        std::string authorStr = "by Jonathan8520";
+        measureText(small, authorStr, &aw, &ah);
+        drawText(renderer, small, authorStr, mainPaneX + (mainPaneW - aw) / 2, 545 + vh + 6, Theme::textMuted);
+
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
             {"A", Theme::btnA, uiText(state.config, "validate")},
             {"B", Theme::btnB, uiText(state.config, "back")},

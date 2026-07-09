@@ -10,12 +10,13 @@ include $(DEVKITPRO)/libnx/switch_rules
 TARGET		:=	ChatNX
 export APP_TITLE	:=	ChatNX
 export APP_AUTHOR	:=	Jonathan8520
-export APP_VERSION	:=	2.0
+export APP_VERSION	:=	1.0.0
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=	data
 INCLUDES	:=	include
 ROMFS	    :=	romfs
+ICON        :=  assets/icon.jpg
 
 #---------------------------------------------------------------------------------
 ARCH	:=	-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE

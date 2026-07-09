@@ -28,3 +28,6 @@ Thumbs.db
 
 # Debug logs
 *.log
+
+# Local temporary assets
+temp/
