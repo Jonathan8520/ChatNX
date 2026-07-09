@@ -320,11 +320,10 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             SDL_Rect dst = fitRect(imgW, imgH, 18, 18, Theme::screenW - 36, Theme::screenH - 96);
             SDL_RenderCopy(renderer, imgTex, nullptr, &dst);
         }
-        fillRect(renderer, 0, Theme::screenH - Theme::inputH, Theme::screenW, Theme::inputH, Theme::bgSidebar);
-        fillRect(renderer, 0, Theme::screenH - Theme::inputH, Theme::screenW, 1, Theme::accentMuted);
-        int cy = Theme::screenH - Theme::inputH / 2;
-        drawButtonIcon(renderer, small, "B", 55, cy, Theme::btnB);
-        drawText(renderer, small, uiText(state.config, "back"), 85, cy - 9, Theme::textPrimary);
+        drawControlBar(renderer, small, 0, Theme::screenW, {
+            {"B", Theme::btnB, uiText(state.config, "back")},
+        });
+        drawToast(renderer, fonts, state);
         SDL_RenderPresent(renderer);
         return;
     }
