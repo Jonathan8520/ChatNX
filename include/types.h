@@ -151,7 +151,6 @@ struct AppState {
 struct QuotaJob {
     AppState*   state;
     std::string token;
-    std::string language;   // captured at fetch time for localized error text
 };
 
 struct RequestJob {
