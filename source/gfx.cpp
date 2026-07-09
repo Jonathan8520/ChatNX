@@ -343,7 +343,7 @@ static SDL_Texture* renderChainTexture(SDL_Renderer* renderer, const FontChain& 
 }
 
 void drawText(SDL_Renderer* renderer, const FontChain& font, const std::string& text,
-              int x, int y, SDL_Color c) {
+              int x, int y, SDL_Color c, Uint8 alpha) {
     if (text.empty()) return;
 
     TextureKey key{text, c, font.primary()};
@@ -366,7 +366,11 @@ void drawText(SDL_Renderer* renderer, const FontChain& font, const std::string& 
     int offsetY = primaryAscent - ascent;
 
     SDL_Rect dst{x, y + offsetY, w, h};
+    // Alpha mod is applied only for this copy, then reset, so the cached texture
+    // stays opaque for every other (unfaded) caller this frame.
+    if (alpha != 255) SDL_SetTextureAlphaMod(texture, alpha);
     SDL_RenderCopy(renderer, texture, nullptr, &dst);
+    if (alpha != 255) SDL_SetTextureAlphaMod(texture, 255);
 }
 
 void drawTextEllipsized(SDL_Renderer* renderer, const FontChain& font, const std::string& text,

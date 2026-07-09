@@ -18,8 +18,9 @@ struct FontChain {
     TTF_Font* primary() const { return fonts.empty() ? nullptr : fonts.front(); }
 };
 
+// `alpha` (0-255) fades the whole string uniformly; 255 is the opaque default.
 void drawText(SDL_Renderer* renderer, const FontChain& font, const std::string& text,
-              int x, int y, SDL_Color c);
+              int x, int y, SDL_Color c, Uint8 alpha = 255);
 
 // Draws `text` truncated on the right with an ellipsis if it exceeds maxWidth (pixels).
 void drawTextEllipsized(SDL_Renderer* renderer, const FontChain& font, const std::string& text,

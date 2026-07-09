@@ -12,6 +12,29 @@
 #include <string>
 #include <vector>
 
+// Maps a transport/HTTP failure to a short, localized message instead of a raw
+// "HTTP 401". `apiDetail` (Puter's own error text, optional) is appended in
+// parentheses when present and short.
+static std::string friendlyError(const std::string& lang, long status, CURLcode cc,
+                                 const std::string& apiDetail = {}) {
+    Config c; c.language = lang;
+    std::string msg;
+    if (cc != CURLE_OK) {
+        msg = (cc == CURLE_OPERATION_TIMEDOUT) ? uiText(c, "err_timeout")
+                                               : uiText(c, "err_network");
+    } else if (status == 401 || status == 403) {
+        msg = uiText(c, "err_auth");
+    } else if (status == 429) {
+        msg = uiText(c, "err_rate");
+    } else if (status >= 500) {
+        msg = uiText(c, "err_server");
+    } else {
+        msg = uiText(c, "err_request");
+    }
+    if (!apiDetail.empty() && apiDetail.size() < 120) msg += " (" + apiDetail + ")";
+    return msg;
+}
+
 // System prompt: honest about what the app is (a homebrew via Puter, not an
 // official service) and tailored to the display constraints (plain text, narrow
 // screen). The renderer can't display Markdown, so we ask the model to avoid it.
@@ -83,10 +106,11 @@ static size_t curlWrite(char* ptr, size_t size, size_t nmemb, void* userdata) {
 
 // ---- Quota -----------------------------------------------------------------
 
-static bool fetchPuterUsageImpl(const std::string& token, double& allowance,
-                                double& remaining, std::string& error) {
+static bool fetchPuterUsageImpl(const std::string& token, const std::string& lang,
+                                double& allowance, double& remaining, std::string& error) {
+    Config lc; lc.language = lang;
     CURL* curl = curl_easy_init();
-    if (!curl) { error = "HTTPS client unavailable."; return false; }
+    if (!curl) { error = uiText(lc, "err_client"); return false; }
     std::string response;
     std::string auth = "Authorization: Bearer " + token;
     curl_slist* headers = curl_slist_append(nullptr, auth.c_str());
@@ -100,13 +124,13 @@ static bool fetchPuterUsageImpl(const std::string& token, double& allowance,
     long status = 0; curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
     curl_slist_free_all(headers); curl_easy_cleanup(curl);
     if (cc != CURLE_OK || status != 200) {
-        error = cc != CURLE_OK ? curl_easy_strerror(cc) : "HTTP " + std::to_string(status);
+        error = friendlyError(lang, status, cc);
         return false;
     }
     size_t info = response.find("\"allowanceInfo\"");
     allowance = jsonNumberAfter(response, "monthUsageAllowance", info);
     remaining = jsonNumberAfter(response, "remaining", info);
-    if (allowance <= 0) { error = "Could not read the Puter response."; return false; }
+    if (allowance <= 0) { error = uiText(lc, "err_parse"); return false; }
     return true;
 }
 
@@ -114,7 +138,7 @@ static int SDLCALL quotaThread(void* userdata) {
     QuotaJob* job = static_cast<QuotaJob*>(userdata);
     double allowance = 0, remaining = 0;
     std::string error;
-    bool ok = fetchPuterUsageImpl(job->token, allowance, remaining, error);
+    bool ok = fetchPuterUsageImpl(job->token, job->language, allowance, remaining, error);
     {
         std::lock_guard<std::mutex> lock(job->state->quotaMutex);
         if (ok) {
@@ -136,7 +160,7 @@ static int SDLCALL quotaThread(void* userdata) {
 void startQuotaFetch(AppState& state) {
     if (state.quotaBusy.exchange(true)) return;
     state.quotaResultReady = false;
-    QuotaJob* job = new QuotaJob{&state, state.config.token};
+    QuotaJob* job = new QuotaJob{&state, state.config.token, state.config.language};
     SDL_Thread* t = SDL_CreateThread(quotaThread, "quota-http", job);
     if (!t) { delete job; state.quotaBusy.store(false); return; }
     SDL_DetachThread(t);
@@ -147,7 +171,7 @@ void startQuotaFetch(AppState& state) {
 static bool callPuter(const Config& cfg, const std::vector<Message>& history,
                       const std::string& imagePath, std::string& answer, std::string& error) {
     CURL* curl = curl_easy_init();
-    if (!curl) { error = "Failed to initialize the HTTPS client."; return false; }
+    if (!curl) { error = uiText(cfg, "err_client"); return false; }
     std::string response;
     std::string body = buildRequest(cfg, history, imagePath);
     std::string auth = "Authorization: Bearer " + cfg.token;
@@ -173,16 +197,15 @@ static bool callPuter(const Config& cfg, const std::vector<Message>& history,
     curl_easy_cleanup(curl);
 
     if (cc != CURLE_OK) {
-        error = std::string("Network error: ") + curl_easy_strerror(cc);
+        error = friendlyError(cfg.language, 0, cc);
         return false;
     }
     if (status < 200 || status >= 300) {
-        error = extractApiError(response);
-        if (error.empty()) error = "Puter HTTP error " + std::to_string(status);
+        error = friendlyError(cfg.language, status, CURLE_OK, extractApiError(response));
         return false;
     }
     answer = extractAssistantText(response);
-    if (answer.empty()) { error = "Could not read the Puter response."; return false; }
+    if (answer.empty()) { error = uiText(cfg, "err_parse"); return false; }
     answer = cleanAssistantText(answer);
     return true;
 }

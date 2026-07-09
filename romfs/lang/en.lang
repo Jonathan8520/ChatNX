@@ -82,3 +82,26 @@ screenshot_short	Screenshot
 select_capture	Screenshot
 view_capture	View screenshot
 mic_short	Speak
+
+err_auth	Invalid or expired Puter token. Update it in the options.
+err_rate	Too many requests or quota reached. Try again shortly.
+err_server	Puter is temporarily unavailable. Try again later.
+err_network	Network error. Check the Wi-Fi connection.
+err_timeout	The request timed out. Check your connection and retry.
+err_request	The request was rejected by Puter.
+err_parse	Could not read Puter's response.
+err_client	Could not start the HTTPS client.
+token_invalid_format	Invalid token format (it must start with eyJ).
+cancel	Cancel
+pair_title	Wireless setup
+pair_step1	1. Connect the Switch and your phone to the same Wi-Fi
+pair_step2	2. Scan the QR code or open the address
+pair_step3	3. Paste your Puter token and submit
+pair_or_open	Or open this on your phone:
+pair_status	Connection status:
+pair_downloading	Downloading QR code...
+pair_srv_inactive	Server inactive
+pair_waiting	Waiting for a connection...
+pair_connected	Phone connected (entering token...)
+pair_received	Token received, configuring...
+pair_invalid	Invalid Puter token

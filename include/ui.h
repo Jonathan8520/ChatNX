@@ -5,9 +5,10 @@
 #include "gfx.h"  // FontChain
 
 // Font set: one chain per size. Each chain carries the Nintendo shared fonts
-// (Latin/Japanese, Chinese Simplified/Traditional, Korean) plus GNU Unifont as
-// a last resort, and renders every string with per-glyph fallback — no need to
-// pick a font per UI language anymore.
+// (Latin/Japanese, Chinese Simplified/Traditional, Korean) plus the bundled Noto
+// Sans faces (Arabic, Hebrew, Thai, Devanagari and the Latin gaps) as fallbacks,
+// and renders every string with per-glyph fallback — no need to pick a font per
+// UI language anymore.
 struct Fonts {
     FontChain body;   // 22 px
     FontChain small;  // 16 px
@@ -16,6 +17,10 @@ struct Fonts {
 // Draws the whole application for the current state.
 void renderApp(SDL_Renderer* renderer, const Fonts& fonts,
                SDL_Texture* qrTexture, AppState& state);
+
+// Queues a transient toast (auto-hides after a short delay). `color` tints the
+// left stripe/border; pass Theme::error / success / accentCyan / warning.
+void showToast(AppState& state, const std::string& text, SDL_Color color);
 
 // ---- Touch hit-tests (screen coordinates 1280x720) -----------------------
 // Geometry is defined once (namespace Layout) and shared between rendering

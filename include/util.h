@@ -21,3 +21,7 @@ bool imageExtension(const std::string& path);
 std::string readFile(const char* path);
 std::string readLineFromFile(FILE* f);
 bool copyFile(const std::string& src, const std::string& dst);
+
+// True if `token` looks like a Puter auth token: a JWT starting with "eyJ" and
+// long enough to be real. Single source of truth for the config/pairing checks.
+bool isValidPuterToken(const std::string& token);

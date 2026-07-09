@@ -159,6 +159,7 @@ void beginConversation(AppState& state) {
     state.conversationTitle = uiText(state.config, "new_conversation");
     state.conversationCreated = nowText();
     state.scrollOffset = 0;
+    state.scrollVelocity = 0; state.scrollResidue = 0;
     state.selectedImageMessage = -1;
     state.imageViewerPath.clear();
     state.conversationSelection = 0;
@@ -173,6 +174,7 @@ void loadConversation(AppState& state, int index) {
     state.conversationCreated = target.created;
     state.messages = target.messages;
     state.scrollOffset = 1000000;
+    state.scrollVelocity = 0; state.scrollResidue = 0;
     state.selectedImageMessage = -1;
     state.imageViewerPath.clear();
     updateSelectionToCurrent(state);

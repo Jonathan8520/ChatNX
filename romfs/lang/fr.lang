@@ -82,3 +82,26 @@ screenshot_short	Capture
 select_capture	Capture
 view_capture	Voir la capture
 mic_short	Parler
+
+err_auth	Jeton Puter invalide ou expiré. Mettez-le à jour dans les options.
+err_rate	Trop de requêtes ou quota atteint. Réessayez dans un instant.
+err_server	Puter est momentanément indisponible. Réessayez plus tard.
+err_network	Erreur réseau. Vérifiez la connexion Wi-Fi.
+err_timeout	Délai dépassé. Vérifiez votre connexion et réessayez.
+err_request	Requête refusée par Puter.
+err_parse	Impossible de lire la réponse de Puter.
+err_client	Impossible de démarrer le client HTTPS.
+token_invalid_format	Format de jeton invalide (il doit commencer par eyJ).
+cancel	Annuler
+pair_title	Configuration sans fil
+pair_step1	1. Connectez la Switch et votre téléphone au même Wi-Fi
+pair_step2	2. Scannez le QR code ou ouvrez l'adresse
+pair_step3	3. Collez votre jeton Puter et validez
+pair_or_open	Ou ouvrez ceci sur votre téléphone :
+pair_status	Statut de la connexion :
+pair_downloading	Téléchargement du QR code...
+pair_srv_inactive	Serveur inactif
+pair_waiting	En attente de connexion...
+pair_connected	Téléphone connecté (saisie du jeton...)
+pair_received	Jeton reçu, configuration...
+pair_invalid	Jeton Puter invalide

@@ -190,6 +190,7 @@ int main(int, char**) {
     SDL_Texture* qrTexture = nullptr;
 
     if (state.config.token.empty()) {
+        state.localIP = getLocalIP();
         startPairingServer(state);
     }
 
@@ -238,6 +239,7 @@ int main(int, char**) {
                     SDL_DestroyTexture(qrTexture);
                     qrTexture = nullptr;
                 }
+                state.localIP = getLocalIP();
                 startPairingServer(state);
             }
             
@@ -289,6 +291,7 @@ int main(int, char**) {
                 int ty = (int)(event.tfinger.y * Theme::screenH);
                 state.touchActive = true;
                 state.lastTouchY = event.tfinger.y;
+                state.scrollVelocity = 0.0f;  // grabbing the screen stops any glide
 
                 if (tx < sidebarRight) {
                     // ── Sidebar (always visible) ──
@@ -425,7 +428,13 @@ int main(int, char**) {
                         dragAccumSide -= step;
                     }
                 } else if (state.screen == Screen::Chat) {
-                    state.scrollOffset -= (int)(delta * 900.0f);
+                    float move = -delta * 900.0f;
+                    state.scrollResidue += move;
+                    int step = (int)state.scrollResidue;
+                    state.scrollOffset += step;
+                    state.scrollResidue -= step;
+                    // Remember the flick speed so the list keeps gliding on release.
+                    state.scrollVelocity = state.scrollVelocity * 0.5f + move * 0.5f;
                 } else {
                     static float dragAccum = 0;
                     dragAccum -= delta * 15.0f;
@@ -486,15 +495,14 @@ int main(int, char**) {
             if ((down & HidNpadButton_A) && !state.busy.load()) {
                 bool created = false;
                 Config reloaded = loadConfig(created);
-                bool isFr = (state.config.language == "fr");
-                if (!reloaded.token.empty() && (reloaded.token.rfind("eyJ", 0) != 0 || reloaded.token.length() <= 30)) {
-                    state.status = isFr ? "Format de jeton invalide dans config.json !" : "Invalid token format in config.json!";
+                if (!reloaded.token.empty() && !isValidPuterToken(reloaded.token)) {
+                    showToast(state, uiText(state.config, "token_invalid_format"), Theme::error);
                 } else {
                     state.config = reloaded;
-                    state.status = state.config.token.empty()
-                        ? uiText(state.config, "add_token_first")
-                        : uiText(state.config, "config_reloaded");
-                    if (!state.config.token.empty()) {
+                    if (state.config.token.empty()) {
+                        showToast(state, uiText(state.config, "add_token_first"), Theme::warning);
+                    } else {
+                        showToast(state, uiText(state.config, "config_reloaded"), Theme::success);
                         state.backupToken.clear();
                         state.screen = Screen::Chat;
                         stopPairingServer();
@@ -503,26 +511,25 @@ int main(int, char**) {
             }
             if ((down & HidNpadButton_Y) && !state.busy.load()) {
                 std::string token;
-                bool isFr = (state.config.language == "fr");
                 if (openTokenKeyboard(state.config, token)) {
-                    if (token.rfind("eyJ", 0) == 0 && token.length() > 30) {
+                    if (isValidPuterToken(token)) {
                         state.config.token = token;
                         if (saveConfig(state.config)) {
-                            state.status = uiText(state.config, "token_saved");
+                            showToast(state, uiText(state.config, "token_saved"), Theme::success);
                             state.backupToken.clear();
                             state.screen = Screen::Chat;
                             stopPairingServer();
                         }
-                        else { state.config.token.clear(); state.status = uiText(state.config, "save_error"); }
+                        else { state.config.token.clear(); showToast(state, uiText(state.config, "save_error"), Theme::error); }
                     } else {
-                        state.status = isFr ? "Format de jeton invalide !" : "Invalid token format!";
+                        showToast(state, uiText(state.config, "token_invalid_format"), Theme::error);
                     }
                 }
             }
         } else {
             if ((down & HidNpadButton_X) && !state.busy.load()) {
                 beginConversation(state);
-                state.status = uiText(state.config, "new_conv_status");
+                showToast(state, uiText(state.config, "new_conv_status"), Theme::accentCyan);
                 state.screen = Screen::Chat;
                 state.sidebarActive = false;
             }
@@ -610,7 +617,7 @@ int main(int, char**) {
                     } else {
                         if (state.sidebarBottomSelection == 0 && !state.busy.load()) {
                             beginConversation(state);
-                            state.status = uiText(state.config, "new_conv_status");
+                            showToast(state, uiText(state.config, "new_conv_status"), Theme::accentCyan);
                             state.screen = Screen::Chat; state.sidebarActive = false;
                         } else if (state.sidebarBottomSelection == 1) {
                             state.screen = Screen::Options; state.menuSelection = 0; state.sidebarActive = false;
@@ -646,7 +653,7 @@ int main(int, char**) {
                         state.messages.push_back({"user", input, nowText()});
                         state.estimatedTokens += (unsigned long)(input.size() / 4 + 1);
                         storeCurrentConversation(state);
-                        state.scrollOffset = 1000000;
+                        state.scrollOffset = 1000000; state.scrollVelocity = 0;
                         startRequest(state);
                     }
                 }
@@ -665,7 +672,7 @@ int main(int, char**) {
                         state.recordingStart = SDL_GetTicks();
                         state.status = uiText(state.config, "mic_recording");
                     } else {
-                        state.status = uiText(state.config, "mic_no_device");
+                        showToast(state, uiText(state.config, "mic_no_device"), Theme::warning);
                     }
                 }
                 if (state.recording && !(held & HidNpadButton_R)) {
@@ -674,7 +681,7 @@ int main(int, char**) {
                     if (!wav.empty()) {
                         startTranscription(state, std::move(wav));
                     } else {
-                        state.status = uiText(state.config, "mic_error");
+                        showToast(state, uiText(state.config, "mic_error"), Theme::error);
                     }
                 }
                 // Auto-stop after 15 seconds
@@ -690,6 +697,7 @@ int main(int, char**) {
                 if (held & (HidNpadButton_ZL | HidNpadButton_ZR)) {
                     speed = 120;
                 }
+                if (held & (upMask | downMask)) state.scrollVelocity = 0;  // D-pad overrides glide
                 if (held & upMask) state.scrollOffset -= speed;
                 if (held & downMask) state.scrollOffset += speed;
             } else if (state.screen == Screen::ImageViewer) {
@@ -724,7 +732,7 @@ int main(int, char**) {
                 if (down & HidNpadButton_A) {
                     state.config.model = MODELS[state.modelSelection];
                     saveConfig(state.config);
-                    state.status = uiText(state.config, "model_selected") + state.config.model;
+                    showToast(state, uiText(state.config, "model_selected") + state.config.model, Theme::success);
                     state.screen = Screen::Chat;
                 }
             } else if (state.screen == Screen::Languages) {
@@ -734,7 +742,7 @@ int main(int, char**) {
                 if (down & HidNpadButton_A) {
                     state.config.language = LANGUAGES[state.languageSelection].code;
                     saveConfig(state.config);
-                    state.status = uiText(state.config, "lang_selected") + std::string(LANGUAGES[state.languageSelection].name);
+                    showToast(state, uiText(state.config, "lang_selected") + std::string(LANGUAGES[state.languageSelection].name), Theme::success);
                     state.screen = Screen::Chat;
                 }
             } else if (state.screen == Screen::Usage) {
@@ -798,7 +806,7 @@ int main(int, char**) {
                     const auto& entry = state.screenshotEntries[state.screenshotSelection];
                     std::string image = loadAlbumImage(entry);
                     if (image.empty()) {
-                        state.status = uiText(state.config, "no_capture");
+                        showToast(state, uiText(state.config, "no_capture"), Theme::warning);
                         state.screen = Screen::Chat;
                     } else {
                         std::string question;
@@ -808,13 +816,29 @@ int main(int, char**) {
                             state.estimatedTokens += (unsigned long)(question.size() / 4 + 1);
                             storeCurrentConversation(state);
                             state.screen = Screen::Chat;
-                            state.scrollOffset = 1000000;
+                            state.scrollOffset = 1000000; state.scrollVelocity = 0;
                             startRequest(state, image);
                         } else {
                             remove(image.c_str());  // keyboard cancelled: drop the orphaned copy
                         }
                     }
                 }
+            }
+        }
+
+        // Inertial chat scroll: keep gliding after the finger lifts, decaying to
+        // rest and stopping cleanly at the ends (clamped to last frame's max).
+        if (state.screen == Screen::Chat && !state.touchActive &&
+            (state.scrollVelocity > 0.5f || state.scrollVelocity < -0.5f)) {
+            state.scrollResidue += state.scrollVelocity;
+            int step = (int)state.scrollResidue;
+            state.scrollOffset += step;
+            state.scrollResidue -= step;
+            state.scrollVelocity *= 0.90f;
+            if (state.scrollOffset <= 0) {
+                state.scrollOffset = 0; state.scrollVelocity = 0; state.scrollResidue = 0;
+            } else if (state.scrollOffset >= state.chatMaxScroll) {
+                state.scrollOffset = state.chatMaxScroll; state.scrollVelocity = 0; state.scrollResidue = 0;
             }
         }
 
@@ -830,7 +854,7 @@ int main(int, char**) {
                 state.status = state.resultError ? uiText(state.config, "request_failed")
                                                  : uiText(state.config, "response_received");
                 state.resultReady = false;
-                state.scrollOffset = 1000000;
+                state.scrollOffset = 1000000; state.scrollVelocity = 0;
                 storeCurrentConversation(state);
             }
         }
@@ -849,7 +873,7 @@ int main(int, char**) {
                     state.messages.push_back({"user", input, nowText()});
                     state.estimatedTokens += (unsigned long)(input.size() / 4 + 1);
                     storeCurrentConversation(state);
-                    state.scrollOffset = 1000000;
+                    state.scrollOffset = 1000000; state.scrollVelocity = 0;
                     startRequest(state);
                     state.status = uiText(state.config, "ai_thinking");
                 }

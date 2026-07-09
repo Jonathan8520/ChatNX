@@ -77,6 +77,51 @@ static void drawControlBar(SDL_Renderer* r, const FontChain& small, int paneX, i
     }
 }
 
+// ---- Toast notifications ---------------------------------------------------
+
+void showToast(AppState& state, const std::string& text, SDL_Color color) {
+    if (text.empty()) return;
+    state.toastText  = text;
+    state.toastColor = color;
+    state.toastBorn  = SDL_GetTicks();
+    // Longer messages linger a little longer so they stay readable.
+    Uint32 dur = 2200 + (Uint32)std::min<size_t>(text.size(), 80) * 20;
+    state.toastUntil = state.toastBorn + dur;
+}
+
+// Floating pill drawn last, above every screen. Fades in (150 ms) then out
+// (300 ms), and clears itself once expired.
+static void drawToast(SDL_Renderer* r, const Fonts& fonts, AppState& state) {
+    if (state.toastText.empty() || state.toastUntil == 0) return;
+    Uint32 now = SDL_GetTicks();
+    if (now >= state.toastUntil) { state.toastText.clear(); state.toastUntil = 0; return; }
+
+    float a = 1.0f;
+    Uint32 age = now - state.toastBorn;
+    Uint32 left = state.toastUntil - now;
+    if (age < 150)  a = age / 150.0f;
+    if (left < 300) a = std::min(a, left / 300.0f);
+    a = std::max(0.0f, std::min(1.0f, a));
+
+    const FontChain& small = fonts.small;
+    int tw = 0, th = 0;
+    measureText(small, state.toastText, &tw, &th);
+    const int padX = 22, padY = 12, stripe = 4;
+    int w = tw + padX * 2 + stripe;
+    int h = th + padY * 2;
+    int x = (Theme::screenW - w) / 2;
+    int y = Theme::screenH - Theme::inputH - h - 18;
+
+    SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
+    SDL_Color fill = Theme::bgElevated; fill.a = (Uint8)(238 * a);
+    fillRoundedRect(r, x, y, w, h, 10, fill);
+    SDL_Color border = state.toastColor; border.a = (Uint8)(255 * a);
+    drawRoundedRect(r, x, y, w, h, 10, border);
+    SDL_Color acc = state.toastColor; acc.a = (Uint8)(255 * a);
+    fillRoundedRect(r, x, y + 6, stripe, h - 12, stripe / 2, acc);
+    drawText(r, small, state.toastText, x + stripe + padX, y + padY - 1, Theme::textPrimary, (Uint8)(255 * a));
+}
+
 // ---- Main rendering --------------------------------------------------------
 
 void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTexture, AppState& state) {
@@ -186,74 +231,70 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         fillRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::bgCard);
         drawRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::accentMuted);
 
-        bool isFr = (state.config.language == "fr");
-        std::string ip = getLocalIP();
+        std::string ip = state.localIP.empty() ? getLocalIP() : state.localIP;
         std::string urlStr = "http://" + ip + ":8080";
 
-        // Left Column: QR Code & URL
+        // Left column: QR code + URL
         int qrSize = 220;
         int qrX = mainPaneX + 80;
         int qrY = cardY + 40;
-        
+
         if (qrTexture) {
             SDL_Rect qrDst{qrX, qrY, qrSize, qrSize};
             SDL_RenderCopy(renderer, qrTexture, nullptr, &qrDst);
         } else {
             int tw = 0, th = 0;
-            std::string loadingStr = isFr ? "Chargement du QR Code..." : "Downloading QR Code...";
+            const char* loadingStr = uiText(state.config, "pair_downloading");
             measureText(small, loadingStr, &tw, &th);
             drawText(renderer, small, loadingStr, qrX + (qrSize - tw) / 2, qrY + (qrSize - th) / 2, Theme::textMuted);
         }
-        
+
         int leftTextY = qrY + qrSize + 25;
-        drawText(renderer, small, isFr ? "Ou ouvrez sur votre mobile :" : "Or open on your mobile:", qrX, leftTextY, Theme::textSecondary);
+        drawText(renderer, small, uiText(state.config, "pair_or_open"), qrX, leftTextY, Theme::textSecondary);
         drawText(renderer, small, urlStr, qrX, leftTextY + 22, Theme::accentCyan);
 
-        // Right Column: Wireless configuration & status
+        // Right column: instructions + live connection status
         int rightColX = mainPaneX + 370;
         int rightColY = cardY + 40;
-        
-        drawText(renderer, font, isFr ? "Configuration sans fil :" : "Wireless Configuration:", rightColX, rightColY, Theme::textAccent);
-        drawText(renderer, small, isFr ? "1. Connectez Switch & telephone au Wi-Fi" : "1. Connect Switch & phone to same Wi-Fi", rightColX, rightColY + 40, Theme::textPrimary);
-        drawText(renderer, small, isFr ? "2. Scannez le QR code ou ouvrez l'adresse" : "2. Scan the QR code or open the URL", rightColX, rightColY + 75, Theme::textPrimary);
-        drawText(renderer, small, isFr ? "3. Collez le jeton Puter et validez !" : "3. Paste your Puter token and submit!", rightColX, rightColY + 110, Theme::textPrimary);
+
+        drawText(renderer, font, uiText(state.config, "pair_title"), rightColX, rightColY, Theme::textAccent);
+        drawText(renderer, small, uiText(state.config, "pair_step1"), rightColX, rightColY + 40, Theme::textPrimary);
+        drawText(renderer, small, uiText(state.config, "pair_step2"), rightColX, rightColY + 75, Theme::textPrimary);
+        drawText(renderer, small, uiText(state.config, "pair_step3"), rightColX, rightColY + 110, Theme::textPrimary);
 
         int statusY = rightColY + 175;
-        drawText(renderer, small, isFr ? "Statut de la connexion :" : "Connection status:", rightColX, statusY, Theme::textSecondary);
-        
-        std::string statusText;
-        SDL_Color statusColor = Theme::warning;
-        
+        drawText(renderer, small, uiText(state.config, "pair_status"), rightColX, statusY, Theme::textSecondary);
+
+        const char* statusText;
+        SDL_Color statusColor;
         if (!isPairingServerRunning()) {
-            statusText = isFr ? "Serveur inactif" : "Server inactive";
+            statusText = uiText(state.config, "pair_srv_inactive");
             statusColor = Theme::error;
         } else {
-            PairingServerStatus s = getPairingServerStatus();
-            if (s == PairingServerStatus::Waiting) {
-                statusText = isFr ? "En attente de connexion..." : "Waiting for connection...";
-                statusColor = Theme::warning;
-            } else if (s == PairingServerStatus::Connected) {
-                statusText = isFr ? "Telephone connecte (saisie...)" : "Phone connected (typing...)";
-                statusColor = Theme::accentCyan;
-            } else if (s == PairingServerStatus::Received) {
-                statusText = isFr ? "Jeton recu, configuration..." : "Token received, configuring...";
-                statusColor = Theme::success;
-            } else if (s == PairingServerStatus::ErrorInvalid) {
-                statusText = isFr ? "Erreur : Jeton Puter invalide !" : "Error: Invalid Puter token!";
-                statusColor = Theme::error;
+            switch (getPairingServerStatus()) {
+                case PairingServerStatus::Connected:
+                    statusText = uiText(state.config, "pair_connected"); statusColor = Theme::accentCyan; break;
+                case PairingServerStatus::Received:
+                    statusText = uiText(state.config, "pair_received");  statusColor = Theme::success;   break;
+                case PairingServerStatus::ErrorInvalid:
+                    statusText = uiText(state.config, "pair_invalid");   statusColor = Theme::error;     break;
+                case PairingServerStatus::Waiting:
+                default:
+                    statusText = uiText(state.config, "pair_waiting");   statusColor = Theme::warning;   break;
             }
         }
         drawText(renderer, small, statusText, rightColX, statusY + 22, statusColor);
 
-        // Bottom hints (Control Bar)
+        // Bottom hints (control bar)
         std::vector<Hint> hints;
         hints.push_back({"Y", Theme::btnY, uiText(state.config, "enter_token")});
         hints.push_back({"A", Theme::btnA, uiText(state.config, "reload_config")});
         if (!state.backupToken.empty()) {
-            hints.push_back({"B", Theme::btnB, isFr ? "Annuler" : "Cancel"});
+            hints.push_back({"B", Theme::btnB, uiText(state.config, "cancel")});
         }
         drawControlBar(renderer, small, mainPaneX, mainPaneW, hints);
 
+        drawToast(renderer, fonts, state);
         SDL_RenderPresent(renderer);
         return;
     }
@@ -299,6 +340,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
 
         int maxScroll = std::max(0, totalHeight - chatAreaH);
         state.scrollOffset = std::max(0, std::min(state.scrollOffset, maxScroll));
+        state.chatMaxScroll = maxScroll;  // let the momentum loop clamp against this
 
         if (state.messages.empty()) {
             const char* w1 = uiText(state.config, "welcome");
@@ -694,6 +736,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         }
     }
 
+    drawToast(renderer, fonts, state);
     SDL_RenderPresent(renderer);
 }
 

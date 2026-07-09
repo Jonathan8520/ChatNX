@@ -123,6 +123,10 @@ std::string readLineFromFile(FILE* f) {
     return line;
 }
 
+bool isValidPuterToken(const std::string& token) {
+    return token.rfind("eyJ", 0) == 0 && token.length() > 30;
+}
+
 bool copyFile(const std::string& src, const std::string& dst) {
     mkdir("sdmc:/config", 0777);
     mkdir(CONFIG_DIR, 0777);

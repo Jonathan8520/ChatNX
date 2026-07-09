@@ -64,9 +64,25 @@ struct AppState {
     std::string quotaError;
     std::string backupToken;
 
+    // Local Wi-Fi IP, resolved once when the pairing server starts (used by the
+    // config screen and the QR downloader; avoids a socket syscall every frame).
+    std::string localIP;
+
     // Touch input
     bool  touchActive = false;
     float lastTouchY  = 0;
+
+    // Inertial chat scroll: the finger sets a velocity that glides and decays
+    // after release, like the FlashNX cover gallery.
+    float scrollVelocity = 0.0f;   // px/frame, decays each frame once untouched
+    float scrollResidue  = 0.0f;   // sub-pixel carry so slow glides still move
+    int   chatMaxScroll  = 0;      // last computed max offset (set by renderApp)
+
+    // Transient toast notification (fades in and out over the current screen).
+    std::string toastText;
+    Uint32      toastBorn  = 0;     // SDL_GetTicks() when shown (fade-in anchor)
+    Uint32      toastUntil = 0;     // SDL_GetTicks() deadline (0 = no toast)
+    SDL_Color   toastColor = {0, 240, 255, 255};
 
     // Navigation auto-repeat (D-pad held)
     int    repeatDirection = 0;
@@ -126,6 +142,7 @@ struct AppState {
 struct QuotaJob {
     AppState*   state;
     std::string token;
+    std::string language;   // captured at fetch time for localized error text
 };
 
 struct RequestJob {
