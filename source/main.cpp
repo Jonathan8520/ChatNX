@@ -387,12 +387,11 @@ int main(int, char**) {
                     }
                 } else {
                     // ── Main panel ──
-                    if (state.config.token.empty()) {
-                        int listX = mainPaneX + 380;
-                        if (tx >= listX && tx < listX + 400) {
-                            if (ty >= 360 && ty < 406) down |= HidNpadButton_Y;
-                            else if (ty >= 420 && ty < 466) down |= HidNpadButton_A;
-                        }
+                    if (state.config.token.empty() && state.screen == Screen::Chat) {
+                        // Pairing screen: a tap on the bottom bar opens the token
+                        // keyboard (Y). Scanning the QR with a phone is the primary
+                        // path and needs no touch zones here.
+                        if (ty >= Theme::screenH - Theme::inputH) down |= HidNpadButton_Y;
                     } else if (state.screen == Screen::Chat) {
                         int msg = uiHitChatImage(state, fonts.body, tx, ty);
                         if (msg >= 0 && msg < (int)state.messages.size()) {
@@ -490,7 +489,11 @@ int main(int, char**) {
 
         // ── Controls ──
         if (state.config.token.empty() && state.screen == Screen::Chat) {
-            if (down & HidNpadButton_Plus) {
+            // During a token change (backupToken set) the pairing screen is modal:
+            // + is ignored so the user can't wander into Options/conversations while
+            // the token is temporarily cleared (that showed the config screen over
+            // everything and broke touch/navigation). Only Y/A/B are active.
+            if ((down & HidNpadButton_Plus) && state.backupToken.empty()) {
                 state.screen = Screen::Options;
                 state.menuSelection = 0;
                 state.sidebarActive = false;
