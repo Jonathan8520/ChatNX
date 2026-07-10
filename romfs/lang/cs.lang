@@ -71,3 +71,28 @@ screenshot_short	Snímek
 select_capture	Snímek
 view_capture	Zobrazit snímek
 mic_short	Mluvit
+
+token_invalid_format	Neplatný formát tokenu (musí začínat eyJ).
+pair_title	Bezdrátové nastavení
+pair_step1	1. Připojte Switch a telefon ke stejné Wi-Fi
+pair_step2	2. Naskenujte QR kód nebo otevřete adresu
+pair_step3	3. Vložte svůj Puter token a odešlete
+pair_or_open	Nebo otevřete toto v telefonu:
+pair_status	Stav připojení:
+pair_downloading	Stahování QR kódu...
+pair_srv_inactive	Server neaktivní
+pair_no_wifi	Žádná Wi-Fi. Připojte Switch k síti pro spárování.
+pair_waiting	Čekání na připojení...
+pair_connected	Telefon připojen (zadávání tokenu...)
+pair_received	Token přijat, konfigurace...
+pair_invalid	Neplatný Puter token
+validate	Potvrdit
+
+net_err_client	Nepodařilo se navázat zabezpečené připojení.
+net_err_network	Chyba sítě. Zkontrolujte připojení Wi-Fi.
+net_err_timeout	Časový limit požadavku vypršel. Zkontrolujte připojení a zkuste to znovu.
+net_err_auth	Neplatný nebo vypršelý Puter token. Aktualizujte jej v možnostech.
+net_err_rate	Příliš mnoho požadavků nebo dosažen limit. Zkuste to za chvíli znovu.
+net_err_server	Puter je dočasně nedostupný. Zkuste to později.
+net_err_rejected	Požadavek byl odmítnut službou Puter.
+net_err_response	Nepodařilo se přečíst odpověď služby Puter.

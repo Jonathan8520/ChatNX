@@ -71,3 +71,28 @@ screenshot_short	Kuvakaappaus
 select_capture	Kuvakaappaus
 view_capture	Näytä kuvakaappaus
 mic_short	Puhu
+
+token_invalid_format	Virheellinen token-muoto (sen on alettava eyJ).
+pair_title	Langaton määritys
+pair_step1	1. Yhdistä Switch ja puhelimesi samaan Wi-Fi-verkkoon
+pair_step2	2. Skannaa QR-koodi tai avaa osoite
+pair_step3	3. Liitä Puter-tokenisi ja lähetä
+pair_or_open	Tai avaa tämä puhelimessasi:
+pair_status	Yhteyden tila:
+pair_downloading	Ladataan QR-koodia...
+pair_srv_inactive	Palvelin ei ole aktiivinen
+pair_no_wifi	Ei Wi-Fiä. Yhdistä Switch verkkoon parinmuodostusta varten.
+pair_waiting	Odotetaan yhteyttä...
+pair_connected	Puhelin yhdistetty (syötetään tokenia...)
+pair_received	Token vastaanotettu, määritetään...
+pair_invalid	Virheellinen Puter-token
+validate	Vahvista
+
+net_err_client	Suojattua yhteyttä ei voitu muodostaa.
+net_err_network	Verkkovirhe. Tarkista Wi-Fi-yhteys.
+net_err_timeout	Pyyntö aikakatkaistiin. Tarkista yhteytesi ja yritä uudelleen.
+net_err_auth	Virheellinen tai vanhentunut Puter-token. Päivitä se asetuksissa.
+net_err_rate	Liikaa pyyntöjä tai kiintiö täynnä. Yritä pian uudelleen.
+net_err_server	Puter ei ole tilapäisesti käytettävissä. Yritä myöhemmin uudelleen.
+net_err_rejected	Puter hylkäsi pyynnön.
+net_err_response	Puterin vastausta ei voitu lukea.

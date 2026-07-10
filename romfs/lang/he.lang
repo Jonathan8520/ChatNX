@@ -71,3 +71,28 @@ screenshot_short	צילום מסך
 select_capture	צילום מסך
 view_capture	הצג צילום מסך
 mic_short	דבר
+
+token_invalid_format	פורמט אסימון לא חוקי (הוא חייב להתחיל ב-eyJ).
+pair_title	הגדרה אלחוטית
+pair_step1	1. חבר את ה-Switch ואת הטלפון לאותו Wi-Fi
+pair_step2	2. סרוק את קוד ה-QR או פתח את הכתובת
+pair_step3	3. הדבק את אסימון ה-Puter ושלח
+pair_or_open	או פתח זאת בטלפון שלך:
+pair_status	סטטוס החיבור:
+pair_downloading	מוריד את קוד ה-QR...
+pair_srv_inactive	השרת אינו פעיל
+pair_no_wifi	אין Wi-Fi. חבר את ה-Switch לרשת כדי לצמד.
+pair_waiting	ממתין לחיבור...
+pair_connected	הטלפון מחובר (מזין אסימון...)
+pair_received	האסימון התקבל, מגדיר...
+pair_invalid	אסימון Puter לא חוקי
+validate	אישור
+
+net_err_client	לא ניתן היה להתחיל את החיבור המאובטח.
+net_err_network	שגיאת רשת. בדוק את חיבור ה-Wi-Fi.
+net_err_timeout	תם הזמן הקצוב לבקשה. בדוק את החיבור ונסה שוב.
+net_err_auth	אסימון Puter לא חוקי או שפג תוקפו. עדכן אותו באפשרויות.
+net_err_rate	יותר מדי בקשות או שהמכסה מוצתה. נסה שוב בקרוב.
+net_err_server	Puter אינו זמין באופן זמני. נסה שוב מאוחר יותר.
+net_err_rejected	הבקשה נדחתה על ידי Puter.
+net_err_response	לא ניתן היה לקרוא את התגובה של Puter.

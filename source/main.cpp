@@ -885,7 +885,10 @@ int main(int, char**) {
         {
             std::lock_guard<std::mutex> lock(state.resultMutex);
             if (state.resultReady) {
-                state.messages.push_back({state.resultError ? "error" : "assistant", state.resultText, nowText()});
+                std::string body = state.resultError
+                    ? netErrorText(state.config, state.resultErrorCode, state.resultApiDetail)
+                    : state.resultText;
+                state.messages.push_back({state.resultError ? "error" : "assistant", body, nowText()});
                 if (!state.resultError) {
                     ++state.requestCount;
                     state.estimatedTokens += (unsigned long)(state.resultText.size() / 4 + 1);

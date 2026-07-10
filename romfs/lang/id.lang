@@ -71,3 +71,28 @@ screenshot_short	Tangkapan
 select_capture	Tangkapan
 view_capture	Lihat tangkapan
 mic_short	Bicara
+
+token_invalid_format	Format token tidak valid (harus diawali dengan eyJ).
+pair_title	Pengaturan nirkabel
+pair_step1	1. Hubungkan Switch dan ponsel kamu ke Wi-Fi yang sama
+pair_step2	2. Pindai kode QR atau buka alamatnya
+pair_step3	3. Tempel token Puter kamu lalu kirim
+pair_or_open	Atau buka ini di ponsel kamu:
+pair_status	Status koneksi:
+pair_downloading	Mengunduh kode QR...
+pair_srv_inactive	Server tidak aktif
+pair_no_wifi	Tidak ada Wi-Fi. Hubungkan Switch ke jaringan untuk memasangkan.
+pair_waiting	Menunggu koneksi...
+pair_connected	Ponsel terhubung (memasukkan token...)
+pair_received	Token diterima, mengonfigurasi...
+pair_invalid	Token Puter tidak valid
+validate	Konfirmasi
+
+net_err_client	Tidak dapat memulai koneksi aman.
+net_err_network	Kesalahan jaringan. Periksa koneksi Wi-Fi.
+net_err_timeout	Permintaan habis waktu. Periksa koneksimu dan coba lagi.
+net_err_auth	Token Puter tidak valid atau kedaluwarsa. Perbarui di opsi.
+net_err_rate	Terlalu banyak permintaan atau kuota tercapai. Coba lagi sebentar.
+net_err_server	Puter sementara tidak tersedia. Coba lagi nanti.
+net_err_rejected	Permintaan ditolak oleh Puter.
+net_err_response	Tidak dapat membaca respons Puter.

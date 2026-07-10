@@ -71,3 +71,28 @@ screenshot_short	Screenshot
 select_capture	Screenshot
 view_capture	Screenshot ansehen
 mic_short	Sprechen
+
+token_invalid_format	Ungültiges Token-Format (es muss mit eyJ beginnen).
+pair_title	Drahtlose Einrichtung
+pair_step1	1. Verbinde die Switch und dein Handy mit demselben WLAN
+pair_step2	2. Scanne den QR-Code oder öffne die Adresse
+pair_step3	3. Füge deinen Puter-Token ein und bestätige
+pair_or_open	Oder öffne dies auf deinem Handy:
+pair_status	Verbindungsstatus:
+pair_downloading	QR-Code wird heruntergeladen...
+pair_srv_inactive	Server inaktiv
+pair_no_wifi	Kein WLAN. Verbinde die Switch mit einem Netzwerk zum Koppeln.
+pair_waiting	Warte auf eine Verbindung...
+pair_connected	Handy verbunden (Token wird eingegeben...)
+pair_received	Token empfangen, wird konfiguriert...
+pair_invalid	Ungültiger Puter-Token
+validate	Bestätigen
+
+net_err_client	Sichere Verbindung konnte nicht hergestellt werden.
+net_err_network	Netzwerkfehler. Überprüfe die WLAN-Verbindung.
+net_err_timeout	Zeitüberschreitung der Anfrage. Prüfe deine Verbindung und versuche es erneut.
+net_err_auth	Ungültiger oder abgelaufener Puter-Token. Aktualisiere ihn in den Optionen.
+net_err_rate	Zu viele Anfragen oder Kontingent erreicht. Versuche es gleich erneut.
+net_err_server	Puter ist vorübergehend nicht verfügbar. Versuche es später erneut.
+net_err_rejected	Die Anfrage wurde von Puter abgelehnt.
+net_err_response	Puters Antwort konnte nicht gelesen werden.

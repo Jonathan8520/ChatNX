@@ -71,3 +71,28 @@ screenshot_short	Στιγμιότυπο
 select_capture	Στιγμιότυπο
 view_capture	Προβολή στιγμιότυπου
 mic_short	Ομιλία
+
+token_invalid_format	Μη έγκυρη μορφή token (πρέπει να αρχίζει με eyJ).
+pair_title	Ασύρματη ρύθμιση
+pair_step1	1. Συνδέστε το Switch και το τηλέφωνό σας στο ίδιο Wi-Fi
+pair_step2	2. Σαρώστε τον κωδικό QR ή ανοίξτε τη διεύθυνση
+pair_step3	3. Επικολλήστε το token Puter και υποβάλετε
+pair_or_open	Ή ανοίξτε αυτό στο τηλέφωνό σας:
+pair_status	Κατάσταση σύνδεσης:
+pair_downloading	Λήψη κωδικού QR...
+pair_srv_inactive	Ο διακομιστής είναι ανενεργός
+pair_no_wifi	Χωρίς Wi-Fi. Συνδέστε το Switch σε δίκτυο για σύζευξη.
+pair_waiting	Αναμονή για σύνδεση...
+pair_connected	Το τηλέφωνο συνδέθηκε (εισαγωγή token...)
+pair_received	Το token ελήφθη, γίνεται ρύθμιση...
+pair_invalid	Μη έγκυρο token Puter
+validate	Επιβεβαίωση
+
+net_err_client	Δεν ήταν δυνατή η έναρξη της ασφαλούς σύνδεσης.
+net_err_network	Σφάλμα δικτύου. Ελέγξτε τη σύνδεση Wi-Fi.
+net_err_timeout	Το αίτημα έληξε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.
+net_err_auth	Μη έγκυρο ή ληγμένο token Puter. Ενημερώστε το στις επιλογές.
+net_err_rate	Πάρα πολλά αιτήματα ή συμπληρώθηκε το όριο. Δοκιμάστε ξανά σύντομα.
+net_err_server	Το Puter δεν είναι προσωρινά διαθέσιμο. Δοκιμάστε ξανά αργότερα.
+net_err_rejected	Το αίτημα απορρίφθηκε από το Puter.
+net_err_response	Δεν ήταν δυνατή η ανάγνωση της απάντησης του Puter.

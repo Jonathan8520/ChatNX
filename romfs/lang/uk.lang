@@ -71,3 +71,28 @@ screenshot_short	Знімок
 select_capture	Знімок
 view_capture	Відкрити знімок
 mic_short	Говорити
+
+token_invalid_format	Недійсний формат токена (він має починатися з eyJ).
+pair_title	Бездротове налаштування
+pair_step1	1. Підключіть Switch і телефон до однієї мережі Wi-Fi
+pair_step2	2. Відскануйте QR-код або відкрийте адресу
+pair_step3	3. Вставте токен Puter і надішліть
+pair_or_open	Або відкрийте це на телефоні:
+pair_status	Стан підключення:
+pair_downloading	Завантаження QR-коду...
+pair_srv_inactive	Сервер неактивний
+pair_no_wifi	Немає Wi-Fi. Підключіть Switch до мережі для сполучення.
+pair_waiting	Очікування підключення...
+pair_connected	Телефон підключено (введення токена...)
+pair_received	Токен отримано, налаштування...
+pair_invalid	Недійсний токен Puter
+validate	Підтвердити
+
+net_err_client	Не вдалося встановити захищене з'єднання.
+net_err_network	Помилка мережі. Перевірте підключення до Wi-Fi.
+net_err_timeout	Час очікування запиту минув. Перевірте з'єднання та повторіть спробу.
+net_err_auth	Недійсний або застарілий токен Puter. Оновіть його в параметрах.
+net_err_rate	Забагато запитів або досягнуто квоту. Повторіть спробу невдовзі.
+net_err_server	Puter тимчасово недоступний. Повторіть спробу пізніше.
+net_err_rejected	Запит відхилено Puter.
+net_err_response	Не вдалося прочитати відповідь Puter.

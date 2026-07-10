@@ -12,26 +12,36 @@
 #include <string>
 #include <vector>
 
-// Maps a transport/HTTP failure to a short, human message instead of a raw
-// "HTTP 401". English only, ON PURPOSE: this runs on a network worker thread,
-// which must NOT call uiText() — its global tables are shared with the render
-// thread and are not thread-safe (that raced and crashed on Usage). `apiDetail`
-// is Puter's own error text, appended when present and short.
-static std::string friendlyError(long status, CURLcode cc, const std::string& apiDetail = {}) {
-    std::string msg;
-    if (cc != CURLE_OK) {
-        msg = (cc == CURLE_OPERATION_TIMEDOUT)
-                ? "The request timed out. Check your connection and retry."
-                : "Network error. Check the Wi-Fi connection.";
-    } else if (status == 401 || status == 403) {
-        msg = "Invalid or expired Puter token. Update it in the options.";
-    } else if (status == 429) {
-        msg = "Too many requests or quota reached. Try again shortly.";
-    } else if (status >= 500) {
-        msg = "Puter is temporarily unavailable. Try again later.";
-    } else {
-        msg = "The request was rejected by Puter.";
+// Maps a transport/HTTP failure to a stable error CODE. Runs on a network worker
+// thread, so it must NOT call uiText() — the global i18n tables are shared with
+// (and reloaded by) the render thread, and touching them here raced and crashed
+// the Usage screen. The main thread turns the code into text via netErrorText().
+static NetError classifyError(long status, CURLcode cc) {
+    if (cc != CURLE_OK)
+        return (cc == CURLE_OPERATION_TIMEDOUT) ? NetError::Timeout : NetError::Network;
+    if (status == 401 || status == 403) return NetError::AuthInvalid;
+    if (status == 429)                  return NetError::RateLimited;
+    if (status >= 500)                  return NetError::ServerDown;
+    return NetError::Rejected;
+}
+
+// Localizes a NetError. MAIN THREAD ONLY (see net.h). `apiDetail` is Puter's own
+// error text, appended in parentheses when present and short.
+std::string netErrorText(const Config& cfg, NetError code, const std::string& apiDetail) {
+    const char* key;
+    switch (code) {
+        case NetError::ClientInit:  key = "net_err_client";   break;
+        case NetError::Network:     key = "net_err_network";  break;
+        case NetError::Timeout:     key = "net_err_timeout";  break;
+        case NetError::AuthInvalid: key = "net_err_auth";     break;
+        case NetError::RateLimited: key = "net_err_rate";     break;
+        case NetError::ServerDown:  key = "net_err_server";   break;
+        case NetError::BadResponse: key = "net_err_response"; break;
+        case NetError::Rejected:
+        case NetError::None:
+        default:                    key = "net_err_rejected"; break;
     }
+    std::string msg = uiText(cfg, key);
     if (!apiDetail.empty() && apiDetail.size() < 120) msg += " (" + apiDetail + ")";
     return msg;
 }
@@ -108,9 +118,10 @@ static size_t curlWrite(char* ptr, size_t size, size_t nmemb, void* userdata) {
 // ---- Quota -----------------------------------------------------------------
 
 static bool fetchPuterUsageImpl(const std::string& token,
-                                double& allowance, double& remaining, std::string& error) {
+                                double& allowance, double& remaining,
+                                NetError& code, std::string& apiDetail) {
     CURL* curl = curl_easy_init();
-    if (!curl) { error = "Could not start the HTTPS client."; return false; }
+    if (!curl) { code = NetError::ClientInit; return false; }
     std::string response;
     std::string auth = "Authorization: Bearer " + token;
     curl_slist* headers = curl_slist_append(nullptr, auth.c_str());
@@ -124,31 +135,35 @@ static bool fetchPuterUsageImpl(const std::string& token,
     long status = 0; curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
     curl_slist_free_all(headers); curl_easy_cleanup(curl);
     if (cc != CURLE_OK || status != 200) {
-        error = friendlyError(status, cc);
+        code = classifyError(status, cc);
+        apiDetail.clear();
         return false;
     }
     size_t info = response.find("\"allowanceInfo\"");
     allowance = jsonNumberAfter(response, "monthUsageAllowance", info);
     remaining = jsonNumberAfter(response, "remaining", info);
-    if (allowance <= 0) { error = "Could not read Puter's response."; return false; }
+    if (allowance <= 0) { code = NetError::BadResponse; return false; }
     return true;
 }
 
 static int SDLCALL quotaThread(void* userdata) {
     QuotaJob* job = static_cast<QuotaJob*>(userdata);
     double allowance = 0, remaining = 0;
-    std::string error;
-    bool ok = fetchPuterUsageImpl(job->token, allowance, remaining, error);
+    NetError code = NetError::None;
+    std::string apiDetail;
+    bool ok = fetchPuterUsageImpl(job->token, allowance, remaining, code, apiDetail);
     {
         std::lock_guard<std::mutex> lock(job->state->quotaMutex);
         if (ok) {
             job->state->quotaAllowance = allowance;
             job->state->quotaRemaining = remaining;
             job->state->quotaLoaded = true;
-            job->state->quotaError.clear();
+            job->state->quotaErrorCode = NetError::None;
+            job->state->quotaApiDetail.clear();
         } else {
             job->state->quotaLoaded = false;
-            job->state->quotaError = error;
+            job->state->quotaErrorCode = code;
+            job->state->quotaApiDetail = apiDetail;
         }
         job->state->quotaResultReady = true;
     }
@@ -171,9 +186,10 @@ void startQuotaFetch(AppState& state) {
 // ---- Chat request ----------------------------------------------------------
 
 static bool callPuter(const Config& cfg, const std::vector<Message>& history,
-                      const std::string& imagePath, std::string& answer, std::string& error) {
+                      const std::string& imagePath, std::string& answer,
+                      NetError& code, std::string& apiDetail) {
     CURL* curl = curl_easy_init();
-    if (!curl) { error = "Could not start the HTTPS client."; return false; }
+    if (!curl) { code = NetError::ClientInit; return false; }
     std::string response;
     std::string body = buildRequest(cfg, history, imagePath);
     std::string auth = "Authorization: Bearer " + cfg.token;
@@ -199,27 +215,31 @@ static bool callPuter(const Config& cfg, const std::vector<Message>& history,
     curl_easy_cleanup(curl);
 
     if (cc != CURLE_OK) {
-        error = friendlyError(0, cc);
+        code = classifyError(0, cc);
         return false;
     }
     if (status < 200 || status >= 300) {
-        error = friendlyError(status, CURLE_OK, extractApiError(response));
+        code = classifyError(status, CURLE_OK);
+        apiDetail = extractApiError(response);
         return false;
     }
     answer = extractAssistantText(response);
-    if (answer.empty()) { error = "Could not read Puter's response."; return false; }
+    if (answer.empty()) { code = NetError::BadResponse; return false; }
     answer = cleanAssistantText(answer);
     return true;
 }
 
 static int SDLCALL requestThread(void* userdata) {
     RequestJob* job = static_cast<RequestJob*>(userdata);
-    std::string answer, error;
-    bool ok = callPuter(job->config, job->history, job->imagePath, answer, error);
+    std::string answer, apiDetail;
+    NetError code = NetError::None;
+    bool ok = callPuter(job->config, job->history, job->imagePath, answer, code, apiDetail);
     {
         std::lock_guard<std::mutex> lock(job->state->resultMutex);
-        job->state->resultText  = ok ? answer : error;
-        job->state->resultError = !ok;
+        job->state->resultText      = ok ? answer : std::string();
+        job->state->resultError     = !ok;
+        job->state->resultErrorCode = code;
+        job->state->resultApiDetail = apiDetail;
         job->state->resultReady = true;
     }
     job->state->busy.store(false);
@@ -237,9 +257,11 @@ void startRequest(AppState& state, const std::string& imagePath) {
         delete job;
         state.busy.store(false);
         std::lock_guard<std::mutex> lock(state.resultMutex);
-        state.resultText  = std::string("Failed to start the request: ") + SDL_GetError();
-        state.resultError = true;
-        state.resultReady = true;
+        state.resultText.clear();
+        state.resultError     = true;
+        state.resultErrorCode = NetError::ClientInit;
+        state.resultApiDetail = SDL_GetError();
+        state.resultReady     = true;
         return;
     }
     SDL_DetachThread(thread);

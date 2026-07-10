@@ -86,3 +86,13 @@ pair_waiting	Waiting for a connection...
 pair_connected	Phone connected (entering token...)
 pair_received	Token received, configuring...
 pair_invalid	Invalid Puter token
+validate	Confirm
+
+net_err_client	Could not start the secure connection.
+net_err_network	Network error. Check the Wi-Fi connection.
+net_err_timeout	The request timed out. Check your connection and retry.
+net_err_auth	Invalid or expired Puter token. Update it in the options.
+net_err_rate	Too many requests or quota reached. Try again shortly.
+net_err_server	Puter is temporarily unavailable. Try again later.
+net_err_rejected	The request was rejected by Puter.
+net_err_response	Could not read Puter's response.

@@ -71,3 +71,28 @@ screenshot_short	لقطة
 select_capture	لقطة
 view_capture	عرض اللقطة
 mic_short	تحدّث
+
+token_invalid_format	تنسيق الرمز غير صالح (يجب أن يبدأ بـ eyJ).
+pair_title	الإعداد اللاسلكي
+pair_step1	1. اربط Switch وهاتفك بنفس شبكة Wi-Fi
+pair_step2	2. امسح رمز QR أو افتح العنوان
+pair_step3	3. الصق رمز Puter الخاص بك وأرسله
+pair_or_open	أو افتح هذا على هاتفك:
+pair_status	حالة الاتصال:
+pair_downloading	جارٍ تنزيل رمز QR...
+pair_srv_inactive	الخادم غير نشط
+pair_no_wifi	لا يوجد Wi-Fi. اربط Switch بشبكة للإقران.
+pair_waiting	في انتظار الاتصال...
+pair_connected	تم توصيل الهاتف (جارٍ إدخال الرمز...)
+pair_received	تم استلام الرمز، جارٍ الإعداد...
+pair_invalid	رمز Puter غير صالح
+validate	تأكيد
+
+net_err_client	تعذّر بدء الاتصال الآمن.
+net_err_network	خطأ في الشبكة. تحقق من اتصال Wi-Fi.
+net_err_timeout	انتهت مهلة الطلب. تحقق من اتصالك وأعد المحاولة.
+net_err_auth	رمز Puter غير صالح أو منتهي الصلاحية. حدّثه في الخيارات.
+net_err_rate	طلبات كثيرة جدًا أو تم بلوغ الحصة. أعد المحاولة قريبًا.
+net_err_server	Puter غير متاح مؤقتًا. أعد المحاولة لاحقًا.
+net_err_rejected	تم رفض الطلب من قبل Puter.
+net_err_response	تعذّرت قراءة رد Puter.

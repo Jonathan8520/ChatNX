@@ -71,3 +71,28 @@ screenshot_short	截图
 select_capture	截图
 view_capture	查看截图
 mic_short	说话
+
+token_invalid_format	令牌格式无效（必须以 eyJ 开头）。
+pair_title	无线设置
+pair_step1	1. 将 Switch 和手机连接到同一 Wi-Fi
+pair_step2	2. 扫描二维码或打开地址
+pair_step3	3. 粘贴你的 Puter 令牌并提交
+pair_or_open	或在手机上打开此页面：
+pair_status	连接状态：
+pair_downloading	正在下载二维码...
+pair_srv_inactive	服务器未激活
+pair_no_wifi	无 Wi-Fi。请将 Switch 连接到网络以配对。
+pair_waiting	正在等待连接...
+pair_connected	手机已连接（正在输入令牌...）
+pair_received	已收到令牌，正在配置...
+pair_invalid	无效的 Puter 令牌
+validate	确认
+
+net_err_client	无法建立安全连接。
+net_err_network	网络错误。请检查 Wi-Fi 连接。
+net_err_timeout	请求超时。请检查连接后重试。
+net_err_auth	Puter 令牌无效或已过期。请在选项中更新。
+net_err_rate	请求过多或已达配额。请稍后重试。
+net_err_server	Puter 暂时不可用。请稍后重试。
+net_err_rejected	请求被 Puter 拒绝。
+net_err_response	无法读取 Puter 的响应。

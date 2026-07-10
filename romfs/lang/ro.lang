@@ -71,3 +71,28 @@ screenshot_short	Captură
 select_capture	Captură
 view_capture	Vezi captura
 mic_short	Vorbește
+
+token_invalid_format	Format de token nevalid (trebuie să înceapă cu eyJ).
+pair_title	Configurare wireless
+pair_step1	1. Conectează Switch-ul și telefonul la aceeași rețea Wi-Fi
+pair_step2	2. Scanează codul QR sau deschide adresa
+pair_step3	3. Lipește tokenul Puter și trimite
+pair_or_open	Sau deschide asta pe telefon:
+pair_status	Starea conexiunii:
+pair_downloading	Se descarcă codul QR...
+pair_srv_inactive	Server inactiv
+pair_no_wifi	Fără Wi-Fi. Conectează Switch-ul la o rețea pentru asociere.
+pair_waiting	Se așteaptă o conexiune...
+pair_connected	Telefon conectat (se introduce tokenul...)
+pair_received	Token primit, se configurează...
+pair_invalid	Token Puter nevalid
+validate	Confirmă
+
+net_err_client	Nu s-a putut iniția conexiunea securizată.
+net_err_network	Eroare de rețea. Verifică conexiunea Wi-Fi.
+net_err_timeout	Cererea a expirat. Verifică conexiunea și încearcă din nou.
+net_err_auth	Token Puter nevalid sau expirat. Actualizează-l în opțiuni.
+net_err_rate	Prea multe cereri sau cotă atinsă. Încearcă din nou în scurt timp.
+net_err_server	Puter este temporar indisponibil. Încearcă mai târziu.
+net_err_rejected	Cererea a fost respinsă de Puter.
+net_err_response	Nu s-a putut citi răspunsul de la Puter.

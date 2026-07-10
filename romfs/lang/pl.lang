@@ -71,3 +71,28 @@ screenshot_short	Zrzut ekranu
 select_capture	Zrzut ekranu
 view_capture	Zobacz zrzut
 mic_short	Mów
+
+token_invalid_format	Nieprawidłowy format tokenu (musi zaczynać się od eyJ).
+pair_title	Konfiguracja bezprzewodowa
+pair_step1	1. Połącz Switcha i telefon z tą samą siecią Wi-Fi
+pair_step2	2. Zeskanuj kod QR lub otwórz adres
+pair_step3	3. Wklej token Puter i wyślij
+pair_or_open	Lub otwórz to na telefonie:
+pair_status	Stan połączenia:
+pair_downloading	Pobieranie kodu QR...
+pair_srv_inactive	Serwer nieaktywny
+pair_no_wifi	Brak Wi-Fi. Połącz Switcha z siecią, aby sparować.
+pair_waiting	Oczekiwanie na połączenie...
+pair_connected	Telefon połączony (wprowadzanie tokenu...)
+pair_received	Token odebrany, konfigurowanie...
+pair_invalid	Nieprawidłowy token Puter
+validate	Zatwierdź
+
+net_err_client	Nie można nawiązać bezpiecznego połączenia.
+net_err_network	Błąd sieci. Sprawdź połączenie Wi-Fi.
+net_err_timeout	Upłynął limit czasu żądania. Sprawdź połączenie i spróbuj ponownie.
+net_err_auth	Nieprawidłowy lub wygasły token Puter. Zaktualizuj go w opcjach.
+net_err_rate	Zbyt wiele żądań lub osiągnięto limit. Spróbuj ponownie za chwilę.
+net_err_server	Puter jest chwilowo niedostępny. Spróbuj ponownie później.
+net_err_rejected	Żądanie zostało odrzucone przez Puter.
+net_err_response	Nie można odczytać odpowiedzi Puter.

@@ -71,3 +71,28 @@ screenshot_short	Screenshot
 select_capture	Screenshot
 view_capture	Screenshot bekijken
 mic_short	Spreken
+
+token_invalid_format	Ongeldig tokenformaat (het moet met eyJ beginnen).
+pair_title	Draadloze installatie
+pair_step1	1. Verbind de Switch en je telefoon met hetzelfde Wi-Fi
+pair_step2	2. Scan de QR-code of open het adres
+pair_step3	3. Plak je Puter-token en verstuur
+pair_or_open	Of open dit op je telefoon:
+pair_status	Verbindingsstatus:
+pair_downloading	QR-code downloaden...
+pair_srv_inactive	Server inactief
+pair_no_wifi	Geen Wi-Fi. Verbind de Switch met een netwerk om te koppelen.
+pair_waiting	Wachten op een verbinding...
+pair_connected	Telefoon verbonden (token invoeren...)
+pair_received	Token ontvangen, configureren...
+pair_invalid	Ongeldig Puter-token
+validate	Bevestigen
+
+net_err_client	Kan de beveiligde verbinding niet starten.
+net_err_network	Netwerkfout. Controleer de Wi-Fi-verbinding.
+net_err_timeout	De aanvraag is verlopen. Controleer je verbinding en probeer opnieuw.
+net_err_auth	Ongeldig of verlopen Puter-token. Werk het bij in de opties.
+net_err_rate	Te veel aanvragen of quota bereikt. Probeer het zo opnieuw.
+net_err_server	Puter is tijdelijk niet beschikbaar. Probeer het later opnieuw.
+net_err_rejected	De aanvraag is geweigerd door Puter.
+net_err_response	Kan het antwoord van Puter niet lezen.

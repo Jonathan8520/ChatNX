@@ -71,3 +71,28 @@ screenshot_short	キャプチャ
 select_capture	キャプチャ
 view_capture	キャプチャを表示
 mic_short	話す
+
+token_invalid_format	トークンの形式が無効です（eyJ で始まる必要があります）。
+pair_title	ワイヤレス設定
+pair_step1	1. Switch とスマートフォンを同じ Wi-Fi に接続します
+pair_step2	2. QRコードをスキャンするか、アドレスを開きます
+pair_step3	3. Puter トークンを貼り付けて送信します
+pair_or_open	またはスマートフォンでこれを開きます：
+pair_status	接続状態：
+pair_downloading	QRコードをダウンロード中...
+pair_srv_inactive	サーバーが非アクティブです
+pair_no_wifi	Wi-Fi がありません。ペアリングするには Switch をネットワークに接続してください。
+pair_waiting	接続を待っています...
+pair_connected	スマートフォンが接続されました（トークンを入力中...）
+pair_received	トークンを受信しました。設定中...
+pair_invalid	無効な Puter トークン
+validate	決定
+
+net_err_client	セキュア接続を開始できませんでした。
+net_err_network	ネットワークエラーです。Wi-Fi 接続を確認してください。
+net_err_timeout	リクエストがタイムアウトしました。接続を確認して再試行してください。
+net_err_auth	Puter トークンが無効または期限切れです。オプションで更新してください。
+net_err_rate	リクエストが多すぎるか、割り当てに達しました。しばらくして再試行してください。
+net_err_server	Puter は一時的に利用できません。後で再試行してください。
+net_err_rejected	リクエストが Puter によって拒否されました。
+net_err_response	Puter の応答を読み取れませんでした。

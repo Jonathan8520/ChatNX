@@ -71,3 +71,28 @@ screenshot_short	Skärmbild
 select_capture	Skärmbild
 view_capture	Visa skärmbild
 mic_short	Tala
+
+token_invalid_format	Ogiltigt tokenformat (det måste börja med eyJ).
+pair_title	Trådlös konfiguration
+pair_step1	1. Anslut Switch och din telefon till samma Wi-Fi
+pair_step2	2. Skanna QR-koden eller öppna adressen
+pair_step3	3. Klistra in din Puter-token och skicka
+pair_or_open	Eller öppna detta på din telefon:
+pair_status	Anslutningsstatus:
+pair_downloading	Laddar ner QR-kod...
+pair_srv_inactive	Server inaktiv
+pair_no_wifi	Ingen Wi-Fi. Anslut Switch till ett nätverk för att para.
+pair_waiting	Väntar på en anslutning...
+pair_connected	Telefon ansluten (anger token...)
+pair_received	Token mottagen, konfigurerar...
+pair_invalid	Ogiltig Puter-token
+validate	Bekräfta
+
+net_err_client	Det gick inte att starta den säkra anslutningen.
+net_err_network	Nätverksfel. Kontrollera Wi-Fi-anslutningen.
+net_err_timeout	Begäran fick timeout. Kontrollera din anslutning och försök igen.
+net_err_auth	Ogiltig eller utgången Puter-token. Uppdatera den i alternativen.
+net_err_rate	För många begäranden eller kvot nådd. Försök igen snart.
+net_err_server	Puter är tillfälligt otillgänglig. Försök igen senare.
+net_err_rejected	Begäran avvisades av Puter.
+net_err_response	Det gick inte att läsa Puters svar.

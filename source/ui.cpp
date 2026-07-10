@@ -2,6 +2,7 @@
 #include "constants.h"
 #include "gfx.h"
 #include "i18n.h"
+#include "net.h"
 #include "theme.h"
 #include "pairing_server.h"
 
@@ -622,13 +623,15 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         bool   qBusy   = state.quotaBusy.load();
         bool   qLoaded = false;
         double qAllow  = 0, qRemain = 0;
-        std::string qErr;
+        NetError    qErrCode = NetError::None;
+        std::string qErrDetail;
         {
             std::lock_guard<std::mutex> lock(state.quotaMutex);
             qLoaded = state.quotaLoaded;
             qAllow  = state.quotaAllowance;
             qRemain = state.quotaRemaining;
-            qErr    = state.quotaError;
+            qErrCode   = state.quotaErrorCode;
+            qErrDetail = state.quotaApiDetail;
         }
 
         if (qBusy) {
@@ -654,6 +657,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             snprintf(stats, sizeof(stats), "%s : %lu", uiText(state.config, "tokens_est"), state.estimatedTokens);
             drawText(renderer, small, stats, mainPaneX + 80, cardY + 290, Theme::textSecondary);
         } else {
+            std::string qErr = netErrorText(state.config, qErrCode, qErrDetail);
             drawText(renderer, font, qErr, mainPaneX + 80, cardY + 50, Theme::error);
         }
         drawText(renderer, small, uiText(state.config, "usage_info"), mainPaneX + 80, cardY + 360, Theme::textMuted);

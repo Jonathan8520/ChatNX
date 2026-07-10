@@ -71,3 +71,28 @@ screenshot_short	Ekran görüntüsü
 select_capture	Ekran görüntüsü
 view_capture	Ekran görüntüsünü gör
 mic_short	Konuş
+
+token_invalid_format	Geçersiz token biçimi (eyJ ile başlamalıdır).
+pair_title	Kablosuz kurulum
+pair_step1	1. Switch'i ve telefonunu aynı Wi-Fi'ye bağla
+pair_step2	2. QR kodunu tara veya adresi aç
+pair_step3	3. Puter tokenini yapıştır ve gönder
+pair_or_open	Veya bunu telefonunda aç:
+pair_status	Bağlantı durumu:
+pair_downloading	QR kodu indiriliyor...
+pair_srv_inactive	Sunucu etkin değil
+pair_no_wifi	Wi-Fi yok. Eşleştirmek için Switch'i bir ağa bağla.
+pair_waiting	Bağlantı bekleniyor...
+pair_connected	Telefon bağlandı (token giriliyor...)
+pair_received	Token alındı, yapılandırılıyor...
+pair_invalid	Geçersiz Puter tokeni
+validate	Onayla
+
+net_err_client	Güvenli bağlantı başlatılamadı.
+net_err_network	Ağ hatası. Wi-Fi bağlantısını kontrol et.
+net_err_timeout	İstek zaman aşımına uğradı. Bağlantını kontrol et ve tekrar dene.
+net_err_auth	Geçersiz veya süresi dolmuş Puter tokeni. Seçeneklerden güncelle.
+net_err_rate	Çok fazla istek veya kotaya ulaşıldı. Birazdan tekrar dene.
+net_err_server	Puter geçici olarak kullanılamıyor. Daha sonra tekrar dene.
+net_err_rejected	İstek Puter tarafından reddedildi.
+net_err_response	Puter'ın yanıtı okunamadı.

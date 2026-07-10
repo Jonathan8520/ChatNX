@@ -65,8 +65,8 @@ kbd_title_ok	Renommer
 
 mic_recording	Enregistrement...
 mic_transcribing	Transcription...
-mic_no_device	Aucun micro detecte (casque USB requis).
-mic_error	Echec de la transcription.
+mic_no_device	Aucun micro détecté (casque USB requis).
+mic_error	Échec de la transcription.
 screenshot_short	Capture
 select_capture	Capture
 view_capture	Voir la capture
@@ -86,3 +86,13 @@ pair_waiting	En attente de connexion...
 pair_connected	Téléphone connecté (saisie du jeton...)
 pair_received	Jeton reçu, configuration...
 pair_invalid	Jeton Puter invalide
+validate	Valider
+
+net_err_client	Impossible d'établir la connexion sécurisée.
+net_err_network	Erreur réseau. Vérifiez la connexion Wi-Fi.
+net_err_timeout	La requête a expiré. Vérifiez votre connexion et réessayez.
+net_err_auth	Jeton Puter invalide ou expiré. Mettez-le à jour dans les options.
+net_err_rate	Trop de requêtes ou quota atteint. Réessayez dans un instant.
+net_err_server	Puter est temporairement indisponible. Réessayez plus tard.
+net_err_rejected	La requête a été refusée par Puter.
+net_err_response	Impossible de lire la réponse de Puter.

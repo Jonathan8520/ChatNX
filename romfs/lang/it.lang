@@ -71,3 +71,28 @@ screenshot_short	Cattura
 select_capture	Cattura
 view_capture	Vedi cattura
 mic_short	Parla
+
+token_invalid_format	Formato del token non valido (deve iniziare con eyJ).
+pair_title	Configurazione wireless
+pair_step1	1. Collega la Switch e il tuo telefono alla stessa Wi-Fi
+pair_step2	2. Scansiona il codice QR o apri l'indirizzo
+pair_step3	3. Incolla il tuo token Puter e invia
+pair_or_open	Oppure apri questo sul tuo telefono:
+pair_status	Stato della connessione:
+pair_downloading	Download del codice QR in corso...
+pair_srv_inactive	Server inattivo
+pair_no_wifi	Nessuna Wi-Fi. Collega la Switch a una rete per abbinare.
+pair_waiting	In attesa di una connessione...
+pair_connected	Telefono connesso (inserimento del token...)
+pair_received	Token ricevuto, configurazione...
+pair_invalid	Token Puter non valido
+validate	Conferma
+
+net_err_client	Impossibile avviare la connessione sicura.
+net_err_network	Errore di rete. Controlla la connessione Wi-Fi.
+net_err_timeout	Richiesta scaduta. Controlla la connessione e riprova.
+net_err_auth	Token Puter non valido o scaduto. Aggiornalo nelle opzioni.
+net_err_rate	Troppe richieste o quota raggiunta. Riprova a breve.
+net_err_server	Puter è temporaneamente non disponibile. Riprova più tardi.
+net_err_rejected	La richiesta è stata rifiutata da Puter.
+net_err_response	Impossibile leggere la risposta di Puter.

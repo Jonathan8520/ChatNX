@@ -41,6 +41,22 @@ struct Conversation {
 
 enum class Screen { Chat, Options, Models, Languages, Usage, ConversationMenu, ConfirmDelete, Screenshots, ImageViewer, Pairing };
 
+// Network failure category. Worker threads set this code — they must NOT build a
+// localized string, because uiText()'s tables are shared with (and reloaded by)
+// the render thread, and that race crashed the Usage screen. The main thread
+// maps the code to a message via netErrorText() when the result is displayed.
+enum class NetError {
+    None = 0,
+    ClientInit,    // could not start the HTTPS client or the worker thread
+    Network,       // transport failure (connection lost, DNS, TLS)
+    Timeout,       // the request timed out
+    AuthInvalid,   // 401/403 — token missing, invalid or expired
+    RateLimited,   // 429 — too many requests or quota reached
+    ServerDown,    // 5xx — Puter temporarily unavailable
+    Rejected,      // other non-2xx — request rejected
+    BadResponse,   // 2xx but the body could not be parsed
+};
+
 struct AppState {
     Config config;
     std::vector<Message> messages;
@@ -62,7 +78,8 @@ struct AppState {
     double quotaAllowance = 0;
     double quotaRemaining = 0;
     bool   quotaLoaded    = false;
-    std::string quotaError;
+    NetError    quotaErrorCode = NetError::None;  // localized on the main thread
+    std::string quotaApiDetail;                   // Puter's raw error text, if any
 
     // Local Wi-Fi IP, resolved once when the pairing server starts (used by the
     // config screen and the QR downloader; avoids a socket syscall every frame).
@@ -95,8 +112,10 @@ struct AppState {
     std::atomic<bool> busy{false};
     std::mutex  resultMutex;
     bool        resultReady = false;
-    std::string resultText;
+    std::string resultText;                        // holds the answer on success
     bool        resultError = false;
+    NetError    resultErrorCode = NetError::None;   // localized on the main thread
+    std::string resultApiDetail;                    // Puter's raw error text, if any
     std::string status;
     int         scrollOffset = 0;
     int         selectedImageMessage = -1;

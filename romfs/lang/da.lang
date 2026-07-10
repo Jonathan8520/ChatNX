@@ -71,3 +71,28 @@ screenshot_short	Skærmbillede
 select_capture	Skærmbillede
 view_capture	Vis skærmbillede
 mic_short	Tal
+
+token_invalid_format	Ugyldigt tokenformat (det skal begynde med eyJ).
+pair_title	Trådløs opsætning
+pair_step1	1. Forbind Switch og din telefon til det samme Wi-Fi
+pair_step2	2. Scan QR-koden eller åbn adressen
+pair_step3	3. Indsæt din Puter-token og send
+pair_or_open	Eller åbn dette på din telefon:
+pair_status	Forbindelsesstatus:
+pair_downloading	Downloader QR-kode...
+pair_srv_inactive	Server inaktiv
+pair_no_wifi	Intet Wi-Fi. Forbind Switch til et netværk for at parre.
+pair_waiting	Venter på en forbindelse...
+pair_connected	Telefon forbundet (indtaster token...)
+pair_received	Token modtaget, konfigurerer...
+pair_invalid	Ugyldig Puter-token
+validate	Bekræft
+
+net_err_client	Kunne ikke starte den sikre forbindelse.
+net_err_network	Netværksfejl. Tjek Wi-Fi-forbindelsen.
+net_err_timeout	Anmodningen fik timeout. Tjek din forbindelse, og prøv igen.
+net_err_auth	Ugyldig eller udløbet Puter-token. Opdater den i indstillingerne.
+net_err_rate	For mange anmodninger eller kvote nået. Prøv igen om lidt.
+net_err_server	Puter er midlertidigt utilgængelig. Prøv igen senere.
+net_err_rejected	Anmodningen blev afvist af Puter.
+net_err_response	Kunne ikke læse Puters svar.

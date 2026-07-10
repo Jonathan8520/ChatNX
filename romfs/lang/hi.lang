@@ -71,3 +71,28 @@ screenshot_short	स्क्रीनशॉट
 select_capture	स्क्रीनशॉट
 view_capture	स्क्रीनशॉट देखें
 mic_short	बोलें
+
+token_invalid_format	अमान्य टोकन प्रारूप (यह eyJ से शुरू होना चाहिए)।
+pair_title	वायरलेस सेटअप
+pair_step1	1. Switch और अपने फ़ोन को एक ही Wi-Fi से कनेक्ट करें
+pair_step2	2. QR कोड स्कैन करें या पता खोलें
+pair_step3	3. अपना Puter टोकन पेस्ट करें और भेजें
+pair_or_open	या इसे अपने फ़ोन पर खोलें:
+pair_status	कनेक्शन स्थिति:
+pair_downloading	QR कोड डाउनलोड हो रहा है...
+pair_srv_inactive	सर्वर निष्क्रिय
+pair_no_wifi	कोई Wi-Fi नहीं। पेयर करने के लिए Switch को नेटवर्क से कनेक्ट करें।
+pair_waiting	कनेक्शन की प्रतीक्षा हो रही है...
+pair_connected	फ़ोन कनेक्ट हुआ (टोकन दर्ज हो रहा है...)
+pair_received	टोकन प्राप्त हुआ, कॉन्फ़िगर हो रहा है...
+pair_invalid	अमान्य Puter टोकन
+validate	पुष्टि करें
+
+net_err_client	सुरक्षित कनेक्शन शुरू नहीं किया जा सका।
+net_err_network	नेटवर्क त्रुटि। Wi-Fi कनेक्शन जाँचें।
+net_err_timeout	अनुरोध का समय समाप्त हो गया। अपना कनेक्शन जाँचें और पुनः प्रयास करें।
+net_err_auth	अमान्य या समाप्त हो चुका Puter टोकन। इसे विकल्पों में अपडेट करें।
+net_err_rate	बहुत अधिक अनुरोध या कोटा पूरा हो गया। थोड़ी देर में पुनः प्रयास करें।
+net_err_server	Puter अस्थायी रूप से अनुपलब्ध है। बाद में पुनः प्रयास करें।
+net_err_rejected	अनुरोध Puter द्वारा अस्वीकृत कर दिया गया।
+net_err_response	Puter की प्रतिक्रिया नहीं पढ़ी जा सकी।

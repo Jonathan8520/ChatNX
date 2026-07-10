@@ -71,3 +71,28 @@ screenshot_short	ภาพหน้าจอ
 select_capture	ภาพหน้าจอ
 view_capture	ดูภาพหน้าจอ
 mic_short	พูด
+
+token_invalid_format	รูปแบบโทเคนไม่ถูกต้อง (ต้องขึ้นต้นด้วย eyJ)
+pair_title	การตั้งค่าไร้สาย
+pair_step1	1. เชื่อมต่อ Switch และโทรศัพท์ของคุณเข้ากับ Wi-Fi เดียวกัน
+pair_step2	2. สแกนคิวอาร์โค้ดหรือเปิดที่อยู่
+pair_step3	3. วางโทเคน Puter ของคุณแล้วส่ง
+pair_or_open	หรือเปิดสิ่งนี้บนโทรศัพท์ของคุณ:
+pair_status	สถานะการเชื่อมต่อ:
+pair_downloading	กำลังดาวน์โหลดคิวอาร์โค้ด...
+pair_srv_inactive	เซิร์ฟเวอร์ไม่ทำงาน
+pair_no_wifi	ไม่มี Wi-Fi เชื่อมต่อ Switch เข้ากับเครือข่ายเพื่อจับคู่
+pair_waiting	กำลังรอการเชื่อมต่อ...
+pair_connected	เชื่อมต่อโทรศัพท์แล้ว (กำลังป้อนโทเคน...)
+pair_received	ได้รับโทเคนแล้ว กำลังตั้งค่า...
+pair_invalid	โทเคน Puter ไม่ถูกต้อง
+validate	ยืนยัน
+
+net_err_client	ไม่สามารถเริ่มการเชื่อมต่อที่ปลอดภัยได้
+net_err_network	เกิดข้อผิดพลาดเครือข่าย ตรวจสอบการเชื่อมต่อ Wi-Fi
+net_err_timeout	คำขอหมดเวลา ตรวจสอบการเชื่อมต่อแล้วลองใหม่
+net_err_auth	โทเคน Puter ไม่ถูกต้องหรือหมดอายุ อัปเดตในตัวเลือก
+net_err_rate	คำขอมากเกินไปหรือถึงโควตาแล้ว ลองใหม่ในอีกสักครู่
+net_err_server	Puter ไม่พร้อมใช้งานชั่วคราว ลองใหม่ภายหลัง
+net_err_rejected	คำขอถูกปฏิเสธโดย Puter
+net_err_response	ไม่สามารถอ่านการตอบกลับของ Puter ได้

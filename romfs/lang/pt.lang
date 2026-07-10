@@ -71,3 +71,28 @@ screenshot_short	Captura
 select_capture	Captura
 view_capture	Ver captura
 mic_short	Falar
+
+token_invalid_format	Formato de token inválido (tem de começar por eyJ).
+pair_title	Configuração sem fios
+pair_step1	1. Ligue a Switch e o seu telemóvel à mesma Wi-Fi
+pair_step2	2. Leia o código QR ou abra o endereço
+pair_step3	3. Cole o seu token Puter e envie
+pair_or_open	Ou abra isto no seu telemóvel:
+pair_status	Estado da ligação:
+pair_downloading	A transferir o código QR...
+pair_srv_inactive	Servidor inativo
+pair_no_wifi	Sem Wi-Fi. Ligue a Switch a uma rede para emparelhar.
+pair_waiting	A aguardar uma ligação...
+pair_connected	Telemóvel ligado (a introduzir o token...)
+pair_received	Token recebido, a configurar...
+pair_invalid	Token Puter inválido
+validate	Confirmar
+
+net_err_client	Não foi possível iniciar a ligação segura.
+net_err_network	Erro de rede. Verifique a ligação Wi-Fi.
+net_err_timeout	O pedido expirou. Verifique a sua ligação e tente novamente.
+net_err_auth	Token Puter inválido ou expirado. Atualize-o nas opções.
+net_err_rate	Demasiados pedidos ou quota atingida. Tente novamente em breve.
+net_err_server	O Puter está temporariamente indisponível. Tente mais tarde.
+net_err_rejected	O pedido foi recusado pelo Puter.
+net_err_response	Não foi possível ler a resposta do Puter.
