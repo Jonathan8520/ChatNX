@@ -2,10 +2,12 @@
 #include "store.h"
 #include "util.h"
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <cerrno>
 #include <cstdio>
 #include <cstring>
 #include <atomic>
@@ -19,6 +21,7 @@ static std::atomic<bool> g_hasNewToken(false);
 static std::string g_receivedToken;
 static std::mutex g_tokenMutex;
 static int g_serverSocket = -1;
+static std::atomic<bool> g_serverStarted(false);  // guards against re-spawn while booting
 static std::string g_lang = "fr";   // app language, snapshotted at server start
 
 static std::atomic<PairingServerStatus> g_pairingStatus(PairingServerStatus::Waiting);
@@ -165,7 +168,7 @@ static int SDLCALL serverLoop(void* data) {
     (void)data;
     g_serverSocket = socket(AF_INET, SOCK_STREAM, 0);
     if (g_serverSocket < 0) {
-        g_serverRunning = false;
+        g_serverRunning = false; g_serverStarted = false;
         return 0;
     }
 
@@ -181,14 +184,14 @@ static int SDLCALL serverLoop(void* data) {
     if (bind(g_serverSocket, (struct sockaddr*)&address, sizeof(address)) < 0) {
         close(g_serverSocket);
         g_serverSocket = -1;
-        g_serverRunning = false;
+        g_serverRunning = false; g_serverStarted = false;
         return 0;
     }
 
     if (listen(g_serverSocket, 3) < 0) {
         close(g_serverSocket);
         g_serverSocket = -1;
-        g_serverRunning = false;
+        g_serverRunning = false; g_serverStarted = false;
         return 0;
     }
 
@@ -207,6 +210,11 @@ static int SDLCALL serverLoop(void* data) {
             SDL_Delay(100);  // nothing pending, back off and retry
             continue;
         }
+
+        // Bound recv so a half-open client can't wedge the thread (which would
+        // otherwise hang the join in stopPairingServer -> the whole app freezes).
+        struct timeval rcvto; rcvto.tv_sec = 3; rcvto.tv_usec = 0;
+        setsockopt(clientSocket, SOL_SOCKET, SO_RCVTIMEO, &rcvto, sizeof(rcvto));
 
         char requestBuffer[2048];
         std::memset(requestBuffer, 0, sizeof(requestBuffer));
@@ -231,12 +239,10 @@ static int SDLCALL serverLoop(void* data) {
 
                     if (isValidPuterToken(token)) {
                         valid = true;
-                        // Persist the token while preserving the user's model + language.
-                        bool created = false;
-                        Config cfg = loadConfig(created);
-                        cfg.token = token;
-                        saveConfig(cfg);
-
+                        // ONLY signal the token to the main thread; it writes
+                        // config.json there. File I/O must stay single-threaded --
+                        // concurrent fsdev writes (main saving conversations) crash
+                        // Horizon's newlib layer.
                         std::lock_guard<std::mutex> lock(g_tokenMutex);
                         g_receivedToken = token;
                         g_hasNewToken = true;
@@ -267,7 +273,11 @@ static int SDLCALL serverLoop(void* data) {
 }
 
 void startPairingServer(AppState& state) {
-    if (g_serverRunning.load()) return;
+    // Idempotent: while the server thread is still booting, g_serverRunning is
+    // false but g_serverStarted is already true, so repeated calls (the main loop
+    // calls this every frame until it's up) no longer spawn a second thread that
+    // fights over the same port/socket.
+    if (g_serverStarted.exchange(true)) return;
 
     g_stopServer = false;
     g_hasNewToken = false;
@@ -277,10 +287,11 @@ void startPairingServer(AppState& state) {
 
     g_serverThread = SDL_CreateThreadWithStackSize(
         serverLoop, "pairing-server", 512 * 1024, &state);
+    if (!g_serverThread) g_serverStarted = false;  // spawn failed; allow a retry
 }
 
 void stopPairingServer() {
-    if (!g_serverRunning.load()) return;
+    if (!g_serverStarted.exchange(false)) return;
 
     g_stopServer = true;
     if (g_serverThread) {
@@ -288,6 +299,7 @@ void stopPairingServer() {
         SDL_WaitThread(g_serverThread, &status);
         g_serverThread = nullptr;
     }
+    g_serverRunning = false;
 }
 
 bool isPairingServerRunning() {

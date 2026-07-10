@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -234,7 +235,13 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     //  2. MAIN PANEL
     // ==========================================================
 
-    if (state.config.token.empty() && state.screen == Screen::Chat) {
+    // When the conversation modal is open, draw the screen it was opened FROM
+    // behind it (a real z-index), instead of forcing the chat underneath.
+    Screen bg = state.screen;
+    if (bg == Screen::ConversationMenu || bg == Screen::ConfirmDelete)
+        bg = state.dialogReturnScreen;
+
+    if (bg == Screen::Pairing) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "config_required"), Theme::textAccent);
         
         int cardY = 110;
@@ -249,8 +256,17 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         int qrSize = 220;
         int qrX = mainPaneX + 80;
         int qrY = cardY + 40;
+        bool noWifi = (ip == "127.0.0.1" || ip.empty());
 
-        if (qrTexture) {
+        if (noWifi) {
+            std::vector<std::string> lines = wrapText(small, uiText(state.config, "pair_no_wifi"), qrSize - 10);
+            int ly = qrY + (qrSize - (int)lines.size() * 22) / 2;
+            for (const std::string& ln : lines) {
+                int tw = 0; measureText(small, ln, &tw, nullptr);
+                drawText(renderer, small, ln, qrX + (qrSize - tw) / 2, ly, Theme::warning);
+                ly += 22;
+            }
+        } else if (qrTexture) {
             SDL_Rect qrDst{qrX, qrY, qrSize, qrSize};
             SDL_RenderCopy(renderer, qrTexture, nullptr, &qrDst);
         } else {
@@ -261,8 +277,10 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         }
 
         int leftTextY = qrY + qrSize + 25;
-        drawText(renderer, small, uiText(state.config, "pair_or_open"), qrX, leftTextY, Theme::textSecondary);
-        drawText(renderer, small, urlStr, qrX, leftTextY + 22, Theme::accentCyan);
+        if (!noWifi) {
+            drawText(renderer, small, uiText(state.config, "pair_or_open"), qrX, leftTextY, Theme::textSecondary);
+            drawText(renderer, small, urlStr, qrX, leftTextY + 22, Theme::accentCyan);
+        }
 
         // Right column: instructions + live connection status
         int rightColX = mainPaneX + 370;
@@ -297,17 +315,25 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         drawText(renderer, small, statusText, rightColX, statusY + 22, statusColor);
 
         // Bottom hints (control bar)
-        std::vector<Hint> hints;
-        hints.push_back({"Y", Theme::btnY, uiText(state.config, "enter_token")});
-        hints.push_back({"A", Theme::btnA, uiText(state.config, "reload_config")});
-        if (!state.backupToken.empty()) {
-            hints.push_back({"B", Theme::btnB, uiText(state.config, "no_cancel")});
-        }
-        drawControlBar(renderer, small, mainPaneX, mainPaneW, hints);
+        drawControlBar(renderer, small, mainPaneX, mainPaneW, {
+            {"Y", Theme::btnY, uiText(state.config, "enter_token")},
+            {"A", Theme::btnA, uiText(state.config, "reload_config")},
+            {"B", Theme::btnB, uiText(state.config, "back")},
+        });
 
-        drawToast(renderer, fonts, state);
-        SDL_RenderPresent(renderer);
-        return;
+        if (state.screen == Screen::Pairing) {   // no conversation modal over it
+            // Dim the main pane when the sidebar is focused, like every other screen.
+            if (state.chatFadeOpacity > 0.0f) {
+                SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+                Uint8 alpha = (Uint8)(120 * state.chatFadeOpacity);
+                fillRect(renderer, mainPaneX, 0, width - mainPaneX, Theme::screenH, SDL_Color{0, 0, 0, alpha});
+            }
+            drawToast(renderer, fonts, state);
+            SDL_RenderPresent(renderer);
+            return;
+        }
+        // else: the conversation modal is open over pairing -> fall through so the
+        // dim + dialog overlay draw on top of the pairing content.
     }
 
     // ─── CHAT ───
@@ -328,7 +354,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         return;
     }
 
-    if (state.screen == Screen::Chat || state.screen == Screen::ConversationMenu || state.screen == Screen::ConfirmDelete) {
+    if (bg == Screen::Chat) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, state.conversationTitle, Theme::textAccent);
         if (state.busy.load()) {
             int th = 0; measureText(small, uiText(state.config, "thinking"), nullptr, &th);
@@ -489,7 +515,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         }
 
     // ─── OPTIONS ───
-    } else if (state.screen == Screen::Options) {
+    } else if (bg == Screen::Options) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "options"), Theme::textAccent);
 
         std::string langName = state.config.language;
@@ -541,7 +567,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         });
 
     // ─── MODELS ───
-    } else if (state.screen == Screen::Models) {
+    } else if (bg == Screen::Models) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "choose_model"), Theme::textAccent);
         for (int i = 0; i < MODEL_COUNT; ++i) {
             int yPos = Layout::modBaseY + i * Layout::modStep;
@@ -561,7 +587,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         });
 
     // ─── LANGUAGES ───
-    } else if (state.screen == Screen::Languages) {
+    } else if (bg == Screen::Languages) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "response_language"), Theme::textAccent);
         int firstL = langFirst(state);
         for (int i = firstL; i < LANGUAGE_COUNT && i < firstL + Layout::langVisible; ++i) {
@@ -585,27 +611,41 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         });
 
     // ─── QUOTA ───
-    } else if (state.screen == Screen::Usage) {
+    } else if (bg == Screen::Usage) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "usage_title"), Theme::textAccent);
         int cardY = 120;
         fillRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, 420, Theme::borderR, Theme::bgCard);
         drawRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, 420, Theme::borderR, Theme::accentMuted);
 
-        if (state.quotaBusy.load()) {
+        // Snapshot the fetch-worker fields under the lock; reading them unlocked
+        // raced with the worker's write (crash on ARM's weak memory model).
+        bool   qBusy   = state.quotaBusy.load();
+        bool   qLoaded = false;
+        double qAllow  = 0, qRemain = 0;
+        std::string qErr;
+        {
+            std::lock_guard<std::mutex> lock(state.quotaMutex);
+            qLoaded = state.quotaLoaded;
+            qAllow  = state.quotaAllowance;
+            qRemain = state.quotaRemaining;
+            qErr    = state.quotaError;
+        }
+
+        if (qBusy) {
             drawText(renderer, font, uiText(state.config, "loading_quota"), mainPaneX + 80, cardY + 50, Theme::warning);
-        } else if (state.quotaLoaded) {
-            double used = state.quotaAllowance - state.quotaRemaining;
-            double percent = state.quotaAllowance > 0 ? used * 100.0 / state.quotaAllowance : 0;
+        } else if (qLoaded) {
+            double used = qAllow - qRemain;
+            double percent = qAllow > 0 ? used * 100.0 / qAllow : 0;
             char line[160];
             snprintf(line, sizeof(line), "%s : %.1f %%", uiText(state.config, "usage_quota"), percent);
             drawText(renderer, font, line, mainPaneX + 80, cardY + 50, Theme::textPrimary);
             snprintf(line, sizeof(line), "%s : %.2f / %.2f USD", uiText(state.config, "remaining"),
-                     state.quotaRemaining / 100000000.0, state.quotaAllowance / 100000000.0);
+                     qRemain / 100000000.0, qAllow / 100000000.0);
             drawText(renderer, font, line, mainPaneX + 80, cardY + 110, Theme::success);
 
             int barW = mainPaneW - 240;
             fillRoundedRect(renderer, mainPaneX + 80, cardY + 180, barW, 24, 12, Theme::bgDeep);
-            int fillW = (int)(barW * std::min(1.0, state.quotaAllowance > 0 ? used / state.quotaAllowance : 0));
+            int fillW = (int)(barW * std::min(1.0, qAllow > 0 ? used / qAllow : 0));
             if (fillW > 0) fillRoundedRect(renderer, mainPaneX + 80, cardY + 180, fillW, 24, 12, Theme::accentCyan);
 
             char stats[256];
@@ -614,7 +654,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             snprintf(stats, sizeof(stats), "%s : %lu", uiText(state.config, "tokens_est"), state.estimatedTokens);
             drawText(renderer, small, stats, mainPaneX + 80, cardY + 290, Theme::textSecondary);
         } else {
-            drawText(renderer, font, state.quotaError, mainPaneX + 80, cardY + 50, Theme::error);
+            drawText(renderer, font, qErr, mainPaneX + 80, cardY + 50, Theme::error);
         }
         drawText(renderer, small, uiText(state.config, "usage_info"), mainPaneX + 80, cardY + 360, Theme::textMuted);
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
@@ -623,7 +663,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         });
 
     // ─── SCREENSHOTS ───
-    } else if (state.screen == Screen::Screenshots) {
+    } else if (bg == Screen::Screenshots) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "capture_title"), Theme::textAccent);
         int totalScr = (int)state.screenshotEntries.size();
         if (state.screenshotEntries.empty()) {
@@ -715,21 +755,33 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             }
             int btnW = 460;
             bool menu = state.screen == Screen::ConversationMenu;
-            SDL_Color fillY = (state.deleteDialogSelection == 0) ? Theme::bgHover : (menu ? Theme::bgElevated : Theme::errorBg);
-            SDL_Color borderY = (state.deleteDialogSelection == 0) ? Theme::accentCyan : (menu ? Theme::accentMuted : Theme::error);
-            fillRoundedRect(renderer, 40, 135, btnW, 46, 6, fillY);
-            drawRoundedRect(renderer, 40, 135, btnW, 46, 6, borderY);
-            drawButtonIcon(renderer, small, "A", 65, 158, Theme::btnA);
-            int dw = 0; measureText(small, uiText(state.config, menu ? "rename" : "yes_delete"), nullptr, &dw);
-            drawText(renderer, small, uiText(state.config, menu ? "rename" : "yes_delete"), 95, 158 - dw / 2 - 1, Theme::textPrimary);
 
-            SDL_Color fillN = (state.deleteDialogSelection == 1) ? Theme::bgHover : Theme::bgElevated;
-            SDL_Color borderN = (state.deleteDialogSelection == 1) ? Theme::accentCyan : (menu ? Theme::error : Theme::accentMuted);
-            fillRoundedRect(renderer, 40, 190, btnW, 46, 6, fillN);
-            drawRoundedRect(renderer, 40, 190, btnW, 46, 6, borderN);
-            drawButtonIcon(renderer, small, menu ? "Y" : "B", 65, 213, menu ? Theme::btnY : Theme::btnB);
-            int cw = 0; measureText(small, uiText(state.config, menu ? "delete" : "no_cancel"), nullptr, &cw);
-            drawText(renderer, small, uiText(state.config, menu ? "delete" : "no_cancel"), 95, 213 - cw / 2 - 1, Theme::textPrimary);
+            // Both choices: the SELECTED one gets the blue hover, the other stays
+            // neutral. No per-button A/Y icons (they suggested fixed shortcuts) and
+            // no red fill (it fought with the blue selection). A validates, B backs.
+            bool sel1 = (state.deleteDialogSelection == 0);
+            fillRoundedRect(renderer, 40, 135, btnW, 46, 6, sel1 ? Theme::bgHover : Theme::bgElevated);
+            drawRoundedRect(renderer, 40, 135, btnW, 46, 6, sel1 ? Theme::accentCyan : Theme::accentMuted);
+            {
+                const char* l1 = uiText(state.config, menu ? "rename" : "yes_delete");
+                int w1 = 0, h1 = 0; measureText(small, l1, &w1, &h1);
+                drawText(renderer, small, l1, 40 + (btnW - w1) / 2, 158 - h1 / 2, sel1 ? Theme::textPrimary : Theme::textSecondary);
+            }
+
+            bool sel2 = (state.deleteDialogSelection == 1);
+            fillRoundedRect(renderer, 40, 190, btnW, 46, 6, sel2 ? Theme::bgHover : Theme::bgElevated);
+            drawRoundedRect(renderer, 40, 190, btnW, 46, 6, sel2 ? Theme::accentCyan : Theme::accentMuted);
+            {
+                const char* l2 = uiText(state.config, menu ? "delete" : "no_cancel");
+                int w2 = 0, h2 = 0; measureText(small, l2, &w2, &h2);
+                drawText(renderer, small, l2, 40 + (btnW - w2) / 2, 213 - h2 / 2, sel2 ? Theme::textPrimary : Theme::textSecondary);
+            }
+
+            // Footer: A validates the highlighted choice, B goes back.
+            drawButtonIcon(renderer, small, "A", 165, 262, Theme::btnA);
+            drawText(renderer, small, uiText(state.config, "validate"), 183, 254, Theme::textSecondary);
+            drawButtonIcon(renderer, small, "B", 315, 262, Theme::btnB);
+            drawText(renderer, small, uiText(state.config, "back"), 333, 254, Theme::textSecondary);
 
             SDL_SetRenderTarget(renderer, nullptr);
             SDL_SetTextureBlendMode(g_dialogTexture, SDL_BLENDMODE_BLEND);

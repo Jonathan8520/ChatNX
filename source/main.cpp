@@ -35,6 +35,7 @@ static std::atomic<bool> g_qrBytesReady(false);
 static std::vector<unsigned char> g_qrBytes;
 static std::mutex g_qrBytesMutex;
 static Uint32 g_lastQrRetryAt = 0;
+static Uint32 g_ipCheckAt = 0;   // throttle for re-resolving the local IP on the pairing screen
 
 struct QRDownloaderData {
     std::string ip;
@@ -123,6 +124,10 @@ int main(int, char**) {
     state.conversationTitle = uiText(state.config, "new_conversation");
     state.conversationCreated = nowText();
 
+    // No token yet = unconfigured -> land on the pairing screen (a real screen,
+    // NOT a token-cleared Chat). The token is never emptied to show pairing.
+    if (state.config.token.empty()) state.screen = Screen::Pairing;
+
     for (const Conversation& c : state.conversations)
         for (const Message& m : c.messages) {
             state.estimatedTokens += (unsigned long)(m.text.size() / 4 + 1);
@@ -189,7 +194,7 @@ int main(int, char**) {
 
     SDL_Texture* qrTexture = nullptr;
 
-    if (state.config.token.empty()) {
+    if (state.screen == Screen::Pairing) {
         state.localIP = getLocalIP();
         startPairingServer(state);
     }
@@ -233,22 +238,33 @@ int main(int, char**) {
             }
         }
 
-        if (state.config.token.empty()) {
-            if (!isPairingServerRunning()) {
-                if (qrTexture) {
-                    SDL_DestroyTexture(qrTexture);
-                    qrTexture = nullptr;
+        // The pairing server stays up while on the pairing screen OR while the
+        // conversation modal is open over it (dialogReturnScreen == Pairing), so
+        // it doesn't blink "server inactive" behind the modal.
+        bool onPairing = (state.screen == Screen::Pairing) ||
+                         ((state.screen == Screen::ConversationMenu ||
+                           state.screen == Screen::ConfirmDelete) &&
+                          state.dialogReturnScreen == Screen::Pairing);
+        if (onPairing) {
+            // Re-resolve the local IP periodically (Wi-Fi may go up or down). On a
+            // change, the cached QR is stale -> drop it so it re-downloads.
+            if (SDL_GetTicks() >= g_ipCheckAt) {
+                g_ipCheckAt = SDL_GetTicks() + 2000;
+                std::string ip = getLocalIP();
+                if (ip != state.localIP) {
+                    state.localIP = ip;
+                    if (qrTexture) { SDL_DestroyTexture(qrTexture); qrTexture = nullptr; }
                 }
-                state.localIP = getLocalIP();
-                startPairingServer(state);
             }
-            
-            // Auto-downloader & retry logic
-            if (!qrTexture && !g_qrDownloading.load() && SDL_GetTicks() >= g_lastQrRetryAt) {
+            if (!isPairingServerRunning()) startPairingServer(state);
+
+            // QR only with a real IP (127.0.0.1 = no Wi-Fi). Downloaded once and
+            // cached across visits (same URL -> instant re-open).
+            bool haveWifi = (state.localIP != "127.0.0.1" && !state.localIP.empty());
+            if (haveWifi && !qrTexture && !g_qrDownloading.load() && SDL_GetTicks() >= g_lastQrRetryAt) {
                 g_qrDownloading = true;
                 g_lastQrRetryAt = SDL_GetTicks() + 4000; // retry every 4 seconds if it fails
-                std::string ip = getLocalIP();
-                QRDownloaderData* job = new QRDownloaderData{ip};
+                QRDownloaderData* job = new QRDownloaderData{state.localIP};
                 SDL_Thread* thread = SDL_CreateThreadWithStackSize(
                     qrDownloader, "qr-downloader", 2 * 1024 * 1024, job);
                 if (thread) {
@@ -262,9 +278,13 @@ int main(int, char**) {
             std::string newToken;
             if (checkNewToken(newToken)) {
                 state.config.token = newToken;
-                state.status = uiText(state.config, "config_reloaded");
+                saveConfig(state.config);        // save on the main thread only
+                showToast(state, uiText(state.config, "token_saved"), Theme::success);
+                state.screen = Screen::Chat;
                 stopPairingServer();
             }
+        } else if (isPairingServerRunning()) {
+            stopPairingServer();  // left the pairing screen -> stop the server
         }
 
         padUpdate(&pad);
@@ -387,7 +407,7 @@ int main(int, char**) {
                     }
                 } else {
                     // ── Main panel ──
-                    if (state.config.token.empty() && state.screen == Screen::Chat) {
+                    if (state.screen == Screen::Pairing) {
                         // Pairing screen: a tap on the bottom bar opens the token
                         // keyboard (Y). Scanning the QR with a phone is the primary
                         // path and needs no touch zones here.
@@ -488,24 +508,29 @@ int main(int, char**) {
         }
 
         // ── Controls ──
-        if (state.config.token.empty() && state.screen == Screen::Chat) {
-            // During a token change (backupToken set) the pairing screen is modal:
-            // + is ignored so the user can't wander into Options/conversations while
-            // the token is temporarily cleared (that showed the config screen over
-            // everything and broke touch/navigation). Only Y/A/B are active.
-            if ((down & HidNpadButton_Plus) && state.backupToken.empty()) {
+        if (state.screen == Screen::Pairing && !state.sidebarActive) {
+            // Pairing navigates like any other screen: + -> Options, Left -> sidebar
+            // (handled by the normal controls once sidebarActive). B goes back to
+            // Options WITHOUT touching the token (it was never cleared).
+            if (down & HidNpadButton_Plus) {
                 state.screen = Screen::Options;
                 state.menuSelection = 0;
-                state.sidebarActive = false;
+            }
+            if (down & HidNpadButton_Minus) {   // toggle the sidebar, like every other screen
+                state.sidebarVisible = !state.sidebarVisible;
+                if (!state.sidebarVisible) state.sidebarActive = false;
+            }
+            if ((down & (HidNpadButton_Left | HidNpadButton_StickLLeft | HidNpadButton_StickRLeft))
+                    && state.sidebarVisible) {
+                state.sidebarActive = true;
+                state.sidebarSelection = 1;
             }
             if (down & HidNpadButton_B) {
-                if (!state.backupToken.empty()) {
-                    state.config.token = state.backupToken;
-                    state.backupToken.clear();
-                    state.screen = Screen::Options;
-                    stopPairingServer();
-                }
+                // Back to Settings, like every other settings sub-screen (not to chat).
+                state.screen = Screen::Options;
+                state.menuSelection = 3;
             }
+            // A re-reads config.json (in case the token was pasted into the file).
             if ((down & HidNpadButton_A) && !state.busy.load()) {
                 bool created = false;
                 Config reloaded = loadConfig(created);
@@ -517,7 +542,6 @@ int main(int, char**) {
                         showToast(state, uiText(state.config, "add_token_first"), Theme::warning);
                     } else {
                         showToast(state, uiText(state.config, "config_reloaded"), Theme::success);
-                        state.backupToken.clear();
                         state.screen = Screen::Chat;
                         stopPairingServer();
                     }
@@ -527,21 +551,22 @@ int main(int, char**) {
                 std::string token;
                 if (openTokenKeyboard(state.config, token)) {
                     if (isValidPuterToken(token)) {
-                        state.config.token = token;
-                        if (saveConfig(state.config)) {
+                        Config updated = state.config;
+                        updated.token = token;
+                        if (saveConfig(updated)) {
+                            state.config = updated;
                             showToast(state, uiText(state.config, "token_saved"), Theme::success);
-                            state.backupToken.clear();
                             state.screen = Screen::Chat;
                             stopPairingServer();
                         }
-                        else { state.config.token.clear(); showToast(state, uiText(state.config, "save_error"), Theme::error); }
+                        else { showToast(state, uiText(state.config, "save_error"), Theme::error); }
                     } else {
                         showToast(state, uiText(state.config, "token_invalid_format"), Theme::error);
                     }
                 }
             }
         } else {
-            if ((down & HidNpadButton_X) && !state.busy.load()) {
+            if ((down & HidNpadButton_X) && !state.busy.load() && !state.config.token.empty()) {
                 beginConversation(state);
                 showToast(state, uiText(state.config, "new_conv_status"), Theme::accentCyan);
                 state.screen = Screen::Chat;
@@ -553,15 +578,19 @@ int main(int, char**) {
                 if (!state.sidebarVisible) state.sidebarActive = false;
             }
 
-            bool openedConversationMenu = false;
-            if ((down & HidNpadButton_Y) && state.screen == Screen::Chat && state.sidebarActive && state.sidebarSelection == 1) {
+            // Y edits the highlighted conversation from ANY screen where the
+            // sidebar is focused on it (Chat or a settings screen). The modal is
+            // drawn over that screen (see dialogReturnScreen), not forced onto Chat.
+            // Skip if a modal is already open, or Y would re-open it endlessly.
+            if ((down & HidNpadButton_Y) && state.sidebarActive && state.sidebarSelection == 1 &&
+                state.screen != Screen::ConversationMenu && state.screen != Screen::ConfirmDelete) {
                 if (!state.conversations.empty() && state.conversationSelection >= 0 &&
                     state.conversationSelection < (int)state.conversations.size()) {
+                    state.dialogReturnScreen = state.screen;
                     state.screen = Screen::ConversationMenu;
                     state.deleteDialogScale = 0.0f;
                     state.deleteDialogClosing = false;
                     state.deleteDialogSelection = 0;
-                    openedConversationMenu = true;
                 }
             }
 
@@ -584,7 +613,7 @@ int main(int, char**) {
             if ((down & rightMask) && state.sidebarActive &&
                 (state.screen == Screen::Chat || state.screen == Screen::Options ||
                 state.screen == Screen::Models || state.screen == Screen::Languages ||
-                 state.screen == Screen::Usage)) {
+                 state.screen == Screen::Usage || state.screen == Screen::Pairing)) {
                 if (state.sidebarSelection != 2 || state.sidebarBottomSelection == 1) {
                     state.sidebarActive = false;
                     closedSidebarFromRight = true;
@@ -594,7 +623,7 @@ int main(int, char**) {
             if (state.sidebarActive &&
                 (state.screen == Screen::Chat || state.screen == Screen::Options ||
                  state.screen == Screen::Models || state.screen == Screen::Languages ||
-                 state.screen == Screen::Usage)) {
+                 state.screen == Screen::Usage || state.screen == Screen::Pairing)) {
                 int convCount = (int)state.conversations.size();
                 if (navUp) {
                     if (state.sidebarSelection == 0) { state.sidebarSelection = 2; state.sidebarBottomSelection = 0; }
@@ -624,12 +653,15 @@ int main(int, char**) {
                         state.screen = Screen::Models; state.sidebarActive = false; state.modelSelection = 0;
                         for (int i = 0; i < MODEL_COUNT; ++i) if (state.config.model == MODELS[i]) state.modelSelection = i;
                     } else if (state.sidebarSelection == 1) {
-                        if (state.conversationSelection >= 0 && state.conversationSelection < convCount) {
+                        // With no token the chat can't open (it would flash for one
+                        // frame then bounce back to pairing) -> ignore the click.
+                        if (!state.config.token.empty() && state.conversationSelection >= 0 &&
+                            state.conversationSelection < convCount) {
                             loadConversation(state, state.conversationSelection);
                             state.screen = Screen::Chat; state.sidebarActive = false;
                         }
                     } else {
-                        if (state.sidebarBottomSelection == 0 && !state.busy.load()) {
+                        if (state.sidebarBottomSelection == 0 && !state.busy.load() && !state.config.token.empty()) {
                             beginConversation(state);
                             showToast(state, uiText(state.config, "new_conv_status"), Theme::accentCyan);
                             state.screen = Screen::Chat; state.sidebarActive = false;
@@ -640,7 +672,8 @@ int main(int, char**) {
                 }
                 if ((down & HidNpadButton_B) && !openSidebarFromChat) {
                     updateSelectionToCurrent(state);
-                    state.screen = Screen::Chat;
+                    // No token -> straight back to pairing (no one-frame chat flash).
+                    state.screen = state.config.token.empty() ? Screen::Pairing : Screen::Chat;
                     state.sidebarSelection = 1;
                     state.sidebarActive = false;
                 }
@@ -734,9 +767,7 @@ int main(int, char**) {
                         startQuotaFetch(state);
                         state.screen = Screen::Usage;
                     } else if (state.menuSelection == 3) {
-                        state.backupToken = state.config.token;
-                        state.config.token.clear();
-                        state.screen = Screen::Chat;
+                        state.screen = Screen::Pairing;  // keep the token; pairing is its own screen
                     } else running = false;
                 }
             } else if (state.screen == Screen::Models) {
@@ -769,12 +800,6 @@ int main(int, char**) {
                 if (down & HidNpadButton_B) {                  // dismiss → fade out
                     state.deleteDialogClosing = true;
                     state.deleteDialogPendingAction = 0;
-                }
-                // Menu -> confirm-delete is an in-place content swap (the box is
-                // already shown), so keep the current scale instead of re-animating.
-                if ((down & HidNpadButton_Y) && !openedConversationMenu) {
-                    state.screen = Screen::ConfirmDelete;
-                    state.deleteDialogSelection = 1;
                 }
                 if (down & HidNpadButton_A) {
                     if (state.deleteDialogSelection == 0) {    // Rename → fade out, then keyboard
@@ -946,7 +971,7 @@ int main(int, char**) {
                     state.deleteDialogScale = 0.0f;
                     state.deleteDialogClosing = false;
                     int action = state.deleteDialogPendingAction;
-                    state.screen = Screen::Chat;
+                    state.screen = state.dialogReturnScreen;   // back to the originating screen
                     if (action == 1) {                         // delete conversation
                         state.sidebarActive = false;
                         int convCount = (int)state.conversations.size();
@@ -999,6 +1024,12 @@ int main(int, char**) {
             state.chatFadeOpacity -= 0.12f;
             if (state.chatFadeOpacity < 0.0f) state.chatFadeOpacity = 0.0f;
         }
+
+        // Route away from a token-less Chat BEFORE rendering, so any handler that
+        // set Chat this frame (settings B, picking a model/language, ...) never
+        // flashes the chat for one frame before bouncing back to pairing.
+        if (state.config.token.empty() && state.screen == Screen::Chat)
+            state.screen = Screen::Pairing;
 
         renderApp(renderer, fonts, qrTexture, state);
         SDL_Delay(16);

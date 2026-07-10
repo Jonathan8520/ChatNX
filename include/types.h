@@ -39,7 +39,7 @@ struct Conversation {
     std::vector<Message> messages;
 };
 
-enum class Screen { Chat, Options, Models, Languages, Usage, ConversationMenu, ConfirmDelete, Screenshots, ImageViewer };
+enum class Screen { Chat, Options, Models, Languages, Usage, ConversationMenu, ConfirmDelete, Screenshots, ImageViewer, Pairing };
 
 struct AppState {
     Config config;
@@ -50,6 +50,7 @@ struct AppState {
     std::string conversationCreated;
 
     Screen screen = Screen::Chat;
+    Screen dialogReturnScreen = Screen::Chat;  // screen drawn behind (and restored after) the conv. modal
     int menuSelection         = 0;
     int conversationSelection = 0;
     int modelSelection        = 0;
@@ -62,7 +63,6 @@ struct AppState {
     double quotaRemaining = 0;
     bool   quotaLoaded    = false;
     std::string quotaError;
-    std::string backupToken;
 
     // Local Wi-Fi IP, resolved once when the pairing server starts (used by the
     // config screen and the QR downloader; avoids a socket syscall every frame).

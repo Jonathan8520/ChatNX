@@ -104,5 +104,5 @@ namespace Layout {
 
     // Confirmation dialog
     inline constexpr int dlgW = 540;
-    inline constexpr int dlgH = 260;
+    inline constexpr int dlgH = 290;
 }
