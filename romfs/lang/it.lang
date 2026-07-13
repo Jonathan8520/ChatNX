@@ -17,6 +17,7 @@ refresh	Aggiorna
 usage_quota	Quota utilizzata
 remaining	Rimanente
 usage_info	Dati mensili forniti da Puter in tempo reale.
+usage_details	Dettagli di utilizzo
 none_saved	Nessuna conversazione salvata
 delete	Elimina
 you	TU
@@ -74,7 +75,8 @@ token_invalid_format	Formato del token non valido (deve iniziare con eyJ).
 pair_title	Configurazione wireless
 pair_step1	1. Collega la Switch e il tuo telefono alla stessa Wi-Fi
 pair_step2	2. Scansiona il codice QR o apri l'indirizzo
-pair_step3	3. Incolla il tuo token Puter e invia
+pair_step3	3. Crea un token su puter.com/dashboard#account («Create Token»)
+pair_step4	4. Incolla il tuo token Puter e invia
 pair_or_open	Oppure apri questo sul tuo telefono:
 pair_status	Stato della connessione:
 pair_downloading	Download del codice QR in corso...

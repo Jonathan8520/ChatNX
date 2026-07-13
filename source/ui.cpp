@@ -7,6 +7,7 @@
 #include "pairing_server.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <mutex>
 #include <string>
@@ -26,6 +27,25 @@ static int scrFirst(const AppState& s) {
     int total = (int)s.screenshotEntries.size();
     int totalRows = (total + 2) / 3;
     return std::max(0, std::min(s.screenshotFirstIndex, totalRows - 2));
+}
+
+// Eased progress [0,1] for a chat bubble's fade + upward-slide intro. `born` is
+// the SDL_GetTicks() stamp taken when the bubble first appeared on-screen; 0
+// means it was loaded from disk / already settled, so it renders fully at once.
+static float bubbleIntro(Uint32 born, Uint32 now) {
+    if (born == 0)   return 1.0f;
+    if (now <= born) return 0.0f;
+    const Uint32 DUR = 220;  // ms
+    Uint32 dt = now - born;
+    if (dt >= DUR) return 1.0f;
+    float inv = 1.0f - (float)dt / (float)DUR;
+    return 1.0f - inv * inv * inv;   // easeOutCubic
+}
+
+// Returns `c` with its alpha scaled by f in [0,1] (for fade-in blending).
+static SDL_Color withAlpha(SDL_Color c, float f) {
+    c.a = (Uint8)((float)c.a * f);
+    return c;
 }
 
 static SDL_Rect fitRect(int srcW, int srcH, int dstX, int dstY, int dstW, int dstH) {
@@ -246,7 +266,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "config_required"), Theme::textAccent);
         
         int cardY = 110;
-        int cardH = 430;
+        int cardH = 388;
         fillRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::bgCard);
         drawRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::accentMuted);
 
@@ -279,20 +299,41 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
 
         int leftTextY = qrY + qrSize + 25;
         if (!noWifi) {
-            drawText(renderer, small, uiText(state.config, "pair_or_open"), qrX, leftTextY, Theme::textSecondary);
-            drawText(renderer, small, urlStr, qrX, leftTextY + 22, Theme::accentCyan);
+            // Keep this block inside the left column (roughly the QR width) so the
+            // "or open this address" sentence wraps instead of bleeding into the
+            // right-hand instructions.
+            int leftColW = qrSize + 30;
+            int ly = leftTextY;
+            for (const std::string& ln : wrapText(small, uiText(state.config, "pair_or_open"), leftColW)) {
+                drawText(renderer, small, ln, qrX, ly, Theme::textSecondary);
+                ly += 22;
+            }
+            drawText(renderer, small, urlStr, qrX, ly + 2, Theme::accentCyan);
         }
 
-        // Right column: instructions + live connection status
-        int rightColX = mainPaneX + 370;
-        int rightColY = cardY + 40;
+        // Right column: numbered setup steps + live connection status. Rendered as
+        // a dynamic vertical flow — each step wraps to the column width and the
+        // cursor advances by the lines actually drawn — so nothing collides in any
+        // language. Step 3 (where to create the token) is drawn in the accent colour
+        // so the URL people keep asking about stands out from the flow.
+        int rightColX = mainPaneX + 390;
+        int rightColW = mainPaneW - 450;
+        int ty = cardY + 40;
 
-        drawText(renderer, font, uiText(state.config, "pair_title"), rightColX, rightColY, Theme::textAccent);
-        drawText(renderer, small, uiText(state.config, "pair_step1"), rightColX, rightColY + 40, Theme::textPrimary);
-        drawText(renderer, small, uiText(state.config, "pair_step2"), rightColX, rightColY + 75, Theme::textPrimary);
-        drawText(renderer, small, uiText(state.config, "pair_step3"), rightColX, rightColY + 110, Theme::textPrimary);
+        drawText(renderer, font, uiText(state.config, "pair_title"), rightColX, ty, Theme::textAccent);
+        ty += 52;
 
-        int statusY = rightColY + 175;
+        const char* stepKeys[] = { "pair_step1", "pair_step2", "pair_step3", "pair_step4" };
+        for (int s = 0; s < 4; ++s) {
+            SDL_Color col = (s == 2) ? Theme::accentCyan : Theme::textPrimary;  // highlight the "create token" step
+            for (const std::string& ln : wrapText(small, uiText(state.config, stepKeys[s]), rightColW)) {
+                drawText(renderer, small, ln, rightColX, ty, col);
+                ty += 26;
+            }
+            ty += 14;  // gap between steps
+        }
+
+        int statusY = ty + 18;
         drawText(renderer, small, uiText(state.config, "pair_status"), rightColX, statusY, Theme::textSecondary);
 
         const char* statusText;
@@ -318,7 +359,6 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         // Bottom hints (control bar)
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
             {"Y", Theme::btnY, uiText(state.config, "enter_token")},
-            {"A", Theme::btnA, uiText(state.config, "reload_config")},
             {"B", Theme::btnB, uiText(state.config, "back")},
         });
 
@@ -356,11 +396,12 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     }
 
     if (bg == Screen::Chat) {
+        Uint32 now = SDL_GetTicks();
         drawHeader(renderer, font, mainPaneX, mainPaneW, state.conversationTitle, Theme::textAccent);
-        if (state.busy.load()) {
-            int th = 0; measureText(small, uiText(state.config, "thinking"), nullptr, &th);
-            drawText(renderer, small, uiText(state.config, "thinking"), width - 190, Theme::headerH / 2 - th / 2, Theme::warning);
-        } else if (state.sttBusy.load()) {
+        // The AI "thinking" state is now an in-chat typing bubble (three bouncing
+        // dots), not a header badge. Voice transcription keeps a header badge
+        // because there is no bubble to attach it to yet.
+        if (state.sttBusy.load()) {
             int th = 0; measureText(small, uiText(state.config, "mic_transcribing"), nullptr, &th);
             drawText(renderer, small, uiText(state.config, "mic_transcribing"), width - 230, Theme::headerH / 2 - th / 2, Theme::accentCyan);
         }
@@ -373,6 +414,15 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         int totalHeight = 20;  // top padding (matches the +20 start offset below)
         for (const Message& m : state.messages)
             totalHeight += messageHeight(bodyFont, m, maxBubbleW) + 15;  // bubble + inter-bubble gap
+
+        // The typing indicator is a transient UI-only bubble shown while a request
+        // for the CURRENT conversation is in flight. Counting its height here lets
+        // the scrollbar and the auto-scroll-to-bottom reveal it like a real bubble.
+        const int typingBubbleH = 52;
+        bool typingVisible = state.busy.load()
+            && (state.pendingConvId.empty() || state.pendingConvId == state.conversationId);
+        if (typingVisible) totalHeight += typingBubbleH + 15;
+
         totalHeight += 20;     // bottom breathing room so the last bubble clears the input bar
 
         int maxScroll = std::max(0, totalHeight - chatAreaH);
@@ -415,22 +465,32 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                 int x = user ? width - bubbleW - chatPadX - 10 : mainPaneX + chatPadX;
                 SDL_Color bg = user ? Theme::bubbleUser : (isError ? Theme::errorBg : Theme::bubbleAssist);
 
-                fillRoundedRect(renderer, x, y, bubbleW, bubbleH, Theme::borderR, bg);
-                if (!user && !isError) drawRoundedRect(renderer, x, y, bubbleW, bubbleH, Theme::borderR, Theme::accentMuted);
+                // Intro animation: a fresh bubble fades in and slides up into place.
+                // The layout cursor `y` still advances by the settled height, so only
+                // the visual draw is offset and the scroll math stays exact.
+                float intro  = bubbleIntro(m.born, now);
+                Uint8 introA = (Uint8)(255.0f * intro);
+                int   by     = y + (int)((1.0f - intro) * 14.0f);
 
-                drawText(renderer, bodySmall, label, x + 18, y + 8, user ? Theme::textAccent : Theme::accentCyan);
-                int textY = y + 32;
+                fillRoundedRect(renderer, x, by, bubbleW, bubbleH, Theme::borderR, withAlpha(bg, intro));
+                if (!user && !isError) drawRoundedRect(renderer, x, by, bubbleW, bubbleH, Theme::borderR, withAlpha(Theme::accentMuted, intro));
+
+                drawText(renderer, bodySmall, label, x + 18, by + 8, user ? Theme::textAccent : Theme::accentCyan, introA);
+                int textY = by + 32;
                 for (const std::string& line : lines) {
-                    drawText(renderer, bodyFont, line, x + 18, textY, Theme::textPrimary);
+                    drawText(renderer, bodyFont, line, x + 18, textY, Theme::textPrimary, introA);
                     textY += 27;
                 }
                 if (!m.imagePath.empty()) {
                     SDL_Texture* imgTex = getOrLoadImageTexture(renderer, m.imagePath);
                     if (imgTex) {
                         SDL_Rect dstRect{ x + 18, textY + 5, 300, 169 };
+                        SDL_SetTextureAlphaMod(imgTex, introA);
                         SDL_RenderCopy(renderer, imgTex, nullptr, &dstRect);
+                        SDL_SetTextureAlphaMod(imgTex, 255);
                         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
                         SDL_Color border = (state.selectedImageMessage == msgIndex) ? Theme::accentCyan : Theme::accentMuted;
+                        border.a = introA;
                         SDL_SetRenderDrawColor(renderer, border.r, border.g, border.b, border.a);
                         SDL_RenderDrawRect(renderer, &dstRect);
                         if (state.selectedImageMessage == msgIndex) {
@@ -440,6 +500,29 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                     }
                 }
                 y += bubbleH + 15;
+            }
+
+            // Typing indicator: an assistant bubble with three bouncing dots, shown
+            // while a request for THIS conversation is in flight. It is drawn by the
+            // UI only (no Message is inserted), so scroll/store/result-routing are
+            // untouched; when the answer lands, busy clears and the real bubble fades
+            // in exactly where the dots were.
+            if (typingVisible) {
+                float intro = bubbleIntro(state.typingBorn, now);
+                int   by    = y + (int)((1.0f - intro) * 14.0f);
+                int   tbW   = 92;
+                int   x     = mainPaneX + chatPadX;
+                fillRoundedRect(renderer, x, by, tbW, typingBubbleH, Theme::borderR, withAlpha(Theme::bubbleAssist, intro));
+                drawRoundedRect(renderer, x, by, tbW, typingBubbleH, Theme::borderR, withAlpha(Theme::accentMuted, intro));
+                for (int i = 0; i < 3; ++i) {
+                    float s   = sinf((float)now / 180.0f - (float)i * 0.7f);
+                    float up  = s > 0.0f ? s : 0.0f;                  // half-wave: rise then rest
+                    int   cx  = x + 26 + i * 20;
+                    int   cy  = by + typingBubbleH / 2 - (int)(up * 6.0f);
+                    float dotF = intro * (0.45f + 0.55f * up);        // dim at rest, bright at the peak
+                    fillRoundedRect(renderer, cx - 4, cy - 4, 8, 8, 4, withAlpha(Theme::accentCyan, dotF));
+                }
+                y += typingBubbleH + 15;
             }
         }
         SDL_RenderSetClipRect(renderer, nullptr);
@@ -591,7 +674,16 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                 ? (customModel && !state.config.model.empty() ? state.config.model.c_str() : "Custom model...")
                 : MODELS[i];
             drawText(renderer, font, label, mainPaneX + 70, yPos + 12, Theme::textPrimary);
-            if (activeModel) drawText(renderer, small, uiText(state.config, "active_label"), width - 120, yPos + 16, Theme::success);
+            // Cost badge ($/$$/$$$, coloured green/orange/red) for the built-in
+            // models, so the quota cost of each choice is visible at a glance.
+            if (!customRow) {
+                int tier = MODEL_TIER[i];
+                const char* badge = tier == 2 ? "$$$" : (tier == 1 ? "$$" : "$");
+                SDL_Color tc = tier == 2 ? Theme::error : (tier == 1 ? Theme::warning : Theme::success);
+                int bw = 0; measureText(small, badge, &bw, nullptr);
+                drawText(renderer, small, badge, width - 70 - bw, yPos + 16, tc);
+            }
+            if (activeModel) drawText(renderer, small, uiText(state.config, "active_label"), width - 200, yPos + 16, Theme::success);
         }
         drawText(renderer, small, uiText(state.config, "model_note"), mainPaneX + 40, 600, Theme::textMuted);
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
@@ -602,16 +694,31 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     // ─── IMAGE ENGINE ───
     } else if (bg == Screen::ImageEngine) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "model_image"), Theme::textAccent);
-        for (int i = 0; i < IMAGE_ENGINE_COUNT; ++i) {
+        // Built-in engines end with a virtual "custom driver" row (index
+        // IMAGE_ENGINE_COUNT) so any Puter image driver ID can be typed by hand.
+        bool customDriver = true;
+        for (int i = 0; i < IMAGE_ENGINE_COUNT; ++i) if (state.config.imageDriver == IMAGE_ENGINES[i].driver) customDriver = false;
+        for (int i = 0; i <= IMAGE_ENGINE_COUNT; ++i) {
+            bool customRow = (i == IMAGE_ENGINE_COUNT);
             int yPos = Layout::modBaseY + i * Layout::modStep;
-            bool active = (state.config.imageDriver == IMAGE_ENGINES[i].driver);
+            bool active = customRow ? customDriver : (state.config.imageDriver == IMAGE_ENGINES[i].driver);
             bool focused = (state.imageEngineSelection == i && !state.sidebarActive);
             SDL_Color itemBg = focused ? Theme::bgHover : (active ? Theme::bgElevated : Theme::bgCard);
             fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, itemBg);
             drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6,
                             active ? Theme::accentCyan : Theme::accentMuted);
-            drawText(renderer, font, IMAGE_ENGINES[i].label, mainPaneX + 70, yPos + 12, Theme::textPrimary);
-            if (active) drawText(renderer, small, uiText(state.config, "active_label"), width - 120, yPos + 16, Theme::success);
+            const char* label = customRow
+                ? (customDriver && !state.config.imageDriver.empty() ? state.config.imageDriver.c_str() : "Custom driver...")
+                : IMAGE_ENGINES[i].label;
+            drawText(renderer, font, label, mainPaneX + 70, yPos + 12, Theme::textPrimary);
+            if (!customRow) {
+                int tier = IMAGE_TIER[i];
+                const char* badge = tier == 2 ? "$$$" : (tier == 1 ? "$$" : "$");
+                SDL_Color tc = tier == 2 ? Theme::error : (tier == 1 ? Theme::warning : Theme::success);
+                int bw = 0; measureText(small, badge, &bw, nullptr);
+                drawText(renderer, small, badge, width - 70 - bw, yPos + 16, tc);
+            }
+            if (active) drawText(renderer, small, uiText(state.config, "active_label"), width - 200, yPos + 16, Theme::success);
         }
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
             {"A", Theme::btnA, uiText(state.config, "choose")},
@@ -645,9 +752,6 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     // ─── QUOTA ───
     } else if (bg == Screen::Usage) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "usage_title"), Theme::textAccent);
-        int cardY = 120;
-        fillRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, 420, Theme::borderR, Theme::bgCard);
-        drawRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, 420, Theme::borderR, Theme::accentMuted);
 
         // Snapshot the fetch-worker fields under the lock; reading them unlocked
         // raced with the worker's write (crash on ARM's weak memory model).
@@ -656,6 +760,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         double qAllow  = 0, qRemain = 0;
         NetError    qErrCode = NetError::None;
         std::string qErrDetail;
+        std::vector<UsageEntry> qDetails;
         {
             std::lock_guard<std::mutex> lock(state.quotaMutex);
             qLoaded = state.quotaLoaded;
@@ -663,35 +768,86 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             qRemain = state.quotaRemaining;
             qErrCode   = state.quotaErrorCode;
             qErrDetail = state.quotaApiDetail;
+            qDetails   = state.usageDetails;
         }
 
+        // Quota summary card — comfortable spacing. It is fixed; only the details
+        // list below it scrolls (usageScroll never offsets this card).
+        int cardY = 92, cardH = 146;
+        fillRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::bgCard);
+        drawRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::accentMuted);
+
         if (qBusy) {
-            drawText(renderer, font, uiText(state.config, "loading_quota"), mainPaneX + 80, cardY + 50, Theme::warning);
+            drawText(renderer, font, uiText(state.config, "loading_quota"), mainPaneX + 70, cardY + 58, Theme::warning);
         } else if (qLoaded) {
             double used = qAllow - qRemain;
             double percent = qAllow > 0 ? used * 100.0 / qAllow : 0;
             char line[160];
             snprintf(line, sizeof(line), "%s : %.1f %%", uiText(state.config, "usage_quota"), percent);
-            drawText(renderer, font, line, mainPaneX + 80, cardY + 50, Theme::textPrimary);
+            drawText(renderer, font, line, mainPaneX + 70, cardY + 26, Theme::textPrimary);
             snprintf(line, sizeof(line), "%s : %.2f / %.2f USD", uiText(state.config, "remaining"),
                      qRemain / 100000000.0, qAllow / 100000000.0);
-            drawText(renderer, font, line, mainPaneX + 80, cardY + 110, Theme::success);
+            drawText(renderer, small, line, mainPaneX + 70, cardY + 72, Theme::success);
 
-            int barW = mainPaneW - 240;
-            fillRoundedRect(renderer, mainPaneX + 80, cardY + 180, barW, 24, 12, Theme::bgDeep);
+            int barW = mainPaneW - 140;
+            fillRoundedRect(renderer, mainPaneX + 70, cardY + 108, barW, 16, 8, Theme::bgDeep);
             int fillW = (int)(barW * std::min(1.0, qAllow > 0 ? used / qAllow : 0));
-            if (fillW > 0) fillRoundedRect(renderer, mainPaneX + 80, cardY + 180, fillW, 24, 12, Theme::accentCyan);
-
-            char stats[256];
-            snprintf(stats, sizeof(stats), "%s : %lu", uiText(state.config, "requests"), state.requestCount);
-            drawText(renderer, small, stats, mainPaneX + 80, cardY + 250, Theme::textSecondary);
-            snprintf(stats, sizeof(stats), "%s : %lu", uiText(state.config, "tokens_est"), state.estimatedTokens);
-            drawText(renderer, small, stats, mainPaneX + 80, cardY + 290, Theme::textSecondary);
+            if (fillW > 0) fillRoundedRect(renderer, mainPaneX + 70, cardY + 108, fillW, 16, 8, Theme::accentCyan);
         } else {
             std::string qErr = netErrorText(state.config, qErrCode, qErrDetail);
-            drawText(renderer, font, qErr, mainPaneX + 80, cardY + 50, Theme::error);
+            drawText(renderer, font, qErr, mainPaneX + 70, cardY + 58, Theme::error);
         }
-        drawText(renderer, small, uiText(state.config, "usage_info"), mainPaneX + 80, cardY + 360, Theme::textMuted);
+
+        // Per-resource breakdown (scrollable, sorted by cost) — mirrors Puter's
+        // dashboard "Usage Details" table. Data comes free with the quota fetch.
+        int headingY   = cardY + cardH + 18;
+        drawText(renderer, font, uiText(state.config, "usage_details"), mainPaneX + 40, headingY, Theme::textAccent);
+
+        int listTop    = headingY + 40;
+        int listBottom = Theme::screenH - 72;
+        int viewH      = listBottom - listTop;
+        int rowH       = 32;
+
+        if (qLoaded && !qDetails.empty()) {
+            int totalH    = (int)qDetails.size() * rowH;
+            int maxScroll = std::max(0, totalH - viewH);
+            state.usageScroll = std::max(0, std::min(state.usageScroll, maxScroll));
+
+            int costX  = width - 60;    // right edge of the cost column
+            int unitsX = width - 180;   // right edge of the units column
+            int nameW  = (unitsX - 90) - (mainPaneX + 50);
+
+            SDL_Rect clip{ mainPaneX + 40, listTop, mainPaneW - 80, viewH };
+            SDL_RenderSetClipRect(renderer, &clip);
+            int ry = listTop - state.usageScroll;
+            for (const UsageEntry& e : qDetails) {
+                if (ry + rowH > listTop && ry < listBottom) {
+                    std::string nm = e.name;                       // "..._dot_..." -> "..."
+                    for (size_t d = nm.find("_dot_"); d != std::string::npos; d = nm.find("_dot_"))
+                        nm.replace(d, 5, ".");
+                    drawTextEllipsized(renderer, small, nm, mainPaneX + 50, ry + 6, nameW, Theme::textPrimary);
+
+                    char u[32]; snprintf(u, sizeof(u), "%ld", e.units);
+                    int uw = 0; measureText(small, u, &uw, nullptr);
+                    drawText(renderer, small, u, unitsX - uw, ry + 6, Theme::textSecondary);
+
+                    double usd = e.cost / 100000000.0;
+                    char c[32];
+                    if (usd >= 0.01) snprintf(c, sizeof(c), "$%.2f", usd);
+                    else             snprintf(c, sizeof(c), "$%.4f", usd);
+                    int cw = 0; measureText(small, c, &cw, nullptr);
+                    drawText(renderer, small, c, costX - cw, ry + 6, usd >= 0.01 ? Theme::warning : Theme::textMuted);
+
+                    fillRect(renderer, mainPaneX + 50, ry + rowH - 1, mainPaneW - 100, 1, Theme::accentMuted);
+                }
+                ry += rowH;
+            }
+            SDL_RenderSetClipRect(renderer, nullptr);
+            drawScrollbar(renderer, width - 12, listTop, viewH, totalH, state.usageScroll);
+        } else if (qLoaded) {
+            drawText(renderer, small, uiText(state.config, "usage_info"), mainPaneX + 40, listTop, Theme::textMuted);
+        }
+
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
             {"A", Theme::btnA, uiText(state.config, "refresh")},
             {"B", Theme::btnB, uiText(state.config, "back")},
@@ -860,9 +1016,10 @@ int uiHitModel(int ty) {
 }
 
 int uiHitImageEngine(int ty) {
-    if (ty < Layout::modBaseY || ty >= Layout::modBaseY + IMAGE_ENGINE_COUNT * Layout::modStep) return -1;
+    // +1 for the trailing "custom driver" row.
+    if (ty < Layout::modBaseY || ty >= Layout::modBaseY + (IMAGE_ENGINE_COUNT + 1) * Layout::modStep) return -1;
     int idx = (ty - Layout::modBaseY) / Layout::modStep;
-    return (idx >= 0 && idx < IMAGE_ENGINE_COUNT) ? idx : -1;
+    return (idx >= 0 && idx <= IMAGE_ENGINE_COUNT) ? idx : -1;
 }
 
 int uiHitLanguage(const AppState& state, int ty) {

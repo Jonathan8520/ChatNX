@@ -17,6 +17,7 @@ refresh	רענן
 usage_quota	מכסה שנוצלה
 remaining	נותר
 usage_info	נתונים חודשיים מסופקים על ידי Puter בזמן אמת.
+usage_details	פרטי שימוש
 none_saved	אין שיחות שמורות
 delete	מחק
 you	אתה
@@ -74,7 +75,8 @@ token_invalid_format	פורמט אסימון לא חוקי (הוא חייב לה
 pair_title	הגדרה אלחוטית
 pair_step1	1. חבר את ה-Switch ואת הטלפון לאותו Wi-Fi
 pair_step2	2. סרוק את קוד ה-QR או פתח את הכתובת
-pair_step3	3. הדבק את אסימון ה-Puter ושלח
+pair_step3	3. צור אסימון בכתובת puter.com/dashboard#account ("Create Token")
+pair_step4	4. הדבק את אסימון ה-Puter ושלח
 pair_or_open	או פתח זאת בטלפון שלך:
 pair_status	סטטוס החיבור:
 pair_downloading	מוריד את קוד ה-QR...

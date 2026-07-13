@@ -17,6 +17,7 @@ refresh	Atualizar
 usage_quota	Cota utilizada
 remaining	Restante
 usage_info	Dados mensais fornecidos pelo Puter em tempo real.
+usage_details	Detalhes de uso
 none_saved	Nenhuma conversa salva
 delete	Excluir
 you	VOCÊ
@@ -74,7 +75,8 @@ token_invalid_format	Formato de token inválido (tem de começar por eyJ).
 pair_title	Configuração sem fios
 pair_step1	1. Ligue a Switch e o seu telemóvel à mesma Wi-Fi
 pair_step2	2. Leia o código QR ou abra o endereço
-pair_step3	3. Cole o seu token Puter e envie
+pair_step3	3. Crie um token em puter.com/dashboard#account ("Create Token")
+pair_step4	4. Cole o seu token Puter e envie
 pair_or_open	Ou abra isto no seu telemóvel:
 pair_status	Estado da ligação:
 pair_downloading	A transferir o código QR...

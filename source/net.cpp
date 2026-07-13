@@ -144,6 +144,7 @@ static size_t curlWrite(char* ptr, size_t size, size_t nmemb, void* userdata) {
 
 static bool fetchPuterUsageImpl(const std::string& token,
                                 double& allowance, double& remaining,
+                                std::vector<UsageEntry>& details,
                                 NetError& code, std::string& apiDetail) {
     CURL* curl = curl_easy_init();
     if (!curl) { code = NetError::ClientInit; return false; }
@@ -168,20 +169,54 @@ static bool fetchPuterUsageImpl(const std::string& token,
     allowance = jsonNumberAfter(response, "monthUsageAllowance", info);
     remaining = jsonNumberAfter(response, "remaining", info);
     if (allowance <= 0) { code = NetError::BadResponse; return false; }
+
+    // Per-resource breakdown — the same data the Puter dashboard shows under
+    // "Usage Details". It's a JSON object of "provider:model:type" -> {cost,count,
+    // units}; walk the entries by hand (no full JSON parser here) and sort by cost.
+    details.clear();
+    size_t up = response.find("\"usage\":{");
+    if (up != std::string::npos) {
+        size_t i = up + 8;                 // points at the opening '{'
+        int depth = 0; size_t blockStart = i, blockEnd = i;
+        for (; i < response.size(); ++i) {
+            if (response[i] == '{') ++depth;
+            else if (response[i] == '}') { if (--depth == 0) { blockEnd = i; break; } }
+        }
+        const std::string block = response.substr(blockStart, blockEnd - blockStart + 1);
+        size_t p = 1;                      // skip the block's own '{'
+        while (p < block.size()) {
+            size_t k1 = block.find('"', p);       if (k1 == std::string::npos) break;
+            size_t k2 = block.find('"', k1 + 1);  if (k2 == std::string::npos) break;
+            size_t ob = block.find('{', k2);      if (ob == std::string::npos) break;
+            size_t oe = block.find('}', ob);      if (oe == std::string::npos) break;
+            const std::string obj = block.substr(ob, oe - ob + 1);
+            UsageEntry e;
+            e.name  = block.substr(k1 + 1, k2 - k1 - 1);
+            e.cost  = jsonNumberAfter(obj, "cost");
+            e.count = (long)jsonNumberAfter(obj, "count");
+            e.units = (long)jsonNumberAfter(obj, "units");
+            details.push_back(std::move(e));
+            p = oe + 1;
+        }
+        std::sort(details.begin(), details.end(),
+                  [](const UsageEntry& a, const UsageEntry& b) { return a.cost > b.cost; });
+    }
     return true;
 }
 
 static int SDLCALL quotaThread(void* userdata) {
     QuotaJob* job = static_cast<QuotaJob*>(userdata);
     double allowance = 0, remaining = 0;
+    std::vector<UsageEntry> details;
     NetError code = NetError::None;
     std::string apiDetail;
-    bool ok = fetchPuterUsageImpl(job->token, allowance, remaining, code, apiDetail);
+    bool ok = fetchPuterUsageImpl(job->token, allowance, remaining, details, code, apiDetail);
     {
         std::lock_guard<std::mutex> lock(job->state->quotaMutex);
         if (ok) {
             job->state->quotaAllowance = allowance;
             job->state->quotaRemaining = remaining;
+            job->state->usageDetails = std::move(details);
             job->state->quotaLoaded = true;
             job->state->quotaErrorCode = NetError::None;
             job->state->quotaApiDetail.clear();
@@ -276,6 +311,7 @@ void startRequest(AppState& state, const std::string& imagePath) {
     if (state.busy.exchange(true)) return;
     state.status = uiText(state.config, "ai_thinking");
     state.pendingConvId = state.conversationId;   // route the answer back to this chat
+    state.typingBorn    = SDL_GetTicks();          // anchor the typing-dots intro
     RequestJob* job = new RequestJob{&state, state.config, state.messages, imagePath};
     SDL_Thread* thread = SDL_CreateThreadWithStackSize(
         requestThread, "puter-http", 2 * 1024 * 1024, job);
@@ -451,6 +487,7 @@ void startSmartRequest(AppState& state) {
     if (state.busy.exchange(true)) return;
     state.status = uiText(state.config, "ai_thinking");
     state.pendingConvId = state.conversationId;   // route the answer back to this chat
+    state.typingBorn    = SDL_GetTicks();          // anchor the typing-dots intro
     RequestJob* job = new RequestJob{&state, state.config, state.messages, {}};
     SDL_Thread* thread = SDL_CreateThreadWithStackSize(
         smartThread, "puter-smart", 2 * 1024 * 1024, job);

@@ -7,3 +7,4 @@ bool openKeyboard(const Config& cfg, std::string& output);       // message inpu
 bool openTokenKeyboard(const Config& cfg, std::string& output);  // token input (masked)
 bool openTitleKeyboard(const Config& cfg, const std::string& initial, std::string& output);
 bool openModelKeyboard(const Config& cfg, const std::string& initial, std::string& output);  // model ID input
+bool openDriverKeyboard(const Config& cfg, const std::string& initial, std::string& output); // image driver ID input

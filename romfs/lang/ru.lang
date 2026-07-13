@@ -17,6 +17,7 @@ refresh	Обновить
 usage_quota	Использованная квота
 remaining	Осталось
 usage_info	Ежемесячные данные предоставлены Puter в реальном времени.
+usage_details	Детали использования
 none_saved	Нет сохранённых бесед
 delete	Удалить
 you	ВЫ
@@ -74,7 +75,8 @@ token_invalid_format	Неверный формат токена (он долже
 pair_title	Беспроводная настройка
 pair_step1	1. Подключите Switch и телефон к одной сети Wi-Fi
 pair_step2	2. Отсканируйте QR-код или откройте адрес
-pair_step3	3. Вставьте токен Puter и отправьте
+pair_step3	3. Создайте токен на puter.com/dashboard#account («Create Token»)
+pair_step4	4. Вставьте токен Puter и отправьте
 pair_or_open	Или откройте это на телефоне:
 pair_status	Состояние подключения:
 pair_downloading	Загрузка QR-кода...

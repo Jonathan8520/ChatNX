@@ -117,11 +117,12 @@ static std::string pageConfig() {
         std::string(PAGE_HEAD)
         + R"HTML(<h2>)HTML" + L("Connecter votre Switch", "Connect your Switch")
         + R"HTML(</h2><p>)HTML"
-        + L("Collez votre jeton Puter ci-dessous. Obtenez-le sur le ",
-            "Paste your Puter token below. Get it from the ")
-        + R"HTML(<a href="https://puter.com/dashboard" target="_blank" rel="noopener">)HTML"
-        + L("tableau de bord Puter", "Puter dashboard")
-        + R"HTML(</a>.</p><form method="GET" action="/save" id="f"><label>)HTML"
+        + L("Collez votre jeton Puter ci-dessous. Pour le générer, ouvrez ",
+            "Paste your Puter token below. To create one, open ")
+        + R"HTML(<a href="https://puter.com/dashboard#account" target="_blank" rel="noopener">puter.com/dashboard#account</a>)HTML"
+        + L(", puis cliquez sur le bouton « Create Token ».",
+            ", then click the \"Create Token\" button.")
+        + R"HTML(</p><form method="GET" action="/save" id="f"><label>)HTML"
         + L("Jeton Puter", "Puter token")
         + R"HTML(</label><input id="t" name="token" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus placeholder="eyJ..." data-msg=")HTML"
         + L("Le jeton doit commencer par eyJ.", "The token must start with eyJ.")

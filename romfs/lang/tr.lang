@@ -17,6 +17,7 @@ refresh	Yenile
 usage_quota	Kota kullanıldı
 remaining	Kalan
 usage_info	Puter tarafından gerçek zamanlı aylık veriler.
+usage_details	Kullanım ayrıntıları
 none_saved	Kayıtlı sohbet yok
 delete	Sil
 you	SEN
@@ -74,7 +75,8 @@ token_invalid_format	Geçersiz token biçimi (eyJ ile başlamalıdır).
 pair_title	Kablosuz kurulum
 pair_step1	1. Switch'i ve telefonunu aynı Wi-Fi'ye bağla
 pair_step2	2. QR kodunu tara veya adresi aç
-pair_step3	3. Puter tokenini yapıştır ve gönder
+pair_step3	3. puter.com/dashboard#account adresinde bir token oluştur ("Create Token")
+pair_step4	4. Puter tokenini yapıştır ve gönder
 pair_or_open	Veya bunu telefonunda aç:
 pair_status	Bağlantı durumu:
 pair_downloading	QR kodu indiriliyor...

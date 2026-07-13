@@ -17,6 +17,7 @@ refresh	Obnovit
 usage_quota	Využitá kvóta
 remaining	Zbývá
 usage_info	Měsíční data poskytovaná Puter v reálném čase.
+usage_details	Podrobnosti o využití
 none_saved	Žádné uložené konverzace
 delete	Smazat
 you	VY
@@ -74,7 +75,8 @@ token_invalid_format	Neplatný formát tokenu (musí začínat eyJ).
 pair_title	Bezdrátové nastavení
 pair_step1	1. Připojte Switch a telefon ke stejné Wi-Fi
 pair_step2	2. Naskenujte QR kód nebo otevřete adresu
-pair_step3	3. Vložte svůj Puter token a odešlete
+pair_step3	3. Vytvořte token na puter.com/dashboard#account („Create Token")
+pair_step4	4. Vložte svůj Puter token a odešlete
 pair_or_open	Nebo otevřete toto v telefonu:
 pair_status	Stav připojení:
 pair_downloading	Stahování QR kódu...

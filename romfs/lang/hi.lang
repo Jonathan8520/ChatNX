@@ -17,6 +17,7 @@ refresh	ताज़ा करें
 usage_quota	उपयोग किया गया कोटा
 remaining	शेष
 usage_info	मासिक डेटा Puter द्वारा वास्तविक समय में प्रदान किया जाता है।
+usage_details	उपयोग विवरण
 none_saved	कोई सहेजा गया वार्तालाप नहीं
 delete	हटाएँ
 you	आप
@@ -74,7 +75,8 @@ token_invalid_format	अमान्य टोकन प्रारूप (य�
 pair_title	वायरलेस सेटअप
 pair_step1	1. Switch और अपने फ़ोन को एक ही Wi-Fi से कनेक्ट करें
 pair_step2	2. QR कोड स्कैन करें या पता खोलें
-pair_step3	3. अपना Puter टोकन पेस्ट करें और भेजें
+pair_step3	3. puter.com/dashboard#account पर एक टोकन बनाएँ ("Create Token")
+pair_step4	4. अपना Puter टोकन पेस्ट करें और भेजें
 pair_or_open	या इसे अपने फ़ोन पर खोलें:
 pair_status	कनेक्शन स्थिति:
 pair_downloading	QR कोड डाउनलोड हो रहा है...

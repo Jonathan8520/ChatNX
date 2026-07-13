@@ -17,6 +17,7 @@ refresh	Segarkan
 usage_quota	Kuota terpakai
 remaining	Tersisa
 usage_info	Data bulanan disediakan oleh Puter secara real-time.
+usage_details	Detail penggunaan
 none_saved	Tidak ada percakapan tersimpan
 delete	Hapus
 you	ANDA
@@ -74,7 +75,8 @@ token_invalid_format	Format token tidak valid (harus diawali dengan eyJ).
 pair_title	Pengaturan nirkabel
 pair_step1	1. Hubungkan Switch dan ponsel kamu ke Wi-Fi yang sama
 pair_step2	2. Pindai kode QR atau buka alamatnya
-pair_step3	3. Tempel token Puter kamu lalu kirim
+pair_step3	3. Buat token di puter.com/dashboard#account ("Create Token")
+pair_step4	4. Tempel token Puter kamu lalu kirim
 pair_or_open	Atau buka ini di ponsel kamu:
 pair_status	Status koneksi:
 pair_downloading	Mengunduh kode QR...

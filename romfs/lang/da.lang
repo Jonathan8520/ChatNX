@@ -17,6 +17,7 @@ refresh	Opdater
 usage_quota	Brugt kvote
 remaining	Tilbage
 usage_info	Månedlige data leveret af Puter i realtid.
+usage_details	Forbrugsdetaljer
 none_saved	Ingen gemte samtaler
 delete	Slet
 you	DIG
@@ -74,7 +75,8 @@ token_invalid_format	Ugyldigt tokenformat (det skal begynde med eyJ).
 pair_title	Trådløs opsætning
 pair_step1	1. Forbind Switch og din telefon til det samme Wi-Fi
 pair_step2	2. Scan QR-koden eller åbn adressen
-pair_step3	3. Indsæt din Puter-token og send
+pair_step3	3. Opret en token på puter.com/dashboard#account („Create Token")
+pair_step4	4. Indsæt din Puter-token og send
 pair_or_open	Eller åbn dette på din telefon:
 pair_status	Forbindelsesstatus:
 pair_downloading	Downloader QR-kode...

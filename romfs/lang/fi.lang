@@ -17,6 +17,7 @@ refresh	Päivitä
 usage_quota	Käytetty kiintiö
 remaining	Jäljellä
 usage_info	Puter tarjoaa kuukausittaiset tiedot reaaliajassa.
+usage_details	Käyttötiedot
 none_saved	Ei tallennettuja keskusteluja
 delete	Poista
 you	SINÄ
@@ -74,7 +75,8 @@ token_invalid_format	Virheellinen token-muoto (sen on alettava eyJ).
 pair_title	Langaton määritys
 pair_step1	1. Yhdistä Switch ja puhelimesi samaan Wi-Fi-verkkoon
 pair_step2	2. Skannaa QR-koodi tai avaa osoite
-pair_step3	3. Liitä Puter-tokenisi ja lähetä
+pair_step3	3. Luo token osoitteessa puter.com/dashboard#account ("Create Token")
+pair_step4	4. Liitä Puter-tokenisi ja lähetä
 pair_or_open	Tai avaa tämä puhelimessasi:
 pair_status	Yhteyden tila:
 pair_downloading	Ladataan QR-koodia...

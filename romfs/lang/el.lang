@@ -17,6 +17,7 @@ refresh	Ανανέωση
 usage_quota	Όριο που χρησιμοποιήθηκε
 remaining	Υπόλοιπο
 usage_info	Μηνιαία δεδομένα από το Puter σε πραγματικό χρόνο.
+usage_details	Λεπτομέρειες χρήσης
 none_saved	Καμία αποθηκευμένη συνομιλία
 delete	Διαγραφή
 you	ΕΣΥ
@@ -74,7 +75,8 @@ token_invalid_format	Μη έγκυρη μορφή token (πρέπει να αρ�
 pair_title	Ασύρματη ρύθμιση
 pair_step1	1. Συνδέστε το Switch και το τηλέφωνό σας στο ίδιο Wi-Fi
 pair_step2	2. Σαρώστε τον κωδικό QR ή ανοίξτε τη διεύθυνση
-pair_step3	3. Επικολλήστε το token Puter και υποβάλετε
+pair_step3	3. Δημιουργήστε ένα token στο puter.com/dashboard#account («Create Token»)
+pair_step4	4. Επικολλήστε το token Puter και υποβάλετε
 pair_or_open	Ή ανοίξτε αυτό στο τηλέφωνό σας:
 pair_status	Κατάσταση σύνδεσης:
 pair_downloading	Λήψη κωδικού QR...

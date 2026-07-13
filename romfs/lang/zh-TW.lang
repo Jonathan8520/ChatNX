@@ -17,6 +17,7 @@ refresh	重新整理
 usage_quota	已用配額
 remaining	剩餘
 usage_info	每月資料由 Puter 即時提供。
+usage_details	使用詳情
 none_saved	沒有已儲存的對話
 delete	刪除
 you	你
@@ -74,7 +75,8 @@ token_invalid_format	權杖格式無效（必須以 eyJ 開頭）。
 pair_title	無線設定
 pair_step1	1. 將 Switch 和手機連接到同一個 Wi-Fi
 pair_step2	2. 掃描 QR 碼或開啟位址
-pair_step3	3. 貼上你的 Puter 權杖並提交
+pair_step3	3. 在 puter.com/dashboard#account 建立權杖（「Create Token」）
+pair_step4	4. 貼上你的 Puter 權杖並提交
 pair_or_open	或在手機上開啟此頁面：
 pair_status	連線狀態：
 pair_downloading	正在下載 QR 碼...

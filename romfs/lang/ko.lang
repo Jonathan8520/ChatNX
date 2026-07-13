@@ -17,6 +17,7 @@ refresh	새로고침
 usage_quota	사용한 할당량
 remaining	남음
 usage_info	월간 데이터는 Puter가 실시간으로 제공합니다.
+usage_details	사용 상세
 none_saved	저장된 대화 없음
 delete	삭제
 you	나
@@ -74,7 +75,8 @@ token_invalid_format	잘못된 토큰 형식입니다 (eyJ로 시작해야 합�
 pair_title	무선 설정
 pair_step1	1. Switch와 휴대폰을 같은 Wi-Fi에 연결하세요
 pair_step2	2. QR 코드를 스캔하거나 주소를 여세요
-pair_step3	3. Puter 토큰을 붙여넣고 전송하세요
+pair_step3	3. puter.com/dashboard#account에서 토큰을 생성하세요 ("Create Token")
+pair_step4	4. Puter 토큰을 붙여넣고 전송하세요
 pair_or_open	또는 휴대폰에서 이것을 여세요:
 pair_status	연결 상태:
 pair_downloading	QR 코드 다운로드 중...

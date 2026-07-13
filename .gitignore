@@ -11,6 +11,7 @@ build/
 
 # Config with secrets (NEVER commit tokens!)
 config.json
+.env
 
 # Runtime scratch written on the console
 latest_capture.jpg

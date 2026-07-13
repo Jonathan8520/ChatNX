@@ -17,6 +17,7 @@ refresh	刷新
 usage_quota	已用配额
 remaining	剩余
 usage_info	每月数据由 Puter 实时提供。
+usage_details	使用详情
 none_saved	没有已保存的对话
 delete	删除
 you	你
@@ -74,7 +75,8 @@ token_invalid_format	令牌格式无效（必须以 eyJ 开头）。
 pair_title	无线设置
 pair_step1	1. 将 Switch 和手机连接到同一 Wi-Fi
 pair_step2	2. 扫描二维码或打开地址
-pair_step3	3. 粘贴你的 Puter 令牌并提交
+pair_step3	3. 在 puter.com/dashboard#account 创建令牌（「Create Token」）
+pair_step4	4. 粘贴你的 Puter 令牌并提交
 pair_or_open	或在手机上打开此页面：
 pair_status	连接状态：
 pair_downloading	正在下载二维码...

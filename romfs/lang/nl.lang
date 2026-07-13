@@ -17,6 +17,7 @@ refresh	Vernieuwen
 usage_quota	Quotum gebruikt
 remaining	Resterend
 usage_info	Maandelijkse gegevens van Puter in realtime.
+usage_details	Gebruiksdetails
 none_saved	Geen opgeslagen gesprekken
 delete	Verwijderen
 you	JIJ
@@ -74,7 +75,8 @@ token_invalid_format	Ongeldig tokenformaat (het moet met eyJ beginnen).
 pair_title	Draadloze installatie
 pair_step1	1. Verbind de Switch en je telefoon met hetzelfde Wi-Fi
 pair_step2	2. Scan de QR-code of open het adres
-pair_step3	3. Plak je Puter-token en verstuur
+pair_step3	3. Maak een token aan op puter.com/dashboard#account ("Create Token")
+pair_step4	4. Plak je Puter-token en verstuur
 pair_or_open	Of open dit op je telefoon:
 pair_status	Verbindingsstatus:
 pair_downloading	QR-code downloaden...

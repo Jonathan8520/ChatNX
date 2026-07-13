@@ -17,6 +17,7 @@ refresh	Refresh
 usage_quota	Quota used
 remaining	Remaining
 usage_info	Monthly data provided by Puter in real time.
+usage_details	Usage details
 none_saved	No saved conversations
 edit	Edit
 edit_conversation	Edit conversation
@@ -74,7 +75,8 @@ token_invalid_format	Invalid token format (it must start with eyJ).
 pair_title	Wireless setup
 pair_step1	1. Connect the Switch and your phone to the same Wi-Fi
 pair_step2	2. Scan the QR code or open the address
-pair_step3	3. Paste your Puter token and submit
+pair_step3	3. Create a token at puter.com/dashboard#account ("Create Token")
+pair_step4	4. Paste your Puter token and submit
 pair_or_open	Or open this on your phone:
 pair_status	Connection status:
 pair_downloading	Downloading QR code...

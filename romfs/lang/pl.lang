@@ -17,6 +17,7 @@ refresh	Odśwież
 usage_quota	Wykorzystany limit
 remaining	Pozostało
 usage_info	Dane miesięczne dostarczane przez Puter w czasie rzeczywistym.
+usage_details	Szczegóły użycia
 none_saved	Brak zapisanych rozmów
 delete	Usuń
 you	TY
@@ -74,7 +75,8 @@ token_invalid_format	Nieprawidłowy format tokenu (musi zaczynać się od eyJ).
 pair_title	Konfiguracja bezprzewodowa
 pair_step1	1. Połącz Switcha i telefon z tą samą siecią Wi-Fi
 pair_step2	2. Zeskanuj kod QR lub otwórz adres
-pair_step3	3. Wklej token Puter i wyślij
+pair_step3	3. Utwórz token na puter.com/dashboard#account („Create Token")
+pair_step4	4. Wklej token Puter i wyślij
 pair_or_open	Lub otwórz to na telefonie:
 pair_status	Stan połączenia:
 pair_downloading	Pobieranie kodu QR...

@@ -17,6 +17,7 @@ refresh	รีเฟรช
 usage_quota	โควตาที่ใช้ไป
 remaining	คงเหลือ
 usage_info	ข้อมูลรายเดือนจาก Puter แบบเรียลไทม์
+usage_details	รายละเอียดการใช้งาน
 none_saved	ไม่มีการสนทนาที่บันทึกไว้
 delete	ลบ
 you	คุณ
@@ -74,7 +75,8 @@ token_invalid_format	รูปแบบโทเคนไม่ถูกต้�
 pair_title	การตั้งค่าไร้สาย
 pair_step1	1. เชื่อมต่อ Switch และโทรศัพท์ของคุณเข้ากับ Wi-Fi เดียวกัน
 pair_step2	2. สแกนคิวอาร์โค้ดหรือเปิดที่อยู่
-pair_step3	3. วางโทเคน Puter ของคุณแล้วส่ง
+pair_step3	3. สร้างโทเคนที่ puter.com/dashboard#account ("Create Token")
+pair_step4	4. วางโทเคน Puter ของคุณแล้วส่ง
 pair_or_open	หรือเปิดสิ่งนี้บนโทรศัพท์ของคุณ:
 pair_status	สถานะการเชื่อมต่อ:
 pair_downloading	กำลังดาวน์โหลดคิวอาร์โค้ด...

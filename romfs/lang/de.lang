@@ -17,6 +17,7 @@ refresh	Aktualisieren
 usage_quota	Kontingent genutzt
 remaining	Verbleibend
 usage_info	Monatliche Daten von Puter in Echtzeit.
+usage_details	Nutzungsdetails
 none_saved	Keine gespeicherten Gespräche
 delete	Löschen
 you	DU
@@ -74,7 +75,8 @@ token_invalid_format	Ungültiges Token-Format (es muss mit eyJ beginnen).
 pair_title	Drahtlose Einrichtung
 pair_step1	1. Verbinde die Switch und dein Handy mit demselben WLAN
 pair_step2	2. Scanne den QR-Code oder öffne die Adresse
-pair_step3	3. Füge deinen Puter-Token ein und bestätige
+pair_step3	3. Erstelle einen Token auf puter.com/dashboard#account („Create Token")
+pair_step4	4. Füge deinen Puter-Token ein und bestätige
 pair_or_open	Oder öffne dies auf deinem Handy:
 pair_status	Verbindungsstatus:
 pair_downloading	QR-Code wird heruntergeladen...

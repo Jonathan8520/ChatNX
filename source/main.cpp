@@ -541,23 +541,6 @@ int main(int, char**) {
                 state.screen = Screen::Options;
                 state.menuSelection = 4;   // token row (index 4)
             }
-            // A re-reads config.json (in case the token was pasted into the file).
-            if ((down & HidNpadButton_A) && !state.busy.load()) {
-                bool created = false;
-                Config reloaded = loadConfig(created);
-                if (!reloaded.token.empty() && !isValidPuterToken(reloaded.token)) {
-                    showToast(state, uiText(state.config, "token_invalid_format"), Theme::error);
-                } else {
-                    state.config = reloaded;
-                    if (state.config.token.empty()) {
-                        showToast(state, uiText(state.config, "add_token_first"), Theme::warning);
-                    } else {
-                        showToast(state, uiText(state.config, "config_reloaded"), Theme::success);
-                        state.screen = Screen::Chat;
-                        stopPairingServer();
-                    }
-                }
-            }
             if ((down & HidNpadButton_Y) && !state.busy.load()) {
                 std::string token;
                 if (openTokenKeyboard(state.config, token)) {
@@ -712,6 +695,7 @@ int main(int, char**) {
                         if (state.messages.empty())
                             state.conversationTitle = utf8Truncate(input, 28);
                         state.messages.push_back({"user", input, nowText()});
+                        state.messages.back().born = SDL_GetTicks();
                         state.estimatedTokens += (unsigned long)(input.size() / 4 + 1);
                         storeCurrentConversation(state);
                         state.scrollOffset = 1000000; state.scrollVelocity = 0;
@@ -776,7 +760,7 @@ int main(int, char**) {
                         state.screen = Screen::Models; state.modelSelection = 0;
                         for (int i = 0; i < MODEL_COUNT; ++i) if (state.config.model == MODELS[i]) state.modelSelection = i;
                     } else if (state.menuSelection == 1) {
-                        state.screen = Screen::ImageEngine; state.imageEngineSelection = 0;
+                        state.screen = Screen::ImageEngine; state.imageEngineSelection = IMAGE_ENGINE_COUNT;  // default: custom row
                         for (int i = 0; i < IMAGE_ENGINE_COUNT; ++i)
                             if (state.config.imageDriver == IMAGE_ENGINES[i].driver) state.imageEngineSelection = i;
                     } else if (state.menuSelection == 2) {
@@ -785,6 +769,7 @@ int main(int, char**) {
                     } else if (state.menuSelection == 3) {
                         state.status = uiText(state.config, "loading_quota");
                         startQuotaFetch(state);
+                        state.usageScroll = 0;
                         state.screen = Screen::Usage;
                     } else if (state.menuSelection == 4) {
                         state.screen = Screen::Pairing;  // keep the token; pairing is its own screen
@@ -815,14 +800,27 @@ int main(int, char**) {
                     }
                 }
             } else if (state.screen == Screen::ImageEngine) {
-                if (navUp) state.imageEngineSelection = (state.imageEngineSelection - 1 + IMAGE_ENGINE_COUNT) % IMAGE_ENGINE_COUNT;
-                if (navDown) state.imageEngineSelection = (state.imageEngineSelection + 1) % IMAGE_ENGINE_COUNT;
+                int engineRows = IMAGE_ENGINE_COUNT + 1;  // + trailing "custom driver" row
+                if (navUp) state.imageEngineSelection = (state.imageEngineSelection - 1 + engineRows) % engineRows;
+                if (navDown) state.imageEngineSelection = (state.imageEngineSelection + 1) % engineRows;
                 if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 1; }
                 if (down & HidNpadButton_A) {
-                    state.config.imageDriver = IMAGE_ENGINES[state.imageEngineSelection].driver;
-                    saveConfig(state.config);
-                    showToast(state, std::string("Moteur d'image : ") + IMAGE_ENGINES[state.imageEngineSelection].label, Theme::success);
-                    state.screen = Screen::Options; state.menuSelection = 1;
+                    if (state.imageEngineSelection < IMAGE_ENGINE_COUNT) {
+                        state.config.imageDriver = IMAGE_ENGINES[state.imageEngineSelection].driver;
+                        saveConfig(state.config);
+                        showToast(state, std::string("Moteur d'image : ") + IMAGE_ENGINES[state.imageEngineSelection].label, Theme::success);
+                        state.screen = Screen::Options; state.menuSelection = 1;
+                    } else {
+                        // Custom row: type any Puter image driver ID by hand (prefilled
+                        // with the current one). Empty input or cancel keeps the old one.
+                        std::string custom;
+                        if (openDriverKeyboard(state.config, state.config.imageDriver, custom) && !custom.empty()) {
+                            state.config.imageDriver = custom;
+                            saveConfig(state.config);
+                            showToast(state, std::string("Moteur d'image : ") + custom, Theme::success);
+                            state.screen = Screen::Options; state.menuSelection = 1;
+                        }
+                    }
                 }
             } else if (state.screen == Screen::Languages) {
                 if (navUp) state.languageSelection = (state.languageSelection - 1 + LANGUAGE_COUNT) % LANGUAGE_COUNT;
@@ -836,6 +834,8 @@ int main(int, char**) {
                 }
             } else if (state.screen == Screen::Usage) {
                 if (down & HidNpadButton_A) startQuotaFetch(state);
+                if (navUp)   state.usageScroll = std::max(0, state.usageScroll - 48);
+                if (navDown) state.usageScroll += 48;   // upper bound clamped by the renderer
                 if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 3; }
             } else if (state.screen == Screen::ConversationMenu) {
                 if (navUp || navDown) {
@@ -896,6 +896,7 @@ int main(int, char**) {
                         if (openKeyboard(state.config, question)) {
                             if (state.messages.empty()) state.conversationTitle = uiText(state.config, "capture_title");
                             state.messages.push_back({"user", "[Screenshot] " + question, nowText(), image});
+                            state.messages.back().born = SDL_GetTicks();
                             state.estimatedTokens += (unsigned long)(question.size() / 4 + 1);
                             storeCurrentConversation(state);
                             state.screen = Screen::Chat;
@@ -953,6 +954,7 @@ int main(int, char**) {
                              || state.pendingConvId == state.conversationId;
                 if (sameConv) {
                     state.messages.push_back(reply);
+                    state.messages.back().born = SDL_GetTicks();
                     state.status = state.resultError ? uiText(state.config, "request_failed")
                                                      : uiText(state.config, "response_received");
                     state.scrollOffset = 1000000; state.scrollVelocity = 0;
@@ -978,6 +980,7 @@ int main(int, char**) {
                     if (state.messages.empty())
                         state.conversationTitle = utf8Truncate(input, 28);
                     state.messages.push_back({"user", input, nowText()});
+                    state.messages.back().born = SDL_GetTicks();
                     state.estimatedTokens += (unsigned long)(input.size() / 4 + 1);
                     storeCurrentConversation(state);
                     state.scrollOffset = 1000000; state.scrollVelocity = 0;

@@ -17,6 +17,7 @@ refresh	Reîmprospătează
 usage_quota	Cotă utilizată
 remaining	Rămas
 usage_info	Date lunare furnizate de Puter în timp real.
+usage_details	Detalii de utilizare
 none_saved	Nicio conversație salvată
 delete	Șterge
 you	TU
@@ -74,7 +75,8 @@ token_invalid_format	Format de token nevalid (trebuie să înceapă cu eyJ).
 pair_title	Configurare wireless
 pair_step1	1. Conectează Switch-ul și telefonul la aceeași rețea Wi-Fi
 pair_step2	2. Scanează codul QR sau deschide adresa
-pair_step3	3. Lipește tokenul Puter și trimite
+pair_step3	3. Creează un token pe puter.com/dashboard#account („Create Token")
+pair_step4	4. Lipește tokenul Puter și trimite
 pair_or_open	Sau deschide asta pe telefon:
 pair_status	Starea conexiunii:
 pair_downloading	Se descarcă codul QR...

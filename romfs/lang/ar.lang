@@ -17,6 +17,7 @@ refresh	تحديث
 usage_quota	الحصة المستخدمة
 remaining	المتبقي
 usage_info	بيانات شهرية يوفرها Puter في الوقت الفعلي.
+usage_details	تفاصيل الاستخدام
 none_saved	لا توجد محادثات محفوظة
 delete	حذف
 you	أنت
@@ -74,7 +75,8 @@ token_invalid_format	تنسيق الرمز غير صالح (يجب أن يبدأ
 pair_title	الإعداد اللاسلكي
 pair_step1	1. اربط Switch وهاتفك بنفس شبكة Wi-Fi
 pair_step2	2. امسح رمز QR أو افتح العنوان
-pair_step3	3. الصق رمز Puter الخاص بك وأرسله
+pair_step3	3. أنشئ رمزًا على puter.com/dashboard#account ("Create Token")
+pair_step4	4. الصق رمز Puter الخاص بك وأرسله
 pair_or_open	أو افتح هذا على هاتفك:
 pair_status	حالة الاتصال:
 pair_downloading	جارٍ تنزيل رمز QR...

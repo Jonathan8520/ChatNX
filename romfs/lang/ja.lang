@@ -17,6 +17,7 @@ refresh	更新
 usage_quota	使用済みクォータ
 remaining	残り
 usage_info	月間データは Puter がリアルタイムで提供します。
+usage_details	使用状況の詳細
 none_saved	保存された会話はありません
 delete	削除
 you	あなた
@@ -74,7 +75,8 @@ token_invalid_format	トークンの形式が無効です（eyJ で始まる必�
 pair_title	ワイヤレス設定
 pair_step1	1. Switch とスマートフォンを同じ Wi-Fi に接続します
 pair_step2	2. QRコードをスキャンするか、アドレスを開きます
-pair_step3	3. Puter トークンを貼り付けて送信します
+pair_step3	3. puter.com/dashboard#account でトークンを作成します（「Create Token」）
+pair_step4	4. Puter トークンを貼り付けて送信します
 pair_or_open	またはスマートフォンでこれを開きます：
 pair_status	接続状態：
 pair_downloading	QRコードをダウンロード中...

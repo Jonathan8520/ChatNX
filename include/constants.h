@@ -25,6 +25,12 @@ inline constexpr const char* MODELS[] = {
 };
 inline constexpr int MODEL_COUNT = (int)(sizeof(MODELS) / sizeof(MODELS[0]));
 
+// Rough cost tier per model, index-aligned with MODELS[], derived from live Puter
+// metering (output-token $/unit). 0 = cheap (~$0.00/msg), 1 = pricey, 2 = very
+// pricey. Rendered as coloured $/$$/$$$ badges on the Models screen so free-tier
+// users ($0.25 allowance) can see what burns their quota. Fable is the priciest.
+inline constexpr int MODEL_TIER[] = { 0, 1, 0, 1, 2, 0, 0 };
+
 // Image-generation engines (Puter /drivers/call). All verified working (2026-07).
 // Cost per image varies a lot: FLUX (Cloudflare/Replicate) ~free, gpt-image ~$0.01,
 // Gemini ~$0.04. Labels are hardcoded on purpose (kept out of i18n).
@@ -37,6 +43,10 @@ inline constexpr ImageEngine IMAGE_ENGINES[] = {
     {"xAI Grok",              "xai-image-generation"},
 };
 inline constexpr int IMAGE_ENGINE_COUNT = (int)(sizeof(IMAGE_ENGINES) / sizeof(IMAGE_ENGINES[0]));
+
+// Cost tier per image engine (index-aligned with IMAGE_ENGINES), from live Puter
+// pricing: 0 = ~$0.00 (eco), 1 = ~$0.01-0.02, 2 = ~$0.04. Rendered as $/$$/$$$.
+inline constexpr int IMAGE_TIER[] = { 1, 0, 0, 2, 1 };
 
 struct LanguageChoice { const char* code; const char* name; };
 

@@ -23,6 +23,16 @@ struct Message {
     std::string text;
     std::string timestamp;
     std::string imagePath;
+    Uint32 born = 0;       // SDL_GetTicks() when it first appeared on-screen; 0 = loaded from disk / settled (no intro animation)
+};
+
+// One row of the Puter metering breakdown (mirrors the dashboard's Usage Details:
+// name = "provider:model:type", cost is in Puter's 1e-8 USD units).
+struct UsageEntry {
+    std::string name;
+    double cost  = 0;   // divide by 1e8 for USD
+    long   count = 0;
+    long   units = 0;
 };
 
 struct AppScreenshot {
@@ -82,6 +92,8 @@ struct AppState {
     bool   quotaLoaded    = false;
     NetError    quotaErrorCode = NetError::None;  // localized on the main thread
     std::string quotaApiDetail;                   // Puter's raw error text, if any
+    std::vector<UsageEntry> usageDetails;         // per-resource breakdown (guarded by quotaMutex)
+    int         usageScroll = 0;                   // Usage detail list scroll offset (px)
 
     // Local Wi-Fi IP, resolved once when the pairing server starts (used by the
     // config screen and the QR downloader; avoids a socket syscall every frame).
@@ -169,6 +181,7 @@ struct AppState {
     int deleteDialogPendingAction = 0;
     int deleteDialogSelection = 1;
     float chatFadeOpacity = 0.0f;
+    Uint32 typingBorn = 0;   // SDL_GetTicks() when the current AI request started (drives the typing-dots intro)
 };
 
 struct QuotaJob {

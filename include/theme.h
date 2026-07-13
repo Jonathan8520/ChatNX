@@ -94,7 +94,7 @@ namespace Layout {
     inline constexpr int langBaseY   = 100;
     inline constexpr int langRowH    = 50;
     inline constexpr int langStep    = 58;
-    inline constexpr int langVisible = 8;
+    inline constexpr int langVisible = 9;   // rows shown at once (fills the space above the control bar)
 
     // Screenshots screen
     inline constexpr int scrBaseY   = 100;
