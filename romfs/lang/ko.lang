@@ -6,8 +6,6 @@ new	새로 만들기
 conversations	대화
 options	옵션
 back	뒤로
-model	AI 모델
-language	언어
 usage	사용량 및 할당량
 token	Puter 토큰 변경
 quit	ChatNX 종료
@@ -96,3 +94,6 @@ net_err_rate	요청이 너무 많거나 할당량에 도달했습니다. 잠시 
 net_err_server	Puter를 일시적으로 사용할 수 없습니다. 나중에 다시 시도하세요.
 net_err_rejected	요청이 Puter에 의해 거부되었습니다.
 net_err_response	Puter의 응답을 읽을 수 없습니다.
+model	텍스트 AI 모델
+model_image	이미지 AI 모델
+language	AI 및 인터페이스 언어

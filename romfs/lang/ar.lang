@@ -6,8 +6,6 @@ new	جديد
 conversations	المحادثات
 options	الخيارات
 back	رجوع
-model	نموذج الذكاء الاصطناعي
-language	اللغة
 usage	الاستخدام والحصة
 token	تغيير رمز Puter
 quit	الخروج من ChatNX
@@ -96,3 +94,6 @@ net_err_rate	طلبات كثيرة جدًا أو تم بلوغ الحصة. أع�
 net_err_server	Puter غير متاح مؤقتًا. أعد المحاولة لاحقًا.
 net_err_rejected	تم رفض الطلب من قبل Puter.
 net_err_response	تعذّرت قراءة رد Puter.
+model	نموذج ذكاء نصي
+model_image	نموذج ذكاء صور
+language	لغة الذكاء والواجهة

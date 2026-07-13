@@ -6,8 +6,6 @@ new	חדש
 conversations	שיחות
 options	אפשרויות
 back	חזרה
-model	מודל AI
-language	שפה
 usage	שימוש ומכסה
 token	שנה את אסימון Puter
 quit	צא מ-ChatNX
@@ -96,3 +94,6 @@ net_err_rate	יותר מדי בקשות או שהמכסה מוצתה. נסה ש�
 net_err_server	Puter אינו זמין באופן זמני. נסה שוב מאוחר יותר.
 net_err_rejected	הבקשה נדחתה על ידי Puter.
 net_err_response	לא ניתן היה לקרוא את התגובה של Puter.
+model	מודל AI טקסט
+model_image	מודל AI תמונה
+language	שפת AI וממשק

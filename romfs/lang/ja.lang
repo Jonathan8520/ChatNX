@@ -6,8 +6,6 @@ new	新規
 conversations	会話
 options	オプション
 back	戻る
-model	AI モデル
-language	言語
 usage	使用量とクォータ
 token	Puter トークンを変更
 quit	ChatNX を終了
@@ -96,3 +94,6 @@ net_err_rate	リクエストが多すぎるか、割り当てに達しました�
 net_err_server	Puter は一時的に利用できません。後で再試行してください。
 net_err_rejected	リクエストが Puter によって拒否されました。
 net_err_response	Puter の応答を読み取れませんでした。
+model	テキストAIモデル
+model_image	画像AIモデル
+language	AIとUIの言語

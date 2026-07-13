@@ -9,6 +9,10 @@
 // Starts a chat request in the background. Non-empty imagePath => vision.
 void startRequest(AppState& state, const std::string& imagePath = {});
 
+// Routes a plain text turn: classifies image intent, then either generates an
+// image or answers as chat. Used for keyboard and voice input.
+void startSmartRequest(AppState& state);
+
 // Fetches the monthly Puter quota in the background.
 void startQuotaFetch(AppState& state);
 

@@ -6,8 +6,6 @@ new	New
 conversations	Conversations
 options	Options
 back	Back
-model	AI model
-language	Language
 usage	Usage and quota
 token	Change Puter token
 quit	Quit ChatNX
@@ -96,3 +94,6 @@ net_err_rate	Too many requests or quota reached. Try again shortly.
 net_err_server	Puter is temporarily unavailable. Try again later.
 net_err_rejected	The request was rejected by Puter.
 net_err_response	Could not read Puter's response.
+model	Text AI model
+model_image	Image AI model
+language	AI & interface language

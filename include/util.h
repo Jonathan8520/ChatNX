@@ -16,6 +16,8 @@ std::vector<std::string> splitTabs(const std::string& line);
 
 std::string jsonEscape(const std::string& value);
 std::string base64Encode(const std::string& data);
+std::string base64Decode(const std::string& b64);   // ignores whitespace, stops at '='
+std::string utf8Truncate(const std::string& s, size_t maxBytes);  // never splits a UTF-8 char
 bool imageExtension(const std::string& path);
 
 std::string readFile(const char* path);

@@ -6,8 +6,6 @@ new	Nieuw
 conversations	Gesprekken
 options	Opties
 back	Terug
-model	AI-model
-language	Taal
 usage	Gebruik en quotum
 token	Puter-token wijzigen
 quit	ChatNX afsluiten
@@ -96,3 +94,6 @@ net_err_rate	Te veel aanvragen of quota bereikt. Probeer het zo opnieuw.
 net_err_server	Puter is tijdelijk niet beschikbaar. Probeer het later opnieuw.
 net_err_rejected	De aanvraag is geweigerd door Puter.
 net_err_response	Kan het antwoord van Puter niet lezen.
+model	Tekst-AI-model
+model_image	Beeld-AI-model
+language	AI- & interfacetaal

@@ -6,8 +6,6 @@ new	Mới
 conversations	Cuộc trò chuyện
 options	Tùy chọn
 back	Quay lại
-model	Mô hình AI
-language	Ngôn ngữ
 usage	Sử dụng và hạn mức
 token	Đổi token Puter
 quit	Thoát ChatNX
@@ -96,3 +94,6 @@ net_err_rate	Quá nhiều yêu cầu hoặc đã đạt hạn mức. Thử lại
 net_err_server	Puter tạm thời không khả dụng. Thử lại sau.
 net_err_rejected	Yêu cầu đã bị Puter từ chối.
 net_err_response	Không thể đọc phản hồi của Puter.
+model	Mô hình AI văn bản
+model_image	Mô hình AI hình ảnh
+language	Ngôn ngữ AI & giao diện

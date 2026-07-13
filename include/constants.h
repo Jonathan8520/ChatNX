@@ -13,12 +13,30 @@ inline constexpr const char* LEGACY_CONFIG_DIR = "sdmc:/config/chatbotNX";
 
 inline constexpr const char* API_URL   = "https://api.puter.com/puterai/openai/v1/chat/completions";
 inline constexpr const char* USAGE_URL = "https://api.puter.com/metering/usage";
+inline constexpr const char* IMAGE_URL = "https://api.puter.com/drivers/call";  // txt2img driver
 
+// Curated shortlist — every ID here was verified to return 200 on the Puter
+// puterai chat endpoint (2026-07). The endpoint also accepts provider-prefixed
+// IDs (e.g. "anthropic/claude-sonnet-5") and any other model via the on-screen
+// "custom model" row, so this list is just the manette-friendly default set.
 inline constexpr const char* MODELS[] = {
-    "gpt-5.4-nano", "gpt-5-nano", "gpt-5-mini",
-    "claude-haiku-4-5", "claude-sonnet-4-6", "gemini-2.5-flash", "deepseek-chat"
+    "gpt-5.4-nano", "gpt-5.5", "claude-haiku-4-5", "claude-sonnet-5",
+    "claude-fable-5", "gemini-3.5-flash", "deepseek-v4-flash"
 };
 inline constexpr int MODEL_COUNT = (int)(sizeof(MODELS) / sizeof(MODELS[0]));
+
+// Image-generation engines (Puter /drivers/call). All verified working (2026-07).
+// Cost per image varies a lot: FLUX (Cloudflare/Replicate) ~free, gpt-image ~$0.01,
+// Gemini ~$0.04. Labels are hardcoded on purpose (kept out of i18n).
+struct ImageEngine { const char* label; const char* driver; };
+inline constexpr ImageEngine IMAGE_ENGINES[] = {
+    {"OpenAI (gpt-image)",    "openai-image-generation"},
+    {"Cloudflare FLUX (eco)", "cloudflare-image-generation"},
+    {"Replicate FLUX (eco)",  "replicate-image-generation"},
+    {"Gemini (Nano Banana)",  "gemini-image-generation"},
+    {"xAI Grok",              "xai-image-generation"},
+};
+inline constexpr int IMAGE_ENGINE_COUNT = (int)(sizeof(IMAGE_ENGINES) / sizeof(IMAGE_ENGINES[0]));
 
 struct LanguageChoice { const char* code; const char* name; };
 

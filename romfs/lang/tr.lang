@@ -6,8 +6,6 @@ new	Yeni
 conversations	Sohbetler
 options	Seçenekler
 back	Geri
-model	Yapay zekâ modeli
-language	Dil
 usage	Kullanım ve kota
 token	Puter jetonunu değiştir
 quit	ChatNX'ten çık
@@ -96,3 +94,6 @@ net_err_rate	Çok fazla istek veya kotaya ulaşıldı. Birazdan tekrar dene.
 net_err_server	Puter geçici olarak kullanılamıyor. Daha sonra tekrar dene.
 net_err_rejected	İstek Puter tarafından reddedildi.
 net_err_response	Puter'ın yanıtı okunamadı.
+model	Metin YZ modeli
+model_image	Görüntü YZ modeli
+language	YZ ve arayüz dili

@@ -80,10 +80,10 @@ namespace Layout {
 
     // Options screen
     inline constexpr int optBaseY = 100;
-    inline constexpr int optCardH = 68;
-    inline constexpr int optGap   = 16;
-    inline constexpr int optStep  = optCardH + optGap;  // 84
-    inline constexpr int optCount = 5;
+    inline constexpr int optCardH = 56;
+    inline constexpr int optGap   = 14;
+    inline constexpr int optStep  = optCardH + optGap;  // 70
+    inline constexpr int optCount = 6;
 
     // Models screen
     inline constexpr int modBaseY = 100;

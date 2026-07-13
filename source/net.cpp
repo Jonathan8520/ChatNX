@@ -8,8 +8,10 @@
 #include <curl/curl.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <mutex>
 #include <string>
+#include <sys/stat.h>
 #include <vector>
 
 // Maps a transport/HTTP failure to a stable error CODE. Runs on a network worker
@@ -46,15 +48,30 @@ std::string netErrorText(const Config& cfg, NetError code, const std::string& ap
     return msg;
 }
 
+// Human-readable name for a language code (e.g. "fr" -> "Français"), falling
+// back to the raw code. Pure lookup over the constexpr LANGUAGES table, so it is
+// safe to call from the network worker thread (no shared mutable state).
+static std::string languageName(const std::string& code) {
+    for (int i = 0; i < LANGUAGE_COUNT; ++i)
+        if (code == LANGUAGES[i].code) return LANGUAGES[i].name;
+    return code;
+}
+
 // System prompt: honest about what the app is (a homebrew via Puter, not an
 // official service) and tailored to the display constraints (plain text, narrow
 // screen). The renderer can't display Markdown, so we ask the model to avoid it.
+// The language is given by name and ISO code (small models follow a bare code
+// less reliably), and we state the app's hard limits so the model doesn't claim
+// capabilities it lacks (no browsing, no real-time data, no image generation).
 static std::string systemPrompt(const Config& cfg) {
     return std::string(
         "You are the assistant inside ChatNX, an unofficial homebrew app running on a "
         "Nintendo Switch and talking to the Puter AI gateway. You are not a Nintendo product. "
-        "Reply only in the language with ISO code \"") + cfg.language + "\". "
+        "Reply only in ") + languageName(cfg.language) + " (ISO code \"" + cfg.language + "\"). "
         "Be concise and practical — the screen is small. "
+        "You cannot browse the web or access real-time information; if asked to do so, say so "
+        "briefly instead of pretending. Image generation IS available — the app creates the "
+        "picture itself when the user asks for one, so never tell the user you cannot make images. "
         "Use plain text only: no Markdown, no code fences, no asterisks, no headings.";
 }
 
@@ -64,6 +81,7 @@ static std::string buildRequest(const Config& cfg, const std::vector<Message>& h
     body += "{\"role\":\"system\",\"content\":\"" + jsonEscape(systemPrompt(cfg)) + "\"}";
     size_t start = history.size() > 16 ? history.size() - 16 : 0;
     for (size_t i = start; i < history.size(); ++i) {
+        if (history[i].role == "error") continue;   // UI-only bubble, not a valid API role
         body += ",{\"role\":\"" + jsonEscape(history[i].role) + "\",\"content\":";
         std::string msgImagePath = history[i].imagePath;
         if (msgImagePath.empty() && i + 1 == history.size() && !imagePath.empty()) {
@@ -82,7 +100,14 @@ static std::string buildRequest(const Config& cfg, const std::vector<Message>& h
                 body += "{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:" + mime
                     + ";base64," + encoded + "\"}}]";
             }
-        } else body += "\"" + jsonEscape(history[i].text) + "\"";
+        } else {
+            // Never emit empty content: Puter/Claude reject a message with no content,
+            // and a generated-image assistant turn carries only an imagePath (no text).
+            std::string content = history[i].text;
+            if (content.empty())
+                content = history[i].imagePath.empty() ? " " : "[generated an image]";
+            body += "\"" + jsonEscape(content) + "\"";
+        }
         body += "}";
     }
     body += "],\"temperature\":0.4,\"max_tokens\":700}";
@@ -250,6 +275,7 @@ static int SDLCALL requestThread(void* userdata) {
 void startRequest(AppState& state, const std::string& imagePath) {
     if (state.busy.exchange(true)) return;
     state.status = uiText(state.config, "ai_thinking");
+    state.pendingConvId = state.conversationId;   // route the answer back to this chat
     RequestJob* job = new RequestJob{&state, state.config, state.messages, imagePath};
     SDL_Thread* thread = SDL_CreateThreadWithStackSize(
         requestThread, "puter-http", 2 * 1024 * 1024, job);
@@ -258,6 +284,182 @@ void startRequest(AppState& state, const std::string& imagePath) {
         state.busy.store(false);
         std::lock_guard<std::mutex> lock(state.resultMutex);
         state.resultText.clear();
+        state.resultError     = true;
+        state.resultErrorCode = NetError::ClientInit;
+        state.resultApiDetail = SDL_GetError();
+        state.resultReady     = true;
+        return;
+    }
+    SDL_DetachThread(thread);
+}
+
+// ---- Image generation (natural-language intent -> Puter drivers) -----------
+
+// Classifier: asks a small reliable model (gpt-5.4-nano) whether the user's turn
+// is an image request, and if so extracts a vivid English prompt via a
+// generate_image tool call. Worker-thread only (no uiText). Any failure returns
+// false so the caller falls back to a normal chat answer.
+static bool classifyImageIntent(const Config& cfg, const std::vector<Message>& history,
+                                std::string& outPrompt) {
+    if (history.empty()) return false;
+    CURL* curl = curl_easy_init();
+    if (!curl) return false;
+
+    static const char* SYS =
+        "You are the image-intent router for a chat app. Read the whole conversation. "
+        "If the user's LATEST message asks to create, generate, draw, make or render an image, "
+        "picture, photo, logo, illustration or drawing — including when they merely confirm or "
+        "refer to an image idea proposed earlier (e.g. 'yes', 'go ahead', 'generate it') — you "
+        "MUST call generate_image with a vivid, self-contained English prompt describing exactly "
+        "what to draw, resolving any references using the conversation. For ANY other message, "
+        "do NOT call the tool; just reply with the single word CHAT.";
+    static const char* TOOLS =
+        "[{\"type\":\"function\",\"function\":{\"name\":\"generate_image\","
+        "\"description\":\"Generate an image from a text prompt.\",\"parameters\":{\"type\":\"object\","
+        "\"properties\":{\"prompt\":{\"type\":\"string\",\"description\":\"A vivid, self-contained English "
+        "description of the image to draw\"}},\"required\":[\"prompt\"]}}}]";
+
+    // Feed the last few turns so references like "yes, generate it" resolve to the
+    // image actually discussed, instead of a generic hallucinated prompt.
+    std::string body = "{\"model\":\"gpt-5.4-nano\",\"messages\":[";
+    body += "{\"role\":\"system\",\"content\":\"" + jsonEscape(SYS) + "\"}";
+    size_t start = history.size() > 6 ? history.size() - 6 : 0;
+    for (size_t i = start; i < history.size(); ++i) {
+        if (history[i].role == "error") continue;
+        std::string text = history[i].text;
+        if (text.empty()) text = history[i].imagePath.empty() ? std::string() : std::string("[generated an image]");
+        if (text.empty()) continue;
+        std::string role = (history[i].role == "user") ? "user" : "assistant";
+        body += ",{\"role\":\"" + role + "\",\"content\":\"" + jsonEscape(text) + "\"}";
+    }
+    body += "],\"tools\":" + std::string(TOOLS) + ",\"tool_choice\":\"auto\",\"max_tokens\":320}";
+
+    std::string response;
+    std::string auth = "Authorization: Bearer " + cfg.token;
+    curl_slist* headers = curl_slist_append(nullptr, auth.c_str());
+    headers = curl_slist_append(headers, "Content-Type: application/json; charset=utf-8");
+    curl_easy_setopt(curl, CURLOPT_URL, API_URL);
+    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+    curl_easy_setopt(curl, CURLOPT_POST, 1L);
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, body.c_str());
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, (long)body.size());
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curlWrite);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/2.0");
+    CURLcode cc = curl_easy_perform(curl);
+    long status = 0;
+    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+    curl_slist_free_all(headers);
+    curl_easy_cleanup(curl);
+
+    if (cc != CURLE_OK || status < 200 || status >= 300) return false;
+    if (response.find("\"tool_calls\"") == std::string::npos) return false;
+    std::string args = jsonStringValue(response, "arguments");   // -> {"prompt":"..."}
+    std::string prompt = jsonStringValue(args, "prompt");
+    if (prompt.empty()) return false;
+    outPrompt = prompt;
+    return true;
+}
+
+// Calls Puter's universal driver endpoint to generate an image, decodes the
+// returned data-URL PNG and writes it under CONFIG_DIR/images. NB: /drivers/call
+// answers HTTP 200 even on failure, so success lives in the body.
+static bool generateImage(const Config& cfg, const std::string& prompt,
+                          std::string& outPath, NetError& code, std::string& apiDetail) {
+    CURL* curl = curl_easy_init();
+    if (!curl) { code = NetError::ClientInit; return false; }
+
+    std::string driver = cfg.imageDriver.empty() ? std::string("openai-image-generation") : cfg.imageDriver;
+    std::string body =
+        "{\"interface\":\"puter-image-generation\",\"driver\":\"" + jsonEscape(driver) + "\","
+        "\"method\":\"generate\",\"args\":{\"prompt\":\"" + jsonEscape(prompt) + "\"}}";
+    std::string response;
+    std::string auth = "Authorization: Bearer " + cfg.token;
+    curl_slist* headers = curl_slist_append(nullptr, auth.c_str());
+    headers = curl_slist_append(headers, "Content-Type: application/json; charset=utf-8");
+    curl_easy_setopt(curl, CURLOPT_URL, IMAGE_URL);
+    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+    curl_easy_setopt(curl, CURLOPT_POST, 1L);
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, body.c_str());
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, (long)body.size());
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curlWrite);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 120L);   // image gen can be slow
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/2.0");
+    CURLcode cc = curl_easy_perform(curl);
+    long status = 0;
+    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+    curl_slist_free_all(headers);
+    curl_easy_cleanup(curl);
+
+    if (cc != CURLE_OK) { code = classifyError(0, cc); return false; }
+    if (response.find("\"success\":true") == std::string::npos) {
+        code = NetError::Rejected;
+        apiDetail = extractApiError(response);
+        return false;
+    }
+    std::string dataUrl = jsonStringValue(response, "result");
+    size_t mark = dataUrl.find("base64,");
+    if (dataUrl.empty() || mark == std::string::npos) { code = NetError::BadResponse; return false; }
+    std::string png = base64Decode(dataUrl.substr(mark + 7));
+    if (png.size() < 8) { code = NetError::BadResponse; return false; }
+
+    mkdir("sdmc:/config", 0777);
+    mkdir(CONFIG_DIR, 0777);
+    std::string dir = std::string(CONFIG_DIR) + "/images";
+    mkdir(dir.c_str(), 0777);
+    std::string path = dir + "/img_" + newId() + ".png";
+    FILE* f = fopen(path.c_str(), "wb");
+    if (!f) { code = NetError::BadResponse; return false; }
+    fwrite(png.data(), 1, png.size(), f);
+    fclose(f);
+    outPath = path;
+    return true;
+}
+
+// Worker: route one user turn. Classify first; on image intent generate a
+// picture, otherwise fall back to a normal chat completion. Mirrors requestThread.
+static int SDLCALL smartThread(void* userdata) {
+    RequestJob* job = static_cast<RequestJob*>(userdata);
+    AppState* st = job->state;
+    std::string imagePrompt;
+    bool wantImage = classifyImageIntent(job->config, job->history, imagePrompt);
+
+    std::string answer, apiDetail, imagePath;
+    NetError code = NetError::None;
+    bool ok = wantImage
+        ? generateImage(job->config, imagePrompt, imagePath, code, apiDetail)
+        : callPuter(job->config, job->history, {}, answer, code, apiDetail);
+    {
+        std::lock_guard<std::mutex> lock(st->resultMutex);
+        st->resultText      = (ok && !wantImage) ? answer    : std::string();
+        st->resultImagePath = (ok &&  wantImage) ? imagePath : std::string();
+        st->resultError     = !ok;
+        st->resultErrorCode = code;
+        st->resultApiDetail = apiDetail;
+        st->resultReady     = true;
+    }
+    st->busy.store(false);
+    delete job;
+    return 0;
+}
+
+void startSmartRequest(AppState& state) {
+    if (state.busy.exchange(true)) return;
+    state.status = uiText(state.config, "ai_thinking");
+    state.pendingConvId = state.conversationId;   // route the answer back to this chat
+    RequestJob* job = new RequestJob{&state, state.config, state.messages, {}};
+    SDL_Thread* thread = SDL_CreateThreadWithStackSize(
+        smartThread, "puter-smart", 2 * 1024 * 1024, job);
+    if (!thread) {
+        delete job;
+        state.busy.store(false);
+        std::lock_guard<std::mutex> lock(state.resultMutex);
+        state.resultText.clear();
+        state.resultImagePath.clear();
         state.resultError     = true;
         state.resultErrorCode = NetError::ClientInit;
         state.resultApiDetail = SDL_GetError();

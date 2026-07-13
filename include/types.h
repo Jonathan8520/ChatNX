@@ -13,8 +13,9 @@
 
 struct Config {
     std::string token;
-    std::string model    = "gpt-5.4-nano";
-    std::string language = "fr";
+    std::string model       = "gpt-5.4-nano";
+    std::string language    = "fr";
+    std::string imageDriver = "openai-image-generation";  // Puter image-gen driver
 };
 
 struct Message {
@@ -39,7 +40,7 @@ struct Conversation {
     std::vector<Message> messages;
 };
 
-enum class Screen { Chat, Options, Models, Languages, Usage, ConversationMenu, ConfirmDelete, Screenshots, ImageViewer, Pairing };
+enum class Screen { Chat, Options, Models, ImageEngine, Languages, Usage, ConversationMenu, ConfirmDelete, Screenshots, ImageViewer, Pairing };
 
 // Network failure category. Worker threads set this code — they must NOT build a
 // localized string, because uiText()'s tables are shared with (and reloaded by)
@@ -70,6 +71,7 @@ struct AppState {
     int menuSelection         = 0;
     int conversationSelection = 0;
     int modelSelection        = 0;
+    int imageEngineSelection  = 0;
     int languageSelection     = 0;
     int screenshotSelection   = 0;
 
@@ -113,6 +115,8 @@ struct AppState {
     std::mutex  resultMutex;
     bool        resultReady = false;
     std::string resultText;                        // holds the answer on success
+    std::string resultImagePath;                   // set instead of resultText when the turn produced an image
+    std::string pendingConvId;                     // conversation the in-flight request belongs to (result routing)
     bool        resultError = false;
     NetError    resultErrorCode = NetError::None;   // localized on the main thread
     std::string resultApiDetail;                    // Puter's raw error text, if any

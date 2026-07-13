@@ -6,8 +6,6 @@ new	ใหม่
 conversations	การสนทนา
 options	ตัวเลือก
 back	กลับ
-model	โมเดล AI
-language	ภาษา
 usage	การใช้งานและโควตา
 token	เปลี่ยนโทเคน Puter
 quit	ออกจาก ChatNX
@@ -96,3 +94,6 @@ net_err_rate	คำขอมากเกินไปหรือถึงโค�
 net_err_server	Puter ไม่พร้อมใช้งานชั่วคราว ลองใหม่ภายหลัง
 net_err_rejected	คำขอถูกปฏิเสธโดย Puter
 net_err_response	ไม่สามารถอ่านการตอบกลับของ Puter ได้
+model	โมเดล AI ข้อความ
+model_image	โมเดล AI รูปภาพ
+language	ภาษา AI และส่วนติดต่อ

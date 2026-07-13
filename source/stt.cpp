@@ -128,7 +128,7 @@ void startTranscription(AppState& state, std::vector<uint8_t> wavData) {
     };
 
     SDL_Thread* thread = SDL_CreateThreadWithStackSize(
-        sttThread, "stt-http", 2 * 1024 * 1024, job);
+        sttThread, "stt-http", 8 * 1024 * 1024, job);
     if (!thread) {
         delete job;
         state.sttBusy.store(false);

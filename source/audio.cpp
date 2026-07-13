@@ -17,6 +17,7 @@ static constexpr int CHANNELS     = 2;
 static constexpr int BITS         = 16;
 static constexpr int BYTES_PER_S  = SAMPLE_RATE * CHANNELS * (BITS / 8);
 static constexpr int MAX_SECONDS  = 15;
+static constexpr int SILENCE_PEAK = 500;     // peak amplitude below this = no real input
 static constexpr int BUFFER_SIZE  = 0x4000;  // 16 KiB — larger to handle 48 kHz stereo
 static constexpr int NUM_BUFFERS  = 4;       // ring of hardware buffers
 
@@ -262,7 +263,10 @@ void audioStartCapture() {
     }
 
     g_capturing.store(true);
-    g_captureThread = SDL_CreateThread(captureThreadFunc, "audin-cap", nullptr);
+    // Explicit stack: the default SDL thread stack is small and has overflowed on
+    // this platform before. audin IPC + the capture loop are light, but give it
+    // real headroom to rule the stack out as a crash cause.
+    g_captureThread = SDL_CreateThreadWithStackSize(captureThreadFunc, "audin-cap", 512 * 1024, nullptr);
     if (!g_captureThread) {
         printf("[AUDIO] Failed to create capture thread: %s\n", SDL_GetError());
         g_capturing.store(false);
@@ -287,8 +291,24 @@ std::vector<uint8_t> audioStopCapture() {
     if (pcm.empty()) return {};
 
     std::vector<uint8_t> mono = toMono16k(pcm, g_realSampleRate, g_realChannelCount);
-    printf("[AUDIO] Capture stopped: %zu B raw -> %zu B (16 kHz mono).\n", pcm.size(), mono.size());
     if (mono.empty()) return {};
+
+    // The Switch always exposes a default "DeviceIn" endpoint, so audin "records"
+    // even with no real microphone — capturing only digital silence/noise. There is
+    // no reliable libnx API to detect a physical mic (audinListAudioIns always
+    // returns that endpoint; the filtered HOS command isn't wrapped), so we detect
+    // "no usable input" from the signal: reject near-silent captures. This also
+    // avoids Whisper hallucinating phrases on silence.
+    const int16_t* samples = reinterpret_cast<const int16_t*>(mono.data());
+    size_t sampleCount = mono.size() / 2;
+    int peak = 0;
+    for (size_t i = 0; i < sampleCount; ++i) {
+        int a = samples[i] < 0 ? -samples[i] : samples[i];
+        if (a > peak) peak = a;
+    }
+    printf("[AUDIO] Capture stopped: %zu B raw -> %zu B mono, peak=%d.\n", pcm.size(), mono.size(), peak);
+    if (peak < SILENCE_PEAK) return {};   // no real input (or pure silence)
+
     return pcmToWav(mono, 16000, 1);
 }
 

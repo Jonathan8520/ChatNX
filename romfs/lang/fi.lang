@@ -6,8 +6,6 @@ new	Uusi
 conversations	Keskustelut
 options	Asetukset
 back	Takaisin
-model	Tekoälymalli
-language	Kieli
 usage	Käyttö ja kiintiö
 token	Vaihda Puter-token
 quit	Sulje ChatNX
@@ -96,3 +94,6 @@ net_err_rate	Liikaa pyyntöjä tai kiintiö täynnä. Yritä pian uudelleen.
 net_err_server	Puter ei ole tilapäisesti käytettävissä. Yritä myöhemmin uudelleen.
 net_err_rejected	Puter hylkäsi pyynnön.
 net_err_response	Puterin vastausta ei voitu lukea.
+model	Teksti-AI-malli
+model_image	Kuva-AI-malli
+language	AI- ja käyttöliittymäkieli

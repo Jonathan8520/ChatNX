@@ -6,8 +6,6 @@ new	नया
 conversations	वार्तालाप
 options	विकल्प
 back	वापस
-model	AI मॉडल
-language	भाषा
 usage	उपयोग और कोटा
 token	Puter टोकन बदलें
 quit	ChatNX से बाहर निकलें
@@ -96,3 +94,6 @@ net_err_rate	बहुत अधिक अनुरोध या कोटा �
 net_err_server	Puter अस्थायी रूप से अनुपलब्ध है। बाद में पुनः प्रयास करें।
 net_err_rejected	अनुरोध Puter द्वारा अस्वीकृत कर दिया गया।
 net_err_response	Puter की प्रतिक्रिया नहीं पढ़ी जा सकी।
+model	टेक्स्ट AI मॉडल
+model_image	इमेज AI मॉडल
+language	AI और इंटरफ़ेस भाषा

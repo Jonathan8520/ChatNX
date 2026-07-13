@@ -1,5 +1,6 @@
 {
   "puter_token": "PASTE_YOUR_TOKEN_HERE",
   "model": "gpt-5.4-nano",
+  "image_driver": "openai-image-generation",
   "language": "fr"
 }

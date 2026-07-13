@@ -78,6 +78,7 @@ static bool writeConfigTemplate() {
         "{\n"
         "  \"puter_token\": \"PASTE_YOUR_TOKEN_HERE\",\n"
         "  \"model\": \"gpt-5.4-nano\",\n"
+        "  \"image_driver\": \"openai-image-generation\",\n"
         "  \"language\": \"fr\"\n"
         "}\n";
     fwrite(tpl, 1, strlen(tpl), f);
@@ -96,8 +97,10 @@ Config loadConfig(bool& created) {
     cfg.token = jsonStringValue(json, "puter_token");
     std::string model = jsonStringValue(json, "model");
     std::string language = jsonStringValue(json, "language");
+    std::string imageDriver = jsonStringValue(json, "image_driver");
     if (!model.empty()) cfg.model = model;
     if (!language.empty()) cfg.language = language;
+    if (!imageDriver.empty()) cfg.imageDriver = imageDriver;
     if (cfg.token == "PASTE_YOUR_TOKEN_HERE") cfg.token.clear();
     return cfg;
 }
@@ -109,6 +112,7 @@ bool saveConfig(const Config& cfg) {
     if (!f) return false;
     std::string json = "{\n  \"puter_token\": \"" + jsonEscape(cfg.token)
         + "\",\n  \"model\": \"" + jsonEscape(cfg.model)
+        + "\",\n  \"image_driver\": \"" + jsonEscape(cfg.imageDriver)
         + "\",\n  \"language\": \"" + jsonEscape(cfg.language) + "\"\n}\n";
     bool ok = fwrite(json.data(), 1, json.size(), f) == json.size();
     fclose(f);
@@ -150,6 +154,15 @@ void storeCurrentConversation(AppState& state) {
     }
     saveConversations(state.conversations);
     updateSelectionToCurrent(state);
+}
+
+void deliverToConversation(AppState& state, const std::string& convId, const Message& reply) {
+    auto it = std::find_if(state.conversations.begin(), state.conversations.end(),
+        [&](const Conversation& c) { return c.id == convId; });
+    if (it == state.conversations.end()) return;   // conversation deleted meanwhile: drop
+    it->messages.push_back(reply);
+    it->updated = nowText();
+    saveConversations(state.conversations);
 }
 
 void beginConversation(AppState& state) {

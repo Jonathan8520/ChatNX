@@ -6,8 +6,6 @@ new	Nuovo
 conversations	Conversazioni
 options	Opzioni
 back	Indietro
-model	Modello IA
-language	Lingua
 usage	Utilizzo e quota
 token	Cambia token Puter
 quit	Esci da ChatNX
@@ -96,3 +94,6 @@ net_err_rate	Troppe richieste o quota raggiunta. Riprova a breve.
 net_err_server	Puter è temporaneamente non disponibile. Riprova più tardi.
 net_err_rejected	La richiesta è stata rifiutata da Puter.
 net_err_response	Impossibile leggere la risposta di Puter.
+model	Modello IA testo
+model_image	Modello IA immagine
+language	Lingua IA e interfaccia

@@ -6,8 +6,6 @@ new	Νέα
 conversations	Συνομιλίες
 options	Επιλογές
 back	Πίσω
-model	Μοντέλο AI
-language	Γλώσσα
 usage	Χρήση και όριο
 token	Αλλαγή token Puter
 quit	Έξοδος από το ChatNX
@@ -96,3 +94,6 @@ net_err_rate	Πάρα πολλά αιτήματα ή συμπληρώθηκε τ
 net_err_server	Το Puter δεν είναι προσωρινά διαθέσιμο. Δοκιμάστε ξανά αργότερα.
 net_err_rejected	Το αίτημα απορρίφθηκε από το Puter.
 net_err_response	Δεν ήταν δυνατή η ανάγνωση της απάντησης του Puter.
+model	Μοντέλο AI κειμένου
+model_image	Μοντέλο AI εικόνας
+language	Γλώσσα AI & περιβάλλοντος

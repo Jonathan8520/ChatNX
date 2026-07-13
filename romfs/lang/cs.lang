@@ -6,8 +6,6 @@ new	Nový
 conversations	Konverzace
 options	Možnosti
 back	Zpět
-model	Model AI
-language	Jazyk
 usage	Využití a kvóta
 token	Změnit token Puter
 quit	Ukončit ChatNX
@@ -96,3 +94,6 @@ net_err_rate	Příliš mnoho požadavků nebo dosažen limit. Zkuste to za chví
 net_err_server	Puter je dočasně nedostupný. Zkuste to později.
 net_err_rejected	Požadavek byl odmítnut službou Puter.
 net_err_response	Nepodařilo se přečíst odpověď služby Puter.
+model	Textový model AI
+model_image	Obrazový model AI
+language	Jazyk AI a rozhraní

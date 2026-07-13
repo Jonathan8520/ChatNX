@@ -6,8 +6,6 @@ new	Новый
 conversations	Беседы
 options	Настройки
 back	Назад
-model	Модель ИИ
-language	Язык
 usage	Использование и квота
 token	Изменить токен Puter
 quit	Выйти из ChatNX
@@ -96,3 +94,6 @@ net_err_rate	Слишком много запросов или достигну�
 net_err_server	Puter временно недоступен. Повторите попытку позже.
 net_err_rejected	Запрос отклонён Puter.
 net_err_response	Не удалось прочитать ответ Puter.
+model	Текстовая ИИ-модель
+model_image	ИИ-модель изображений
+language	Язык ИИ и интерфейса

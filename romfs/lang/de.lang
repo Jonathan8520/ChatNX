@@ -6,8 +6,6 @@ new	Neu
 conversations	Gespräche
 options	Optionen
 back	Zurück
-model	KI-Modell
-language	Sprache
 usage	Nutzung und Kontingent
 token	Puter-Token ändern
 quit	ChatNX beenden
@@ -96,3 +94,6 @@ net_err_rate	Zu viele Anfragen oder Kontingent erreicht. Versuche es gleich erne
 net_err_server	Puter ist vorübergehend nicht verfügbar. Versuche es später erneut.
 net_err_rejected	Die Anfrage wurde von Puter abgelehnt.
 net_err_response	Puters Antwort konnte nicht gelesen werden.
+model	Text-KI-Modell
+model_image	Bild-KI-Modell
+language	KI- & UI-Sprache

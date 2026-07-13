@@ -6,8 +6,6 @@ new	Baru
 conversations	Percakapan
 options	Opsi
 back	Kembali
-model	Model AI
-language	Bahasa
 usage	Penggunaan dan kuota
 token	Ubah token Puter
 quit	Keluar dari ChatNX
@@ -96,3 +94,6 @@ net_err_rate	Terlalu banyak permintaan atau kuota tercapai. Coba lagi sebentar.
 net_err_server	Puter sementara tidak tersedia. Coba lagi nanti.
 net_err_rejected	Permintaan ditolak oleh Puter.
 net_err_response	Tidak dapat membaca respons Puter.
+model	Model AI teks
+model_image	Model AI gambar
+language	Bahasa AI & antarmuka

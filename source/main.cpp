@@ -444,6 +444,17 @@ int main(int, char**) {
                                 state.sidebarActive = false;
                             }
                         }
+                    } else if (state.screen == Screen::ImageEngine) {
+                        int idx = uiHitImageEngine(ty);
+                        if (idx >= 0) {
+                            if (!state.sidebarActive && state.imageEngineSelection == idx) {
+                                state.sidebarActive = false;
+                                down |= HidNpadButton_A;
+                            } else {
+                                state.imageEngineSelection = idx;
+                                state.sidebarActive = false;
+                            }
+                        }
                     } else if (state.screen == Screen::Languages) {
                         int idx = uiHitLanguage(state, ty);
                         if (idx >= 0) {
@@ -528,7 +539,7 @@ int main(int, char**) {
             if (down & HidNpadButton_B) {
                 // Back to Settings, like every other settings sub-screen (not to chat).
                 state.screen = Screen::Options;
-                state.menuSelection = 3;
+                state.menuSelection = 4;   // token row (index 4)
             }
             // A re-reads config.json (in case the token was pasted into the file).
             if ((down & HidNpadButton_A) && !state.busy.load()) {
@@ -601,7 +612,8 @@ int main(int, char**) {
             bool closedSidebarFromRight = false;
             if (((down & leftMask) || openSidebarFromChat) && !state.sidebarActive && state.sidebarVisible &&
                 (state.screen == Screen::Chat || state.screen == Screen::Options ||
-                 state.screen == Screen::Models || state.screen == Screen::Languages ||
+                 state.screen == Screen::Models || state.screen == Screen::ImageEngine ||
+                 state.screen == Screen::Languages ||
                  state.screen == Screen::Usage)) {
                 state.sidebarActive = true;
                 state.selectedImageMessage = -1;
@@ -612,7 +624,8 @@ int main(int, char**) {
             }
             if ((down & rightMask) && state.sidebarActive &&
                 (state.screen == Screen::Chat || state.screen == Screen::Options ||
-                state.screen == Screen::Models || state.screen == Screen::Languages ||
+                state.screen == Screen::Models || state.screen == Screen::ImageEngine ||
+                state.screen == Screen::Languages ||
                  state.screen == Screen::Usage || state.screen == Screen::Pairing)) {
                 if (state.sidebarSelection != 2 || state.sidebarBottomSelection == 1) {
                     state.sidebarActive = false;
@@ -622,7 +635,8 @@ int main(int, char**) {
 
             if (state.sidebarActive &&
                 (state.screen == Screen::Chat || state.screen == Screen::Options ||
-                 state.screen == Screen::Models || state.screen == Screen::Languages ||
+                 state.screen == Screen::Models || state.screen == Screen::ImageEngine ||
+                 state.screen == Screen::Languages ||
                  state.screen == Screen::Usage || state.screen == Screen::Pairing)) {
                 int convCount = (int)state.conversations.size();
                 if (navUp) {
@@ -696,12 +710,12 @@ int main(int, char**) {
                     std::string input;
                     if (openKeyboard(state.config, input)) {
                         if (state.messages.empty())
-                            state.conversationTitle = input.substr(0, std::min((size_t)28, input.size()));
+                            state.conversationTitle = utf8Truncate(input, 28);
                         state.messages.push_back({"user", input, nowText()});
                         state.estimatedTokens += (unsigned long)(input.size() / 4 + 1);
                         storeCurrentConversation(state);
                         state.scrollOffset = 1000000; state.scrollVelocity = 0;
-                        startRequest(state);
+                        startSmartRequest(state);
                     }
                 }
                 if ((down & HidNpadButton_L) && !state.busy.load() && !state.recording && !state.sttBusy.load()) {
@@ -728,7 +742,9 @@ int main(int, char**) {
                     if (!wav.empty()) {
                         startTranscription(state, std::move(wav));
                     } else {
-                        showToast(state, uiText(state.config, "mic_error"), Theme::error);
+                        // Empty = no usable input: the Switch's phantom "DeviceIn"
+                        // with no real mic, or pure silence. Same message either way.
+                        showToast(state, uiText(state.config, "mic_no_device"), Theme::warning);
                     }
                 }
                 // Auto-stop after 15 seconds
@@ -760,30 +776,58 @@ int main(int, char**) {
                         state.screen = Screen::Models; state.modelSelection = 0;
                         for (int i = 0; i < MODEL_COUNT; ++i) if (state.config.model == MODELS[i]) state.modelSelection = i;
                     } else if (state.menuSelection == 1) {
+                        state.screen = Screen::ImageEngine; state.imageEngineSelection = 0;
+                        for (int i = 0; i < IMAGE_ENGINE_COUNT; ++i)
+                            if (state.config.imageDriver == IMAGE_ENGINES[i].driver) state.imageEngineSelection = i;
+                    } else if (state.menuSelection == 2) {
                         state.screen = Screen::Languages; state.languageSelection = 0;
                         for (int i = 0; i < LANGUAGE_COUNT; ++i) if (state.config.language == LANGUAGES[i].code) state.languageSelection = i;
-                    } else if (state.menuSelection == 2) {
+                    } else if (state.menuSelection == 3) {
                         state.status = uiText(state.config, "loading_quota");
                         startQuotaFetch(state);
                         state.screen = Screen::Usage;
-                    } else if (state.menuSelection == 3) {
+                    } else if (state.menuSelection == 4) {
                         state.screen = Screen::Pairing;  // keep the token; pairing is its own screen
                     } else running = false;
                 }
             } else if (state.screen == Screen::Models) {
-                if (navUp) state.modelSelection = (state.modelSelection - 1 + MODEL_COUNT) % MODEL_COUNT;
-                if (navDown) state.modelSelection = (state.modelSelection + 1) % MODEL_COUNT;
+                // MODEL_COUNT built-in rows + 1 trailing "custom model" row.
+                int modelRows = MODEL_COUNT + 1;
+                if (navUp) state.modelSelection = (state.modelSelection - 1 + modelRows) % modelRows;
+                if (navDown) state.modelSelection = (state.modelSelection + 1) % modelRows;
                 if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 0; }
                 if (down & HidNpadButton_A) {
-                    state.config.model = MODELS[state.modelSelection];
+                    if (state.modelSelection < MODEL_COUNT) {
+                        state.config.model = MODELS[state.modelSelection];
+                        saveConfig(state.config);
+                        showToast(state, uiText(state.config, "model_selected") + state.config.model, Theme::success);
+                        state.screen = Screen::Chat;
+                    } else {
+                        // Custom row: type any Puter model ID by hand (prefilled with
+                        // the current model). Empty input or cancel keeps the old one.
+                        std::string custom;
+                        if (openModelKeyboard(state.config, state.config.model, custom) && !custom.empty()) {
+                            state.config.model = custom;
+                            saveConfig(state.config);
+                            showToast(state, uiText(state.config, "model_selected") + state.config.model, Theme::success);
+                            state.screen = Screen::Chat;
+                        }
+                    }
+                }
+            } else if (state.screen == Screen::ImageEngine) {
+                if (navUp) state.imageEngineSelection = (state.imageEngineSelection - 1 + IMAGE_ENGINE_COUNT) % IMAGE_ENGINE_COUNT;
+                if (navDown) state.imageEngineSelection = (state.imageEngineSelection + 1) % IMAGE_ENGINE_COUNT;
+                if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 1; }
+                if (down & HidNpadButton_A) {
+                    state.config.imageDriver = IMAGE_ENGINES[state.imageEngineSelection].driver;
                     saveConfig(state.config);
-                    showToast(state, uiText(state.config, "model_selected") + state.config.model, Theme::success);
-                    state.screen = Screen::Chat;
+                    showToast(state, std::string("Moteur d'image : ") + IMAGE_ENGINES[state.imageEngineSelection].label, Theme::success);
+                    state.screen = Screen::Options; state.menuSelection = 1;
                 }
             } else if (state.screen == Screen::Languages) {
                 if (navUp) state.languageSelection = (state.languageSelection - 1 + LANGUAGE_COUNT) % LANGUAGE_COUNT;
                 if (navDown) state.languageSelection = (state.languageSelection + 1) % LANGUAGE_COUNT;
-                if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 1; }
+                if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 2; }
                 if (down & HidNpadButton_A) {
                     state.config.language = LANGUAGES[state.languageSelection].code;
                     saveConfig(state.config);
@@ -792,7 +836,7 @@ int main(int, char**) {
                 }
             } else if (state.screen == Screen::Usage) {
                 if (down & HidNpadButton_A) startQuotaFetch(state);
-                if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 2; }
+                if (down & HidNpadButton_B) { state.screen = Screen::Options; state.menuSelection = 3; }
             } else if (state.screen == Screen::ConversationMenu) {
                 if (navUp || navDown) {
                     state.deleteDialogSelection = 1 - state.deleteDialogSelection;
@@ -885,19 +929,40 @@ int main(int, char**) {
         {
             std::lock_guard<std::mutex> lock(state.resultMutex);
             if (state.resultReady) {
-                std::string body = state.resultError
-                    ? netErrorText(state.config, state.resultErrorCode, state.resultApiDetail)
-                    : state.resultText;
-                state.messages.push_back({state.resultError ? "error" : "assistant", body, nowText()});
+                // Build the message this result produced (image, assistant text, or
+                // an error bubble). resultImagePath renders inline and opens in the
+                // existing ImageViewer on tap.
+                bool isImage = !state.resultImagePath.empty();
+                Message reply = isImage
+                    ? Message{"assistant", "", nowText(), state.resultImagePath}
+                    : Message{state.resultError ? "error" : "assistant",
+                              state.resultError
+                                  ? netErrorText(state.config, state.resultErrorCode, state.resultApiDetail)
+                                  : state.resultText,
+                              nowText(), ""};
                 if (!state.resultError) {
                     ++state.requestCount;
-                    state.estimatedTokens += (unsigned long)(state.resultText.size() / 4 + 1);
+                    if (!isImage)
+                        state.estimatedTokens += (unsigned long)(state.resultText.size() / 4 + 1);
                 }
-                state.status = state.resultError ? uiText(state.config, "request_failed")
-                                                 : uiText(state.config, "response_received");
+
+                // Deliver to the conversation that actually asked. If the user has
+                // switched away while the request was in flight, append it to that
+                // chat (on disk) instead of the one now on screen.
+                bool sameConv = state.pendingConvId.empty()
+                             || state.pendingConvId == state.conversationId;
+                if (sameConv) {
+                    state.messages.push_back(reply);
+                    state.status = state.resultError ? uiText(state.config, "request_failed")
+                                                     : uiText(state.config, "response_received");
+                    state.scrollOffset = 1000000; state.scrollVelocity = 0;
+                    storeCurrentConversation(state);
+                } else {
+                    deliverToConversation(state, state.pendingConvId, reply);
+                }
+
+                state.resultImagePath.clear();
                 state.resultReady = false;
-                state.scrollOffset = 1000000; state.scrollVelocity = 0;
-                storeCurrentConversation(state);
             }
         }
 
@@ -911,12 +976,12 @@ int main(int, char**) {
                     // Inject the transcribed text as a user message and send
                     std::string input = state.sttResultText;
                     if (state.messages.empty())
-                        state.conversationTitle = input.substr(0, std::min((size_t)28, input.size()));
+                        state.conversationTitle = utf8Truncate(input, 28);
                     state.messages.push_back({"user", input, nowText()});
                     state.estimatedTokens += (unsigned long)(input.size() / 4 + 1);
                     storeCurrentConversation(state);
                     state.scrollOffset = 1000000; state.scrollVelocity = 0;
-                    startRequest(state);
+                    startSmartRequest(state);
                     state.status = uiText(state.config, "ai_thinking");
                 }
                 state.sttResultReady = false;
@@ -1003,7 +1068,7 @@ int main(int, char**) {
                             if (openTitleKeyboard(state.config,
                                     state.conversations[state.conversationSelection].title, title)) {
                                 Conversation& target = state.conversations[state.conversationSelection];
-                                target.title = title.substr(0, std::min((size_t)80, title.size()));
+                                target.title = utf8Truncate(title, 80);
                                 target.updated = nowText();
                                 if (target.id == state.conversationId) state.conversationTitle = target.title;
                                 saveConversations(state.conversations);

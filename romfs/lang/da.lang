@@ -6,8 +6,6 @@ new	Ny
 conversations	Samtaler
 options	Indstillinger
 back	Tilbage
-model	AI-model
-language	Sprog
 usage	Forbrug og kvote
 token	Skift Puter-token
 quit	Afslut ChatNX
@@ -96,3 +94,6 @@ net_err_rate	For mange anmodninger eller kvote nået. Prøv igen om lidt.
 net_err_server	Puter er midlertidigt utilgængelig. Prøv igen senere.
 net_err_rejected	Anmodningen blev afvist af Puter.
 net_err_response	Kunne ikke læse Puters svar.
+model	Tekst-AI-model
+model_image	Billede-AI-model
+language	AI- og grænsefladesprog

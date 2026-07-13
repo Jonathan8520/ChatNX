@@ -6,8 +6,6 @@ new	Nowy
 conversations	Rozmowy
 options	Opcje
 back	Wstecz
-model	Model AI
-language	Język
 usage	Zużycie i limit
 token	Zmień token Puter
 quit	Zamknij ChatNX
@@ -96,3 +94,6 @@ net_err_rate	Zbyt wiele żądań lub osiągnięto limit. Spróbuj ponownie za ch
 net_err_server	Puter jest chwilowo niedostępny. Spróbuj ponownie później.
 net_err_rejected	Żądanie zostało odrzucone przez Puter.
 net_err_response	Nie można odczytać odpowiedzi Puter.
+model	Model AI tekstu
+model_image	Model AI obrazu
+language	Język AI i interfejsu

@@ -90,6 +90,35 @@ std::string base64Encode(const std::string& data) {
     return out;
 }
 
+std::string base64Decode(const std::string& b64) {
+    static const char chars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    int rev[256];
+    for (int i = 0; i < 256; ++i) rev[i] = -1;
+    for (int i = 0; i < 64; ++i) rev[(unsigned char)chars[i]] = i;
+    std::string out;
+    out.reserve(b64.size() / 4 * 3);
+    int value = 0, bits = 0;
+    for (unsigned char c : b64) {
+        if (c == '=') break;
+        int d = rev[c];
+        if (d < 0) continue;                 // skip newlines/whitespace/invalid
+        value = (value << 6) | d;
+        bits += 6;
+        if (bits >= 8) { bits -= 8; out += (char)((value >> bits) & 0xFF); }
+    }
+    return out;
+}
+
+// Truncate to at most maxBytes without splitting a multi-byte UTF-8 character
+// (a split leaves a dangling continuation byte that renders as a broken glyph).
+std::string utf8Truncate(const std::string& s, size_t maxBytes) {
+    if (s.size() <= maxBytes) return s;
+    size_t end = maxBytes;
+    // Continuation bytes are 10xxxxxx; back up until `end` sits on a char boundary.
+    while (end > 0 && (static_cast<unsigned char>(s[end]) & 0xC0) == 0x80) --end;
+    return s.substr(0, end);
+}
+
 bool imageExtension(const std::string& path) {
     size_t dot = path.find_last_of('.');
     if (dot == std::string::npos) return false;

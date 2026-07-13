@@ -28,6 +28,7 @@ void showToast(AppState& state, const std::string& text, SDL_Color color);
 int uiHitConversation(const AppState& state, int ty);  // conversation index or -1
 int uiHitOption(int ty);                               // option index 0..5 or -1
 int uiHitModel(int ty);                                // model index or -1
+int uiHitImageEngine(int ty);                          // image-engine index or -1
 int uiHitLanguage(const AppState& state, int ty);      // language index or -1
 int uiHitScreenshot(const AppState& state, int tx, int ty); // screenshot index or -1
 int uiHitChatImage(const AppState& state, const FontChain& font, int tx, int ty);  // message index or -1

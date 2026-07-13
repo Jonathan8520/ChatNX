@@ -6,8 +6,6 @@ new	Новий
 conversations	Розмови
 options	Налаштування
 back	Назад
-model	Модель ШІ
-language	Мова
 usage	Використання та квота
 token	Змінити токен Puter
 quit	Вийти з ChatNX
@@ -96,3 +94,6 @@ net_err_rate	Забагато запитів або досягнуто квот�
 net_err_server	Puter тимчасово недоступний. Повторіть спробу пізніше.
 net_err_rejected	Запит відхилено Puter.
 net_err_response	Не вдалося прочитати відповідь Puter.
+model	Текстова ШІ-модель
+model_image	ШІ-модель зображень
+language	Мова ШІ та інтерфейсу

@@ -6,8 +6,6 @@ new	新增
 conversations	對話
 options	選項
 back	返回
-model	AI 模型
-language	語言
 usage	用量與配額
 token	變更 Puter 權杖
 quit	結束 ChatNX
@@ -96,3 +94,6 @@ net_err_rate	請求過多或已達配額。請稍後重試。
 net_err_server	Puter 暫時無法使用。請稍後重試。
 net_err_rejected	請求被 Puter 拒絕。
 net_err_response	無法讀取 Puter 的回應。
+model	文字 AI 模型
+model_image	圖像 AI 模型
+language	AI 與介面語言

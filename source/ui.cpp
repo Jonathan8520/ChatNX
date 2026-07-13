@@ -521,15 +521,18 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
 
         std::string langName = state.config.language;
         for (const auto& l : LANGUAGES) if (state.config.language == l.code) langName = l.name;
+        const char* engineName = state.config.imageDriver.c_str();
+        for (const auto& e : IMAGE_ENGINES) if (state.config.imageDriver == e.driver) engineName = e.label;
 
         // Label + right-aligned value (for settings) or chevron (for actions).
         struct Row { const char* label; std::string value; bool isAction; };
         Row rows[Layout::optCount] = {
-            {uiText(state.config, "model"),    state.config.model, false},
-            {uiText(state.config, "language"), langName,           false},
-            {uiText(state.config, "usage"),    "",                 true},
-            {uiText(state.config, "token"),    "",                 true},
-            {uiText(state.config, "quit"),     "",                 true},
+            {uiText(state.config, "model"),       state.config.model, false},
+            {uiText(state.config, "model_image"), engineName,         false},
+            {uiText(state.config, "language"),    langName,           false},
+            {uiText(state.config, "usage"),       "",                 true},
+            {uiText(state.config, "token"),       "",                 true},
+            {uiText(state.config, "quit"),        "",                 true},
         };
         for (int i = 0; i < Layout::optCount; ++i) {
             int yPos = Layout::optBaseY + i * Layout::optStep;
@@ -570,18 +573,46 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     // ─── MODELS ───
     } else if (bg == Screen::Models) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "choose_model"), Theme::textAccent);
-        for (int i = 0; i < MODEL_COUNT; ++i) {
+        // The list ends with a virtual "custom model" row (index MODEL_COUNT): it
+        // shows as active whenever the configured model is not one of the built-ins,
+        // and its A/tap opens the keyboard so any Puter model ID can be typed by hand.
+        bool customModel = true;
+        for (int i = 0; i < MODEL_COUNT; ++i) if (state.config.model == MODELS[i]) customModel = false;
+        for (int i = 0; i <= MODEL_COUNT; ++i) {
+            bool customRow = (i == MODEL_COUNT);
             int yPos = Layout::modBaseY + i * Layout::modStep;
-            bool activeModel = (state.config.model == MODELS[i]);
+            bool activeModel = customRow ? customModel : (state.config.model == MODELS[i]);
             bool focused = (state.modelSelection == i && !state.sidebarActive);
             SDL_Color itemBg = focused ? Theme::bgHover : (activeModel ? Theme::bgElevated : Theme::bgCard);
             fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, itemBg);
             drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6,
                             activeModel ? Theme::accentCyan : Theme::accentMuted);
-            drawText(renderer, font, MODELS[i], mainPaneX + 70, yPos + 12, Theme::textPrimary);
+            const char* label = customRow
+                ? (customModel && !state.config.model.empty() ? state.config.model.c_str() : "Custom model...")
+                : MODELS[i];
+            drawText(renderer, font, label, mainPaneX + 70, yPos + 12, Theme::textPrimary);
             if (activeModel) drawText(renderer, small, uiText(state.config, "active_label"), width - 120, yPos + 16, Theme::success);
         }
         drawText(renderer, small, uiText(state.config, "model_note"), mainPaneX + 40, 600, Theme::textMuted);
+        drawControlBar(renderer, small, mainPaneX, mainPaneW, {
+            {"A", Theme::btnA, uiText(state.config, "choose")},
+            {"B", Theme::btnB, uiText(state.config, "back")},
+        });
+
+    // ─── IMAGE ENGINE ───
+    } else if (bg == Screen::ImageEngine) {
+        drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "model_image"), Theme::textAccent);
+        for (int i = 0; i < IMAGE_ENGINE_COUNT; ++i) {
+            int yPos = Layout::modBaseY + i * Layout::modStep;
+            bool active = (state.config.imageDriver == IMAGE_ENGINES[i].driver);
+            bool focused = (state.imageEngineSelection == i && !state.sidebarActive);
+            SDL_Color itemBg = focused ? Theme::bgHover : (active ? Theme::bgElevated : Theme::bgCard);
+            fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, itemBg);
+            drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6,
+                            active ? Theme::accentCyan : Theme::accentMuted);
+            drawText(renderer, font, IMAGE_ENGINES[i].label, mainPaneX + 70, yPos + 12, Theme::textPrimary);
+            if (active) drawText(renderer, small, uiText(state.config, "active_label"), width - 120, yPos + 16, Theme::success);
+        }
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
             {"A", Theme::btnA, uiText(state.config, "choose")},
             {"B", Theme::btnB, uiText(state.config, "back")},
@@ -822,9 +853,16 @@ int uiHitOption(int ty) {
 }
 
 int uiHitModel(int ty) {
-    if (ty < Layout::modBaseY || ty >= Layout::modBaseY + MODEL_COUNT * Layout::modStep) return -1;
+    // MODEL_COUNT + 1 rows: the trailing row is the "custom model" entry.
+    if (ty < Layout::modBaseY || ty >= Layout::modBaseY + (MODEL_COUNT + 1) * Layout::modStep) return -1;
     int idx = (ty - Layout::modBaseY) / Layout::modStep;
-    return (idx >= 0 && idx < MODEL_COUNT) ? idx : -1;
+    return (idx >= 0 && idx <= MODEL_COUNT) ? idx : -1;
+}
+
+int uiHitImageEngine(int ty) {
+    if (ty < Layout::modBaseY || ty >= Layout::modBaseY + IMAGE_ENGINE_COUNT * Layout::modStep) return -1;
+    int idx = (ty - Layout::modBaseY) / Layout::modStep;
+    return (idx >= 0 && idx < IMAGE_ENGINE_COUNT) ? idx : -1;
 }
 
 int uiHitLanguage(const AppState& state, int ty) {

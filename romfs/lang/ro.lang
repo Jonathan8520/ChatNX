@@ -6,8 +6,6 @@ new	Nou
 conversations	Conversații
 options	Opțiuni
 back	Înapoi
-model	Model AI
-language	Limbă
 usage	Utilizare și cotă
 token	Schimbă tokenul Puter
 quit	Ieși din ChatNX
@@ -96,3 +94,6 @@ net_err_rate	Prea multe cereri sau cotă atinsă. Încearcă din nou în scurt t
 net_err_server	Puter este temporar indisponibil. Încearcă mai târziu.
 net_err_rejected	Cererea a fost respinsă de Puter.
 net_err_response	Nu s-a putut citi răspunsul de la Puter.
+model	Model IA text
+model_image	Model IA imagine
+language	Limbă IA și interfață
