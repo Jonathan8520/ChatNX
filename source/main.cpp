@@ -731,8 +731,8 @@ int main(int, char**) {
                         showToast(state, uiText(state.config, "mic_no_device"), Theme::warning);
                     }
                 }
-                // Auto-stop after 15 seconds
-                if (state.recording && SDL_GetTicks() - state.recordingStart > 15000) {
+                // Auto-stop at the recording cap (MIC_MAX_SECONDS, constants.h)
+                if (state.recording && SDL_GetTicks() - state.recordingStart > (Uint32)MIC_MAX_SECONDS * 1000) {
                     std::vector<uint8_t> wav = audioStopCapture();
                     state.recording = false;
                     if (!wav.empty()) {

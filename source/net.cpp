@@ -140,6 +140,28 @@ static size_t curlWrite(char* ptr, size_t size, size_t nmemb, void* userdata) {
     return bytes;
 }
 
+// GET an arbitrary URL into a byte buffer, following redirects. Used for image
+// drivers (e.g. Together) whose `result` is a link to the image rather than an
+// inline base64 data-URL. No Authorization header: the URL is a provider CDN
+// link on a foreign host, so we must NOT leak the Puter token to it.
+static bool httpGetBinary(const std::string& url, std::string& out) {
+    CURL* curl = curl_easy_init();
+    if (!curl) return false;
+    curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+    curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curlWrite);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &out);
+    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L);
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/2.0");
+    CURLcode cc = curl_easy_perform(curl);
+    long status = 0;
+    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+    curl_easy_cleanup(curl);
+    return cc == CURLE_OK && status >= 200 && status < 300 && out.size() >= 8;
+}
+
 // ---- Quota -----------------------------------------------------------------
 
 static bool fetchPuterUsageImpl(const std::string& token,
@@ -408,9 +430,18 @@ static bool generateImage(const Config& cfg, const std::string& prompt,
     if (!curl) { code = NetError::ClientInit; return false; }
 
     std::string driver = cfg.imageDriver.empty() ? std::string("openai-image-generation") : cfg.imageDriver;
+
+    // Some drivers require an explicit model (Together 400s without one). Look it
+    // up from the engine table; built-in drivers with an empty model send none.
+    std::string model;
+    for (const auto& e : IMAGE_ENGINES) if (driver == e.driver) { model = e.model; break; }
+
+    std::string args = "{\"prompt\":\"" + jsonEscape(prompt) + "\"";
+    if (!model.empty()) args += ",\"model\":\"" + jsonEscape(model) + "\"";
+    args += "}";
     std::string body =
         "{\"interface\":\"puter-image-generation\",\"driver\":\"" + jsonEscape(driver) + "\","
-        "\"method\":\"generate\",\"args\":{\"prompt\":\"" + jsonEscape(prompt) + "\"}}";
+        "\"method\":\"generate\",\"args\":" + args + "}";
     std::string response;
     std::string auth = "Authorization: Bearer " + cfg.token;
     curl_slist* headers = curl_slist_append(nullptr, auth.c_str());
@@ -431,16 +462,30 @@ static bool generateImage(const Config& cfg, const std::string& prompt,
     curl_slist_free_all(headers);
     curl_easy_cleanup(curl);
 
+    // One line per attempt so a misbehaving driver is diagnosable over nxlink.
+    // body is truncated: a success carries a huge base64 data-URL. (This is how
+    // replicate-image-generation was caught returning HTTP 500 after ~77 s.)
+    printf("[IMG] driver=%s, curl=%d, status=%ld, body=%.180s\n",
+           driver.c_str(), (int)cc, status, response.c_str());
+
     if (cc != CURLE_OK) { code = classifyError(0, cc); return false; }
     if (response.find("\"success\":true") == std::string::npos) {
         code = NetError::Rejected;
         apiDetail = extractApiError(response);
         return false;
     }
-    std::string dataUrl = jsonStringValue(response, "result");
-    size_t mark = dataUrl.find("base64,");
-    if (dataUrl.empty() || mark == std::string::npos) { code = NetError::BadResponse; return false; }
-    std::string png = base64Decode(dataUrl.substr(mark + 7));
+    // `result` is either an inline base64 data-URL (openai/cloudflare/gemini/xai)
+    // or a plain http(s) link to the image (Together). Handle both.
+    std::string result = jsonStringValue(response, "result");
+    std::string png;
+    size_t mark = result.find("base64,");
+    if (mark != std::string::npos) {
+        png = base64Decode(result.substr(mark + 7));
+    } else if (result.rfind("http", 0) == 0) {
+        if (!httpGetBinary(result, png)) { code = NetError::BadResponse; return false; }
+    } else {
+        code = NetError::BadResponse; return false;
+    }
     if (png.size() < 8) { code = NetError::BadResponse; return false; }
 
     mkdir("sdmc:/config", 0777);

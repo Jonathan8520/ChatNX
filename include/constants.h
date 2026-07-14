@@ -11,6 +11,11 @@ inline constexpr const char* HISTORY_PATH  = "sdmc:/config/ChatNX/conversations.
 // Pre-rename location — migrated to CONFIG_DIR on first launch (see store.cpp).
 inline constexpr const char* LEGACY_CONFIG_DIR = "sdmc:/config/chatbotNX";
 
+// Voice dictation: hard cap on a single recording (seconds). Capture auto-stops
+// here — enforced in main.cpp (UI timer) and audio.cpp (buffer cap), and shown
+// in the REC indicator (ui.cpp). Kept modest to limit STT quota per clip.
+inline constexpr int MIC_MAX_SECONDS = 15;
+
 inline constexpr const char* API_URL   = "https://api.puter.com/puterai/openai/v1/chat/completions";
 inline constexpr const char* USAGE_URL = "https://api.puter.com/metering/usage";
 inline constexpr const char* IMAGE_URL = "https://api.puter.com/drivers/call";  // txt2img driver
@@ -31,16 +36,27 @@ inline constexpr int MODEL_COUNT = (int)(sizeof(MODELS) / sizeof(MODELS[0]));
 // users ($0.25 allowance) can see what burns their quota. Fable is the priciest.
 inline constexpr int MODEL_TIER[] = { 0, 1, 0, 1, 2, 0, 0 };
 
-// Image-generation engines (Puter /drivers/call). All verified working (2026-07).
-// Cost per image varies a lot: FLUX (Cloudflare/Replicate) ~free, gpt-image ~$0.01,
-// Gemini ~$0.04. Labels are hardcoded on purpose (kept out of i18n).
-struct ImageEngine { const char* label; const char* driver; };
+// Image-generation engines (Puter /drivers/call). Cost per image varies a lot:
+// FLUX (Cloudflare/Together) ~free, gpt-image ~$0.01, Gemini ~$0.04. Labels are
+// hardcoded on purpose (kept out of i18n). `model` is empty for drivers that pick
+// their own default; the `together` driver REQUIRES an explicit model (it 400s
+// with "Model not found: undefined" otherwise).
+//
+// NOTE: replicate-image-generation was DROPPED (2026-07-14). Live test showed the
+// Puter driver hangs ~77 s then returns HTTP 500 "Internal Server Error" on every
+// call — broken server-side, nothing fixable here. Cloudflare/Together are the
+// same FLUX-eco path and work. Any driver ID can still be typed via the on-screen
+// "custom driver" row. Don't add/re-add a driver without a fresh live 200.
+//
+// Together returns `result` as a short URL (not a base64 data-URL); generateImage
+// (net.cpp) fetches that URL to get the image bytes.
+struct ImageEngine { const char* label; const char* driver; const char* model; };
 inline constexpr ImageEngine IMAGE_ENGINES[] = {
-    {"OpenAI (gpt-image)",    "openai-image-generation"},
-    {"Cloudflare FLUX (eco)", "cloudflare-image-generation"},
-    {"Replicate FLUX (eco)",  "replicate-image-generation"},
-    {"Gemini (Nano Banana)",  "gemini-image-generation"},
-    {"xAI Grok",              "xai-image-generation"},
+    {"OpenAI (gpt-image)",    "openai-image-generation",     ""},
+    {"Cloudflare FLUX (eco)", "cloudflare-image-generation", ""},
+    {"Together FLUX (eco)",   "together-image-generation",   "black-forest-labs/FLUX.1-schnell"},
+    {"Gemini (Nano Banana)",  "gemini-image-generation",     ""},
+    {"xAI Grok",              "xai-image-generation",        ""},
 };
 inline constexpr int IMAGE_ENGINE_COUNT = (int)(sizeof(IMAGE_ENGINES) / sizeof(IMAGE_ENGINES[0]));
 

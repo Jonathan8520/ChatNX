@@ -550,11 +550,27 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             // "REC" text
             drawText(renderer, small, uiText(state.config, "mic_recording"), dotCx + 14, dotCy - 9, recColor);
 
-            // Elapsed time (e.g. "3s")
-            char elapsedStr[16];
-            snprintf(elapsedStr, sizeof(elapsedStr), "%us", elapsed / 1000);
-            int tw = 0; measureText(small, elapsedStr, &tw, nullptr);
-            drawText(renderer, small, elapsedStr, width - tw - 50, dotCy - 9, Theme::textMuted);
+            // Elapsed / cap (e.g. "3s / 15s"). The cap is shown so the auto-stop
+            // isn't a surprise; the last 3 s turn amber to warn it's about to cut.
+            Uint32 maxMs   = (Uint32)MIC_MAX_SECONDS * 1000;
+            Uint32 shown   = elapsed > maxMs ? maxMs : elapsed;
+            bool   nearEnd = shown + 3000 >= maxMs;
+            char timeStr[24];
+            snprintf(timeStr, sizeof(timeStr), "%us / %ds", shown / 1000, MIC_MAX_SECONDS);
+            int tw = 0; measureText(small, timeStr, &tw, nullptr);
+            drawText(renderer, small, timeStr, width - tw - 50, dotCy - 9,
+                     nearEnd ? Theme::warning : Theme::textMuted);
+
+            // Progress bar toward the cap, fills left→right along the pill bottom.
+            int barPad = 16;
+            int barX   = mainPaneX + 30 + barPad;
+            int barW   = (mainPaneW - 60) - 2 * barPad;
+            int barY   = sendY + 16 + 48 - 9;   // just above the pill's bottom edge
+            int barH   = 3;
+            fillRect(renderer, barX, barY, barW, barH, Theme::bgDeep);
+            int fillW = (int)((float)barW * shown / (float)maxMs);
+            if (fillW > 0)
+                fillRect(renderer, barX, barY, fillW, barH, nearEnd ? Theme::warning : Theme::error);
         } else {
             fillRoundedRect(renderer, mainPaneX + 30, sendY + 16, mainPaneW - 60, 48, 8, Theme::bgDeep);
             drawRoundedRect(renderer, mainPaneX + 30, sendY + 16, mainPaneW - 60, 48, 8, Theme::accentMuted);

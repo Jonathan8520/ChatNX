@@ -1,4 +1,5 @@
 #include "audio.h"
+#include "constants.h"
 
 #include <switch.h>
 #include <SDL2/SDL.h>
@@ -16,7 +17,7 @@ static constexpr int SAMPLE_RATE  = 48000;
 static constexpr int CHANNELS     = 2;
 static constexpr int BITS         = 16;
 static constexpr int BYTES_PER_S  = SAMPLE_RATE * CHANNELS * (BITS / 8);
-static constexpr int MAX_SECONDS  = 15;
+static constexpr int MAX_SECONDS  = MIC_MAX_SECONDS;  // shared cap (constants.h)
 static constexpr int SILENCE_PEAK = 500;     // peak amplitude below this = no real input
 static constexpr int BUFFER_SIZE  = 0x4000;  // 16 KiB — larger to handle 48 kHz stereo
 static constexpr int NUM_BUFFERS  = 4;       // ring of hardware buffers
