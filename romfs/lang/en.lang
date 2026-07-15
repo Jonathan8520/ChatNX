@@ -18,6 +18,15 @@ usage_quota	Quota used
 remaining	Remaining
 usage_info	Monthly data provided by Puter in real time.
 usage_details	Usage details
+sort	Sort
+sort_cost	cost
+sort_count	count
+sort_name	name
+gallery	Image gallery
+gallery_generated	generated
+gallery_given	provided
+gallery_empty	No images yet. Images you send or generate will appear here.
+go_to_chat	Go to chat
 none_saved	No saved conversations
 edit	Edit
 edit_conversation	Edit conversation
@@ -69,6 +78,8 @@ mic_error	Transcription failed.
 screenshot_short	Screenshot
 select_capture	Screenshot
 view_capture	View screenshot
+preview	Preview
+zoom	Zoom
 mic_short	Speak
 
 token_invalid_format	Invalid token format (it must start with eyJ).
@@ -77,8 +88,9 @@ pair_step1	1. Connect the Switch and your phone to the same Wi-Fi
 pair_step2	2. Scan the QR code or open the address
 pair_step3	3. Create a token at puter.com/dashboard#account ("Create Token")
 pair_step4	4. Paste your Puter token and submit
-pair_or_open	Or open this on your phone:
+pair_or_open	Or open this address in any browser:
 pair_status	Connection status:
+pair_config_file	On a PC you can also skip this: edit the token directly in /config/ChatNX/config.json on the SD card.
 pair_downloading	Downloading QR code...
 pair_srv_inactive	Server inactive
 pair_no_wifi	No Wi-Fi. Connect the Switch to a network to pair.
@@ -96,6 +108,7 @@ net_err_rate	Too many requests or quota reached. Try again shortly.
 net_err_server	Puter is temporarily unavailable. Try again later.
 net_err_rejected	The request was rejected by Puter.
 net_err_response	Could not read Puter's response.
+net_err_model_hint	This model may no longer be available — pick another in the options.
 model	Text AI model
 model_image	Image AI model
 language	AI & interface language

@@ -13,6 +13,10 @@ void startRequest(AppState& state, const std::string& imagePath = {});
 // image or answers as chat. Used for keyboard and voice input.
 void startSmartRequest(AppState& state);
 
+// Same, but against a specific conversation's history (used when a voice result
+// arrives after the user has switched to another chat). No-op if it was deleted.
+void startSmartRequestFor(AppState& state, const std::string& convId);
+
 // Fetches the monthly Puter quota in the background.
 void startQuotaFetch(AppState& state);
 

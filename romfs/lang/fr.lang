@@ -18,6 +18,15 @@ usage_quota	Quota utilisé
 remaining	Restant
 usage_info	Données mensuelles fournies par Puter en temps réel.
 usage_details	Détails d'utilisation
+sort	Trier
+sort_cost	coût
+sort_count	nombre
+sort_name	nom
+gallery	Galerie d'images
+gallery_generated	générée
+gallery_given	fournie
+gallery_empty	Aucune image pour l'instant. Les images envoyées ou générées apparaîtront ici.
+go_to_chat	Aller à la discussion
 none_saved	Aucune conversation sauvegardée
 edit	Modifier
 edit_conversation	Modifier la conversation
@@ -69,6 +78,8 @@ mic_error	Échec de la transcription.
 screenshot_short	Capture
 select_capture	Capture
 view_capture	Voir la capture
+preview	Aperçu
+zoom	Zoom
 mic_short	Parler
 
 token_invalid_format	Format de jeton invalide (il doit commencer par eyJ).
@@ -77,8 +88,9 @@ pair_step1	1. Connectez la Switch et votre téléphone au même Wi-Fi
 pair_step2	2. Scannez le QR code ou ouvrez l'adresse
 pair_step3	3. Créez un jeton sur puter.com/dashboard#account (« Create Token »)
 pair_step4	4. Collez votre jeton Puter et validez
-pair_or_open	Ou ouvrez ceci sur votre téléphone :
+pair_or_open	Ou ouvre cette adresse dans un navigateur :
 pair_status	Statut de la connexion :
+pair_config_file	Sur PC tu peux aussi éviter tout ça : renseigne le jeton directement dans /config/ChatNX/config.json sur la carte SD.
 pair_downloading	Téléchargement du QR code...
 pair_srv_inactive	Serveur inactif
 pair_no_wifi	Pas de Wi-Fi. Connectez la Switch à un réseau pour appairer.
@@ -96,6 +108,7 @@ net_err_rate	Trop de requêtes ou quota atteint. Réessayez dans un instant.
 net_err_server	Puter est temporairement indisponible. Réessayez plus tard.
 net_err_rejected	La requête a été refusée par Puter.
 net_err_response	Impossible de lire la réponse de Puter.
+net_err_model_hint	Ce modèle n'est peut-être plus disponible — choisissez-en un autre dans les options.
 model	Modèle IA texte
 model_image	Modèle IA image
 language	Langue IA & interface

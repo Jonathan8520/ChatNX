@@ -15,6 +15,11 @@ std::vector<Conversation> loadConversations();
 Config loadConfig(bool& created);
 bool   saveConfig(const Config& cfg);
 
+// Writes generated-image bytes under CONFIG_DIR/images, returning the new file
+// path (empty on failure). MUST be called on the main thread — Horizon's fsdev is
+// not thread-safe, so the network worker returns the bytes and this does the write.
+std::string saveGeneratedImage(const std::vector<unsigned char>& bytes);
+
 // Conversation-state helpers (persistence-adjacent).
 void updateSelectionToCurrent(AppState& state);
 void storeCurrentConversation(AppState& state);

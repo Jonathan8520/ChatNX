@@ -20,7 +20,9 @@
 
 static size_t curlWriteSTT(char* ptr, size_t size, size_t nmemb, void* userdata) {
     size_t bytes = size * nmemb;
-    static_cast<std::string*>(userdata)->append(ptr, bytes);
+    auto* s = static_cast<std::string*>(userdata);
+    if (s->size() + bytes > 16 * 1024 * 1024) return 0;  // abort a runaway response
+    s->append(ptr, bytes);
     return bytes;
 }
 
@@ -119,6 +121,8 @@ void startTranscription(AppState& state, std::vector<uint8_t> wavData) {
     if (state.sttBusy.exchange(true)) return;
 
     state.status = uiText(state.config, "mic_transcribing");
+    state.sttConvId      = state.conversationId;      // deliver the result to THIS chat, even if the user switches away
+    state.sttConvCreated = state.conversationCreated;  // ...even if it was a brand-new empty chat that got discarded
 
     TranscriptionJob* job = new TranscriptionJob{
         &state,

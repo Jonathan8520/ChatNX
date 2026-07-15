@@ -14,6 +14,13 @@
 #include <sys/stat.h>
 #include <vector>
 
+// Lowercase ASCII only. Leaves UTF-8 multibyte sequences (accents) untouched, so
+// their bytes still match literal keywords used for matching.
+static std::string asciiLower(std::string s) {
+    for (char& c : s) if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+    return s;
+}
+
 // Maps a transport/HTTP failure to a stable error CODE. Runs on a network worker
 // thread, so it must NOT call uiText() — the global i18n tables are shared with
 // (and reloaded by) the render thread, and touching them here raced and crashed
@@ -45,6 +52,13 @@ std::string netErrorText(const Config& cfg, NetError code, const std::string& ap
     }
     std::string msg = uiText(cfg, key);
     if (!apiDetail.empty() && apiDetail.size() < 120) msg += " (" + apiDetail + ")";
+    // A model Puter renamed/removed comes back as a "rejected" with a model-related
+    // detail. Point the user at the fix (pick another model) instead of a dead end —
+    // the curated MODELS[] list will inevitably rot over the app's unmaintained life.
+    if (code == NetError::Rejected && asciiLower(apiDetail).find("model") != std::string::npos) {
+        msg += " ";
+        msg += uiText(cfg, "net_err_model_hint");
+    }
     return msg;
 }
 
@@ -75,23 +89,20 @@ static std::string systemPrompt(const Config& cfg) {
         "Use plain text only: no Markdown, no code fences, no asterisks, no headings.";
 }
 
-static std::string buildRequest(const Config& cfg, const std::vector<Message>& history,
-                                const std::string& imagePath) {
+static std::string buildRequest(const Config& cfg, const std::vector<Message>& history) {
     std::string body = "{\"model\":\"" + jsonEscape(cfg.model) + "\",\"messages\":[";
     body += "{\"role\":\"system\",\"content\":\"" + jsonEscape(systemPrompt(cfg)) + "\"}";
     size_t start = history.size() > 16 ? history.size() - 16 : 0;
     for (size_t i = start; i < history.size(); ++i) {
         if (history[i].role == "error") continue;   // UI-only bubble, not a valid API role
         body += ",{\"role\":\"" + jsonEscape(history[i].role) + "\",\"content\":";
-        std::string msgImagePath = history[i].imagePath;
-        if (msgImagePath.empty() && i + 1 == history.size() && !imagePath.empty()) {
-            msgImagePath = imagePath;
-        }
-        if (!msgImagePath.empty() && history[i].role == "user") {
-            std::string bytes = readFile(msgImagePath.c_str());
-            std::string mime = msgImagePath.size() >= 4 && msgImagePath.substr(msgImagePath.size() - 4) == ".png"
+        // Image bytes were pre-read on the main thread into Message::imageData
+        // (Horizon fsdev is not thread-safe), so this worker touches no files.
+        if (!history[i].imageData.empty() && history[i].role == "user") {
+            const std::string& mp = history[i].imagePath;
+            std::string mime = mp.size() >= 4 && mp.substr(mp.size() - 4) == ".png"
                 ? "image/png" : "image/jpeg";
-            std::string encoded = base64Encode(bytes);
+            std::string encoded = base64Encode(history[i].imageData);
             body += "[{\"type\":\"text\",\"text\":\"" + jsonEscape(history[i].text) + "\"},";
             if (cfg.model.find("claude") != std::string::npos) {
                 body += "{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\""
@@ -134,9 +145,17 @@ static std::string cleanAssistantText(const std::string& text) {
     return out;
 }
 
+// Hard ceiling on any single HTTP response buffered in memory. Far above any
+// legitimate payload (a 1024x1024 base64 data-URL is ~2 MB) but bounds a hostile
+// or runaway endpoint — notably the foreign image-result host fetched by
+// httpGetBinary — so it can't grow the buffer until std::bad_alloc → terminate.
+static constexpr size_t MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
+
 static size_t curlWrite(char* ptr, size_t size, size_t nmemb, void* userdata) {
     size_t bytes = size * nmemb;
-    static_cast<std::string*>(userdata)->append(ptr, bytes);
+    auto* s = static_cast<std::string*>(userdata);
+    if (s->size() + bytes > MAX_RESPONSE_BYTES) return 0;  // short write aborts (CURLE_WRITE_ERROR)
+    s->append(ptr, bytes);
     return bytes;
 }
 
@@ -268,12 +287,11 @@ void startQuotaFetch(AppState& state) {
 // ---- Chat request ----------------------------------------------------------
 
 static bool callPuter(const Config& cfg, const std::vector<Message>& history,
-                      const std::string& imagePath, std::string& answer,
-                      NetError& code, std::string& apiDetail) {
+                      std::string& answer, NetError& code, std::string& apiDetail) {
     CURL* curl = curl_easy_init();
     if (!curl) { code = NetError::ClientInit; return false; }
     std::string response;
-    std::string body = buildRequest(cfg, history, imagePath);
+    std::string body = buildRequest(cfg, history);
     std::string auth = "Authorization: Bearer " + cfg.token;
     curl_slist* headers = nullptr;
     headers = curl_slist_append(headers, auth.c_str());
@@ -311,11 +329,25 @@ static bool callPuter(const Config& cfg, const std::vector<Message>& history,
     return true;
 }
 
+// MAIN THREAD ONLY: pre-read every image the request will embed, so the worker
+// never touches the filesystem (Horizon fsdev isn't thread-safe). Folds the
+// current-turn image (if any) into the last user message, then loads the bytes
+// for every user message that carries an image path.
+static void preloadRequestImages(std::vector<Message>& history, const std::string& currentImagePath) {
+    if (!currentImagePath.empty() && !history.empty()) {
+        Message& last = history.back();
+        if (last.role == "user" && last.imagePath.empty()) last.imagePath = currentImagePath;
+    }
+    for (auto& m : history)
+        if (m.role == "user" && !m.imagePath.empty() && m.imageData.empty())
+            m.imageData = readFile(m.imagePath.c_str());
+}
+
 static int SDLCALL requestThread(void* userdata) {
     RequestJob* job = static_cast<RequestJob*>(userdata);
     std::string answer, apiDetail;
     NetError code = NetError::None;
-    bool ok = callPuter(job->config, job->history, job->imagePath, answer, code, apiDetail);
+    bool ok = callPuter(job->config, job->history, answer, code, apiDetail);
     {
         std::lock_guard<std::mutex> lock(job->state->resultMutex);
         job->state->resultText      = ok ? answer : std::string();
@@ -334,7 +366,8 @@ void startRequest(AppState& state, const std::string& imagePath) {
     state.status = uiText(state.config, "ai_thinking");
     state.pendingConvId = state.conversationId;   // route the answer back to this chat
     state.typingBorn    = SDL_GetTicks();          // anchor the typing-dots intro
-    RequestJob* job = new RequestJob{&state, state.config, state.messages, imagePath};
+    RequestJob* job = new RequestJob{&state, state.config, state.messages};
+    preloadRequestImages(job->history, imagePath);   // main-thread file reads
     SDL_Thread* thread = SDL_CreateThreadWithStackSize(
         requestThread, "puter-http", 2 * 1024 * 1024, job);
     if (!thread) {
@@ -353,10 +386,36 @@ void startRequest(AppState& state, const std::string& imagePath) {
 
 // ---- Image generation (natural-language intent -> Puter drivers) -----------
 
+// Fallback used ONLY when the router model is unreachable (network down, or the
+// hardcoded classifier model was renamed/removed by Puter): does the latest user
+// message look like an image request? Multilingual action triggers; on a hit we
+// use the message text itself as the prompt, so generation still works instead of
+// silently degrading to a text answer (the whole image feature vanishing quietly).
+static bool lastUserImageHeuristic(const std::vector<Message>& history, std::string& outPrompt) {
+    std::string text;
+    for (auto it = history.rbegin(); it != history.rend(); ++it)
+        if (it->role == "user") { text = it->text; break; }
+    if (text.empty()) return false;
+    std::string low = asciiLower(text);
+    static const char* TRIGGERS[] = {
+        "generate an image", "create an image", "make an image", "make a picture",
+        "draw me", "draw a ", "draw an ", "an image of", "a picture of", "a photo of",
+        "génère", "genère", "genere", "dessine", "dessin de", "une image de", "une photo de", "un logo de",
+        "genera una imagen", "dibuja", "una imagen de",
+        "erstelle ein bild", "zeichne", "ein bild von",
+        "genera un'immagine", "disegna",
+        "gere uma imagem", "desenha", "uma imagem de",
+    };
+    for (const char* t : TRIGGERS)
+        if (low.find(t) != std::string::npos) { outPrompt = text; return true; }
+    return false;
+}
+
 // Classifier: asks a small reliable model (gpt-5.4-nano) whether the user's turn
 // is an image request, and if so extracts a vivid English prompt via a
-// generate_image tool call. Worker-thread only (no uiText). Any failure returns
-// false so the caller falls back to a normal chat answer.
+// generate_image tool call. Worker-thread only (no uiText). A CLEAN "CHAT" verdict
+// returns false; but if the classifier is UNREACHABLE (network / model removed) we
+// fall back to lastUserImageHeuristic so the image feature can't silently vanish.
 static bool classifyImageIntent(const Config& cfg, const std::vector<Message>& history,
                                 std::string& outPrompt) {
     if (history.empty()) return false;
@@ -412,8 +471,9 @@ static bool classifyImageIntent(const Config& cfg, const std::vector<Message>& h
     curl_slist_free_all(headers);
     curl_easy_cleanup(curl);
 
-    if (cc != CURLE_OK || status < 200 || status >= 300) return false;
-    if (response.find("\"tool_calls\"") == std::string::npos) return false;
+    if (cc != CURLE_OK || status < 200 || status >= 300)
+        return lastUserImageHeuristic(history, outPrompt);   // router unreachable/removed → keyword fallback
+    if (response.find("\"tool_calls\"") == std::string::npos) return false;  // clean CHAT verdict
     std::string args = jsonStringValue(response, "arguments");   // -> {"prompt":"..."}
     std::string prompt = jsonStringValue(args, "prompt");
     if (prompt.empty()) return false;
@@ -425,7 +485,7 @@ static bool classifyImageIntent(const Config& cfg, const std::vector<Message>& h
 // returned data-URL PNG and writes it under CONFIG_DIR/images. NB: /drivers/call
 // answers HTTP 200 even on failure, so success lives in the body.
 static bool generateImage(const Config& cfg, const std::string& prompt,
-                          std::string& outPath, NetError& code, std::string& apiDetail) {
+                          std::vector<unsigned char>& outBytes, NetError& code, std::string& apiDetail) {
     CURL* curl = curl_easy_init();
     if (!curl) { code = NetError::ClientInit; return false; }
 
@@ -488,16 +548,9 @@ static bool generateImage(const Config& cfg, const std::string& prompt,
     }
     if (png.size() < 8) { code = NetError::BadResponse; return false; }
 
-    mkdir("sdmc:/config", 0777);
-    mkdir(CONFIG_DIR, 0777);
-    std::string dir = std::string(CONFIG_DIR) + "/images";
-    mkdir(dir.c_str(), 0777);
-    std::string path = dir + "/img_" + newId() + ".png";
-    FILE* f = fopen(path.c_str(), "wb");
-    if (!f) { code = NetError::BadResponse; return false; }
-    fwrite(png.data(), 1, png.size(), f);
-    fclose(f);
-    outPath = path;
+    // Hand the raw bytes back to the MAIN thread, which writes the file (Horizon
+    // fsdev is not thread-safe — writing here races the main thread's saves).
+    outBytes.assign(png.begin(), png.end());
     return true;
 }
 
@@ -509,16 +562,17 @@ static int SDLCALL smartThread(void* userdata) {
     std::string imagePrompt;
     bool wantImage = classifyImageIntent(job->config, job->history, imagePrompt);
 
-    std::string answer, apiDetail, imagePath;
+    std::string answer, apiDetail;
+    std::vector<unsigned char> imageBytes;
     NetError code = NetError::None;
     bool ok = wantImage
-        ? generateImage(job->config, imagePrompt, imagePath, code, apiDetail)
-        : callPuter(job->config, job->history, {}, answer, code, apiDetail);
+        ? generateImage(job->config, imagePrompt, imageBytes, code, apiDetail)
+        : callPuter(job->config, job->history, answer, code, apiDetail);
     {
         std::lock_guard<std::mutex> lock(st->resultMutex);
-        st->resultText      = (ok && !wantImage) ? answer    : std::string();
-        st->resultImagePath = (ok &&  wantImage) ? imagePath : std::string();
-        st->resultError     = !ok;
+        st->resultText       = (ok && !wantImage) ? answer : std::string();
+        st->resultImageBytes = (ok &&  wantImage) ? std::move(imageBytes) : std::vector<unsigned char>();
+        st->resultError      = !ok;
         st->resultErrorCode = code;
         st->resultApiDetail = apiDetail;
         st->resultReady     = true;
@@ -528,12 +582,15 @@ static int SDLCALL smartThread(void* userdata) {
     return 0;
 }
 
-void startSmartRequest(AppState& state) {
+// Core: run a smart request against an explicit history, routing the result to
+// `convId`. `history` is taken by value (the worker gets its own copy).
+static void startSmartRequestCore(AppState& state, std::vector<Message> history, const std::string& convId) {
     if (state.busy.exchange(true)) return;
     state.status = uiText(state.config, "ai_thinking");
-    state.pendingConvId = state.conversationId;   // route the answer back to this chat
+    state.pendingConvId = convId;                  // route the answer back to this chat
     state.typingBorn    = SDL_GetTicks();          // anchor the typing-dots intro
-    RequestJob* job = new RequestJob{&state, state.config, state.messages, {}};
+    RequestJob* job = new RequestJob{&state, state.config, std::move(history)};
+    preloadRequestImages(job->history, {});   // main-thread file reads (historical images)
     SDL_Thread* thread = SDL_CreateThreadWithStackSize(
         smartThread, "puter-smart", 2 * 1024 * 1024, job);
     if (!thread) {
@@ -541,7 +598,7 @@ void startSmartRequest(AppState& state) {
         state.busy.store(false);
         std::lock_guard<std::mutex> lock(state.resultMutex);
         state.resultText.clear();
-        state.resultImagePath.clear();
+        state.resultImageBytes.clear();
         state.resultError     = true;
         state.resultErrorCode = NetError::ClientInit;
         state.resultApiDetail = SDL_GetError();
@@ -551,9 +608,21 @@ void startSmartRequest(AppState& state) {
     SDL_DetachThread(thread);
 }
 
+void startSmartRequest(AppState& state) {
+    startSmartRequestCore(state, state.messages, state.conversationId);
+}
+
+void startSmartRequestFor(AppState& state, const std::string& convId) {
+    // Run against the target conversation's own history (used when a voice result
+    // lands after the user switched away). No-op if that conversation is gone.
+    for (const auto& c : state.conversations)
+        if (c.id == convId) { startSmartRequestCore(state, c.messages, convId); return; }
+}
+
 static size_t curlWriteBytes(char* ptr, size_t size, size_t nmemb, void* userdata) {
     size_t bytes = size * nmemb;
     auto* vec = static_cast<std::vector<unsigned char>*>(userdata);
+    if (vec->size() + bytes > MAX_RESPONSE_BYTES) return 0;  // abort oversized transfer
     vec->insert(vec->end(), ptr, ptr + bytes);
     return bytes;
 }
@@ -569,9 +638,13 @@ bool downloadQRCode(const std::string& ip, std::vector<unsigned char>& outBytes)
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &outBytes);
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 8L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 15L);
-    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
-    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 0L);
-    
+    // Verify the cert (default). These bytes are decoded by stb_image, so an
+    // unverified connection would let an on-path attacker feed the decoder. Every
+    // other HTTPS call here verifies by default and works, so the CA store is fine;
+    // if the QR host ever fails verification the screen just falls back to the
+    // manual pairing URL, which is always shown anyway.
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/2.0");
+
     CURLcode cc = curl_easy_perform(curl);
     long status = 0;
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);

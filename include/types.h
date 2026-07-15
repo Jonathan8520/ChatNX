@@ -13,9 +13,9 @@
 
 struct Config {
     std::string token;
-    std::string model       = "gpt-5.4-nano";
+    std::string model       = "claude-haiku-4-5";          // cheap tier AND vision-capable (screenshots work out of the box)
     std::string language    = "fr";
-    std::string imageDriver = "openai-image-generation";  // Puter image-gen driver
+    std::string imageDriver = "cloudflare-image-generation"; // FLUX eco (~free), returns bytes directly
 };
 
 struct Message {
@@ -23,6 +23,9 @@ struct Message {
     std::string text;
     std::string timestamp;
     std::string imagePath;
+    // Transient, NEVER persisted: the image bytes, pre-read on the main thread so
+    // the network worker embeds them without touching the (non-thread-safe) fs.
+    std::string imageData;
     Uint32 born = 0;       // SDL_GetTicks() when it first appeared on-screen; 0 = loaded from disk / settled (no intro animation)
 };
 
@@ -50,7 +53,30 @@ struct Conversation {
     std::vector<Message> messages;
 };
 
-enum class Screen { Chat, Options, Models, ImageEngine, Languages, Usage, ConversationMenu, ConfirmDelete, Screenshots, ImageViewer, Pairing };
+enum class Screen { Chat, Options, Models, ImageEngine, Languages, Usage, ConversationMenu, ConfirmDelete, Screenshots, ImageViewer, Pairing, Gallery };
+
+// One image in the cross-conversation gallery: its file, the conversation it came
+// from (for "go to chat"), and whether the AI generated it vs the user provided it.
+struct GalleryImage {
+    std::string path;
+    std::string convId;
+    bool        generated = false;
+};
+
+// A selection highlight that glides between elements instead of popping. `key`
+// identifies the current context (e.g. the screen); when it changes the highlight
+// snaps rather than flying across from an unrelated layout.
+struct HoverAnim {
+    float x = 0, y = 0, w = 0, h = 0;
+    int   key = -1;
+};
+
+// Smooth image-grid view: just the pixel scroll (eased toward scrollTarget). The
+// selection highlight is the shared, cross-pane `hover` (see HoverAnim).
+struct GridView {
+    float scroll = 0, scrollTarget = 0;   // vertical pixel offset
+    int   lastSel = -1;                   // reveal-on-change trigger
+};
 
 // Network failure category. Worker threads set this code — they must NOT build a
 // localized string, because uiText()'s tables are shared with (and reloaded by)
@@ -94,6 +120,7 @@ struct AppState {
     std::string quotaApiDetail;                   // Puter's raw error text, if any
     std::vector<UsageEntry> usageDetails;         // per-resource breakdown (guarded by quotaMutex)
     int         usageScroll = 0;                   // Usage detail list scroll offset (px)
+    int         usageSortMode = 0;                 // 0 = by cost, 1 = by count, 2 = by name
 
     // Local Wi-Fi IP, resolved once when the pairing server starts (used by the
     // config screen and the QR downloader; avoids a socket syscall every frame).
@@ -119,33 +146,44 @@ struct AppState {
     SDL_Color   toastColor = {0, 240, 255, 255};
 
     // Navigation auto-repeat (D-pad held)
-    int    repeatDirection = 0;
-    Uint32 repeatAt        = 0;
+    // Auto-repeat tracked per AXIS so a diagonal stick hold keeps repeating both
+    // directions (the vertical repeat no longer gets stolen by the horizontal one).
+    int    repeatDirV = 0;   Uint32 repeatAtV = 0;   // up(-1)/down(1)
+    int    repeatDirH = 0;   Uint32 repeatAtH = 0;   // left(-1)/right(1)
 
     // Async AI request
     std::atomic<bool> busy{false};
     std::mutex  resultMutex;
     bool        resultReady = false;
     std::string resultText;                        // holds the answer on success
-    std::string resultImagePath;                   // set instead of resultText when the turn produced an image
+    std::vector<unsigned char> resultImageBytes;   // raw image bytes on an image turn; the MAIN thread writes them to disk (worker never touches fs)
     std::string pendingConvId;                     // conversation the in-flight request belongs to (result routing)
     bool        resultError = false;
     NetError    resultErrorCode = NetError::None;   // localized on the main thread
     std::string resultApiDetail;                    // Puter's raw error text, if any
     std::string status;
     int         scrollOffset = 0;
+    int         scrollAnimTarget = -1;             // >=0: smoothly ease scrollOffset toward this (e.g. cycling chat images); -1 = off
     int         selectedImageMessage = -1;
     std::string imageViewerPath;
+    Screen      imageViewerReturn = Screen::Chat; // screen the viewer returns to on close
+    std::string imageViewerTemp;                  // temp file to delete on close (album preview); empty for real message images
     int         sidebarFirstIndex = 0;
     int         languageFirstIndex = 0;
-    int         screenshotFirstIndex = 0;
     // Last selection per scrollable list: the viewport snaps to the selection
     // only when it actually moves (D-pad / screen entry), so touch scrolling can
     // move the view freely past the highlighted row.
     int         lastConvSel = -1;
     int         lastLangSel = -1;
-    int         lastScrSel  = -1;
     std::vector<AppScreenshot> screenshotEntries;
+    GridView    scrView;                // smooth scroll + gliding hover (screenshots grid)
+    HoverAnim   hover;                 // one gliding selection highlight (menu lists AND sidebar; glides across the divider)
+    HoverAnim   chatImgHover;          // gliding highlight over the selected chat image
+
+    // Cross-conversation image gallery (Options -> gallery)
+    std::vector<GalleryImage> galleryImages;
+    int gallerySelection  = 0;
+    GridView    galView;               // smooth scroll + gliding hover (gallery grid)
 
     // Sidebar focus & navigation
     bool sidebarActive        = false;
@@ -175,12 +213,19 @@ struct AppState {
     bool        sttResultReady = false;
     std::string sttResultText;
     bool        sttResultError = false;
+    std::string sttConvId;                          // conversation the in-flight transcription belongs to (result routing)
+    std::string sttConvCreated;                     // its created-timestamp, so a discarded empty chat can be recreated
 
     float deleteDialogScale = 0.0f;
     bool deleteDialogClosing = false;
     int deleteDialogPendingAction = 0;
     int deleteDialogSelection = 1;
     float chatFadeOpacity = 0.0f;
+    float sidebarDim   = 0.0f;    // dims the sidebar when focus is NOT in it (mirror of chatFadeOpacity)
+    float viewerSlide  = 0.0f;    // horizontal slide offset for the image viewer's next/prev transition
+    float viewerZoom   = 1.0f;    // image viewer zoom factor (ZR in / ZL out)
+    float viewerPanX   = 0.0f;    // image viewer pan (D-pad/stick when zoomed in)
+    float viewerPanY   = 0.0f;
     Uint32 typingBorn = 0;   // SDL_GetTicks() when the current AI request started (drives the typing-dots intro)
 };
 
@@ -192,8 +237,7 @@ struct QuotaJob {
 struct RequestJob {
     AppState*   state;
     Config      config;
-    std::vector<Message> history;
-    std::string imagePath;
+    std::vector<Message> history;   // image bytes are pre-loaded into each Message on the main thread
 };
 
 struct TranscriptionJob {

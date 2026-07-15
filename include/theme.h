@@ -78,12 +78,13 @@ namespace Layout {
     inline constexpr int bottomBtnH = 48;
     inline constexpr int bottomBtnW = 135;
 
-    // Options screen
+    // Options screen (7 rows: model, image engine, language, usage, token,
+    // gallery, quit — sized so the last row stays clear of the version text)
     inline constexpr int optBaseY = 100;
-    inline constexpr int optCardH = 56;
-    inline constexpr int optGap   = 14;
-    inline constexpr int optStep  = optCardH + optGap;  // 70
-    inline constexpr int optCount = 6;
+    inline constexpr int optCardH = 54;
+    inline constexpr int optGap   = 8;
+    inline constexpr int optStep  = optCardH + optGap;  // 62
+    inline constexpr int optCount = 7;
 
     // Models screen
     inline constexpr int modBaseY = 100;
@@ -101,6 +102,16 @@ namespace Layout {
     inline constexpr int scrRowH    = 50;
     inline constexpr int scrStep    = 58;
     inline constexpr int scrVisible = 8;
+
+    // Image grids (screenshots + gallery): smooth pixel scroll + gliding hover.
+    // 3 columns; the viewport shows ~2 rows plus a peek of the next.
+    inline constexpr int gridCardW = 260;
+    inline constexpr int gridCardH = 190;
+    inline constexpr int gridGapX  = 35;
+    inline constexpr int gridGapY  = 30;
+    inline constexpr int gridRowH  = gridCardH + gridGapY;  // 220
+    inline constexpr int gridTop   = 120;
+    inline constexpr int gridViewH = 480;
 
     // Confirmation dialog
     inline constexpr int dlgW = 540;

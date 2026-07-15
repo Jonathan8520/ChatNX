@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <functional>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -23,10 +24,42 @@ static int convFirst(const AppState& s) {
 static int langFirst(const AppState& s) {
     return std::max(0, std::min(s.languageFirstIndex, LANGUAGE_COUNT - Layout::langVisible));
 }
-static int scrFirst(const AppState& s) {
-    int total = (int)s.screenshotEntries.size();
+// Left edge of the 3-column image grid within the main pane.
+static int gridBaseX(int mainPaneX, int mainPaneW) {
+    return mainPaneX + (mainPaneW - (3 * Layout::gridCardW + 2 * Layout::gridGapX)) / 2;
+}
+
+// Smooth, clipped 3-column image grid. Scroll is eased in the input loop (see
+// animateGrid); the selection highlight is the shared cross-pane hover drawn in
+// renderApp. This only draws the cells; the caller supplies thumbnail and caption.
+static void drawImageGrid(SDL_Renderer* r, const FontChain& small, int mainPaneX, int mainPaneW,
+                          int total, const GridView& v,
+                          const std::function<SDL_Texture*(int)>& thumb,
+                          const std::function<void(int idx, int x, int y)>& caption) {
+    using namespace Layout;
+    int baseX = gridBaseX(mainPaneX, mainPaneW);
+    int sc = (int)(v.scroll + 0.5f);
+    SDL_Rect clip{ mainPaneX, gridTop, mainPaneW, gridViewH };
+    SDL_RenderSetClipRect(r, &clip);
+    for (int i = 0; i < total; ++i) {
+        int x = baseX + (i % 3) * (gridCardW + gridGapX);
+        int y = gridTop + (i / 3) * gridRowH - sc;
+        if (y + gridCardH < gridTop || y > gridTop + gridViewH) continue;   // cull
+        fillRoundedRect(r, x, y, gridCardW, gridCardH, 8, Theme::bgCard);
+        drawRoundedRect(r, x, y, gridCardW, gridCardH, 8, Theme::accentMuted);
+        SDL_Texture* t = thumb(i);
+        if (t) { SDL_Rect th{ x + 10, y + 10, 240, 135 }; SDL_RenderCopy(r, t, nullptr, &th); }
+        else {
+            fillRect(r, x + 10, y + 10, 240, 135, Theme::bgDeep);
+            int nw = 0, nh = 0; measureText(small, "N/A", &nw, &nh);
+            drawText(r, small, "N/A", x + 10 + (240 - nw) / 2, y + 10 + (135 - nh) / 2, Theme::textMuted);
+        }
+        caption(i, x, y);
+    }
+    SDL_RenderSetClipRect(r, nullptr);
     int totalRows = (total + 2) / 3;
-    return std::max(0, std::min(s.screenshotFirstIndex, totalRows - 2));
+    int contentH = std::max(0, totalRows * gridRowH - gridGapY);
+    drawScrollbar(r, Theme::screenW - 12, gridTop, gridViewH, contentH, sc);
 }
 
 // Eased progress [0,1] for a chat bubble's fade + upward-slide intro. `born` is
@@ -82,6 +115,41 @@ static void drawChevronRight(SDL_Renderer* r, int cx, int cy, SDL_Color c) {
     SDL_RenderDrawLine(r, cx + 3, cy, cx - 2, cy + 5);
     SDL_RenderDrawLine(r, cx - 1, cy - 5, cx + 4, cy);
     SDL_RenderDrawLine(r, cx + 4, cy, cx - 1, cy + 5);
+}
+
+// Advance a gliding selection highlight toward a target rect and return the current
+// (animated) rect. Snaps when `key` changes (a different list/screen) so it doesn't
+// fly across from an unrelated layout. Call once per frame from the active list.
+static SDL_Rect glideHover(HoverAnim& h, int key, int tx, int ty, int tw, int th) {
+    if (h.key != key) {   // new context (screen change): snap, don't fly across layouts
+        h.x = (float)tx; h.y = (float)ty; h.w = (float)tw; h.h = (float)th; h.key = key;
+    } else {
+        float dx = tx - h.x; if (dx < 0) dx = -dx;
+        float dy = ty - h.y; if (dy < 0) dy = -dy;
+        // A wrap-around (big VERTICAL jump within the same column) glides FASTER, so
+        // it stays fluid yet keeps up with fast auto-repeat and settles on the right
+        // element. Small moves and the pane->sidebar slide keep the gentle speed.
+        float e = (dy > th * 3.0f && dx < tw) ? 0.55f : 0.35f;
+        h.x += (tx - h.x) * e; h.y += (ty - h.y) * e;
+        h.w += (tw - h.w) * e; h.h += (th - h.h) * e;
+    }
+    return SDL_Rect{ (int)(h.x + 0.5f), (int)(h.y + 0.5f), (int)(h.w + 0.5f), (int)(h.h + 0.5f) };
+}
+
+static void drawGlideHighlight(SDL_Renderer* r, const SDL_Rect& g, int radius) {
+    drawRoundedRect(r, g.x, g.y, g.w, g.h, radius, Theme::accentCyan);
+    drawRoundedRect(r, g.x - 1, g.y - 1, g.w + 2, g.h + 2, radius + 1, Theme::accentCyan);
+}
+
+// Bold left/right chevron for the full-screen viewer's edge browse zones (dir -1/+1).
+static void drawViewerArrow(SDL_Renderer* r, int cx, int cy, int dir, SDL_Color c) {
+    SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(r, c.r, c.g, c.b, c.a);
+    const int s = 17;
+    for (int t = 0; t < 3; ++t) {   // a little thickness
+        SDL_RenderDrawLine(r, cx - dir * s, cy - s + t, cx + dir * s, cy + t);
+        SDL_RenderDrawLine(r, cx + dir * s, cy + t, cx - dir * s, cy + s + t);
+    }
 }
 
 static void drawHeader(SDL_Renderer* r, const FontChain& font, int paneX, int paneW,
@@ -155,6 +223,53 @@ static void drawToast(SDL_Renderer* r, const Fonts& fonts, AppState& state) {
     drawText(r, small, state.toastText, x + stripe + padX, y + padY - 1, Theme::textPrimary, (Uint8)(255 * a));
 }
 
+// The single cross-pane selection highlight (menu lists, image grids, and the
+// sidebar). Glides between the focused element even across the pane divider. Called
+// at the end of renderApp AND before the Pairing screen's early return (otherwise
+// the sidebar hover would never draw on the Pairing screen).
+static void drawUnifiedHover(SDL_Renderer* renderer, AppState& state, Screen bg, int mainPaneX, int mainPaneW) {
+    const int sxo = state.sidebarOffset;
+    SDL_Rect t{}; int rad = 6; bool have = false;
+    if (state.sidebarActive) {
+        int tx = 15 + sxo, ty = 0, tw = Theme::sidebarW - 30, th = 0; rad = 8;
+        if (state.sidebarSelection == 0) { ty = Layout::modelBtnY; th = Layout::modelBtnH; }
+        else if (state.sidebarSelection == 1) {
+            int vis = state.conversations.empty() ? 0 : std::max(0, state.conversationSelection - convFirst(state));
+            ty = Layout::convListY + vis * Layout::convRowH;
+            th = Layout::convCardH; rad = 6;
+        } else if (state.sidebarSelection == 2) {
+            ty = Layout::bottomBtnY; th = Layout::bottomBtnH; tw = Layout::bottomBtnW;
+            tx = (state.sidebarBottomSelection == 0 ? 15 : 168) + sxo;
+        }
+        if (th > 0) { t = SDL_Rect{ tx, ty, tw, th }; have = true; }
+    } else {
+        int mx = mainPaneX + 40, mw = mainPaneW - 80;
+        if (bg == Screen::Options)          { t = SDL_Rect{ mx, Layout::optBaseY + state.menuSelection * Layout::optStep, mw, Layout::optCardH }; rad = 8; have = true; }
+        else if (bg == Screen::Models)      { t = SDL_Rect{ mx, Layout::modBaseY + state.modelSelection * Layout::modStep, mw, Layout::modRowH }; have = true; }
+        else if (bg == Screen::ImageEngine) { t = SDL_Rect{ mx, Layout::modBaseY + state.imageEngineSelection * Layout::modStep, mw, Layout::modRowH }; have = true; }
+        else if (bg == Screen::Languages) {
+            int firstL = langFirst(state);
+            if (state.languageSelection >= firstL && state.languageSelection < firstL + Layout::langVisible)
+                { t = SDL_Rect{ mx, Layout::langBaseY + (state.languageSelection - firstL) * Layout::langStep, mw, Layout::langRowH }; have = true; }
+        }
+        else if (bg == Screen::Gallery || bg == Screen::Screenshots) {
+            bool gal = (bg == Screen::Gallery);
+            int cnt = gal ? (int)state.galleryImages.size() : (int)state.screenshotEntries.size();
+            if (cnt > 0) {
+                int sel = gal ? state.gallerySelection : state.screenshotSelection;
+                float sc = gal ? state.galView.scroll : state.scrView.scroll;
+                int gx = gridBaseX(mainPaneX, mainPaneW);
+                t = SDL_Rect{ gx + (sel % 3) * (Layout::gridCardW + Layout::gridGapX),
+                              Layout::gridTop + (sel / 3) * Layout::gridRowH - (int)(sc + 0.5f),
+                              Layout::gridCardW, Layout::gridCardH };
+                rad = 8; have = true;
+            }
+        }
+    }
+    if (have) drawGlideHighlight(renderer, glideHover(state.hover, (int)bg, t.x, t.y, t.w, t.h), rad);
+    else      state.hover.key = -1;   // no target: snap next time
+}
+
 // ---- Main rendering --------------------------------------------------------
 
 void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTexture, AppState& state) {
@@ -175,6 +290,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
 
     SDL_SetRenderDrawColor(renderer, Theme::bgDeep.r, Theme::bgDeep.g, Theme::bgDeep.b, 255);
     SDL_RenderClear(renderer);
+    beginThumbnailFrame(3);   // cap gallery thumbnail decodes per frame (smooth scroll)
 
     // ==========================================================
     //  1. SIDEBAR
@@ -200,10 +316,8 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
 
     // Model selector (below the header divider)
     drawText(renderer, bodySmall, uiText(state.config, "selected_model_label"), 20 + sx, 80, Theme::textMuted);
-    bool modelFocused = (state.sidebarActive && state.sidebarSelection == 0);
     fillRoundedRect(renderer, 15 + sx, Layout::modelBtnY, Theme::sidebarW - 30, Layout::modelBtnH, 8, Theme::bgCard);
-    drawRoundedRect(renderer, 15 + sx, Layout::modelBtnY, Theme::sidebarW - 30, Layout::modelBtnH, 8,
-                    modelFocused ? Theme::accentCyan : Theme::accentMuted);
+    drawRoundedRect(renderer, 15 + sx, Layout::modelBtnY, Theme::sidebarW - 30, Layout::modelBtnH, 8, Theme::accentMuted);
     drawTextEllipsized(renderer, small, state.config.model, 30 + sx, Layout::modelBtnY + 14,
                        Theme::sidebarW - 75, Theme::textAccent);
     drawChevronDown(renderer, Theme::sidebarW - 30 + sx, Layout::modelBtnY + Layout::modelBtnH / 2, Theme::textSecondary);
@@ -217,13 +331,10 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         for (int i = first; i < (int)state.conversations.size() && i < first + Layout::convVisible; ++i) {
             const Conversation& c = state.conversations[i];
             int rowY = Layout::convListY + (i - first) * Layout::convRowH;
-            bool active  = (c.id == state.conversationId);
-            bool focused = (state.sidebarActive && state.sidebarSelection == 1 && state.conversationSelection == i);
-
-            SDL_Color itemBg = active ? Theme::bgElevated : (focused ? Theme::bgHover : Theme::bgSidebar);
+            bool active = (c.id == state.conversationId);
+            SDL_Color itemBg = active ? Theme::bgElevated : Theme::bgSidebar;
             fillRoundedRect(renderer, 15 + sx, rowY, Theme::sidebarW - 30, Layout::convCardH, 6, itemBg);
-            if (active)  fillRect(renderer, 15 + sx, rowY + 8, 3, 36, Theme::accentCyan);
-            if (focused) drawRoundedRect(renderer, 15 + sx, rowY, Theme::sidebarW - 30, Layout::convCardH, 6, Theme::accentCyan);
+            if (active) fillRect(renderer, 15 + sx, rowY + 8, 3, 36, Theme::accentCyan);
 
             drawTextEllipsized(renderer, small, c.title, 30 + sx, rowY + 8, Theme::sidebarW - 55, Theme::textPrimary);
             drawText(renderer, bodySmall, c.updated, 30 + sx, rowY + 30, Theme::textMuted);
@@ -237,12 +348,11 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     // Bottom action bar (top edge aligned with the main input bar)
     fillRect(renderer, sx, Layout::bottomBarY, Theme::sidebarW, Theme::screenH - Layout::bottomBarY, Theme::bgSidebar);
     fillRect(renderer, sx, Layout::bottomBarY, Theme::sidebarW - 1, 1, Theme::accentMuted);
-    bool newBtnFocused = (state.sidebarActive && state.sidebarSelection == 2 && state.sidebarBottomSelection == 0);
-    bool optBtnFocused = (state.sidebarActive && state.sidebarSelection == 2 && state.sidebarBottomSelection == 1);
     drawSwitchActionButton(renderer, small, "X", uiText(state.config, "new"),
-                           15 + sx, Layout::bottomBtnY, Layout::bottomBtnW, Layout::bottomBtnH, Theme::btnX, newBtnFocused);
+                           15 + sx, Layout::bottomBtnY, Layout::bottomBtnW, Layout::bottomBtnH, Theme::btnX, false);
     drawSwitchActionButton(renderer, small, "+", uiText(state.config, "options"),
-                           168 + sx, Layout::bottomBtnY, Layout::bottomBtnW, Layout::bottomBtnH, Theme::btnSystem, optBtnFocused);
+                           168 + sx, Layout::bottomBtnY, Layout::bottomBtnW, Layout::bottomBtnH, Theme::btnSystem, false);
+
 
     // Contextual "Y: edit" hint
     if (state.sidebarActive && state.sidebarSelection == 1 && !state.conversations.empty()) {
@@ -250,6 +360,13 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         drawButtonIcon(renderer, small, "Y", 35 + sx, cyY, Theme::btnY);
         int dh = 0; measureText(small, uiText(state.config, "edit"), nullptr, &dh);
         drawText(renderer, small, uiText(state.config, "edit"), 58 + sx, cyY - dh / 2 - 1, Theme::textPrimary);
+    }
+
+    // Dim the sidebar when focus is NOT in it (mirror of the main-pane dim).
+    if (state.sidebarDim > 0.0f) {
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        Uint8 alpha = (Uint8)(120 * state.sidebarDim);
+        fillRect(renderer, sx, 0, Theme::sidebarW, Theme::screenH, SDL_Color{0, 0, 0, alpha});
     }
 
     // ==========================================================
@@ -356,6 +473,17 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         }
         drawText(renderer, small, statusText, rightColX, statusY + 22, statusColor);
 
+        // Below the card: PC users can skip the QR flow entirely and just edit the
+        // config file on the SD card.
+        {
+            int noteY = cardY + cardH + 14;
+            for (const std::string& ln : wrapText(small, uiText(state.config, "pair_config_file"), mainPaneW - 120)) {
+                int tw = 0; measureText(small, ln, &tw, nullptr);
+                drawText(renderer, small, ln, mainPaneX + (mainPaneW - tw) / 2, noteY, Theme::textMuted);
+                noteY += 22;
+            }
+        }
+
         // Bottom hints (control bar)
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
             {"Y", Theme::btnY, uiText(state.config, "enter_token")},
@@ -369,6 +497,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                 Uint8 alpha = (Uint8)(120 * state.chatFadeOpacity);
                 fillRect(renderer, mainPaneX, 0, width - mainPaneX, Theme::screenH, SDL_Color{0, 0, 0, alpha});
             }
+            drawUnifiedHover(renderer, state, Screen::Pairing, mainPaneX, mainPaneW);   // this screen returns early
             drawToast(renderer, fonts, state);
             SDL_RenderPresent(renderer);
             return;
@@ -385,11 +514,69 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             int imgW = 0, imgH = 0;
             SDL_QueryTexture(imgTex, nullptr, nullptr, &imgW, &imgH);
             SDL_Rect dst = fitRect(imgW, imgH, 18, 18, Theme::screenW - 36, Theme::screenH - 96);
+            if (state.viewerZoom != 1.0f) {   // ZR/ZL zoom, scaled around the image centre
+                int cx = dst.x + dst.w / 2, cy = dst.y + dst.h / 2;
+                dst.w = (int)(dst.w * state.viewerZoom);
+                dst.h = (int)(dst.h * state.viewerZoom);
+                dst.x = cx - dst.w / 2; dst.y = cy - dst.h / 2;
+            }
+            // Pan (D-pad/stick when zoomed), clamped to the image edges so panning
+            // never reveals black past the picture.
+            int maxPanX = std::max(0, (dst.w - (Theme::screenW - 36)) / 2);
+            int maxPanY = std::max(0, (dst.h - (Theme::screenH - 96)) / 2);
+            state.viewerPanX = std::max((float)-maxPanX, std::min(state.viewerPanX, (float)maxPanX));
+            state.viewerPanY = std::max((float)-maxPanY, std::min(state.viewerPanY, (float)maxPanY));
+            dst.x += (int)state.viewerPanX;
+            dst.y += (int)state.viewerPanY;
+            dst.x += (int)state.viewerSlide;   // next/prev slide-in transition
             SDL_RenderCopy(renderer, imgTex, nullptr, &dst);
         }
-        drawControlBar(renderer, small, 0, Theme::screenW, {
-            {"B", Theme::btnB, uiText(state.config, "back")},
-        });
+        // Which list is the viewer paging through, and where are we in it?
+        bool shotP = (state.imageViewerReturn == Screen::Screenshots);
+        bool galP  = (state.imageViewerReturn == Screen::Gallery);
+        int cur = 0, tot = 0;
+        if (shotP)      { cur = state.screenshotSelection + 1; tot = (int)state.screenshotEntries.size(); }
+        else if (galP)  { cur = state.gallerySelection + 1;    tot = (int)state.galleryImages.size(); }
+        else if (state.imageViewerReturn == Screen::Chat) {
+            int seen = 0;
+            for (int i = 0; i < (int)state.messages.size(); ++i)
+                if (!state.messages[i].imagePath.empty()) { ++seen; ++tot; if (i == state.selectedImageMessage) cur = seen; }
+        }
+        bool browsable = tot > 1;
+
+        // Edge browse arrows, hugging the screen edges.
+        if (browsable) {
+            SDL_Color arr = {230, 232, 238, 205};
+            int ay = (Theme::screenH - Theme::inputH) / 2;
+            drawViewerArrow(renderer, 32, ay, -1, arr);
+            drawViewerArrow(renderer, Theme::screenW - 32, ay, +1, arr);
+        }
+
+        if (shotP) {
+            drawControlBar(renderer, small, 0, Theme::screenW, {
+                {"A", Theme::btnA, uiText(state.config, "choose")},
+                {"B", Theme::btnB, uiText(state.config, "back")},
+                {"ZL", Theme::btnSystem, ""}, {"ZR", Theme::btnSystem, uiText(state.config, "zoom")},
+            });
+        } else if (galP) {
+            drawControlBar(renderer, small, 0, Theme::screenW, {
+                {"A", Theme::btnA, uiText(state.config, "go_to_chat")},
+                {"B", Theme::btnB, uiText(state.config, "back")},
+                {"ZL", Theme::btnSystem, ""}, {"ZR", Theme::btnSystem, uiText(state.config, "zoom")},
+            });
+        } else {
+            drawControlBar(renderer, small, 0, Theme::screenW, {
+                {"B", Theme::btnB, uiText(state.config, "back")},
+                {"ZL", Theme::btnSystem, ""}, {"ZR", Theme::btnSystem, uiText(state.config, "zoom")},
+            });
+        }
+        // Position counter (current / total), centred in the footer over the bar.
+        if (browsable) {
+            char cnt[32]; snprintf(cnt, sizeof(cnt), "%d / %d", cur, tot);
+            int cw = 0, ch = 0; measureText(small, cnt, &cw, &ch);
+            drawText(renderer, small, cnt, (Theme::screenW - cw) / 2,
+                     Theme::screenH - Theme::inputH / 2 - ch / 2, Theme::textSecondary);
+        }
         drawToast(renderer, fonts, state);
         SDL_RenderPresent(renderer);
         return;
@@ -439,6 +626,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             drawText(renderer, bodySmall, w2, mainPaneX + (mainPaneW - tw2) / 2, 295, Theme::textMuted);
         } else {
             int y = chatAreaTop + 20 - state.scrollOffset;
+            SDL_Rect selImgRect{}; bool haveSelImg = false;
             for (int msgIndex = 0; msgIndex < (int)state.messages.size(); ++msgIndex) {
                 const Message& m = state.messages[msgIndex];
                 bool user    = m.role == "user";
@@ -456,12 +644,12 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                     int lw = 0; measureText(bodyFont, line.c_str(), &lw, nullptr);
                     if (lw > actualMaxW) actualMaxW = lw;
                 }
-                int minBubbleW = m.imagePath.empty() ? 120 : 336;
+                int diw = 0, dih = 0;
+                if (!m.imagePath.empty()) chatImageSize(m.imagePath, diw, dih);
+                int minBubbleW = m.imagePath.empty() ? 120 : (diw + 36);
                 int bubbleW = std::max(minBubbleW, actualMaxW + 36);
                 int bubbleH = 32 + (int)lines.size() * 27;
-                if (!m.imagePath.empty()) {
-                    bubbleH += 169 + 15;
-                }
+                if (!m.imagePath.empty()) bubbleH += dih + 15;
                 int x = user ? width - bubbleW - chatPadX - 10 : mainPaneX + chatPadX;
                 SDL_Color bg = user ? Theme::bubbleUser : (isError ? Theme::errorBg : Theme::bubbleAssist);
 
@@ -484,19 +672,16 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                 if (!m.imagePath.empty()) {
                     SDL_Texture* imgTex = getOrLoadImageTexture(renderer, m.imagePath);
                     if (imgTex) {
-                        SDL_Rect dstRect{ x + 18, textY + 5, 300, 169 };
+                        SDL_Rect dstRect{ x + 18, textY + 5, diw, dih };
                         SDL_SetTextureAlphaMod(imgTex, introA);
                         SDL_RenderCopy(renderer, imgTex, nullptr, &dstRect);
                         SDL_SetTextureAlphaMod(imgTex, 255);
                         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-                        SDL_Color border = (state.selectedImageMessage == msgIndex) ? Theme::accentCyan : Theme::accentMuted;
-                        border.a = introA;
+                        SDL_Color border = Theme::accentMuted; border.a = introA;
                         SDL_SetRenderDrawColor(renderer, border.r, border.g, border.b, border.a);
                         SDL_RenderDrawRect(renderer, &dstRect);
-                        if (state.selectedImageMessage == msgIndex) {
-                            SDL_Rect outer{dstRect.x - 3, dstRect.y - 3, dstRect.w + 6, dstRect.h + 6};
-                            SDL_RenderDrawRect(renderer, &outer);
-                        }
+                        // The selected-image outline is drawn once, gliding, after the loop.
+                        if (state.selectedImageMessage == msgIndex) { selImgRect = dstRect; haveSelImg = true; }
                     }
                 }
                 y += bubbleH + 15;
@@ -523,6 +708,19 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                     fillRoundedRect(renderer, cx - 4, cy - 4, 8, 8, 4, withAlpha(Theme::accentCyan, dotF));
                 }
                 y += typingBubbleH + 15;
+            }
+
+            // Gliding outline over the selected chat image (glides between images, and
+            // slides with the smooth scroll when cycling with >).
+            if (haveSelImg) {
+                SDL_Rect g = glideHover(state.chatImgHover, 1, selImgRect.x, selImgRect.y, selImgRect.w, selImgRect.h);
+                SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+                SDL_SetRenderDrawColor(renderer, Theme::accentCyan.r, Theme::accentCyan.g, Theme::accentCyan.b, 255);
+                SDL_RenderDrawRect(renderer, &g);
+                SDL_Rect outer{ g.x - 3, g.y - 3, g.w + 6, g.h + 6 };
+                SDL_RenderDrawRect(renderer, &outer);
+            } else {
+                state.chatImgHover.key = -1;
             }
         }
         SDL_RenderSetClipRect(renderer, nullptr);
@@ -631,16 +829,15 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             {uiText(state.config, "language"),    langName,           false},
             {uiText(state.config, "usage"),       "",                 true},
             {uiText(state.config, "token"),       "",                 true},
+            {uiText(state.config, "gallery"),     "",                 true},
             {uiText(state.config, "quit"),        "",                 true},
         };
         for (int i = 0; i < Layout::optCount; ++i) {
             int yPos = Layout::optBaseY + i * Layout::optStep;
             bool touchFlashing = (state.touchFlashIndex == i && SDL_GetTicks() < state.touchFlashUntil);
-            bool focused = (state.menuSelection == i && !state.sidebarActive);
             fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::optCardH, 8,
-                            (touchFlashing || focused) ? Theme::bgHover : Theme::bgCard);
-            drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::optCardH, 8,
-                            (touchFlashing || focused) ? Theme::accentCyan : Theme::accentMuted);
+                            touchFlashing ? Theme::bgHover : Theme::bgCard);
+            drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::optCardH, 8, Theme::accentMuted);
             drawText(renderer, font, rows[i].label, mainPaneX + 68, yPos + Layout::optCardH / 2 - 13, Theme::textPrimary);
             if (rows[i].isAction) {
                 drawChevronRight(renderer, width - 80, yPos + Layout::optCardH / 2, Theme::textMuted);
@@ -681,11 +878,9 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             bool customRow = (i == MODEL_COUNT);
             int yPos = Layout::modBaseY + i * Layout::modStep;
             bool activeModel = customRow ? customModel : (state.config.model == MODELS[i]);
-            bool focused = (state.modelSelection == i && !state.sidebarActive);
-            SDL_Color itemBg = focused ? Theme::bgHover : (activeModel ? Theme::bgElevated : Theme::bgCard);
+            SDL_Color itemBg = activeModel ? Theme::bgElevated : Theme::bgCard;
             fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, itemBg);
-            drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6,
-                            activeModel ? Theme::accentCyan : Theme::accentMuted);
+            drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, Theme::accentMuted);
             const char* label = customRow
                 ? (customModel && !state.config.model.empty() ? state.config.model.c_str() : "Custom model...")
                 : MODELS[i];
@@ -718,11 +913,9 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             bool customRow = (i == IMAGE_ENGINE_COUNT);
             int yPos = Layout::modBaseY + i * Layout::modStep;
             bool active = customRow ? customDriver : (state.config.imageDriver == IMAGE_ENGINES[i].driver);
-            bool focused = (state.imageEngineSelection == i && !state.sidebarActive);
-            SDL_Color itemBg = focused ? Theme::bgHover : (active ? Theme::bgElevated : Theme::bgCard);
+            SDL_Color itemBg = active ? Theme::bgElevated : Theme::bgCard;
             fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, itemBg);
-            drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6,
-                            active ? Theme::accentCyan : Theme::accentMuted);
+            drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, Theme::accentMuted);
             const char* label = customRow
                 ? (customDriver && !state.config.imageDriver.empty() ? state.config.imageDriver.c_str() : "Custom driver...")
                 : IMAGE_ENGINES[i].label;
@@ -748,11 +941,9 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         for (int i = firstL; i < LANGUAGE_COUNT && i < firstL + Layout::langVisible; ++i) {
             int yPos = Layout::langBaseY + (i - firstL) * Layout::langStep;
             bool activeLang = (state.config.language == LANGUAGES[i].code);
-            bool focused = (state.languageSelection == i && !state.sidebarActive);
-            SDL_Color itemBg = focused ? Theme::bgHover : (activeLang ? Theme::bgElevated : Theme::bgCard);
+            SDL_Color itemBg = activeLang ? Theme::bgElevated : Theme::bgCard;
             fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::langRowH, 6, itemBg);
-            drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::langRowH, 6,
-                            activeLang ? Theme::accentCyan : Theme::accentMuted);
+            drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::langRowH, 6, Theme::accentMuted);
             drawText(renderer, bodyFont, LANGUAGES[i].name, mainPaneX + 70, yPos + 12, Theme::textPrimary);
             if (activeLang) drawText(renderer, small, uiText(state.config, "active_label"), width - 120, yPos + 16, Theme::success);
         }
@@ -793,9 +984,11 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         fillRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::bgCard);
         drawRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::accentMuted);
 
-        if (qBusy) {
-            drawText(renderer, font, uiText(state.config, "loading_quota"), mainPaneX + 70, cardY + 58, Theme::warning);
-        } else if (qLoaded) {
+        // Show cached figures FIRST, even while a refresh is in flight, so
+        // re-opening the screen doesn't flash "loading…" over data we already have;
+        // the numbers just update silently when the refresh lands. Only a first-ever
+        // fetch (no data yet) shows the loading line.
+        if (qLoaded) {
             double used = qAllow - qRemain;
             double percent = qAllow > 0 ? used * 100.0 / qAllow : 0;
             char line[160];
@@ -809,15 +1002,34 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             fillRoundedRect(renderer, mainPaneX + 70, cardY + 108, barW, 16, 8, Theme::bgDeep);
             int fillW = (int)(barW * std::min(1.0, qAllow > 0 ? used / qAllow : 0));
             if (fillW > 0) fillRoundedRect(renderer, mainPaneX + 70, cardY + 108, fillW, 16, 8, Theme::accentCyan);
+        } else if (qBusy) {
+            drawText(renderer, font, uiText(state.config, "loading_quota"), mainPaneX + 70, cardY + 58, Theme::warning);
         } else {
             std::string qErr = netErrorText(state.config, qErrCode, qErrDetail);
             drawText(renderer, font, qErr, mainPaneX + 70, cardY + 58, Theme::error);
         }
 
-        // Per-resource breakdown (scrollable, sorted by cost) — mirrors Puter's
-        // dashboard "Usage Details" table. Data comes free with the quota fetch.
+        // Per-resource breakdown (scrollable) — mirrors Puter's dashboard "Usage
+        // Details" table. Data comes free with the quota fetch. Y cycles the sort.
+        const char* sortKey = state.usageSortMode == 1 ? "sort_count"
+                            : state.usageSortMode == 2 ? "sort_name" : "sort_cost";
+        if (state.usageSortMode == 1)
+            std::sort(qDetails.begin(), qDetails.end(),
+                      [](const UsageEntry& a, const UsageEntry& b) { return a.count > b.count; });
+        else if (state.usageSortMode == 2)
+            std::sort(qDetails.begin(), qDetails.end(),
+                      [](const UsageEntry& a, const UsageEntry& b) { return a.name < b.name; });
+        else
+            std::sort(qDetails.begin(), qDetails.end(),
+                      [](const UsageEntry& a, const UsageEntry& b) { return a.cost > b.cost; });
+
         int headingY   = cardY + cardH + 18;
         drawText(renderer, font, uiText(state.config, "usage_details"), mainPaneX + 40, headingY, Theme::textAccent);
+        {   // current sort mode, right-aligned next to the heading
+            std::string sortLbl = std::string(uiText(state.config, "sort")) + " : " + uiText(state.config, sortKey);
+            int sw = 0; measureText(small, sortLbl, &sw, nullptr);
+            drawText(renderer, small, sortLbl, width - 60 - sw, headingY + 6, Theme::textMuted);
+        }
 
         int listTop    = headingY + 40;
         int listBottom = Theme::screenH - 72;
@@ -866,6 +1078,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
 
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
             {"A", Theme::btnA, uiText(state.config, "refresh")},
+            {"Y", Theme::btnY, uiText(state.config, "sort")},
             {"B", Theme::btnB, uiText(state.config, "back")},
         });
 
@@ -873,56 +1086,45 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     } else if (bg == Screen::Screenshots) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "capture_title"), Theme::textAccent);
         int totalScr = (int)state.screenshotEntries.size();
-        if (state.screenshotEntries.empty()) {
+        if (totalScr == 0) {
             drawText(renderer, font, uiText(state.config, "none_saved"), mainPaneX + 70, Layout::scrBaseY + 20, Theme::textMuted);
         } else {
-            int cardW = 260, cardH = 190;
-            int gapX = 35, gapY = 30;
-            int baseY = 120;
-            int gridW = 3 * cardW + 2 * gapX;
-            int baseX = mainPaneX + (mainPaneW - gridW) / 2;
-
-            int firstRow = scrFirst(state);
-            for (int r = 0; r < 2; ++r) {
-                for (int c = 0; c < 3; ++c) {
-                    int idx = (firstRow + r) * 3 + c;
-                    if (idx >= totalScr) break;
-                    int x = baseX + c * (cardW + gapX);
-                    int y = baseY + r * (cardH + gapY);
-
-                    bool focused = (state.screenshotSelection == idx && !state.sidebarActive);
-                    SDL_Color itemBg = focused ? Theme::bgHover : Theme::bgCard;
-
-                    fillRoundedRect(renderer, x, y, cardW, cardH, 8, itemBg);
-                    drawRoundedRect(renderer, x, y, cardW, cardH, 8,
-                                    focused ? Theme::accentCyan : Theme::accentMuted);
-
-                    SDL_Texture* thumbTex = getOrLoadScreenshotThumbnail(renderer, state.screenshotEntries[idx]);
-                    if (thumbTex) {
-                        SDL_Rect thumbRect{ x + 10, y + 10, 240, 135 };
-                        SDL_RenderCopy(renderer, thumbTex, nullptr, &thumbRect);
-                        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-                        SDL_SetRenderDrawColor(renderer, Theme::accentMuted.r, Theme::accentMuted.g, Theme::accentMuted.b, Theme::accentMuted.a);
-                        SDL_RenderDrawRect(renderer, &thumbRect);
-                    } else {
-                        fillRect(renderer, x + 10, y + 10, 240, 135, Theme::bgDeep);
-                        int placeholderW = 0, placeholderH = 0;
-                        measureText(small, "N/A", &placeholderW, &placeholderH);
-                        drawText(renderer, small, "N/A", x + 10 + (240 - placeholderW)/2, y + 10 + (135 - placeholderH)/2, Theme::textMuted);
-                    }
-
+            drawImageGrid(renderer, small, mainPaneX, mainPaneW, totalScr, state.scrView,
+                [&](int i) { return getOrLoadScreenshotThumbnail(renderer, state.screenshotEntries[i]); },
+                [&](int i, int x, int y) {
                     int tw = 0, th = 0;
-                    measureText(small, state.screenshotEntries[idx].label.c_str(), &tw, &th);
-                    drawText(renderer, small, state.screenshotEntries[idx].label, x + 10 + (240 - tw) / 2, y + 155, Theme::textPrimary);
-                }
-            }
-            int totalRows = (totalScr + 2) / 3;
-            drawScrollbar(renderer, width - 12, baseY, 410,
-                          totalRows * 220, firstRow * 220);
+                    measureText(small, state.screenshotEntries[i].label.c_str(), &tw, &th);
+                    drawText(renderer, small, state.screenshotEntries[i].label, x + 10 + (240 - tw) / 2, y + 155, Theme::textPrimary);
+                });
         }
 
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
             {"A", Theme::btnA, uiText(state.config, "choose")},
+            {"Y", Theme::btnY, uiText(state.config, "preview")},
+            {"B", Theme::btnB, uiText(state.config, "back")},
+        });
+
+    // ─── GALLERY ───
+    } else if (bg == Screen::Gallery) {
+        drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "gallery"), Theme::textAccent);
+        int total = (int)state.galleryImages.size();
+        if (total == 0) {
+            for (const std::string& ln : wrapText(small, uiText(state.config, "gallery_empty"), mainPaneW - 160))
+                drawText(renderer, small, ln, mainPaneX + 70, 140, Theme::textMuted);
+        } else {
+            drawImageGrid(renderer, small, mainPaneX, mainPaneW, total, state.galView,
+                [&](int i) { return getOrLoadThumbnailFromPath(renderer, state.galleryImages[i].path); },
+                [&](int i, int x, int y) {
+                    bool gen = state.galleryImages[i].generated;
+                    const char* badge = uiText(state.config, gen ? "gallery_generated" : "gallery_given");
+                    SDL_Color badgeCol = gen ? Theme::accentPurple : Theme::accentCyan;
+                    int bw = 0; measureText(small, badge, &bw, nullptr);
+                    drawText(renderer, small, badge, x + 10 + (240 - bw) / 2, y + 155, badgeCol);
+                });
+        }
+        drawControlBar(renderer, small, mainPaneX, mainPaneW, {
+            {"A", Theme::btnA, uiText(state.config, "go_to_chat")},
+            {"Y", Theme::btnY, uiText(state.config, "preview")},
             {"B", Theme::btnB, uiText(state.config, "back")},
         });
     }
@@ -936,6 +1138,12 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             fillRect(renderer, mainPaneX, 0, dimW, Theme::screenH, SDL_Color{0, 0, 0, alpha});
         }
     }
+
+    // ── Unified gliding selection highlight ──
+    // One bright outline that slides to the focused element, INCLUDING across the
+    // pane divider (menu list <-> sidebar). Drawn here, over both panes, so the
+    // cross-pane glide isn't clipped. Grids keep their own (scroll-clipped) hover.
+    drawUnifiedHover(renderer, state, bg, mainPaneX, mainPaneW);
 
     // ─── DIALOG: CONFIRM DELETE ───
     if (state.screen == Screen::ConversationMenu || state.screen == Screen::ConfirmDelete) {
@@ -1044,32 +1252,32 @@ int uiHitLanguage(const AppState& state, int ty) {
     return (idx >= 0 && idx < LANGUAGE_COUNT) ? idx : -1;
 }
 
-int uiHitScreenshot(const AppState& state, int tx, int ty) {
-    int total = (int)state.screenshotEntries.size();
+// Shared hit-test for the smooth image grids: which cell (if any) is under (tx,ty),
+// accounting for the pixel scroll and the clipped viewport.
+static int hitImageGrid(int mainPaneX, int mainPaneW, int total, const GridView& v, int tx, int ty) {
+    using namespace Layout;
     if (total == 0) return -1;
-
-    const int mainPaneX = Theme::sidebarW + state.sidebarOffset;
-    const int mainPaneW = Theme::screenW - mainPaneX;
-    
-    int cardW = 260, cardH = 190;
-    int gapX = 35, gapY = 30;
-    int baseY = 120;
-    int gridW = 3 * cardW + 2 * gapX;
-    int baseX = mainPaneX + (mainPaneW - gridW) / 2;
-
-    int firstRow = scrFirst(state);
-    for (int r = 0; r < 2; ++r) {
-        for (int c = 0; c < 3; ++c) {
-            int idx = (firstRow + r) * 3 + c;
-            if (idx >= total) break;
-            int x = baseX + c * (cardW + gapX);
-            int y = baseY + r * (cardH + gapY);
-            if (tx >= x && tx < x + cardW && ty >= y && ty < y + cardH) {
-                return idx;
-            }
-        }
+    if (ty < gridTop || ty >= gridTop + gridViewH) return -1;   // outside the scroll viewport
+    int baseX = gridBaseX(mainPaneX, mainPaneW);
+    int sc = (int)(v.scroll + 0.5f);
+    for (int i = 0; i < total; ++i) {
+        int x = baseX + (i % 3) * (gridCardW + gridGapX);
+        int y = gridTop + (i / 3) * gridRowH - sc;
+        if (tx >= x && tx < x + gridCardW && ty >= y && ty < y + gridCardH) return i;
     }
     return -1;
+}
+
+int uiHitScreenshot(const AppState& state, int tx, int ty) {
+    const int mainPaneX = Theme::sidebarW + state.sidebarOffset;
+    return hitImageGrid(mainPaneX, Theme::screenW - mainPaneX,
+                        (int)state.screenshotEntries.size(), state.scrView, tx, ty);
+}
+
+int uiHitGallery(const AppState& state, int tx, int ty) {
+    const int mainPaneX = Theme::sidebarW + state.sidebarOffset;
+    return hitImageGrid(mainPaneX, Theme::screenW - mainPaneX,
+                        (int)state.galleryImages.size(), state.galView, tx, ty);
 }
 
 int uiHitChatImage(const AppState& state, const FontChain& font, int tx, int ty) {
@@ -1096,13 +1304,15 @@ int uiHitChatImage(const AppState& state, const FontChain& font, int tx, int ty)
             measureText(font, line, &lineW, nullptr);
             actualMaxW = std::max(actualMaxW, lineW);
         }
-        int minBubbleW = m.imagePath.empty() ? 120 : 336;
+        int diw = 0, dih = 0;
+        if (!m.imagePath.empty()) chatImageSize(m.imagePath, diw, dih);
+        int minBubbleW = m.imagePath.empty() ? 120 : (diw + 36);
         int bubbleW = std::max(minBubbleW, actualMaxW + 36);
         int bubbleH = 32 + (int)lines.size() * 27;
-        if (!m.imagePath.empty()) bubbleH += 169 + 15;
+        if (!m.imagePath.empty()) bubbleH += dih + 15;
         int x = (m.role == "user") ? Theme::screenW - bubbleW - chatPadX - 10 : mainPaneX + chatPadX;
         if (!m.imagePath.empty()) {
-            SDL_Rect img{ x + 18, y + 32 + (int)lines.size() * 27 + 5, 300, 169 };
+            SDL_Rect img{ x + 18, y + 32 + (int)lines.size() * 27 + 5, diw, dih };
             if (tx >= img.x && tx < img.x + img.w && ty >= img.y && ty < img.y + img.h) return i;
         }
         y += bubbleH + 15;

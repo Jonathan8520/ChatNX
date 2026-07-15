@@ -50,4 +50,12 @@ void drawScrollbar(SDL_Renderer* renderer, int x, int viewY, int viewH,
 void clearTextureCache();
 SDL_Texture* getOrLoadImageTexture(SDL_Renderer* renderer, const std::string& path);
 SDL_Texture* getOrLoadScreenshotThumbnail(SDL_Renderer* renderer, const AppScreenshot& entry);
+// Downscaled (~thumbWidth px) texture for a file image — for grids showing many
+// images (the gallery), so full-res textures don't pile up in memory.
+SDL_Texture* getOrLoadThumbnailFromPath(SDL_Renderer* renderer, const std::string& path, int thumbWidth = 260);
+// Cap how many NEW thumbnails getOrLoadThumbnailFromPath decodes this frame (call
+// once per frame). Prevents a scroll hitch when many uncached thumbnails appear.
+void beginThumbnailFrame(int budget);
+// On-screen size of a chat-bubble image (aspect preserved within a max box).
+void chatImageSize(const std::string& path, int& outW, int& outH);
 extern SDL_Texture* g_dialogTexture;

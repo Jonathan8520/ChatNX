@@ -1,6 +1,6 @@
 {
   "puter_token": "PASTE_YOUR_TOKEN_HERE",
-  "model": "gpt-5.4-nano",
-  "image_driver": "openai-image-generation",
+  "model": "claude-haiku-4-5",
+  "image_driver": "cloudflare-image-generation",
   "language": "fr"
 }

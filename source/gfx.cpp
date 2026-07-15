@@ -4,7 +4,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <unordered_map>
+#include <vector>
 
 struct TextureKey {
     std::string text;
@@ -89,6 +91,50 @@ SDL_Texture* getOrLoadImageTexture(SDL_Renderer* renderer, const std::string& pa
     stbi_image_free(data);
 
     g_imageCache[path] = texture;
+    return texture;
+}
+
+// Per-frame decode budget: gallery thumbnails are decoded+downscaled lazily as
+// they scroll into view, which hitched. beginThumbnailFrame() caps how many *new*
+// thumbnails decode per frame; the rest show a placeholder and decode next frame,
+// so scrolling stays smooth (they pop in over a few frames instead of one stall).
+static int g_thumbBudget = 1 << 30;
+void beginThumbnailFrame(int budget) { g_thumbBudget = budget; }
+
+SDL_Texture* getOrLoadThumbnailFromPath(SDL_Renderer* renderer, const std::string& path, int thumbWidth) {
+    if (path.empty()) return nullptr;
+    std::string key = "thumb::" + path;
+    auto it = g_imageCache.find(key);
+    if (it != g_imageCache.end()) return it->second;
+    if (g_thumbBudget <= 0) return nullptr;   // defer decode to a later frame (not cached)
+    --g_thumbBudget;
+
+    int w = 0, h = 0, channels = 0;
+    unsigned char* data = stbi_load(path.c_str(), &w, &h, &channels, 4);
+    if (!data) { g_imageCache[key] = nullptr; return nullptr; }
+
+    SDL_Texture* texture = nullptr;
+    if (w > thumbWidth && h > 0) {
+        // Nearest-neighbour box downscale so a grid of images doesn't cache many
+        // multi-MB full-res textures (a 1024x1024 RGBA texture is 4 MB).
+        int tw = thumbWidth;
+        int th = std::max(1, h * thumbWidth / w);
+        std::vector<unsigned char> small((size_t)tw * th * 4);
+        for (int y = 0; y < th; ++y)
+            for (int x = 0; x < tw; ++x) {
+                int sx = x * w / tw, sy = y * h / th;
+                std::memcpy(&small[((size_t)y * tw + x) * 4], &data[((size_t)sy * w + sx) * 4], 4);
+            }
+        SDL_Surface* surf = SDL_CreateRGBSurfaceFrom(small.data(), tw, th, 32, tw * 4,
+            0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000);
+        if (surf) { texture = SDL_CreateTextureFromSurface(renderer, surf); SDL_FreeSurface(surf); }
+    } else {
+        SDL_Surface* surf = SDL_CreateRGBSurfaceFrom(data, w, h, 32, w * 4,
+            0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000);
+        if (surf) { texture = SDL_CreateTextureFromSurface(renderer, surf); SDL_FreeSurface(surf); }
+    }
+    stbi_image_free(data);
+    g_imageCache[key] = texture;
     return texture;
 }
 
@@ -535,10 +581,26 @@ void drawSwitchActionButton(SDL_Renderer* renderer, const FontChain& font, const
 
 // True rendered bubble height (matches ui.cpp): 32 header/padding + text lines,
 // plus the image thumbnail when present. Callers add the 15 px inter-bubble gap.
+// On-screen size of a chat-bubble image: aspect-ratio preserved within a max box
+// (no more stretching to a fixed 300x169, which squashed non-16:9 images). Falls
+// back to a 16:9 guess until the texture is cached, so the layout stays stable.
+void chatImageSize(const std::string& path, int& outW, int& outH) {
+    const int maxW = 300, maxH = 280;
+    int iw = 0, ih = 0;
+    auto it = g_imageCache.find(path);
+    if (it != g_imageCache.end() && it->second) SDL_QueryTexture(it->second, nullptr, nullptr, &iw, &ih);
+    if (iw <= 0 || ih <= 0) { outW = maxW; outH = 169; return; }   // default 16:9 until loaded
+    float scale = std::min((float)maxW / (float)iw, (float)maxH / (float)ih);
+    outW = std::max(1, (int)(iw * scale));
+    outH = std::max(1, (int)(ih * scale));
+}
+
 int messageHeight(const FontChain& font, const Message& message, int width) {
     int height = 32 + (int)wrapText(font, message.text, width - 36).size() * 27;
     if (!message.imagePath.empty()) {
-        height += 169 + 15;
+        int iw = 0, ih = 0;
+        chatImageSize(message.imagePath, iw, ih);
+        height += ih + 15;
     }
     return height;
 }

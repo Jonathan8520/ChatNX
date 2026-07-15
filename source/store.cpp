@@ -77,8 +77,8 @@ static bool writeConfigTemplate() {
     const char* tpl =
         "{\n"
         "  \"puter_token\": \"PASTE_YOUR_TOKEN_HERE\",\n"
-        "  \"model\": \"gpt-5.4-nano\",\n"
-        "  \"image_driver\": \"openai-image-generation\",\n"
+        "  \"model\": \"claude-haiku-4-5\",\n"
+        "  \"image_driver\": \"cloudflare-image-generation\",\n"
         "  \"language\": \"fr\"\n"
         "}\n";
     fwrite(tpl, 1, strlen(tpl), f);
@@ -117,6 +117,20 @@ bool saveConfig(const Config& cfg) {
     bool ok = fwrite(json.data(), 1, json.size(), f) == json.size();
     fclose(f);
     return ok;
+}
+
+std::string saveGeneratedImage(const std::vector<unsigned char>& bytes) {
+    if (bytes.size() < 8) return {};
+    mkdir("sdmc:/config", 0777);
+    mkdir(CONFIG_DIR, 0777);
+    std::string dir = std::string(CONFIG_DIR) + "/images";
+    mkdir(dir.c_str(), 0777);
+    std::string path = dir + "/img_" + newId() + ".png";
+    FILE* f = fopen(path.c_str(), "wb");
+    if (!f) return {};
+    bool ok = fwrite(bytes.data(), 1, bytes.size(), f) == bytes.size();
+    fclose(f);
+    return ok ? path : std::string();
 }
 
 void updateSelectionToCurrent(AppState& state) {
