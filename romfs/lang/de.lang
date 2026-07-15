@@ -17,6 +17,7 @@ refresh	Aktualisieren
 usage_quota	Kontingent genutzt
 remaining	Verbleibend
 usage_info	Monatliche Daten von Puter in Echtzeit.
+quota_monthly	Kostenloses Guthaben von Puter, monatlich erneuert
 usage_details	Nutzungsdetails
 none_saved	Keine gespeicherten Gespräche
 delete	Löschen
@@ -99,3 +100,17 @@ net_err_response	Puters Antwort konnte nicht gelesen werden.
 model	Text-KI-Modell
 model_image	Bild-KI-Modell
 language	KI- & UI-Sprache
+
+sort	Sortieren
+sort_cost	Kosten
+sort_count	Anzahl
+sort_name	Name
+gallery	Bildergalerie
+gallery_generated	generiert
+gallery_given	bereitgestellt
+gallery_empty	Noch keine Bilder. Gesendete oder generierte Bilder erscheinen hier.
+go_to_chat	Zum Chat
+preview	Vorschau
+zoom	Zoom
+pair_config_file	Am PC geht es auch ohne: Trage das Token direkt in /config/ChatNX/config.json auf der SD-Karte ein.
+net_err_model_hint	Dieses Modell ist möglicherweise nicht mehr verfügbar — wähle in den Optionen ein anderes.

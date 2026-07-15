@@ -17,6 +17,7 @@ refresh	Làm mới
 usage_quota	Hạn mức đã dùng
 remaining	Còn lại
 usage_info	Dữ liệu hằng tháng do Puter cung cấp theo thời gian thực.
+quota_monthly	Hạn mức miễn phí từ Puter, làm mới mỗi tháng
 usage_details	Chi tiết sử dụng
 none_saved	Không có cuộc trò chuyện đã lưu
 delete	Xóa
@@ -99,3 +100,17 @@ net_err_response	Không thể đọc phản hồi của Puter.
 model	Mô hình AI văn bản
 model_image	Mô hình AI hình ảnh
 language	Ngôn ngữ AI & giao diện
+
+sort	Sắp xếp
+sort_cost	chi phí
+sort_count	số lượng
+sort_name	tên
+gallery	Thư viện ảnh
+gallery_generated	đã tạo
+gallery_given	đã cung cấp
+gallery_empty	Chưa có ảnh nào. Ảnh bạn gửi hoặc tạo sẽ xuất hiện ở đây.
+go_to_chat	Đến cuộc trò chuyện
+preview	Xem trước
+zoom	Thu phóng
+pair_config_file	Trên PC bạn có thể bỏ qua bước này: ghi token trực tiếp vào /config/ChatNX/config.json trên thẻ SD.
+net_err_model_hint	Mô hình này có thể không còn khả dụng — hãy chọn mô hình khác trong tùy chọn.

@@ -17,6 +17,7 @@ refresh	更新
 usage_quota	使用済みクォータ
 remaining	残り
 usage_info	月間データは Puter がリアルタイムで提供します。
+quota_monthly	Puter の無料枠。毎月更新されます
 usage_details	使用状況の詳細
 none_saved	保存された会話はありません
 delete	削除
@@ -99,3 +100,17 @@ net_err_response	Puter の応答を読み取れませんでした。
 model	テキストAIモデル
 model_image	画像AIモデル
 language	AIとUIの言語
+
+sort	並べ替え
+sort_cost	コスト
+sort_count	回数
+sort_name	名前
+gallery	画像ギャラリー
+gallery_generated	生成
+gallery_given	提供
+gallery_empty	まだ画像がありません。送信または生成した画像がここに表示されます。
+go_to_chat	チャットへ移動
+preview	プレビュー
+zoom	ズーム
+pair_config_file	PC ではこの手順を省略できます。SD カードの /config/ChatNX/config.json にトークンを直接書き込んでください。
+net_err_model_hint	このモデルは利用できなくなった可能性があります。オプションで別のモデルを選んでください。

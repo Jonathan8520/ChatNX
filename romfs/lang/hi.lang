@@ -17,6 +17,7 @@ refresh	ताज़ा करें
 usage_quota	उपयोग किया गया कोटा
 remaining	शेष
 usage_info	मासिक डेटा Puter द्वारा वास्तविक समय में प्रदान किया जाता है।
+quota_monthly	Puter की मुफ़्त सीमा, हर महीने नवीनीकृत होती है
 usage_details	उपयोग विवरण
 none_saved	कोई सहेजा गया वार्तालाप नहीं
 delete	हटाएँ
@@ -99,3 +100,17 @@ net_err_response	Puter की प्रतिक्रिया नहीं प
 model	टेक्स्ट AI मॉडल
 model_image	इमेज AI मॉडल
 language	AI और इंटरफ़ेस भाषा
+
+sort	क्रमबद्ध करें
+sort_cost	लागत
+sort_count	संख्या
+sort_name	नाम
+gallery	छवि गैलरी
+gallery_generated	निर्मित
+gallery_given	प्रदान की गई
+gallery_empty	अभी कोई छवि नहीं। आपके भेजे या बनाए गए चित्र यहाँ दिखेंगे।
+go_to_chat	चैट पर जाएँ
+preview	पूर्वावलोकन
+zoom	ज़ूम
+pair_config_file	PC पर आप इसे छोड़ भी सकते हैं: टोकन सीधे SD कार्ड की /config/ChatNX/config.json फ़ाइल में लिखें।
+net_err_model_hint	हो सकता है यह मॉडल अब उपलब्ध न हो — विकल्पों में से दूसरा चुनें।

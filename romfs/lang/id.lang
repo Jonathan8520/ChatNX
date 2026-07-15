@@ -17,6 +17,7 @@ refresh	Segarkan
 usage_quota	Kuota terpakai
 remaining	Tersisa
 usage_info	Data bulanan disediakan oleh Puter secara real-time.
+quota_monthly	Kuota gratis dari Puter, diperbarui setiap bulan
 usage_details	Detail penggunaan
 none_saved	Tidak ada percakapan tersimpan
 delete	Hapus
@@ -99,3 +100,17 @@ net_err_response	Tidak dapat membaca respons Puter.
 model	Model AI teks
 model_image	Model AI gambar
 language	Bahasa AI & antarmuka
+
+sort	Urutkan
+sort_cost	biaya
+sort_count	jumlah
+sort_name	nama
+gallery	Galeri gambar
+gallery_generated	dihasilkan
+gallery_given	disediakan
+gallery_empty	Belum ada gambar. Gambar yang kamu kirim atau hasilkan akan muncul di sini.
+go_to_chat	Buka percakapan
+preview	Pratinjau
+zoom	Zoom
+pair_config_file	Di PC kamu bisa melewati ini: tulis token langsung di /config/ChatNX/config.json pada kartu SD.
+net_err_model_hint	Model ini mungkin sudah tidak tersedia — pilih yang lain di opsi.

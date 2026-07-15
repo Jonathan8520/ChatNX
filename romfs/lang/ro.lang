@@ -17,6 +17,7 @@ refresh	Reîmprospătează
 usage_quota	Cotă utilizată
 remaining	Rămas
 usage_info	Date lunare furnizate de Puter în timp real.
+quota_monthly	Alocație gratuită de la Puter, reînnoită lunar
 usage_details	Detalii de utilizare
 none_saved	Nicio conversație salvată
 delete	Șterge
@@ -99,3 +100,17 @@ net_err_response	Nu s-a putut citi răspunsul de la Puter.
 model	Model IA text
 model_image	Model IA imagine
 language	Limbă IA și interfață
+
+sort	Sortare
+sort_cost	cost
+sort_count	număr
+sort_name	nume
+gallery	Galerie de imagini
+gallery_generated	generată
+gallery_given	furnizată
+gallery_empty	Încă nu există imagini. Imaginile trimise sau generate vor apărea aici.
+go_to_chat	Mergi la conversație
+preview	Previzualizare
+zoom	Zoom
+pair_config_file	Pe PC poți evita tot asta: scrie tokenul direct în /config/ChatNX/config.json de pe cardul SD.
+net_err_model_hint	Este posibil ca acest model să nu mai fie disponibil — alege altul în opțiuni.

@@ -17,6 +17,7 @@ refresh	تحديث
 usage_quota	الحصة المستخدمة
 remaining	المتبقي
 usage_info	بيانات شهرية يوفرها Puter في الوقت الفعلي.
+quota_monthly	حصة مجانية من Puter، تتجدد كل شهر
 usage_details	تفاصيل الاستخدام
 none_saved	لا توجد محادثات محفوظة
 delete	حذف
@@ -99,3 +100,17 @@ net_err_response	تعذّرت قراءة رد Puter.
 model	نموذج ذكاء نصي
 model_image	نموذج ذكاء صور
 language	لغة الذكاء والواجهة
+
+sort	فرز
+sort_cost	التكلفة
+sort_count	العدد
+sort_name	الاسم
+gallery	معرض الصور
+gallery_generated	مُولَّدة
+gallery_given	مُقدَّمة
+gallery_empty	لا توجد صور بعد. ستظهر هنا الصور التي ترسلها أو تولّدها.
+go_to_chat	الذهاب إلى المحادثة
+preview	معاينة
+zoom	تكبير
+pair_config_file	على الكمبيوتر يمكنك تجاوز ذلك: اكتب الرمز مباشرة في /config/ChatNX/config.json على بطاقة SD.
+net_err_model_hint	قد لا يكون هذا النموذج متاحًا بعد الآن — اختر نموذجًا آخر من الخيارات.

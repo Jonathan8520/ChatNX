@@ -17,6 +17,7 @@ refresh	刷新
 usage_quota	已用配额
 remaining	剩余
 usage_info	每月数据由 Puter 实时提供。
+quota_monthly	Puter 免费额度，每月更新
 usage_details	使用详情
 none_saved	没有已保存的对话
 delete	删除
@@ -99,3 +100,17 @@ net_err_response	无法读取 Puter 的响应。
 model	文本 AI 模型
 model_image	图像 AI 模型
 language	AI 与界面语言
+
+sort	排序
+sort_cost	费用
+sort_count	次数
+sort_name	名称
+gallery	图片库
+gallery_generated	生成
+gallery_given	提供
+gallery_empty	暂无图片。你发送或生成的图片将显示在这里。
+go_to_chat	前往对话
+preview	预览
+zoom	缩放
+pair_config_file	在电脑上也可以跳过这一步：直接在 SD 卡的 /config/ChatNX/config.json 中填写令牌。
+net_err_model_hint	该模型可能已不可用 — 请在选项中选择其他模型。

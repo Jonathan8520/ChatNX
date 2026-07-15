@@ -17,6 +17,7 @@ refresh	Päivitä
 usage_quota	Käytetty kiintiö
 remaining	Jäljellä
 usage_info	Puter tarjoaa kuukausittaiset tiedot reaaliajassa.
+quota_monthly	Ilmainen kiintiö Puterilta, uusitaan joka kuukausi
 usage_details	Käyttötiedot
 none_saved	Ei tallennettuja keskusteluja
 delete	Poista
@@ -99,3 +100,17 @@ net_err_response	Puterin vastausta ei voitu lukea.
 model	Teksti-AI-malli
 model_image	Kuva-AI-malli
 language	AI- ja käyttöliittymäkieli
+
+sort	Lajittele
+sort_cost	hinta
+sort_count	määrä
+sort_name	nimi
+gallery	Kuvagalleria
+gallery_generated	luotu
+gallery_given	annettu
+gallery_empty	Ei vielä kuvia. Lähettämäsi tai luomasi kuvat näkyvät täällä.
+go_to_chat	Siirry keskusteluun
+preview	Esikatselu
+zoom	Zoomaus
+pair_config_file	Tietokoneella voit ohittaa tämän: kirjoita token suoraan SD-kortin tiedostoon /config/ChatNX/config.json.
+net_err_model_hint	Tämä malli ei ehkä ole enää saatavilla — valitse toinen asetuksista.

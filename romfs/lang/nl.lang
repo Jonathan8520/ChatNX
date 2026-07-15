@@ -17,6 +17,7 @@ refresh	Vernieuwen
 usage_quota	Quotum gebruikt
 remaining	Resterend
 usage_info	Maandelijkse gegevens van Puter in realtime.
+quota_monthly	Gratis tegoed van Puter, elke maand vernieuwd
 usage_details	Gebruiksdetails
 none_saved	Geen opgeslagen gesprekken
 delete	Verwijderen
@@ -99,3 +100,17 @@ net_err_response	Kan het antwoord van Puter niet lezen.
 model	Tekst-AI-model
 model_image	Beeld-AI-model
 language	AI- & interfacetaal
+
+sort	Sorteren
+sort_cost	kosten
+sort_count	aantal
+sort_name	naam
+gallery	Afbeeldingengalerij
+gallery_generated	gegenereerd
+gallery_given	aangeleverd
+gallery_empty	Nog geen afbeeldingen. Verzonden of gegenereerde afbeeldingen verschijnen hier.
+go_to_chat	Ga naar gesprek
+preview	Voorbeeld
+zoom	Zoom
+pair_config_file	Op een pc kun je dit ook overslaan: zet het token rechtstreeks in /config/ChatNX/config.json op de SD-kaart.
+net_err_model_hint	Dit model is mogelijk niet meer beschikbaar — kies een ander in de opties.

@@ -17,6 +17,7 @@ refresh	Oppdater
 usage_quota	Brukt kvote
 remaining	Gjenstår
 usage_info	Månedlige data levert av Puter i sanntid.
+quota_monthly	Gratis kvote fra Puter, fornyes hver måned
 usage_details	Bruksdetaljer
 none_saved	Ingen lagrede samtaler
 delete	Slett
@@ -99,3 +100,17 @@ net_err_response	Kunne ikke lese svaret fra Puter.
 model	Tekst-AI-modell
 model_image	Bilde-AI-modell
 language	AI- og grensesnittspråk
+
+sort	Sorter
+sort_cost	kostnad
+sort_count	antall
+sort_name	navn
+gallery	Bildegalleri
+gallery_generated	generert
+gallery_given	levert
+gallery_empty	Ingen bilder ennå. Bilder du sender eller genererer vises her.
+go_to_chat	Gå til samtalen
+preview	Forhåndsvisning
+zoom	Zoom
+pair_config_file	På en PC kan du hoppe over dette: skriv token direkte i /config/ChatNX/config.json på SD-kortet.
+net_err_model_hint	Denne modellen er kanskje ikke tilgjengelig lenger — velg en annen i innstillingene.

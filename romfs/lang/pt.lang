@@ -17,6 +17,7 @@ refresh	Atualizar
 usage_quota	Cota utilizada
 remaining	Restante
 usage_info	Dados mensais fornecidos pelo Puter em tempo real.
+quota_monthly	Cota gratuita da Puter, renovada todos os meses
 usage_details	Detalhes de uso
 none_saved	Nenhuma conversa salva
 delete	Excluir
@@ -99,3 +100,17 @@ net_err_response	Não foi possível ler a resposta do Puter.
 model	Modelo IA de texto
 model_image	Modelo IA de imagem
 language	Idioma IA e interface
+
+sort	Ordenar
+sort_cost	custo
+sort_count	contagem
+sort_name	nome
+gallery	Galeria de imagens
+gallery_generated	gerada
+gallery_given	fornecida
+gallery_empty	Ainda não há imagens. As imagens enviadas ou geradas aparecerão aqui.
+go_to_chat	Ir para a conversa
+preview	Pré-visualização
+zoom	Zoom
+pair_config_file	No PC também é possível evitar isto: escreva o token diretamente em /config/ChatNX/config.json no cartão SD.
+net_err_model_hint	Este modelo pode já não estar disponível — escolha outro nas opções.

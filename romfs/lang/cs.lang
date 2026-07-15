@@ -17,6 +17,7 @@ refresh	Obnovit
 usage_quota	Využitá kvóta
 remaining	Zbývá
 usage_info	Měsíční data poskytovaná Puter v reálném čase.
+quota_monthly	Bezplatný limit od Puteru, obnovuje se každý měsíc
 usage_details	Podrobnosti o využití
 none_saved	Žádné uložené konverzace
 delete	Smazat
@@ -99,3 +100,17 @@ net_err_response	Nepodařilo se přečíst odpověď služby Puter.
 model	Textový model AI
 model_image	Obrazový model AI
 language	Jazyk AI a rozhraní
+
+sort	Řadit
+sort_cost	cena
+sort_count	počet
+sort_name	název
+gallery	Galerie obrázků
+gallery_generated	vygenerováno
+gallery_given	poskytnuto
+gallery_empty	Zatím žádné obrázky. Odeslané nebo vygenerované obrázky se objeví zde.
+go_to_chat	Přejít na konverzaci
+preview	Náhled
+zoom	Přiblížení
+pair_config_file	Na počítači se tomu můžeš vyhnout: zapiš token přímo do /config/ChatNX/config.json na SD kartě.
+net_err_model_hint	Tento model už možná není dostupný — vyber jiný v možnostech.

@@ -17,6 +17,7 @@ refresh	รีเฟรช
 usage_quota	โควตาที่ใช้ไป
 remaining	คงเหลือ
 usage_info	ข้อมูลรายเดือนจาก Puter แบบเรียลไทม์
+quota_monthly	โควตาฟรีจาก Puter รีเซ็ตทุกเดือน
 usage_details	รายละเอียดการใช้งาน
 none_saved	ไม่มีการสนทนาที่บันทึกไว้
 delete	ลบ
@@ -99,3 +100,17 @@ net_err_response	ไม่สามารถอ่านการตอบกล
 model	โมเดล AI ข้อความ
 model_image	โมเดล AI รูปภาพ
 language	ภาษา AI และส่วนติดต่อ
+
+sort	เรียงลำดับ
+sort_cost	ค่าใช้จ่าย
+sort_count	จำนวน
+sort_name	ชื่อ
+gallery	แกลเลอรีรูปภาพ
+gallery_generated	สร้างขึ้น
+gallery_given	ที่ให้มา
+gallery_empty	ยังไม่มีรูปภาพ รูปที่คุณส่งหรือสร้างจะปรากฏที่นี่
+go_to_chat	ไปที่แชท
+preview	ดูตัวอย่าง
+zoom	ซูม
+pair_config_file	บนพีซีคุณข้ามขั้นตอนนี้ได้: ใส่โทเค็นลงใน /config/ChatNX/config.json บนการ์ด SD โดยตรง
+net_err_model_hint	โมเดลนี้อาจไม่พร้อมใช้งานแล้ว — เลือกโมเดลอื่นในตัวเลือก

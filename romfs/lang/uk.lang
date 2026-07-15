@@ -17,6 +17,7 @@ refresh	Оновити
 usage_quota	Використана квота
 remaining	Залишилось
 usage_info	Щомісячні дані надаються Puter у реальному часі.
+quota_monthly	Безкоштовний ліміт від Puter, оновлюється щомісяця
 usage_details	Деталі використання
 none_saved	Немає збережених розмов
 delete	Видалити
@@ -99,3 +100,17 @@ net_err_response	Не вдалося прочитати відповідь Puter
 model	Текстова ШІ-модель
 model_image	ШІ-модель зображень
 language	Мова ШІ та інтерфейсу
+
+sort	Сортування
+sort_cost	вартість
+sort_count	кількість
+sort_name	назва
+gallery	Галерея зображень
+gallery_generated	згенеровано
+gallery_given	надано
+gallery_empty	Поки що немає зображень. Надіслані або згенеровані зображення з'являться тут.
+go_to_chat	Перейти до чату
+preview	Перегляд
+zoom	Масштаб
+pair_config_file	На комп'ютері це можна пропустити: впишіть токен прямо в /config/ChatNX/config.json на SD-карті.
+net_err_model_hint	Можливо, ця модель більше недоступна — виберіть іншу в налаштуваннях.

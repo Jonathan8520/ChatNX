@@ -17,6 +17,7 @@ refresh	Actualiser
 usage_quota	Quota utilisé
 remaining	Restant
 usage_info	Données mensuelles fournies par Puter en temps réel.
+quota_monthly	Allocation offerte par Puter, renouvelée chaque mois
 usage_details	Détails d'utilisation
 sort	Trier
 sort_cost	coût

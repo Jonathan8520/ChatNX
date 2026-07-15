@@ -17,6 +17,7 @@ refresh	새로고침
 usage_quota	사용한 할당량
 remaining	남음
 usage_info	월간 데이터는 Puter가 실시간으로 제공합니다.
+quota_monthly	Puter 무료 할당량, 매월 갱신됩니다
 usage_details	사용 상세
 none_saved	저장된 대화 없음
 delete	삭제
@@ -99,3 +100,17 @@ net_err_response	Puter의 응답을 읽을 수 없습니다.
 model	텍스트 AI 모델
 model_image	이미지 AI 모델
 language	AI 및 인터페이스 언어
+
+sort	정렬
+sort_cost	비용
+sort_count	횟수
+sort_name	이름
+gallery	이미지 갤러리
+gallery_generated	생성됨
+gallery_given	제공됨
+gallery_empty	아직 이미지가 없습니다. 보내거나 생성한 이미지가 여기에 표시됩니다.
+go_to_chat	대화로 이동
+preview	미리보기
+zoom	확대/축소
+pair_config_file	PC에서는 이 과정을 건너뛸 수 있습니다. SD 카드의 /config/ChatNX/config.json에 토큰을 직접 입력하세요.
+net_err_model_hint	이 모델은 더 이상 사용할 수 없을 수 있습니다 — 옵션에서 다른 모델을 선택하세요.

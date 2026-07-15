@@ -17,6 +17,7 @@ refresh	Yenile
 usage_quota	Kota kullanıldı
 remaining	Kalan
 usage_info	Puter tarafından gerçek zamanlı aylık veriler.
+quota_monthly	Puter'dan ücretsiz kota, her ay yenilenir
 usage_details	Kullanım ayrıntıları
 none_saved	Kayıtlı sohbet yok
 delete	Sil
@@ -99,3 +100,17 @@ net_err_response	Puter'ın yanıtı okunamadı.
 model	Metin YZ modeli
 model_image	Görüntü YZ modeli
 language	YZ ve arayüz dili
+
+sort	Sırala
+sort_cost	maliyet
+sort_count	sayı
+sort_name	ad
+gallery	Görsel galerisi
+gallery_generated	oluşturuldu
+gallery_given	sağlandı
+gallery_empty	Henüz görsel yok. Gönderdiğin veya oluşturduğun görseller burada görünecek.
+go_to_chat	Sohbete git
+preview	Önizleme
+zoom	Yakınlaştırma
+pair_config_file	Bilgisayarda bunu atlayabilirsin: jetonu doğrudan SD karttaki /config/ChatNX/config.json dosyasına yaz.
+net_err_model_hint	Bu model artık kullanılamıyor olabilir — seçeneklerden başka birini seç.

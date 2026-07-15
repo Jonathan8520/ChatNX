@@ -17,6 +17,7 @@ refresh	רענן
 usage_quota	מכסה שנוצלה
 remaining	נותר
 usage_info	נתונים חודשיים מסופקים על ידי Puter בזמן אמת.
+quota_monthly	מכסה חינמית מ-Puter, מתחדשת מדי חודש
 usage_details	פרטי שימוש
 none_saved	אין שיחות שמורות
 delete	מחק
@@ -99,3 +100,17 @@ net_err_response	לא ניתן היה לקרוא את התגובה של Puter.
 model	מודל AI טקסט
 model_image	מודל AI תמונה
 language	שפת AI וממשק
+
+sort	מיון
+sort_cost	עלות
+sort_count	כמות
+sort_name	שם
+gallery	גלריית תמונות
+gallery_generated	נוצרה
+gallery_given	סופקה
+gallery_empty	אין עדיין תמונות. תמונות שתשלח או תיצור יופיעו כאן.
+go_to_chat	מעבר לשיחה
+preview	תצוגה מקדימה
+zoom	זום
+pair_config_file	במחשב אפשר לדלג על זה: כתוב את הטוקן ישירות בקובץ /config/ChatNX/config.json בכרטיס ה-SD.
+net_err_model_hint	ייתכן שהמודל הזה כבר אינו זמין — בחר אחר באפשרויות.

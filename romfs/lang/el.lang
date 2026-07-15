@@ -17,6 +17,7 @@ refresh	Ανανέωση
 usage_quota	Όριο που χρησιμοποιήθηκε
 remaining	Υπόλοιπο
 usage_info	Μηνιαία δεδομένα από το Puter σε πραγματικό χρόνο.
+quota_monthly	Δωρεάν όριο από την Puter, ανανεώνεται κάθε μήνα
 usage_details	Λεπτομέρειες χρήσης
 none_saved	Καμία αποθηκευμένη συνομιλία
 delete	Διαγραφή
@@ -99,3 +100,17 @@ net_err_response	Δεν ήταν δυνατή η ανάγνωση της απά�
 model	Μοντέλο AI κειμένου
 model_image	Μοντέλο AI εικόνας
 language	Γλώσσα AI & περιβάλλοντος
+
+sort	Ταξινόμηση
+sort_cost	κόστος
+sort_count	πλήθος
+sort_name	όνομα
+gallery	Συλλογή εικόνων
+gallery_generated	δημιουργήθηκε
+gallery_given	δόθηκε
+gallery_empty	Δεν υπάρχουν εικόνες ακόμη. Οι εικόνες που στέλνεις ή δημιουργείς θα εμφανίζονται εδώ.
+go_to_chat	Μετάβαση στη συνομιλία
+preview	Προεπισκόπηση
+zoom	Ζουμ
+pair_config_file	Σε υπολογιστή μπορείς να το αποφύγεις: γράψε το token απευθείας στο /config/ChatNX/config.json στην κάρτα SD.
+net_err_model_hint	Αυτό το μοντέλο ίσως δεν είναι πλέον διαθέσιμο — επίλεξε άλλο στις επιλογές.
