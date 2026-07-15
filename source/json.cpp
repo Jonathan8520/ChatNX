@@ -48,17 +48,40 @@ bool parseJsonStringAt(const std::string& json, size_t quote, std::string& out) 
     return false;
 }
 
+static bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
+
+// Can a key legitimately start at `pos`? In JSON only right after '{' or ',',
+// or at the very start of a fragment. Checking this rejects two matches that a
+// plain find() would happily accept: a key quoted inside someone else's value,
+// and a key on a "// commented out" line (JSON has no comments, but people
+// hand-editing config.json write them anyway — and the comment would win).
+static bool isKeyPosition(const std::string& json, size_t pos) {
+    while (pos > 0) {
+        char c = json[--pos];
+        if (isSpace(c)) continue;
+        return c == '{' || c == ',';
+    }
+    return true;   // start of the document
+}
+
 std::string jsonStringValue(const std::string& json, const char* key) {
     std::string marker = std::string("\"") + key + "\"";
-    size_t pos = json.find(marker);
-    if (pos == std::string::npos) return {};
-    pos = json.find(':', pos + marker.size());
-    if (pos == std::string::npos) return {};
-    pos = json.find('"', pos + 1);
-    if (pos == std::string::npos) return {};
-    std::string value;
-    parseJsonStringAt(json, pos, value);
-    return value;
+    for (size_t pos = json.find(marker); pos != std::string::npos;
+         pos = json.find(marker, pos + 1)) {
+        if (!isKeyPosition(json, pos)) continue;   // not a key here — keep looking
+        size_t colon = json.find(':', pos + marker.size());
+        if (colon == std::string::npos) return {};
+        // The value must be a string starting right here. Without this check a
+        // non-string value ("model": 42, or null) would send find('"') on to the
+        // NEXT key and return its name as the value.
+        size_t v = colon + 1;
+        while (v < json.size() && isSpace(json[v])) ++v;
+        if (v >= json.size() || json[v] != '"') return {};
+        std::string value;
+        parseJsonStringAt(json, v, value);
+        return value;
+    }
+    return {};
 }
 
 double jsonNumberAfter(const std::string& json, const char* key, size_t start) {
