@@ -1125,6 +1125,7 @@ int main(int, char**) {
                         showToast(state, uiText(state.config, "no_capture"), Theme::warning);
                         state.screen = Screen::Chat;
                     } else {
+                        requestThumbnail(image);        // it will land in the gallery: thumbnail it now
                         analyzeCapture(state, image);   // keyboard → send (Chat), or cancel → stay on the grid
                     }
                 }
@@ -1200,6 +1201,9 @@ int main(int, char**) {
                     state.resultImageBytes.clear();
                 }
                 bool isImage = !imgPath.empty();
+                // Thumbnail it now, while the user is still reading the reply,
+                // rather than leaving it for a future gallery visit to pay for.
+                if (isImage) requestThumbnail(imgPath);
                 bool isError = state.resultError || (hadImageBytes && !isImage);
                 Message reply = isImage
                     ? Message{"assistant", "", nowText(), imgPath}
@@ -1406,6 +1410,7 @@ int main(int, char**) {
            || state.quotaBusy.load() || g_qrDownloading.load()) SDL_Delay(20);
     storeCurrentConversation(state);
     audioExit();
+    shutdownThumbnailPipeline();   // stop the decoder before its textures are freed
     clearTextureCache();
     if (qrTexture) SDL_DestroyTexture(qrTexture);
     for (TTF_Font* f : fonts.body.fonts)  TTF_CloseFont(f);

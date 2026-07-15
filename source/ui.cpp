@@ -313,7 +313,10 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
 
     SDL_SetRenderDrawColor(renderer, Theme::bgDeep.r, Theme::bgDeep.g, Theme::bgDeep.b, 255);
     SDL_RenderClear(renderer);
-    beginThumbnailFrame(3);   // cap gallery thumbnail decodes per frame (smooth scroll)
+    // Thumbnails: read at most 2 cached ones off the SD this frame, then advance
+    // the pipeline (sliced reads + uploads for images not yet thumbnailed).
+    beginThumbnailFrame(2);
+    pumpThumbnailPipeline(renderer);
 
     // ==========================================================
     //  1. SIDEBAR

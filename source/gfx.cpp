@@ -1,11 +1,21 @@
 #include "gfx.h"
+#include "constants.h"
 #include "theme.h"
 #include "stb_image.h"
 
+#include <sys/stat.h>
+
 #include <algorithm>
+#include <atomic>
 #include <cmath>
+#include <cstdint>
+#include <cstdio>
 #include <cstring>
+#include <deque>
+#include <memory>
+#include <mutex>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 struct TextureKey {
@@ -94,48 +104,271 @@ SDL_Texture* getOrLoadImageTexture(SDL_Renderer* renderer, const std::string& pa
     return texture;
 }
 
-// Per-frame decode budget: gallery thumbnails are decoded+downscaled lazily as
-// they scroll into view, which hitched. beginThumbnailFrame() caps how many *new*
-// thumbnails decode per frame; the rest show a placeholder and decode next frame,
-// so scrolling stays smooth (they pop in over a few frames instead of one stall).
+// ============================================================================
+//  THUMBNAIL PIPELINE
+//
+//  Showing a gallery image is ~90% decode, not I/O: a 1024x1024 PNG expands to
+//  4 MB of pixels (~50 ms on a PC, several times that on this CPU) and the 260 px
+//  thumbnail keeps 6% of them. Running that on the render thread is what made the
+//  grid stutter, and a RAM-only cache made every launch pay for it again.
+//
+//  The split is dictated by Horizon: fsdev is NOT thread-safe (see store.h and
+//  net.cpp — workers here never touch files), and SDL textures belong to the
+//  render thread. So:
+//     main thread : all file I/O and all texture creation, sliced across frames
+//                   so neither ever costs a whole frame
+//     worker      : stbi_load_from_memory + downscale. Pure memory work: no
+//                   files, no SDL, no uiText.
+//     disk cache  : the finished thumbnail is kept as raw pixels, so every later
+//                   visit — and every later launch — is one small read with no
+//                   decode at all.
+// ============================================================================
+
+namespace {
+
+constexpr size_t THUMB_READ_SLICE = 256 * 1024;   // bytes pulled off the SD per frame
+
+// On-disk thumbnail: a small header then raw RGBA. Raw, not PNG, precisely so
+// that reading it costs no decode. srcSize invalidates the entry if the source
+// image is ever replaced.
+struct ThumbHeader {
+    char    magic[4];   // "CNT1"
+    int32_t w, h;
+    int64_t srcSize;
+};
+
+struct ThumbTask {
+    std::string key, path;
+    int    thumbWidth = 260;
+    FILE*  file = nullptr;                // main thread only
+    size_t readPos = 0;
+    std::vector<unsigned char> bytes;     // main thread fills it, worker consumes it
+    std::vector<unsigned char> rgba;      // worker fills it, main thread uploads it
+    int    w = 0, h = 0;
+};
+using TaskPtr = std::shared_ptr<ThumbTask>;
+
+std::deque<TaskPtr> g_toRead;                  // main thread only
+std::deque<TaskPtr> g_toDecode;                // guarded by g_thumbMutex
+std::deque<TaskPtr> g_decoded;                 // guarded by g_thumbMutex
+std::unordered_set<std::string> g_inFlight;    // main thread only: no double queueing
+std::mutex          g_thumbMutex;
+SDL_Thread*         g_thumbThread = nullptr;
+std::atomic<bool>   g_thumbQuit{false};
+
+std::string thumbCachePath(const std::string& src) {
+    uint64_t h = 1469598103934665603ULL;               // FNV-1a: short, stable, safe as a filename
+    for (unsigned char c : src) { h ^= c; h *= 1099511628211ULL; }
+    char name[32];
+    snprintf(name, sizeof(name), "%016llx.thumb", (unsigned long long)h);
+    return std::string(CONFIG_DIR) + "/thumbs/" + name;
+}
+
+SDL_Texture* textureFromRGBA(SDL_Renderer* r, unsigned char* px, int w, int h) {
+    SDL_Surface* surf = SDL_CreateRGBSurfaceFrom(px, w, h, 32, w * 4,
+        0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000);
+    if (!surf) return nullptr;
+    SDL_Texture* t = SDL_CreateTextureFromSurface(r, surf);
+    SDL_FreeSurface(surf);
+    return t;
+}
+
+// MAIN THREAD ONLY (fsdev).
+SDL_Texture* readThumbCache(SDL_Renderer* r, const std::string& src) {
+    FILE* f = fopen(thumbCachePath(src).c_str(), "rb");
+    if (!f) return nullptr;
+    ThumbHeader hd{};
+    bool ok = fread(&hd, sizeof(hd), 1, f) == 1
+              && std::memcmp(hd.magic, "CNT1", 4) == 0
+              && hd.w > 0 && hd.h > 0 && hd.w <= 4096 && hd.h <= 4096;
+    struct stat st;
+    if (ok) ok = stat(src.c_str(), &st) == 0 && (int64_t)st.st_size == hd.srcSize;  // source replaced?
+    if (!ok) { fclose(f); return nullptr; }
+    std::vector<unsigned char> rgba((size_t)hd.w * hd.h * 4);
+    ok = fread(rgba.data(), 1, rgba.size(), f) == rgba.size();
+    fclose(f);
+    return ok ? textureFromRGBA(r, rgba.data(), hd.w, hd.h) : nullptr;
+}
+
+// MAIN THREAD ONLY (fsdev).
+void writeThumbCache(const std::string& src, const std::vector<unsigned char>& rgba, int w, int h) {
+    mkdir(CONFIG_DIR, 0777);
+    mkdir((std::string(CONFIG_DIR) + "/thumbs").c_str(), 0777);
+    struct stat st;
+    ThumbHeader hd{{'C', 'N', 'T', '1'}, w, h,
+                   stat(src.c_str(), &st) == 0 ? (int64_t)st.st_size : 0};
+    FILE* f = fopen(thumbCachePath(src).c_str(), "wb");
+    if (!f) return;
+    fwrite(&hd, sizeof(hd), 1, f);
+    fwrite(rgba.data(), 1, rgba.size(), f);
+    fclose(f);
+}
+
+// The worker. Touches nothing but its own task's memory.
+int SDLCALL thumbDecodeThread(void*) {
+    while (!g_thumbQuit.load()) {
+        TaskPtr t;
+        {
+            std::lock_guard<std::mutex> lock(g_thumbMutex);
+            if (!g_toDecode.empty()) { t = g_toDecode.front(); g_toDecode.pop_front(); }
+        }
+        if (!t) { SDL_Delay(2); continue; }   // idle poll: no condvar to get wrong
+
+        int w = 0, h = 0, channels = 0;
+        unsigned char* data = stbi_load_from_memory(t->bytes.data(), (int)t->bytes.size(),
+                                                    &w, &h, &channels, 4);
+        std::vector<unsigned char>().swap(t->bytes);   // drop the compressed copy now
+        if (data && w > 0 && h > 0) {
+            // Nearest-neighbour box downscale: a grid must not cache full-res
+            // textures (one 1024x1024 RGBA is 4 MB).
+            int tw = std::min(w, t->thumbWidth);
+            int th = std::max(1, h * tw / w);
+            t->rgba.resize((size_t)tw * th * 4);
+            for (int y = 0; y < th; ++y)
+                for (int x = 0; x < tw; ++x) {
+                    int sx = x * w / tw, sy = y * h / th;
+                    std::memcpy(&t->rgba[((size_t)y * tw + x) * 4], &data[((size_t)sy * w + sx) * 4], 4);
+                }
+            t->w = tw; t->h = th;
+        }
+        if (data) stbi_image_free(data);
+        std::lock_guard<std::mutex> lock(g_thumbMutex);
+        g_decoded.push_back(t);
+    }
+    return 0;
+}
+
+void ensureThumbThread() {
+    if (g_thumbThread) return;
+    g_thumbQuit = false;
+    // 1 MB: stb_image keeps its buffers on the heap, so this only carries the
+    // decoder's own frames — unlike the curl/mbedTLS workers that need 2 MB.
+    g_thumbThread = SDL_CreateThreadWithStackSize(thumbDecodeThread, "thumb-decode",
+                                                  1024 * 1024, nullptr);
+}
+
+}  // namespace
+
+// Caps how many cached thumbnails are read off the SD in one frame. Each is a
+// small read and no decode, but several in the same frame would still show.
 static int g_thumbBudget = 1 << 30;
 void beginThumbnailFrame(int budget) { g_thumbBudget = budget; }
+
+void pumpThumbnailPipeline(SDL_Renderer* renderer) {
+    // Back-pressure: reading is several times faster than decoding, and every
+    // queued task holds its whole compressed image (up to a few MB). Without this
+    // a long scroll would fill the decode queue faster than the worker drains it
+    // and pile those buffers up. The reads simply wait; nothing is dropped.
+    size_t decodeBacklog;
+    {
+        std::lock_guard<std::mutex> lock(g_thumbMutex);
+        decodeBacklog = g_toDecode.size();
+    }
+
+    // 1. Pull one slice off the SD. A 1-4 MB image read in one go would drop a
+    //    frame by itself, so it is spread over as many frames as it takes.
+    if (!g_toRead.empty() && decodeBacklog < 2) {
+        TaskPtr t = g_toRead.front();
+        bool failed = false;
+        if (!t->file) {
+            t->file = fopen(t->path.c_str(), "rb");
+            long size = 0;
+            if (t->file) {
+                fseek(t->file, 0, SEEK_END); size = ftell(t->file); fseek(t->file, 0, SEEK_SET);
+            }
+            // 32 MB is far above any real screenshot or generated image; past
+            // that the file is corrupt or not ours, and is not worth the RAM.
+            if (!t->file || size <= 0 || size > 32 * 1024 * 1024) failed = true;
+            else t->bytes.resize((size_t)size);
+        }
+        if (!failed) {
+            size_t want = std::min(THUMB_READ_SLICE, t->bytes.size() - t->readPos);
+            t->readPos += fread(t->bytes.data() + t->readPos, 1, want, t->file);
+            if (t->readPos >= t->bytes.size()) {          // whole file in memory: hand it over
+                fclose(t->file); t->file = nullptr;
+                g_toRead.pop_front();
+                std::lock_guard<std::mutex> lock(g_thumbMutex);
+                g_toDecode.push_back(t);
+            } else if (ferror(t->file) || feof(t->file)) {
+                failed = true;
+            }
+        }
+        if (failed) {
+            if (t->file) { fclose(t->file); t->file = nullptr; }
+            g_imageCache[t->key] = nullptr;   // remember the failure: don't retry every frame
+            g_inFlight.erase(t->key);
+            g_toRead.pop_front();
+        }
+    }
+
+    // 2. Upload whatever the worker finished, and remember it on disk so this
+    //    image is never decoded again.
+    for (;;) {
+        TaskPtr t;
+        {
+            std::lock_guard<std::mutex> lock(g_thumbMutex);
+            if (g_decoded.empty()) break;
+            t = g_decoded.front(); g_decoded.pop_front();
+        }
+        SDL_Texture* tex = nullptr;
+        if (!t->rgba.empty()) {
+            tex = textureFromRGBA(renderer, t->rgba.data(), t->w, t->h);
+            writeThumbCache(t->path, t->rgba, t->w, t->h);
+        }
+        g_imageCache[t->key] = tex;
+        g_inFlight.erase(t->key);
+    }
+}
+
+void shutdownThumbnailPipeline() {
+    if (g_thumbThread) {
+        g_thumbQuit = true;
+        SDL_WaitThread(g_thumbThread, nullptr);
+        g_thumbThread = nullptr;
+    }
+    for (TaskPtr& t : g_toRead) if (t->file) fclose(t->file);
+    g_toRead.clear();
+    std::lock_guard<std::mutex> lock(g_thumbMutex);
+    g_toDecode.clear();
+    g_decoded.clear();
+    g_inFlight.clear();
+}
+
+void requestThumbnail(const std::string& path) {
+    if (path.empty()) return;
+    std::string key = "thumb::" + path;
+    if (g_imageCache.count(key) || g_inFlight.count(key)) return;
+    struct stat st;
+    if (stat(thumbCachePath(path).c_str(), &st) == 0) return;   // already on disk
+    TaskPtr t = std::make_shared<ThumbTask>();
+    t->key = key; t->path = path;
+    g_inFlight.insert(key);
+    g_toRead.push_back(t);
+    ensureThumbThread();
+}
 
 SDL_Texture* getOrLoadThumbnailFromPath(SDL_Renderer* renderer, const std::string& path, int thumbWidth) {
     if (path.empty()) return nullptr;
     std::string key = "thumb::" + path;
     auto it = g_imageCache.find(key);
     if (it != g_imageCache.end()) return it->second;
-    if (g_thumbBudget <= 0) return nullptr;   // defer decode to a later frame (not cached)
+    if (g_inFlight.count(key)) return nullptr;      // already on its way
+    if (g_thumbBudget <= 0) return nullptr;         // try again next frame
     --g_thumbBudget;
 
-    int w = 0, h = 0, channels = 0;
-    unsigned char* data = stbi_load(path.c_str(), &w, &h, &channels, 4);
-    if (!data) { g_imageCache[key] = nullptr; return nullptr; }
-
-    SDL_Texture* texture = nullptr;
-    if (w > thumbWidth && h > 0) {
-        // Nearest-neighbour box downscale so a grid of images doesn't cache many
-        // multi-MB full-res textures (a 1024x1024 RGBA texture is 4 MB).
-        int tw = thumbWidth;
-        int th = std::max(1, h * thumbWidth / w);
-        std::vector<unsigned char> small((size_t)tw * th * 4);
-        for (int y = 0; y < th; ++y)
-            for (int x = 0; x < tw; ++x) {
-                int sx = x * w / tw, sy = y * h / th;
-                std::memcpy(&small[((size_t)y * tw + x) * 4], &data[((size_t)sy * w + sx) * 4], 4);
-            }
-        SDL_Surface* surf = SDL_CreateRGBSurfaceFrom(small.data(), tw, th, 32, tw * 4,
-            0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000);
-        if (surf) { texture = SDL_CreateTextureFromSurface(renderer, surf); SDL_FreeSurface(surf); }
-    } else {
-        SDL_Surface* surf = SDL_CreateRGBSurfaceFrom(data, w, h, 32, w * 4,
-            0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000);
-        if (surf) { texture = SDL_CreateTextureFromSurface(renderer, surf); SDL_FreeSurface(surf); }
+    // Fast path: a thumbnail made on an earlier visit (or an earlier launch).
+    // One small read, zero decode, so it appears this very frame.
+    if (SDL_Texture* cached = readThumbCache(renderer, path)) {
+        g_imageCache[key] = cached;
+        return cached;
     }
-    stbi_image_free(data);
-    g_imageCache[key] = texture;
-    return texture;
+    // Slow path, once per image ever: queue the read; the worker decodes it.
+    TaskPtr t = std::make_shared<ThumbTask>();
+    t->key = key; t->path = path; t->thumbWidth = thumbWidth;
+    g_inFlight.insert(key);
+    g_toRead.push_back(t);
+    ensureThumbThread();
+    return nullptr;
 }
 
 static std::string getThumbnailCacheKey(const AppScreenshot& entry) {

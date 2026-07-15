@@ -51,11 +51,26 @@ void clearTextureCache();
 SDL_Texture* getOrLoadImageTexture(SDL_Renderer* renderer, const std::string& path);
 SDL_Texture* getOrLoadScreenshotThumbnail(SDL_Renderer* renderer, const AppScreenshot& entry);
 // Downscaled (~thumbWidth px) texture for a file image — for grids showing many
-// images (the gallery), so full-res textures don't pile up in memory.
+// images (the gallery), so full-res textures don't pile up in memory. Never
+// blocks: an image it has not seen before returns nullptr (draw a placeholder)
+// and appears within a few frames, decoded off the render thread. Once made, a
+// thumbnail is kept on the SD card, so later visits and later launches are a
+// small read with no decode. MAIN THREAD ONLY.
 SDL_Texture* getOrLoadThumbnailFromPath(SDL_Renderer* renderer, const std::string& path, int thumbWidth = 260);
-// Cap how many NEW thumbnails getOrLoadThumbnailFromPath decodes this frame (call
-// once per frame). Prevents a scroll hitch when many uncached thumbnails appear.
+// Build this image's thumbnail now, in the background, so the gallery never has
+// to. Call it when an image is first saved: the user is coming out of a network
+// wait, so the work is invisible — whereas fifty images all thumbnailed at once
+// on a first gallery visit is not. No-op if the thumbnail already exists.
+// MAIN THREAD ONLY.
+void requestThumbnail(const std::string& path);
+// Cap how many CACHED thumbnails are read off the SD in one frame (call once per
+// frame). Decoding is never counted — it does not happen on this thread.
 void beginThumbnailFrame(int budget);
+// Drive the thumbnail pipeline: call once per frame from the render thread. Does
+// the file reads (sliced) and the texture uploads the worker cannot do itself.
+void pumpThumbnailPipeline(SDL_Renderer* renderer);
+// Stop the decoder thread and drop pending work. Call before clearTextureCache().
+void shutdownThumbnailPipeline();
 // On-screen size of a chat-bubble image (aspect preserved within a max box).
 void chatImageSize(const std::string& path, int& outW, int& outH);
 extern SDL_Texture* g_dialogTexture;
