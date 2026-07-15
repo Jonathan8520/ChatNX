@@ -114,3 +114,4 @@ preview	Náhled
 zoom	Přiblížení
 pair_config_file	Na počítači se tomu můžeš vyhnout: zapiš token přímo do /config/ChatNX/config.json na SD kartě.
 net_err_model_hint	Tento model už možná není dostupný — vyber jiný v možnostech.
+datetime_format	%d.%m.%Y %H:%M

@@ -114,3 +114,4 @@ preview	Xem trước
 zoom	Thu phóng
 pair_config_file	Trên PC bạn có thể bỏ qua bước này: ghi token trực tiếp vào /config/ChatNX/config.json trên thẻ SD.
 net_err_model_hint	Mô hình này có thể không còn khả dụng — hãy chọn mô hình khác trong tùy chọn.
+datetime_format	%d/%m/%Y %H:%M

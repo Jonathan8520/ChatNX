@@ -114,3 +114,4 @@ preview	Voorbeeld
 zoom	Zoom
 pair_config_file	Op een pc kun je dit ook overslaan: zet het token rechtstreeks in /config/ChatNX/config.json op de SD-kaart.
 net_err_model_hint	Dit model is mogelijk niet meer beschikbaar — kies een ander in de opties.
+datetime_format	%d-%m-%Y %H:%M

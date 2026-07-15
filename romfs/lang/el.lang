@@ -114,3 +114,4 @@ preview	Προεπισκόπηση
 zoom	Ζουμ
 pair_config_file	Σε υπολογιστή μπορείς να το αποφύγεις: γράψε το token απευθείας στο /config/ChatNX/config.json στην κάρτα SD.
 net_err_model_hint	Αυτό το μοντέλο ίσως δεν είναι πλέον διαθέσιμο — επίλεξε άλλο στις επιλογές.
+datetime_format	%d/%m/%Y %H:%M

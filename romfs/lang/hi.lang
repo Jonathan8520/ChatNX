@@ -114,3 +114,4 @@ preview	पूर्वावलोकन
 zoom	ज़ूम
 pair_config_file	PC पर आप इसे छोड़ भी सकते हैं: टोकन सीधे SD कार्ड की /config/ChatNX/config.json फ़ाइल में लिखें।
 net_err_model_hint	हो सकता है यह मॉडल अब उपलब्ध न हो — विकल्पों में से दूसरा चुनें।
+datetime_format	%d/%m/%Y %H:%M

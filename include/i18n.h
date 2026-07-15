@@ -6,3 +6,10 @@
 // fall back to English. The returned pointer is valid until the active language
 // changes (i.e. stable within a frame).
 const char* uiText(const Config& cfg, const char* key);
+
+// Reformats a stored "YYYY-MM-DD HH:MM" stamp (nowText()) for display in cfg's
+// language, per its datetime_format key. Stamps stay ISO on disk and are only
+// reformatted here, so switching language reformats old conversations too and
+// no stored byte is ever ambiguous. Returns the input unchanged if it is not in
+// that shape (a stamp from some future or older format).
+std::string formatTimestamp(const Config& cfg, const std::string& iso);

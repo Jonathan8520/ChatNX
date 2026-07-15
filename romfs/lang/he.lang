@@ -114,3 +114,4 @@ preview	תצוגה מקדימה
 zoom	זום
 pair_config_file	במחשב אפשר לדלג על זה: כתוב את הטוקן ישירות בקובץ /config/ChatNX/config.json בכרטיס ה-SD.
 net_err_model_hint	ייתכן שהמודל הזה כבר אינו זמין — בחר אחר באפשרויות.
+datetime_format	%d/%m/%Y %H:%M

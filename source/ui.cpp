@@ -363,7 +363,10 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             if (active) fillRect(renderer, 15 + sx, rowY + 8, 3, 36, Theme::accentCyan);
 
             drawTextEllipsized(renderer, small, c.title, 30 + sx, rowY + 8, Theme::sidebarW - 55, Theme::textPrimary);
-            drawText(renderer, bodySmall, c.updated, 30 + sx, rowY + 30, Theme::textMuted);
+            // Ellipsized like the title above: a localized stamp can be longer
+            // than the ISO one it replaces (07/15/2026 09:30 PM vs 2026-07-15 21:30).
+            drawTextEllipsized(renderer, bodySmall, formatTimestamp(state.config, c.updated),
+                               30 + sx, rowY + 30, Theme::sidebarW - 55, Theme::textMuted);
         }
         int convAreaH = Layout::convVisible * Layout::convRowH - 6;
         int totalConvH = (int)state.conversations.size() * Layout::convRowH;
@@ -660,7 +663,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                 std::string label = user ? uiText(state.config, "you")
                                   : (isError ? uiText(state.config, "error_label")
                                              : uiText(state.config, "assistant_label"));
-                if (!m.timestamp.empty()) label += "  " + m.timestamp;
+                if (!m.timestamp.empty()) label += "  " + formatTimestamp(state.config, m.timestamp);
 
                 int lwLabel = 0;
                 measureText(bodySmall, label.c_str(), &lwLabel, nullptr);
@@ -1329,7 +1332,7 @@ int uiHitChatImage(const AppState& state, const FontChain& font, int tx, int ty)
         std::string label = (m.role == "user") ? uiText(state.config, "you")
                           : ((m.role == "error") ? uiText(state.config, "error_label")
                                                  : uiText(state.config, "assistant_label"));
-        if (!m.timestamp.empty()) label += "  " + m.timestamp;
+        if (!m.timestamp.empty()) label += "  " + formatTimestamp(state.config, m.timestamp);
         int labelW = 0;
         measureText(font, label, &labelW, nullptr);
         std::vector<std::string> lines = wrapText(font, m.text, maxBubbleW - 36);

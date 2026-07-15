@@ -113,3 +113,4 @@ net_err_model_hint	Ce modèle n'est peut-être plus disponible — choisissez-en
 model	Modèle IA texte
 model_image	Modèle IA image
 language	Langue IA & interface
+datetime_format	%d/%m/%Y %H:%M

@@ -1,6 +1,8 @@
 #include "i18n.h"
 #include "util.h"
 
+#include <cstdio>
+#include <ctime>
 #include <string>
 #include <unordered_map>
 
@@ -48,4 +50,21 @@ const char* uiText(const Config& cfg, const char* key) {
     auto en = g_english.find(key);
     if (en != g_english.end()) return en->second.c_str();
     return key;  // last resort: show the raw key rather than nothing
+}
+
+std::string formatTimestamp(const Config& cfg, const std::string& iso) {
+    int y = 0, mo = 0, d = 0, h = 0, mi = 0;
+    if (std::sscanf(iso.c_str(), "%d-%d-%d %d:%d", &y, &mo, &d, &h, &mi) != 5) return iso;
+    if (y < 1970 || y > 9999 || mo < 1 || mo > 12 || d < 1 || d > 31
+        || h < 0 || h > 23 || mi < 0 || mi > 59) return iso;
+
+    std::tm tm{};
+    tm.tm_year = y - 1900; tm.tm_mon = mo - 1; tm.tm_mday = d;
+    tm.tm_hour = h;        tm.tm_min = mi;
+    // Only numeric specifiers are used (%d %m %Y %H %M %I %p), so tm_wday and
+    // tm_yday stay unset and no locale month/day name is ever needed — the C
+    // locale would render them in English inside a Japanese UI.
+    char out[64];
+    if (std::strftime(out, sizeof(out), uiText(cfg, "datetime_format"), &tm) == 0) return iso;
+    return out;
 }
