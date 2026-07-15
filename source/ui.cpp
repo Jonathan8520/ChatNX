@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <functional>
 #include <mutex>
 #include <string>
@@ -29,6 +30,16 @@ static int gridBaseX(int mainPaneX, int mainPaneW) {
     return mainPaneX + (mainPaneW - (3 * Layout::gridCardW + 2 * Layout::gridGapX)) / 2;
 }
 
+// Largest rect of srcW:srcH aspect that fits inside the dst box, centred in it.
+// Grid cells are uniform, so a non-16:9 image is letterboxed rather than squashed.
+static SDL_Rect fitRect(int srcW, int srcH, int dstX, int dstY, int dstW, int dstH) {
+    if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0) return SDL_Rect{dstX, dstY, 0, 0};
+    float scale = std::min((float)dstW / (float)srcW, (float)dstH / (float)srcH);
+    int w = std::max(1, (int)(srcW * scale));
+    int h = std::max(1, (int)(srcH * scale));
+    return SDL_Rect{dstX + (dstW - w) / 2, dstY + (dstH - h) / 2, w, h};
+}
+
 // Smooth, clipped 3-column image grid. Scroll is eased in the input loop (see
 // animateGrid); the selection highlight is the shared cross-pane hover drawn in
 // renderApp. This only draws the cells; the caller supplies thumbnail and caption.
@@ -47,10 +58,16 @@ static void drawImageGrid(SDL_Renderer* r, const FontChain& small, int mainPaneX
         if (y + gridCardH < gridTop || y > gridTop + gridViewH) continue;   // cull
         fillRoundedRect(r, x, y, gridCardW, gridCardH, 8, Theme::bgCard);
         drawRoundedRect(r, x, y, gridCardW, gridCardH, 8, Theme::accentMuted);
+        // The thumb box is fixed, the images are not: always lay the dark frame
+        // first, then fit the image inside it so it keeps its aspect ratio.
+        fillRect(r, x + 10, y + 10, 240, 135, Theme::bgDeep);
         SDL_Texture* t = thumb(i);
-        if (t) { SDL_Rect th{ x + 10, y + 10, 240, 135 }; SDL_RenderCopy(r, t, nullptr, &th); }
-        else {
-            fillRect(r, x + 10, y + 10, 240, 135, Theme::bgDeep);
+        if (t) {
+            int iw = 0, ih = 0;
+            SDL_QueryTexture(t, nullptr, nullptr, &iw, &ih);
+            SDL_Rect th = fitRect(iw, ih, x + 10, y + 10, 240, 135);
+            SDL_RenderCopy(r, t, nullptr, &th);
+        } else {
             int nw = 0, nh = 0; measureText(small, "N/A", &nw, &nh);
             drawText(r, small, "N/A", x + 10 + (240 - nw) / 2, y + 10 + (135 - nh) / 2, Theme::textMuted);
         }
@@ -79,14 +96,6 @@ static float bubbleIntro(Uint32 born, Uint32 now) {
 static SDL_Color withAlpha(SDL_Color c, float f) {
     c.a = (Uint8)((float)c.a * f);
     return c;
-}
-
-static SDL_Rect fitRect(int srcW, int srcH, int dstX, int dstY, int dstW, int dstH) {
-    if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0) return SDL_Rect{dstX, dstY, 0, 0};
-    float scale = std::min((float)dstW / (float)srcW, (float)dstH / (float)srcH);
-    int w = std::max(1, (int)(srcW * scale));
-    int h = std::max(1, (int)(srcH * scale));
-    return SDL_Rect{dstX + (dstW - w) / 2, dstY + (dstH - h) / 2, w, h};
 }
 
 static bool hasChatImage(const AppState& state) {
@@ -161,7 +170,16 @@ static void drawHeader(SDL_Renderer* r, const FontChain& font, int paneX, int pa
 
 struct Hint { const char* btn; SDL_Color color; const char* label; };
 
+// The shoulder buttons are rectangular on a Switch; the face buttons are round.
+// Drawing ZL/ZR as circles is simply the wrong hardware.
+static bool isShoulderBtn(const char* b) {
+    return std::strcmp(b, "L")  == 0 || std::strcmp(b, "R")  == 0
+        || std::strcmp(b, "ZL") == 0 || std::strcmp(b, "ZR") == 0;
+}
+
 // Unified control bar (replaces the 4 copy-pasted footers).
+// A hint with an empty label is a paired icon (e.g. "ZL" then "ZR Zoom"): the
+// next icon tucks in right after it instead of starting a new column.
 static void drawControlBar(SDL_Renderer* r, const FontChain& small, int paneX, int paneW,
                            const std::vector<Hint>& hints) {
     int footerY = Theme::screenH - Theme::inputH;
@@ -170,11 +188,16 @@ static void drawControlBar(SDL_Renderer* r, const FontChain& small, int paneX, i
     int cy = footerY + Theme::inputH / 2;
     int x = paneX + 40;
     for (const Hint& h : hints) {
-        drawButtonIcon(r, small, h.btn, x, cy, h.color);
+        bool shoulder = isShoulderBtn(h.btn);
+        // Half-widths mirror gfx.cpp: the circle has r = 13, the shoulder is 32 x 18.
+        int halfW = shoulder ? 16 : 13;
+        if (shoulder) drawShoulderButtonIcon(r, small, h.btn, x, cy, h.color);
+        else          drawButtonIcon(r, small, h.btn, x, cy, h.color);
+        if (h.label[0] == '\0') { x += halfW * 2 + 8; continue; }
         int tw = 0, th = 0;
         measureText(small, h.label, &tw, &th);
-        drawText(r, small, h.label, x + 20, cy - th / 2 - 1, Theme::textPrimary);
-        x += 20 + tw + 44;
+        drawText(r, small, h.label, x + halfW + 7, cy - th / 2 - 1, Theme::textPrimary);
+        x += halfW + 7 + tw + 44;
     }
 }
 
@@ -854,12 +877,12 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         int vw = 0, vh = 0;
         std::string versionStr = "ChatNX v1.0.0";
         measureText(small, versionStr, &vw, &vh);
-        drawText(renderer, small, versionStr, mainPaneX + (mainPaneW - vw) / 2, 545, Theme::textMuted);
+        drawText(renderer, small, versionStr, mainPaneX + (mainPaneW - vw) / 2, Layout::optSigY, Theme::textMuted);
 
         int aw = 0, ah = 0;
         std::string authorStr = "by Jonathan8520";
         measureText(small, authorStr, &aw, &ah);
-        drawText(renderer, small, authorStr, mainPaneX + (mainPaneW - aw) / 2, 545 + vh + 6, Theme::textMuted);
+        drawText(renderer, small, authorStr, mainPaneX + (mainPaneW - aw) / 2, Layout::optSigY + vh + 6, Theme::textMuted);
 
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
             {"A", Theme::btnA, uiText(state.config, "choose")},
@@ -979,8 +1002,9 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         }
 
         // Quota summary card — comfortable spacing. It is fixed; only the details
-        // list below it scrolls (usageScroll never offsets this card).
-        int cardY = 92, cardH = 146;
+        // list below it scrolls (usageScroll never offsets this card). The heading
+        // and list below are placed from cardY + cardH, so the card can grow.
+        int cardY = 92, cardH = 176;
         fillRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::bgCard);
         drawRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::accentMuted);
 
@@ -1002,6 +1026,12 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             fillRoundedRect(renderer, mainPaneX + 70, cardY + 108, barW, 16, 8, Theme::bgDeep);
             int fillW = (int)(barW * std::min(1.0, qAllow > 0 ? used / qAllow : 0));
             if (fillW > 0) fillRoundedRect(renderer, mainPaneX + 70, cardY + 108, fillW, 16, 8, Theme::accentCyan);
+
+            // The allowance renews monthly (Puter names the field monthUsageAllowance
+            // and documents a "free monthly allowance"). The API returns no reset
+            // date, so state the cadence only — never invent a countdown.
+            drawText(renderer, small, uiText(state.config, "quota_monthly"),
+                     mainPaneX + 70, cardY + 136, Theme::textMuted);
         } else if (qBusy) {
             drawText(renderer, font, uiText(state.config, "loading_quota"), mainPaneX + 70, cardY + 58, Theme::warning);
         } else {
@@ -1032,7 +1062,9 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         }
 
         int listTop    = headingY + 40;
-        int listBottom = Theme::screenH - 72;
+        // Stop clear of the control bar (it starts at screenH - inputH): the old
+        // screenH - 72 let the last row bleed 8 px into it.
+        int listBottom = Theme::screenH - Theme::inputH - 16;
         int viewH      = listBottom - listTop;
         int rowH       = 32;
 

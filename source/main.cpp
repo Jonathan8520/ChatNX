@@ -115,6 +115,16 @@ static int countImageMessages(const AppState& state) {
 // Per-frame animation for a smooth image grid: eases the pixel scroll toward the
 // selection (revealing it when it just moved) and glides the hover highlight to the
 // selected cell. Runs every frame while the grid screen is active.
+// Grid DOWN: normally one row straight down, same column. But the last row of a
+// 3-column grid is often short (1 or 2 cells), and there is no cell under column
+// 2/3 — without this the cursor would just refuse to move. Land on the last image
+// instead, so DOWN always reaches the bottom row.
+static int gridDown(int selection, int total) {
+    if (selection + 3 < total)             return selection + 3;   // cell straight below
+    if (selection / 3 < (total - 1) / 3)   return total - 1;       // short last row below us
+    return selection;                                              // already on the last row
+}
+
 static void animateGrid(int total, int selection, GridView& v) {
     using namespace Layout;
     int totalRows = (total + 2) / 3;
@@ -1082,7 +1092,7 @@ int main(int, char**) {
                         if (state.screenshotSelection >= 3) state.screenshotSelection -= 3;
                     }
                     if (navDown) {
-                        if (state.screenshotSelection + 3 < totalScr) state.screenshotSelection += 3;
+                        state.screenshotSelection = gridDown(state.screenshotSelection, totalScr);
                     }
                     if (navLeft) {
                         if (state.screenshotSelection % 3 != 0) state.screenshotSelection -= 1;
@@ -1122,7 +1132,7 @@ int main(int, char**) {
                 int total = (int)state.galleryImages.size();
                 if (total > 0) {
                     if (navUp    && state.gallerySelection >= 3)         state.gallerySelection -= 3;
-                    if (navDown  && state.gallerySelection + 3 < total)  state.gallerySelection += 3;
+                    if (navDown)  state.gallerySelection = gridDown(state.gallerySelection, total);
                     if (navLeft) {
                         if (state.gallerySelection % 3 != 0) state.gallerySelection -= 1;
                         else if (state.sidebarVisible) {   // leftmost column: reveal the sidebar
