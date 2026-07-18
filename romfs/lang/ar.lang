@@ -115,3 +115,7 @@ zoom	تكبير
 pair_config_file	على الكمبيوتر يمكنك تجاوز ذلك: اكتب الرمز مباشرة في /config/ChatNX/config.json على بطاقة SD.
 net_err_model_hint	قد لا يكون هذا النموذج متاحًا بعد الآن — اختر نموذجًا آخر من الخيارات.
 datetime_format	%d/%m/%Y %H:%M
+
+engine_selected	محرك الصور: 
+custom_model	نموذج مخصص...
+custom_driver	محرك مخصص...

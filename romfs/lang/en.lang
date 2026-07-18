@@ -114,3 +114,7 @@ model	Text AI model
 model_image	Image AI model
 language	AI & interface language
 datetime_format	%m/%d/%Y %I:%M %p
+
+engine_selected	Image engine: 
+custom_model	Custom model...
+custom_driver	Custom engine...

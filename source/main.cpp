@@ -831,7 +831,7 @@ int main(int, char**) {
                     state.imageViewerPath = state.messages[state.selectedImageMessage].imagePath;
                     state.imageViewerReturn = Screen::Chat; state.imageViewerTemp.clear();
                     state.viewerZoom = 1.0f; state.viewerPanX = 0.0f; state.viewerPanY = 0.0f; state.viewerSlide = 0.0f; state.screen = Screen::ImageViewer;
-                } else if ((down & HidNpadButton_A) && !state.busy.load() && !state.recording) {
+                } else if ((down & HidNpadButton_A) && !state.busy.load() && !state.recording && !state.sttBusy.load()) {
                     std::string input;
                     if (openKeyboard(state.config, input)) {
                         if (state.messages.empty())
@@ -1023,7 +1023,7 @@ int main(int, char**) {
                     if (state.imageEngineSelection < IMAGE_ENGINE_COUNT) {
                         state.config.imageDriver = IMAGE_ENGINES[state.imageEngineSelection].driver;
                         saveConfig(state.config);
-                        showToast(state, std::string("Moteur d'image : ") + IMAGE_ENGINES[state.imageEngineSelection].label, Theme::success);
+                        showToast(state, std::string(uiText(state.config, "engine_selected")) + IMAGE_ENGINES[state.imageEngineSelection].label, Theme::success);
                         state.screen = Screen::Options; state.menuSelection = 1;
                     } else {
                         // Custom row: type any Puter image driver ID by hand (prefilled
@@ -1032,7 +1032,7 @@ int main(int, char**) {
                         if (openDriverKeyboard(state.config, state.config.imageDriver, custom) && !custom.empty()) {
                             state.config.imageDriver = custom;
                             saveConfig(state.config);
-                            showToast(state, std::string("Moteur d'image : ") + custom, Theme::success);
+                            showToast(state, std::string(uiText(state.config, "engine_selected")) + custom, Theme::success);
                             state.screen = Screen::Options; state.menuSelection = 1;
                         }
                     }

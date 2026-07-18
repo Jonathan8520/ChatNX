@@ -115,3 +115,7 @@ zoom	Zoom
 pair_config_file	På en pc kan du springe det over: skriv token direkte i /config/ChatNX/config.json på SD-kortet.
 net_err_model_hint	Denne model er muligvis ikke længere tilgængelig — vælg en anden i indstillingerne.
 datetime_format	%d.%m.%Y %H:%M
+
+engine_selected	Billedmotor: 
+custom_model	Tilpasset model...
+custom_driver	Tilpasset motor...

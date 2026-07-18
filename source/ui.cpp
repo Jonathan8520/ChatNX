@@ -165,7 +165,7 @@ static void drawHeader(SDL_Renderer* r, const FontChain& font, int paneX, int pa
                        const std::string& title, SDL_Color titleColor) {
     fillRect(r, paneX, 0, paneW, Theme::headerH, Theme::bgDeep);
     fillRect(r, paneX, Theme::headerH - 1, paneW, 1, Theme::accentMuted);
-    drawText(r, font, title, paneX + 40, 20, titleColor);
+    drawTextRTL(r, font, title, paneX + 40, paneX + paneW - 40, 20, titleColor);
 }
 
 struct Hint { const char* btn; SDL_Color color; const char* label; };
@@ -451,7 +451,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             int leftColW = qrSize + 30;
             int ly = leftTextY;
             for (const std::string& ln : wrapText(small, uiText(state.config, "pair_or_open"), leftColW)) {
-                drawText(renderer, small, ln, qrX, ly, Theme::textSecondary);
+                drawTextRTL(renderer, small, ln, qrX, qrX + leftColW, ly, Theme::textSecondary);
                 ly += 22;
             }
             drawText(renderer, small, urlStr, qrX, ly + 2, Theme::accentCyan);
@@ -466,21 +466,21 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         int rightColW = mainPaneW - 450;
         int ty = cardY + 40;
 
-        drawText(renderer, font, uiText(state.config, "pair_title"), rightColX, ty, Theme::textAccent);
+        drawTextRTL(renderer, font, uiText(state.config, "pair_title"), rightColX, rightColX + rightColW, ty, Theme::textAccent);
         ty += 52;
 
         const char* stepKeys[] = { "pair_step1", "pair_step2", "pair_step3", "pair_step4" };
         for (int s = 0; s < 4; ++s) {
             SDL_Color col = (s == 2) ? Theme::accentCyan : Theme::textPrimary;  // highlight the "create token" step
             for (const std::string& ln : wrapText(small, uiText(state.config, stepKeys[s]), rightColW)) {
-                drawText(renderer, small, ln, rightColX, ty, col);
+                drawTextRTL(renderer, small, ln, rightColX, rightColX + rightColW, ty, col);
                 ty += 26;
             }
             ty += 14;  // gap between steps
         }
 
         int statusY = ty + 18;
-        drawText(renderer, small, uiText(state.config, "pair_status"), rightColX, statusY, Theme::textSecondary);
+        drawTextRTL(renderer, small, uiText(state.config, "pair_status"), rightColX, rightColX + rightColW, statusY, Theme::textSecondary);
 
         const char* statusText;
         SDL_Color statusColor;
@@ -500,7 +500,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                     statusText = uiText(state.config, "pair_waiting");   statusColor = Theme::warning;   break;
             }
         }
-        drawText(renderer, small, statusText, rightColX, statusY + 22, statusColor);
+        drawTextRTL(renderer, small, statusText, rightColX, rightColX + rightColW, statusY + 22, statusColor);
 
         // Below the card: PC users can skip the QR flow entirely and just edit the
         // config file on the SD card.
@@ -668,6 +668,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                 int lwLabel = 0;
                 measureText(bodySmall, label.c_str(), &lwLabel, nullptr);
                 std::vector<std::string> lines = wrapText(bodyFont, m.text, maxBubbleW - 36);
+                bool msgRTL = textIsRTL(m.text);   // right-align an Arabic/Hebrew reply inside its bubble
                 int actualMaxW = lwLabel;
                 for (const std::string& line : lines) {
                     int lw = 0; measureText(bodyFont, line.c_str(), &lw, nullptr);
@@ -692,10 +693,10 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                 fillRoundedRect(renderer, x, by, bubbleW, bubbleH, Theme::borderR, withAlpha(bg, intro));
                 if (!user && !isError) drawRoundedRect(renderer, x, by, bubbleW, bubbleH, Theme::borderR, withAlpha(Theme::accentMuted, intro));
 
-                drawText(renderer, bodySmall, label, x + 18, by + 8, user ? Theme::textAccent : Theme::accentCyan, introA);
+                drawTextAligned(renderer, bodySmall, label, x + 18, x + bubbleW - 18, by + 8, user ? Theme::textAccent : Theme::accentCyan, msgRTL, introA);
                 int textY = by + 32;
                 for (const std::string& line : lines) {
-                    drawText(renderer, bodyFont, line, x + 18, textY, Theme::textPrimary, introA);
+                    drawTextAligned(renderer, bodyFont, line, x + 18, x + bubbleW - 18, textY, Theme::textPrimary, msgRTL, introA);
                     textY += 27;
                 }
                 if (!m.imagePath.empty()) {
@@ -867,16 +868,26 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::optCardH, 8,
                             touchFlashing ? Theme::bgHover : Theme::bgCard);
             drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::optCardH, 8, Theme::accentMuted);
-            drawText(renderer, font, rows[i].label, mainPaneX + 68, yPos + Layout::optCardH / 2 - 13, Theme::textPrimary);
+            int labelX = mainPaneX + 68;
+            int labelRight;   // right bound so a verbose label can't run into the value/chevron
             if (rows[i].isAction) {
                 drawChevronRight(renderer, width - 80, yPos + Layout::optCardH / 2, Theme::textMuted);
+                labelRight = width - 96;
             } else {
                 int vw = 0; measureText(bodySmall, rows[i].value.c_str(), &vw, nullptr);
                 int maxVW = mainPaneW - 300;
                 if (vw > maxVW) vw = maxVW;
-                drawTextEllipsized(renderer, bodySmall, rows[i].value, width - 60 - vw,
+                int valueX = width - 60 - vw;
+                drawTextEllipsized(renderer, bodySmall, rows[i].value, valueX,
                                    yPos + Layout::optCardH / 2 - 9, maxVW, Theme::textAccent);
+                labelRight = valueX - 16;
             }
+            int labelY = yPos + Layout::optCardH / 2 - 13;
+            int lw = 0; measureText(font, rows[i].label, &lw, nullptr);
+            if (lw <= labelRight - labelX)
+                drawTextAligned(renderer, font, rows[i].label, labelX, labelRight, labelY, Theme::textPrimary, textIsRTL(rows[i].label));
+            else
+                drawTextEllipsized(renderer, font, rows[i].label, labelX, labelY, labelRight - labelX, Theme::textPrimary);
         }
         
         // Version and developer signature centered at the bottom
@@ -910,10 +921,11 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             SDL_Color itemBg = activeModel ? Theme::bgElevated : Theme::bgCard;
             fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, itemBg);
             drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, Theme::accentMuted);
-            const char* label = customRow
-                ? (customModel && !state.config.model.empty() ? state.config.model.c_str() : "Custom model...")
-                : MODELS[i];
-            drawText(renderer, font, label, mainPaneX + 70, yPos + 12, Theme::textPrimary);
+            std::string label = customRow
+                ? (customModel && !state.config.model.empty() ? state.config.model
+                                                              : std::string(uiText(state.config, "custom_model")))
+                : std::string(MODELS[i]);
+            drawTextAligned(renderer, font, label, mainPaneX + 70, width - 210, yPos + 12, Theme::textPrimary, textIsRTL(label));
             // Cost badge ($/$$/$$$, coloured green/orange/red) for the built-in
             // models, so the quota cost of each choice is visible at a glance.
             if (!customRow) {
@@ -945,10 +957,11 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             SDL_Color itemBg = active ? Theme::bgElevated : Theme::bgCard;
             fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, itemBg);
             drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, Theme::accentMuted);
-            const char* label = customRow
-                ? (customDriver && !state.config.imageDriver.empty() ? state.config.imageDriver.c_str() : "Custom driver...")
-                : IMAGE_ENGINES[i].label;
-            drawText(renderer, font, label, mainPaneX + 70, yPos + 12, Theme::textPrimary);
+            std::string label = customRow
+                ? (customDriver && !state.config.imageDriver.empty() ? state.config.imageDriver
+                                                                     : std::string(uiText(state.config, "custom_driver")))
+                : std::string(IMAGE_ENGINES[i].label);
+            drawTextAligned(renderer, font, label, mainPaneX + 70, width - 210, yPos + 12, Theme::textPrimary, textIsRTL(label));
             if (!customRow) {
                 int tier = IMAGE_TIER[i];
                 const char* badge = tier == 2 ? "$$$" : (tier == 1 ? "$$" : "$");
@@ -1147,8 +1160,11 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "gallery"), Theme::textAccent);
         int total = (int)state.galleryImages.size();
         if (total == 0) {
-            for (const std::string& ln : wrapText(small, uiText(state.config, "gallery_empty"), mainPaneW - 160))
-                drawText(renderer, small, ln, mainPaneX + 70, 140, Theme::textMuted);
+            int emptyY = 140;
+            for (const std::string& ln : wrapText(small, uiText(state.config, "gallery_empty"), mainPaneW - 160)) {
+                drawTextRTL(renderer, small, ln, mainPaneX + 70, mainPaneX + mainPaneW - 90, emptyY, Theme::textMuted);
+                emptyY += 22;
+            }
         } else {
             drawImageGrid(renderer, small, mainPaneX, mainPaneW, total, state.galView,
                 [&](int i) { return getOrLoadThumbnailFromPath(renderer, state.galleryImages[i].path); },

@@ -27,7 +27,8 @@ the token from inside the app (Y on the config screen) or edit that file directl
 ```json
 {
   "puter_token": "<your token>",
-  "model": "gpt-5.4-nano",
+  "model": "claude-haiku-4-5",
+  "image_driver": "cloudflare-image-generation",
   "language": "fr"
 }
 ```
@@ -69,7 +70,7 @@ Headers live in `include/`, implementations in `source/`:
 - `gfx` — drawing primitives (text, anti-aliased rounded rectangles)
 - `net` — Puter client (chat and quota, on detached threads)
 - `store` — persistence of conversations and config on the SD card
-- `i18n` — translations (UI in 8 languages, AI responses in 28)
+- `i18n` — translations (full UI and AI responses in 28 languages)
 - `util`, `json`, `album`, `keyboard` — helpers (strings, parsing, screenshots, keyboard)
 
 ## Notes

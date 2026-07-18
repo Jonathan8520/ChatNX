@@ -110,6 +110,7 @@ std::string extractApiError(const std::string& json) {
     size_t message = json.find("\"message\"", error == std::string::npos ? 0 : error);
     if (message == std::string::npos) return {};
     size_t colon = json.find(':', message + 9);
+    if (colon == std::string::npos) return {};   // no ':' after "message": bail
     size_t quote = json.find('"', colon + 1);
     std::string out;
     parseJsonStringAt(json, quote, out);

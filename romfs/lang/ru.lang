@@ -115,3 +115,7 @@ zoom	Масштаб
 pair_config_file	На компьютере это можно пропустить: впишите токен прямо в /config/ChatNX/config.json на SD-карте.
 net_err_model_hint	Возможно, эта модель больше недоступна — выберите другую в настройках.
 datetime_format	%d.%m.%Y %H:%M
+
+engine_selected	Движок изображений: 
+custom_model	Пользовательская модель...
+custom_driver	Пользовательский движок...

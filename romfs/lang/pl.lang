@@ -115,3 +115,7 @@ zoom	Powiększenie
 pair_config_file	Na komputerze możesz to pominąć: wpisz token bezpośrednio w /config/ChatNX/config.json na karcie SD.
 net_err_model_hint	Ten model może być już niedostępny — wybierz inny w opcjach.
 datetime_format	%d.%m.%Y %H:%M
+
+engine_selected	Silnik obrazu: 
+custom_model	Model niestandardowy...
+custom_driver	Silnik niestandardowy...

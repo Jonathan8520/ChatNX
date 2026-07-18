@@ -115,3 +115,7 @@ zoom	ซูม
 pair_config_file	บนพีซีคุณข้ามขั้นตอนนี้ได้: ใส่โทเค็นลงใน /config/ChatNX/config.json บนการ์ด SD โดยตรง
 net_err_model_hint	โมเดลนี้อาจไม่พร้อมใช้งานแล้ว — เลือกโมเดลอื่นในตัวเลือก
 datetime_format	%d/%m/%Y %H:%M
+
+engine_selected	เอนจินรูปภาพ: 
+custom_model	โมเดลกำหนดเอง...
+custom_driver	เอนจินกำหนดเอง...

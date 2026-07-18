@@ -114,3 +114,7 @@ model	Modèle IA texte
 model_image	Modèle IA image
 language	Langue IA & interface
 datetime_format	%d/%m/%Y %H:%M
+
+engine_selected	Moteur d'image : 
+custom_model	Modèle personnalisé...
+custom_driver	Moteur personnalisé...

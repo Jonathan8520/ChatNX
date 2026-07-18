@@ -26,6 +26,19 @@ void drawText(SDL_Renderer* renderer, const FontChain& font, const std::string& 
 void drawTextEllipsized(SDL_Renderer* renderer, const FontChain& font, const std::string& text,
                         int x, int y, int maxWidth, SDL_Color c);
 
+// True when the text's base direction is right-to-left (Arabic, Hebrew, ...).
+bool textIsRTL(const std::string& text);
+
+// Draws text inside the [leftX, rightX] span. When `rtl` the line is pinned to
+// the right edge (correct for Arabic/Hebrew); otherwise it starts at leftX.
+void drawTextAligned(SDL_Renderer* renderer, const FontChain& font, const std::string& text,
+                     int leftX, int rightX, int y, SDL_Color c, bool rtl, Uint8 alpha = 255);
+
+// Same, with the direction auto-detected from the text itself. Use for UI labels
+// that turn RTL only in some languages (headers, wrapped instruction lines).
+void drawTextRTL(SDL_Renderer* renderer, const FontChain& font, const std::string& text,
+                 int leftX, int rightX, int y, SDL_Color c, Uint8 alpha = 255);
+
 std::vector<std::string> wrapText(const FontChain& font, const std::string& text, int maxWidth);
 
 // Fallback-aware pixel metrics (drop-in replacement for TTF_SizeUTF8).

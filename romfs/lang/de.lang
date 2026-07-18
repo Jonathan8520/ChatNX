@@ -115,3 +115,7 @@ zoom	Zoom
 pair_config_file	Am PC geht es auch ohne: Trage das Token direkt in /config/ChatNX/config.json auf der SD-Karte ein.
 net_err_model_hint	Dieses Modell ist möglicherweise nicht mehr verfügbar — wähle in den Optionen ein anderes.
 datetime_format	%d.%m.%Y %H:%M
+
+engine_selected	Bild-Engine: 
+custom_model	Eigenes Modell...
+custom_driver	Eigene Engine...

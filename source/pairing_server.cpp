@@ -217,12 +217,21 @@ static int SDLCALL serverLoop(void* data) {
         struct timeval rcvto; rcvto.tv_sec = 3; rcvto.tv_usec = 0;
         setsockopt(clientSocket, SOL_SOCKET, SO_RCVTIMEO, &rcvto, sizeof(rcvto));
 
-        char requestBuffer[2048];
-        std::memset(requestBuffer, 0, sizeof(requestBuffer));
-        int bytesRead = recv(clientSocket, requestBuffer, sizeof(requestBuffer) - 1, 0);
+        // Read until the request headers are complete. A Puter token is a long
+        // JWT, so "GET /save?token=..." can exceed one TCP segment or a single
+        // recv() buffer; a lone recv() would truncate the token and pairing would
+        // fail intermittently with "invalid token". Accumulate until the blank
+        // line that ends the headers, capped so a hostile client can't grow it.
+        std::string req;
+        char chunk[2048];
+        while (req.size() < 16384) {
+            int n = recv(clientSocket, chunk, sizeof(chunk), 0);
+            if (n <= 0) break;   // timeout, error, or client closed the connection
+            req.append(chunk, n);
+            if (req.find("\r\n\r\n") != std::string::npos) break;  // headers done
+        }
 
-        if (bytesRead > 0) {
-            std::string req(requestBuffer);
+        if (!req.empty()) {
             std::string response;
 
             if (req.find("GET /favicon") != std::string::npos) {
@@ -252,6 +261,10 @@ static int SDLCALL serverLoop(void* data) {
                 }
                 if (valid) {
                     response = pageSuccess();
+                    // One good token is all we need. Stop listening right after we
+                    // answer this client, so the window in which any other device on
+                    // the LAN could push a token onto the console shrinks to seconds.
+                    g_stopServer = true;
                 } else {
                     g_pairingStatus = PairingServerStatus::ErrorInvalid;
                     response = pageInvalid();

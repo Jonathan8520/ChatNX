@@ -21,7 +21,13 @@ bool saveConversations(const std::vector<Conversation>& conversations) {
     mkdir("sdmc:/config", 0777);
     mkdir(CONFIG_DIR, 0777);
     mkdir((std::string(CONFIG_DIR) + "/images").c_str(), 0777);
-    FILE* f = fopen(HISTORY_PATH, "wb");
+
+    // Write to a sibling temp file and swap it in, so a crash or power loss
+    // mid-write can never truncate the real history: the old file stays intact
+    // until the new one is fully written. loadConversations() knows to fall back
+    // to the temp file if a crash struck during the swap.
+    std::string tmpPath = std::string(HISTORY_PATH) + ".tmp";
+    FILE* f = fopen(tmpPath.c_str(), "wb");
     if (!f) return false;
     fputs("CHATBOTNX2\n", f);
     for (const Conversation& c : conversations) {
@@ -34,14 +40,25 @@ bool saveConversations(const std::vector<Conversation>& conversations) {
                     storageEscape(m.imagePath).c_str());
         fputs("E\n", f);
     }
-    fclose(f);
+    bool ok = (fflush(f) == 0) && (ferror(f) == 0);
+    if (fclose(f) != 0) ok = false;
+    if (!ok) { remove(tmpPath.c_str()); return false; }
+
+    // fsdev's rename won't clobber an existing file, so drop the old one first.
+    remove(HISTORY_PATH);
+    if (rename(tmpPath.c_str(), HISTORY_PATH) != 0) { remove(tmpPath.c_str()); return false; }
     return true;
 }
 
 std::vector<Conversation> loadConversations() {
     std::vector<Conversation> out;
     FILE* f = fopen(HISTORY_PATH, "rb");
-    if (!f) return out;
+    if (!f) {
+        // A crash during the save swap can leave only the completed temp file.
+        std::string tmpPath = std::string(HISTORY_PATH) + ".tmp";
+        f = fopen(tmpPath.c_str(), "rb");
+        if (!f) return out;
+    }
     Conversation current;
     bool active = false;
     readLineFromFile(f);  // version header

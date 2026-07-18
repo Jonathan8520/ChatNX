@@ -652,6 +652,23 @@ void drawText(SDL_Renderer* renderer, const FontChain& font, const std::string& 
     if (alpha != 255) SDL_SetTextureAlphaMod(texture, 255);
 }
 
+bool textIsRTL(const std::string& text) { return baseIsRTL(text); }
+
+void drawTextAligned(SDL_Renderer* renderer, const FontChain& font, const std::string& text,
+                     int leftX, int rightX, int y, SDL_Color c, bool rtl, Uint8 alpha) {
+    if (text.empty()) return;
+    if (!rtl) { drawText(renderer, font, text, leftX, y, c, alpha); return; }
+    int w = 0; measureText(font, text, &w, nullptr);
+    int x = rightX - w;              // pin the end of the line to the right edge
+    if (x < leftX) x = leftX;        // overflow falls back to left, never off-box
+    drawText(renderer, font, text, x, y, c, alpha);
+}
+
+void drawTextRTL(SDL_Renderer* renderer, const FontChain& font, const std::string& text,
+                 int leftX, int rightX, int y, SDL_Color c, Uint8 alpha) {
+    drawTextAligned(renderer, font, text, leftX, rightX, y, c, baseIsRTL(text), alpha);
+}
+
 void drawTextEllipsized(SDL_Renderer* renderer, const FontChain& font, const std::string& text,
                         int x, int y, int maxWidth, SDL_Color c) {
     if (text.empty()) return;
@@ -670,6 +687,19 @@ void drawTextEllipsized(SDL_Renderer* renderer, const FontChain& font, const std
     }
 }
 
+// Scripts written without spaces (CJK, Thai): a whole reply is one "word", so
+// space-only wrapping lets it run off the bubble. Treat each such codepoint as
+// its own break opportunity. Korean is excluded on purpose — it uses spaces, so
+// the space path already wraps it without breaking mid-word.
+static bool isWideBreakable(Uint32 cp) {
+    return (cp >= 0x3040 && cp <= 0x30FF) ||   // Hiragana + Katakana
+           (cp >= 0x3400 && cp <= 0x4DBF) ||   // CJK Unified Ext. A
+           (cp >= 0x4E00 && cp <= 0x9FFF) ||   // CJK Unified Ideographs
+           (cp >= 0xF900 && cp <= 0xFAFF) ||   // CJK Compatibility Ideographs
+           (cp >= 0xFF00 && cp <= 0xFF60) ||   // Fullwidth forms
+           (cp >= 0x0E00 && cp <= 0x0E7F);     // Thai
+}
+
 std::vector<std::string> wrapText(const FontChain& font, const std::string& text, int maxWidth) {
     std::vector<std::string> lines;
     size_t paragraphStart = 0;
@@ -678,22 +708,61 @@ std::vector<std::string> wrapText(const FontChain& font, const std::string& text
         std::string paragraph = text.substr(paragraphStart,
             paragraphEnd == std::string::npos ? std::string::npos : paragraphEnd - paragraphStart);
         std::string line;
+
+        // Place one word on the current line, wrapping to a new line when it no
+        // longer fits. A word wider than maxWidth on its own (a spaceless CJK/Thai
+        // run, or a very long URL) is hard-broken at codepoint boundaries so it can
+        // never overflow the bubble. messageHeight() shares this, so height follows.
+        auto place = [&](const std::string& word) {
+            if (word.empty()) return;
+            if (!line.empty()) {
+                std::string joined = line + " " + word;
+                int jw = 0; measureText(font, joined, &jw, nullptr);
+                if (jw <= maxWidth) { line = joined; return; }
+                lines.push_back(line);
+                line.clear();
+            }
+            int ww = 0; measureText(font, word, &ww, nullptr);
+            if (ww <= maxWidth) { line = word; return; }
+            // Too wide even alone: cut it into codepoint-aligned chunks that fit.
+            size_t start = 0;
+            while (start < word.size()) {
+                size_t i = start, lastFit = start;
+                while (i < word.size()) {
+                    size_t save = i;
+                    decodeUTF8(word, i);   // advance one codepoint
+                    int cw = 0; measureText(font, word.substr(start, i - start), &cw, nullptr);
+                    if (cw > maxWidth) { i = save; break; }
+                    lastFit = i;
+                }
+                if (lastFit == start) decodeUTF8(word, lastFit);  // force ≥1 cp, no infinite loop
+                lines.push_back(word.substr(start, lastFit - start));
+                start = lastFit;
+            }
+            // Keep the trailing chunk as the live line so later words can join it.
+            if (!lines.empty()) { line = lines.back(); lines.pop_back(); }
+        };
+
         size_t pos = 0;
         while (pos < paragraph.size()) {
             while (pos < paragraph.size() && paragraph[pos] == ' ') ++pos;
-            size_t end = paragraph.find(' ', pos);
-            std::string word = paragraph.substr(pos, end == std::string::npos ? std::string::npos : end - pos);
-            std::string candidate = line.empty() ? word : line + " " + word;
-            int width = 0;
-            measureText(font, candidate, &width, nullptr);
-            if (!line.empty() && width > maxWidth) {
-                lines.push_back(line);
-                line = word;
+            if (pos >= paragraph.size()) break;
+            // A word runs until the next space, but a spaceless CJK/Thai codepoint
+            // ends it too, so those scripts break per character instead of never.
+            size_t wordStart = pos, i = pos;
+            Uint32 first = decodeUTF8(paragraph, i);
+            if (isWideBreakable(first)) {
+                pos = i;  // single wide codepoint is its own word
             } else {
-                line = candidate;
+                size_t j = i;
+                while (j < paragraph.size()) {
+                    size_t save = j;
+                    Uint32 c = decodeUTF8(paragraph, j);
+                    if (c == ' ' || isWideBreakable(c)) { j = save; break; }
+                }
+                pos = j;
             }
-            if (end == std::string::npos) break;
-            pos = end + 1;
+            place(paragraph.substr(wordStart, pos - wordStart));
         }
         if (!line.empty()) lines.push_back(line);
         else if (paragraph.empty()) lines.push_back("");

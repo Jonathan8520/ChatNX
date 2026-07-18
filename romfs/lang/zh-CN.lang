@@ -115,3 +115,7 @@ zoom	缩放
 pair_config_file	在电脑上也可以跳过这一步：直接在 SD 卡的 /config/ChatNX/config.json 中填写令牌。
 net_err_model_hint	该模型可能已不可用 — 请在选项中选择其他模型。
 datetime_format	%Y/%m/%d %H:%M
+
+engine_selected	图像引擎：
+custom_model	自定义模型...
+custom_driver	自定义引擎...

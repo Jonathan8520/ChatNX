@@ -115,3 +115,7 @@ zoom	ズーム
 pair_config_file	PC ではこの手順を省略できます。SD カードの /config/ChatNX/config.json にトークンを直接書き込んでください。
 net_err_model_hint	このモデルは利用できなくなった可能性があります。オプションで別のモデルを選んでください。
 datetime_format	%Y/%m/%d %H:%M
+
+engine_selected	画像エンジン：
+custom_model	カスタムモデル...
+custom_driver	カスタムエンジン...
