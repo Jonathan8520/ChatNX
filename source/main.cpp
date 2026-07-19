@@ -173,7 +173,10 @@ static bool analyzeCapture(AppState& state, const std::string& image) {
         return false;
     }
     if (state.messages.empty()) state.conversationTitle = uiText(state.config, "capture_title");
-    state.messages.push_back({"user", "[Screenshot] " + question, nowText(), image});
+    // No "[Screenshot]" tag: the image is shown in the bubble and sent to the model,
+    // and the conversation is already titled "Screenshot analysis" — the prefix was
+    // redundant and never translated. Just carry the user's own question.
+    state.messages.push_back({"user", question, nowText(), image});
     state.messages.back().born = SDL_GetTicks();
     state.estimatedTokens += (unsigned long)(question.size() / 4 + 1);
     storeCurrentConversation(state);
