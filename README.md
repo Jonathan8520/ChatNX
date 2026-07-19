@@ -6,6 +6,22 @@ over HTTPS, directly from the console.
 
 Unofficial homebrew project, not affiliated with Nintendo.
 
+## Features
+
+- Chat with multiple AI models (Claude, GPT, and more)
+- Generate images from a prompt, with a built-in gallery and full-screen zoom/pan viewer
+- Analyze a Switch screenshot by attaching it to your question
+- Voice dictation with a USB microphone
+- Live usage and quota tracking, with a per-model cost breakdown
+- Full interface and AI responses in 28 languages
+
+## Screenshots
+
+|  |  |
+|:---:|:---:|
+| ![Chat and image generation](assets/screenshots/chat.png) | ![Screenshot analysis](assets/screenshots/screenshot-analysis.png) |
+| ![Options](assets/screenshots/options.png) | ![Usage and quota](assets/screenshots/usage.png) |
+
 ## Requirements
 
 - Nintendo Switch on Custom Firmware (Atmosphère)
@@ -37,16 +53,18 @@ The token is never displayed or written to logs, and `config.json` is git-ignore
 
 ## Controls
 
-| Button | Action                        |
-|--------|-------------------------------|
-| A      | Write a message / confirm     |
-| B      | Back                          |
-| X      | New conversation              |
-| +      | Options                       |
-| −      | Show/hide the sidebar         |
-| L      | Delete the conversation       |
-| ↑ / ↓  | Scroll / navigate             |
-| Y      | Enter the token (config screen) |
+| Button   | Action                                                            |
+|----------|-------------------------------------------------------------------|
+| A        | Write a message / confirm                                         |
+| B        | Back                                                              |
+| X        | New conversation                                                  |
+| Y        | Enter the token (config screen) / manage a conversation (sidebar) |
+| +        | Options                                                           |
+| −        | Show/hide the sidebar                                             |
+| L        | Analyze a screenshot (pick one from the album)                    |
+| R (hold) | Voice dictation                                                   |
+| ZL / ZR  | Zoom out / in (image viewer)                                      |
+| ↑ / ↓    | Scroll / navigate                                                 |
 
 In handheld mode the touchscreen works: tap the buttons, scroll the chat with a finger.
 
@@ -79,6 +97,13 @@ Headers live in `include/`, implementations in `source/`:
 - Conversations are saved on the SD card (custom `.cnx` format).
 - The on-screen keyboard behaves better in handheld mode than docked.
 - Responses are shown as plain text (any Markdown is stripped).
+
+## Acknowledgements
+
+- [Puter](https://puter.com) — the AI gateway behind chat and image generation
+- [devkitPro / libnx](https://devkitpro.org) — the Switch toolchain and SDK
+- SDL2, SDL2_ttf, libcurl, HarfBuzz and FreeType — rendering, networking, text shaping
+- [Noto Sans](https://fonts.google.com/noto) fonts and [`stb_image`](https://github.com/nothings/stb)
 
 ## License
 
