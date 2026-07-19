@@ -30,6 +30,12 @@ static int gridBaseX(int mainPaneX, int mainPaneW) {
     return mainPaneX + (mainPaneW - (3 * Layout::gridCardW + 2 * Layout::gridGapX)) / 2;
 }
 
+// Whether the UI should mirror horizontally: true only for the bundled RTL
+// interface languages. Drives label/value/chevron sides on the settings screens.
+static bool uiRTL(const Config& cfg) {
+    return cfg.language == "he" || cfg.language == "ar";
+}
+
 // Largest rect of srcW:srcH aspect that fits inside the dst box, centred in it.
 // Grid cells are uniform, so a non-16:9 image is letterboxed rather than squashed.
 static SDL_Rect fitRect(int srcW, int srcH, int dstX, int dstY, int dstW, int dstH) {
@@ -124,6 +130,16 @@ static void drawChevronRight(SDL_Renderer* r, int cx, int cy, SDL_Color c) {
     SDL_RenderDrawLine(r, cx + 3, cy, cx - 2, cy + 5);
     SDL_RenderDrawLine(r, cx - 1, cy - 5, cx + 4, cy);
     SDL_RenderDrawLine(r, cx + 4, cy, cx - 1, cy + 5);
+}
+
+// Left chevron ("<") — the RTL mirror of the right chevron ("opens a screen").
+static void drawChevronLeft(SDL_Renderer* r, int cx, int cy, SDL_Color c) {
+    SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(r, c.r, c.g, c.b, c.a);
+    SDL_RenderDrawLine(r, cx + 2, cy - 5, cx - 3, cy);
+    SDL_RenderDrawLine(r, cx - 3, cy, cx + 2, cy + 5);
+    SDL_RenderDrawLine(r, cx + 1, cy - 5, cx - 4, cy);
+    SDL_RenderDrawLine(r, cx - 4, cy, cx + 1, cy + 5);
 }
 
 // Advance a gliding selection highlight toward a target rect and return the current
@@ -868,26 +884,30 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::optCardH, 8,
                             touchFlashing ? Theme::bgHover : Theme::bgCard);
             drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::optCardH, 8, Theme::accentMuted);
-            int labelX = mainPaneX + 68;
-            int labelRight;   // right bound so a verbose label can't run into the value/chevron
+            // In RTL the whole row mirrors: label on the right, value/chevron on the
+            // left (the chevron also flips to point left).
+            bool rtl  = uiRTL(state.config);
+            int  midY = yPos + Layout::optCardH / 2;
+            int  labelY = midY - 13;
+            int  cardL = mainPaneX + 68, cardR = width - 60;
+            int  labelL, labelR;   // span the label may occupy, aligned to its side
             if (rows[i].isAction) {
-                drawChevronRight(renderer, width - 80, yPos + Layout::optCardH / 2, Theme::textMuted);
-                labelRight = width - 96;
+                if (rtl) { drawChevronLeft (renderer, mainPaneX + 76, midY, Theme::textMuted); labelL = mainPaneX + 96; labelR = cardR; }
+                else     { drawChevronRight(renderer, width - 80,     midY, Theme::textMuted); labelL = cardL;          labelR = width - 96; }
             } else {
                 int vw = 0; measureText(bodySmall, rows[i].value.c_str(), &vw, nullptr);
                 int maxVW = mainPaneW - 300;
                 if (vw > maxVW) vw = maxVW;
-                int valueX = width - 60 - vw;
-                drawTextEllipsized(renderer, bodySmall, rows[i].value, valueX,
-                                   yPos + Layout::optCardH / 2 - 9, maxVW, Theme::textAccent);
-                labelRight = valueX - 16;
+                int valueX = rtl ? cardL : (cardR - vw);   // value on the leading side
+                drawTextEllipsized(renderer, bodySmall, rows[i].value, valueX, midY - 9, maxVW, Theme::textAccent);
+                if (rtl) { labelL = valueX + vw + 16; labelR = cardR; }
+                else     { labelL = cardL;            labelR = valueX - 16; }
             }
-            int labelY = yPos + Layout::optCardH / 2 - 13;
             int lw = 0; measureText(font, rows[i].label, &lw, nullptr);
-            if (lw <= labelRight - labelX)
-                drawTextAligned(renderer, font, rows[i].label, labelX, labelRight, labelY, Theme::textPrimary, textIsRTL(rows[i].label));
+            if (lw <= labelR - labelL)
+                drawTextAligned(renderer, font, rows[i].label, labelL, labelR, labelY, Theme::textPrimary, rtl);
             else
-                drawTextEllipsized(renderer, font, rows[i].label, labelX, labelY, labelRight - labelX, Theme::textPrimary);
+                drawTextEllipsized(renderer, font, rows[i].label, labelL, labelY, labelR - labelL, Theme::textPrimary);
         }
         
         // Version and developer signature centered at the bottom
@@ -925,17 +945,19 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                 ? (customModel && !state.config.model.empty() ? state.config.model
                                                               : std::string(uiText(state.config, "custom_model")))
                 : std::string(MODELS[i]);
-            drawTextAligned(renderer, font, label, mainPaneX + 70, width - 210, yPos + 12, Theme::textPrimary, textIsRTL(label));
-            // Cost badge ($/$$/$$$, coloured green/orange/red) for the built-in
-            // models, so the quota cost of each choice is visible at a glance.
+            bool rtl = uiRTL(state.config);
+            if (rtl) drawTextAligned(renderer, font, label, mainPaneX + 210, width - 70,  yPos + 12, Theme::textPrimary, true);
+            else     drawTextAligned(renderer, font, label, mainPaneX + 70,  width - 210, yPos + 12, Theme::textPrimary, textIsRTL(label));
+            // Cost badge ($/$$/$$$) and the "active" tag sit on the trailing side —
+            // the right in LTR, mirrored to the left in RTL.
             if (!customRow) {
                 int tier = MODEL_TIER[i];
                 const char* badge = tier == 2 ? "$$$" : (tier == 1 ? "$$" : "$");
                 SDL_Color tc = tier == 2 ? Theme::error : (tier == 1 ? Theme::warning : Theme::success);
                 int bw = 0; measureText(small, badge, &bw, nullptr);
-                drawText(renderer, small, badge, width - 70 - bw, yPos + 16, tc);
+                drawText(renderer, small, badge, rtl ? (mainPaneX + 70) : (width - 70 - bw), yPos + 16, tc);
             }
-            if (activeModel) drawText(renderer, small, uiText(state.config, "active_label"), width - 200, yPos + 16, Theme::success);
+            if (activeModel) drawText(renderer, small, uiText(state.config, "active_label"), rtl ? (mainPaneX + 130) : (width - 200), yPos + 16, Theme::success);
         }
         drawText(renderer, small, uiText(state.config, "model_note"), mainPaneX + 40, 600, Theme::textMuted);
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
@@ -961,15 +983,17 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                 ? (customDriver && !state.config.imageDriver.empty() ? state.config.imageDriver
                                                                      : std::string(uiText(state.config, "custom_driver")))
                 : std::string(IMAGE_ENGINES[i].label);
-            drawTextAligned(renderer, font, label, mainPaneX + 70, width - 210, yPos + 12, Theme::textPrimary, textIsRTL(label));
+            bool rtl = uiRTL(state.config);
+            if (rtl) drawTextAligned(renderer, font, label, mainPaneX + 210, width - 70,  yPos + 12, Theme::textPrimary, true);
+            else     drawTextAligned(renderer, font, label, mainPaneX + 70,  width - 210, yPos + 12, Theme::textPrimary, textIsRTL(label));
             if (!customRow) {
                 int tier = IMAGE_TIER[i];
                 const char* badge = tier == 2 ? "$$$" : (tier == 1 ? "$$" : "$");
                 SDL_Color tc = tier == 2 ? Theme::error : (tier == 1 ? Theme::warning : Theme::success);
                 int bw = 0; measureText(small, badge, &bw, nullptr);
-                drawText(renderer, small, badge, width - 70 - bw, yPos + 16, tc);
+                drawText(renderer, small, badge, rtl ? (mainPaneX + 70) : (width - 70 - bw), yPos + 16, tc);
             }
-            if (active) drawText(renderer, small, uiText(state.config, "active_label"), width - 200, yPos + 16, Theme::success);
+            if (active) drawText(renderer, small, uiText(state.config, "active_label"), rtl ? (mainPaneX + 130) : (width - 200), yPos + 16, Theme::success);
         }
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
             {"A", Theme::btnA, uiText(state.config, "choose")},
