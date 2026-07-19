@@ -669,9 +669,16 @@ int main(int, char**) {
                 state.sidebarVisible = !state.sidebarVisible;
                 if (!state.sidebarVisible) state.sidebarActive = false;
             }
-            // Left -> focus the sidebar is handled by the shared control block below
-            // (Pairing is in its screen list), so it resets the selection to the top
-            // exactly like every other settings screen. No screen-specific copy here.
+            // Left focuses the sidebar. This screen owns its control block (the shared
+            // one lives in the sidebarActive branch below, which we're not in yet), so
+            // the activation must happen here. Reset to the top entry so it matches
+            // every other settings screen.
+            if ((down & (HidNpadButton_Left | HidNpadButton_StickLLeft | HidNpadButton_StickRLeft))
+                    && state.sidebarVisible) {
+                state.sidebarActive = true;
+                state.sidebarSelection = 1;
+                state.conversationSelection = 0;
+            }
             if (down & HidNpadButton_B) {
                 // Back to Settings, like every other settings sub-screen (not to chat).
                 state.screen = Screen::Options;
