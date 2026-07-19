@@ -68,8 +68,8 @@ kbd_title_header	שינוי שם השיחה
 kbd_title_guide	הזן את הכותרת החדשה.
 kbd_title_ok	שנה שם
 screenshot_short	צילום מסך
-select_capture	צילום מסך
-view_capture	הצג צילום מסך
+select_capture	עיון בתמונות
+view_capture	הצג תמונה
 mic_short	דבר
 
 token_invalid_format	פורמט אסימון לא חוקי (הוא חייב להתחיל ב-eyJ).

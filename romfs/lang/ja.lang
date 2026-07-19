@@ -68,8 +68,8 @@ kbd_title_header	会話の名前を変更
 kbd_title_guide	新しいタイトルを入力してください。
 kbd_title_ok	変更
 screenshot_short	キャプチャ
-select_capture	キャプチャ
-view_capture	キャプチャを表示
+select_capture	画像を閲覧
+view_capture	画像を表示
 mic_short	話す
 
 token_invalid_format	トークンの形式が無効です（eyJ で始まる必要があります）。

@@ -68,8 +68,8 @@ kbd_title_header	Gesprek hernoemen
 kbd_title_guide	Voer de nieuwe titel in.
 kbd_title_ok	Hernoemen
 screenshot_short	Screenshot
-select_capture	Screenshot
-view_capture	Screenshot bekijken
+select_capture	Bladeren
+view_capture	Bekijk afbeelding
 mic_short	Spreken
 
 token_invalid_format	Ongeldig tokenformaat (het moet met eyJ beginnen).

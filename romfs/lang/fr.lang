@@ -77,8 +77,8 @@ mic_transcribing	Transcription...
 mic_no_device	Aucun micro détecté (casque USB requis).
 mic_error	Échec de la transcription.
 screenshot_short	Capture
-select_capture	Capture
-view_capture	Voir la capture
+select_capture	Parcourir
+view_capture	Voir l'image
 preview	Aperçu
 zoom	Zoom
 mic_short	Parler

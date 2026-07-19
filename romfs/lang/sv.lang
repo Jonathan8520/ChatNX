@@ -68,8 +68,8 @@ kbd_title_header	Byt namn på konversation
 kbd_title_guide	Ange den nya titeln.
 kbd_title_ok	Byt namn
 screenshot_short	Skärmbild
-select_capture	Skärmbild
-view_capture	Visa skärmbild
+select_capture	Bläddra
+view_capture	Visa bild
 mic_short	Tala
 
 token_invalid_format	Ogiltigt tokenformat (det måste börja med eyJ).

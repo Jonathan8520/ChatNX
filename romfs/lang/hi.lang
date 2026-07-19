@@ -68,8 +68,8 @@ kbd_title_header	वार्तालाप का नाम बदलें
 kbd_title_guide	नया शीर्षक दर्ज करें।
 kbd_title_ok	नाम बदलें
 screenshot_short	स्क्रीनशॉट
-select_capture	स्क्रीनशॉट
-view_capture	स्क्रीनशॉट देखें
+select_capture	छवि ब्राउज़ करें
+view_capture	छवि देखें
 mic_short	बोलें
 
 token_invalid_format	अमान्य टोकन प्रारूप (यह eyJ से शुरू होना चाहिए)।

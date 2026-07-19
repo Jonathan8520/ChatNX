@@ -68,8 +68,8 @@ kbd_title_header	重命名对话
 kbd_title_guide	输入新标题。
 kbd_title_ok	重命名
 screenshot_short	截图
-select_capture	截图
-view_capture	查看截图
+select_capture	浏览图片
+view_capture	查看图片
 mic_short	说话
 
 token_invalid_format	令牌格式无效（必须以 eyJ 开头）。

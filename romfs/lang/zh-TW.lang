@@ -68,8 +68,8 @@ kbd_title_header	重新命名對話
 kbd_title_guide	輸入新標題。
 kbd_title_ok	重新命名
 screenshot_short	螢幕截圖
-select_capture	螢幕截圖
-view_capture	檢視螢幕截圖
+select_capture	瀏覽圖片
+view_capture	檢視圖片
 mic_short	說話
 
 token_invalid_format	權杖格式無效（必須以 eyJ 開頭）。

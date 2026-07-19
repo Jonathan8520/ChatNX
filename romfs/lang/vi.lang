@@ -68,8 +68,8 @@ kbd_title_header	Đổi tên cuộc trò chuyện
 kbd_title_guide	Nhập tiêu đề mới.
 kbd_title_ok	Đổi tên
 screenshot_short	Ảnh chụp
-select_capture	Ảnh chụp
-view_capture	Xem ảnh chụp
+select_capture	Duyệt ảnh
+view_capture	Xem ảnh
 mic_short	Nói
 
 token_invalid_format	Định dạng token không hợp lệ (phải bắt đầu bằng eyJ).

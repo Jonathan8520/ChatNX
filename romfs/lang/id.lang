@@ -68,8 +68,8 @@ kbd_title_header	Ganti nama percakapan
 kbd_title_guide	Masukkan judul baru.
 kbd_title_ok	Ganti nama
 screenshot_short	Tangkapan
-select_capture	Tangkapan
-view_capture	Lihat tangkapan
+select_capture	Jelajahi
+view_capture	Lihat gambar
 mic_short	Bicara
 
 token_invalid_format	Format token tidak valid (harus diawali dengan eyJ).

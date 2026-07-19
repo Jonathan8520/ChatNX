@@ -68,8 +68,8 @@ kbd_title_header	Zmień nazwę rozmowy
 kbd_title_guide	Wpisz nowy tytuł.
 kbd_title_ok	Zmień nazwę
 screenshot_short	Zrzut ekranu
-select_capture	Zrzut ekranu
-view_capture	Zobacz zrzut
+select_capture	Przeglądaj
+view_capture	Zobacz obraz
 mic_short	Mów
 
 token_invalid_format	Nieprawidłowy format tokenu (musi zaczynać się od eyJ).

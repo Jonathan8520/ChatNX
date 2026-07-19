@@ -68,8 +68,8 @@ kbd_title_header	Nimeä keskustelu uudelleen
 kbd_title_guide	Anna uusi otsikko.
 kbd_title_ok	Nimeä uudelleen
 screenshot_short	Kuvakaappaus
-select_capture	Kuvakaappaus
-view_capture	Näytä kuvakaappaus
+select_capture	Selaa
+view_capture	Näytä kuva
 mic_short	Puhu
 
 token_invalid_format	Virheellinen token-muoto (sen on alettava eyJ).

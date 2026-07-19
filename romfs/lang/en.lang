@@ -77,8 +77,8 @@ mic_transcribing	Transcribing...
 mic_no_device	No microphone detected (USB headset required).
 mic_error	Transcription failed.
 screenshot_short	Screenshot
-select_capture	Screenshot
-view_capture	View screenshot
+select_capture	Browse images
+view_capture	View image
 preview	Preview
 zoom	Zoom
 mic_short	Speak

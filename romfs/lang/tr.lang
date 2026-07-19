@@ -68,8 +68,8 @@ kbd_title_header	Sohbeti yeniden adlandır
 kbd_title_guide	Yeni başlığı girin.
 kbd_title_ok	Yeniden adlandır
 screenshot_short	Ekran görüntüsü
-select_capture	Ekran görüntüsü
-view_capture	Ekran görüntüsünü gör
+select_capture	Gözat
+view_capture	Resmi gör
 mic_short	Konuş
 
 token_invalid_format	Geçersiz token biçimi (eyJ ile başlamalıdır).

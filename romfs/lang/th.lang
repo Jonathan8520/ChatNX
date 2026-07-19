@@ -68,8 +68,8 @@ kbd_title_header	เปลี่ยนชื่อการสนทนา
 kbd_title_guide	ป้อนชื่อใหม่
 kbd_title_ok	เปลี่ยนชื่อ
 screenshot_short	ภาพหน้าจอ
-select_capture	ภาพหน้าจอ
-view_capture	ดูภาพหน้าจอ
+select_capture	เรียกดูภาพ
+view_capture	ดูภาพ
 mic_short	พูด
 
 token_invalid_format	รูปแบบโทเคนไม่ถูกต้อง (ต้องขึ้นต้นด้วย eyJ)

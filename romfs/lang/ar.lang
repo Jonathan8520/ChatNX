@@ -68,8 +68,8 @@ kbd_title_header	إعادة تسمية المحادثة
 kbd_title_guide	أدخل العنوان الجديد.
 kbd_title_ok	إعادة تسمية
 screenshot_short	لقطة
-select_capture	لقطة
-view_capture	عرض اللقطة
+select_capture	تصفح الصور
+view_capture	عرض الصورة
 mic_short	تحدّث
 
 token_invalid_format	تنسيق الرمز غير صالح (يجب أن يبدأ بـ eyJ).

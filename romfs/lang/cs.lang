@@ -68,8 +68,8 @@ kbd_title_header	Přejmenovat konverzaci
 kbd_title_guide	Zadejte nový název.
 kbd_title_ok	Přejmenovat
 screenshot_short	Snímek
-select_capture	Snímek
-view_capture	Zobrazit snímek
+select_capture	Procházet
+view_capture	Zobrazit obrázek
 mic_short	Mluvit
 
 token_invalid_format	Neplatný formát tokenu (musí začínat eyJ).

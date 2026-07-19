@@ -68,8 +68,8 @@ kbd_title_header	Redenumește conversația
 kbd_title_guide	Introdu noul titlu.
 kbd_title_ok	Redenumește
 screenshot_short	Captură
-select_capture	Captură
-view_capture	Vezi captura
+select_capture	Răsfoiește
+view_capture	Vezi imaginea
 mic_short	Vorbește
 
 token_invalid_format	Format de token nevalid (trebuie să înceapă cu eyJ).

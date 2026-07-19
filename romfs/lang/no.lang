@@ -68,8 +68,8 @@ kbd_title_header	Gi samtalen nytt navn
 kbd_title_guide	Skriv inn den nye tittelen.
 kbd_title_ok	Gi nytt navn
 screenshot_short	Skjermbilde
-select_capture	Skjermbilde
-view_capture	Vis skjermbilde
+select_capture	Bla gjennom
+view_capture	Vis bilde
 mic_short	Snakk
 
 token_invalid_format	Ugyldig token-format (det må begynne med eyJ).

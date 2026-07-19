@@ -68,8 +68,8 @@ kbd_title_header	Переименовать беседу
 kbd_title_guide	Введите новый заголовок.
 kbd_title_ok	Переименовать
 screenshot_short	Снимок
-select_capture	Снимок
-view_capture	Открыть снимок
+select_capture	Обзор
+view_capture	Открыть изображение
 mic_short	Говорить
 
 token_invalid_format	Неверный формат токена (он должен начинаться с eyJ).

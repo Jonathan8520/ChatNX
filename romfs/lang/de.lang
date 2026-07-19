@@ -68,8 +68,8 @@ kbd_title_header	Gespräch umbenennen
 kbd_title_guide	Gib den neuen Titel ein.
 kbd_title_ok	Umbenennen
 screenshot_short	Screenshot
-select_capture	Screenshot
-view_capture	Screenshot ansehen
+select_capture	Durchsuchen
+view_capture	Bild ansehen
 mic_short	Sprechen
 
 token_invalid_format	Ungültiges Token-Format (es muss mit eyJ beginnen).

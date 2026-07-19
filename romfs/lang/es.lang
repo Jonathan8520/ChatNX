@@ -68,8 +68,8 @@ kbd_title_header	Renombrar conversación
 kbd_title_guide	Escribe el nuevo título.
 kbd_title_ok	Renombrar
 screenshot_short	Captura
-select_capture	Captura
-view_capture	Ver captura
+select_capture	Explorar
+view_capture	Ver imagen
 mic_short	Hablar
 
 token_invalid_format	Formato de token no válido (debe empezar por eyJ).

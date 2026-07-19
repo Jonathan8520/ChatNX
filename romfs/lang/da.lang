@@ -68,8 +68,8 @@ kbd_title_header	Omdøb samtale
 kbd_title_guide	Indtast den nye titel.
 kbd_title_ok	Omdøb
 screenshot_short	Skærmbillede
-select_capture	Skærmbillede
-view_capture	Vis skærmbillede
+select_capture	Gennemse
+view_capture	Vis billede
 mic_short	Tal
 
 token_invalid_format	Ugyldigt tokenformat (det skal begynde med eyJ).

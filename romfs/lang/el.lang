@@ -68,8 +68,8 @@ kbd_title_header	Μετονομασία συνομιλίας
 kbd_title_guide	Εισαγάγετε τον νέο τίτλο.
 kbd_title_ok	Μετονομασία
 screenshot_short	Στιγμιότυπο
-select_capture	Στιγμιότυπο
-view_capture	Προβολή στιγμιότυπου
+select_capture	Περιήγηση
+view_capture	Προβολή εικόνας
 mic_short	Ομιλία
 
 token_invalid_format	Μη έγκυρη μορφή token (πρέπει να αρχίζει με eyJ).
