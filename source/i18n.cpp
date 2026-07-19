@@ -52,6 +52,19 @@ const char* uiText(const Config& cfg, const char* key) {
     return key;  // last resort: show the raw key rather than nothing
 }
 
+const char* uiTextKbd(const Config& cfg, const char* key) {
+    // The system keyboard's font can't draw these scripts; fall back to English so
+    // the header/guide is legible instead of a row of tofu boxes.
+    const std::string& l = cfg.language;
+    if (l == "he" || l == "ar" || l == "th" || l == "hi") {
+        ensureLoaded(l);   // guarantees g_english is populated (without thrashing g_current)
+        auto en = g_english.find(key);
+        if (en != g_english.end() && !en->second.empty()) return en->second.c_str();
+        return key;
+    }
+    return uiText(cfg, key);
+}
+
 std::string formatTimestamp(const Config& cfg, const std::string& iso) {
     int y = 0, mo = 0, d = 0, h = 0, mi = 0;
     if (std::sscanf(iso.c_str(), "%d-%d-%d %d:%d", &y, &mo, &d, &h, &mi) != 5) return iso;

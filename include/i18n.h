@@ -7,6 +7,12 @@
 // changes (i.e. stable within a frame).
 const char* uiText(const Config& cfg, const char* key);
 
+// Like uiText, but for text shown on the Switch's SYSTEM keyboard (swkbd), whose
+// bundled font has no Hebrew/Arabic/Thai/Devanagari glyphs — those would render as
+// tofu boxes. For such UI languages it returns the readable English string; every
+// other language is unchanged. Use it for every swkbd header/guide/button label.
+const char* uiTextKbd(const Config& cfg, const char* key);
+
 // Reformats a stored "YYYY-MM-DD HH:MM" stamp (nowText()) for display in cfg's
 // language, per its datetime_format key. Stamps stay ISO on disk and are only
 // reformatted here, so switching language reformats old conversations too and

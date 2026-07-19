@@ -341,7 +341,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     }
 
     // Model selector (below the header divider)
-    drawText(renderer, bodySmall, uiText(state.config, "selected_model_label"), 20 + sx, 80, Theme::textMuted);
+    drawTextRTL(renderer, bodySmall, uiText(state.config, "selected_model_label"), 20 + sx, Theme::sidebarW - 20 + sx, 80, Theme::textMuted);
     fillRoundedRect(renderer, 15 + sx, Layout::modelBtnY, Theme::sidebarW - 30, Layout::modelBtnH, 8, Theme::bgCard);
     drawRoundedRect(renderer, 15 + sx, Layout::modelBtnY, Theme::sidebarW - 30, Layout::modelBtnH, 8, Theme::accentMuted);
     drawTextEllipsized(renderer, small, state.config.model, 30 + sx, Layout::modelBtnY + 14,
@@ -349,9 +349,9 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     drawChevronDown(renderer, Theme::sidebarW - 30 + sx, Layout::modelBtnY + Layout::modelBtnH / 2, Theme::textSecondary);
 
     // Conversation list
-    drawText(renderer, bodySmall, uiText(state.config, "conversations"), 20 + sx, 160, Theme::textMuted);
+    drawTextRTL(renderer, bodySmall, uiText(state.config, "conversations"), 20 + sx, Theme::sidebarW - 20 + sx, 160, Theme::textMuted);
     if (state.conversations.empty()) {
-        drawText(renderer, small, uiText(state.config, "none_saved"), 30 + sx, Layout::convListY + 10, Theme::textMuted);
+        drawTextRTL(renderer, small, uiText(state.config, "none_saved"), 30 + sx, Theme::sidebarW - 20 + sx, Layout::convListY + 10, Theme::textMuted);
     } else {
         int first = convFirst(state);
         for (int i = first; i < (int)state.conversations.size() && i < first + Layout::convVisible; ++i) {
