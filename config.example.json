@@ -2,5 +2,5 @@
   "puter_token": "PASTE_YOUR_TOKEN_HERE",
   "model": "claude-haiku-4-5",
   "image_driver": "cloudflare-image-generation",
-  "language": "fr"
+  "language": "en"
 }

@@ -22,7 +22,7 @@ static std::string g_receivedToken;
 static std::mutex g_tokenMutex;
 static int g_serverSocket = -1;
 static std::atomic<bool> g_serverStarted(false);  // guards against re-spawn while booting
-static std::string g_lang = "fr";   // app language, snapshotted at server start
+static std::string g_lang = "en";   // app language, snapshotted at server start
 
 static std::atomic<PairingServerStatus> g_pairingStatus(PairingServerStatus::Waiting);
 
@@ -297,7 +297,7 @@ void startPairingServer(AppState& state) {
     g_hasNewToken = false;
     g_receivedToken.clear();
     g_pairingStatus = PairingServerStatus::Waiting;
-    g_lang = state.config.language.empty() ? "fr" : state.config.language;
+    g_lang = state.config.language.empty() ? "en" : state.config.language;
 
     g_serverThread = SDL_CreateThreadWithStackSize(
         serverLoop, "pairing-server", 512 * 1024, &state);

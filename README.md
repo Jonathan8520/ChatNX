@@ -45,9 +45,12 @@ the token from inside the app (Y on the config screen) or edit that file directl
   "puter_token": "<your token>",
   "model": "claude-haiku-4-5",
   "image_driver": "cloudflare-image-generation",
-  "language": "fr"
+  "language": "en"
 }
 ```
+
+On a first launch the app picks the console's own system language (falling back
+to English); `language` only pins it to one of the 28 supported codes.
 
 The token is never displayed or written to logs, and `config.json` is git-ignored.
 

@@ -109,6 +109,11 @@ Config loadConfig(bool& created) {
     created = false;
     std::string json = readFile(CONFIG_PATH);
     if (json.empty()) {
+        // readFile() also returns empty when the file is there but unreadable (a
+        // transient SD error). Only lay down the template when the config is
+        // genuinely absent -- otherwise we would wipe the user's saved token.
+        struct stat st{};
+        if (stat(CONFIG_PATH, &st) == 0 && st.st_size > 0) return Config{};
         created = writeConfigTemplate();
         json = readFile(CONFIG_PATH);
     }
