@@ -1,6 +1,8 @@
 #include "util.h"
 #include "constants.h"
 
+#include <switch.h>
+
 #include <algorithm>
 #include <cstring>
 #include <ctime>
@@ -154,6 +156,41 @@ std::string readLineFromFile(FILE* f) {
 
 bool isValidPuterToken(const std::string& token) {
     return token.rfind("eyJ", 0) == 0 && token.length() > 30;
+}
+
+std::string detectSystemLanguage() {
+    if (R_FAILED(setInitialize())) return "en";
+    u64 code = 0;
+    SetLanguage lang = SetLanguage_ENUS;
+    bool ok = R_SUCCEEDED(setGetSystemLanguage(&code))
+           && R_SUCCEEDED(setMakeLanguage(code, &lang));
+    setExit();                      // released on every path, success or not
+    if (!ok) return "en";
+
+    // Regional variants collapse onto the language the app actually ships.
+    switch (lang) {
+        case SetLanguage_JA:     return "ja";
+        case SetLanguage_ENUS:   return "en";
+        case SetLanguage_FR:     return "fr";
+        case SetLanguage_DE:     return "de";
+        case SetLanguage_IT:     return "it";
+        case SetLanguage_ES:     return "es";
+        case SetLanguage_ZHCN:   return "zh-CN";
+        case SetLanguage_KO:     return "ko";
+        case SetLanguage_NL:     return "nl";
+        case SetLanguage_PT:     return "pt";
+        case SetLanguage_RU:     return "ru";
+        case SetLanguage_ZHTW:   return "zh-TW";
+        case SetLanguage_ENGB:   return "en";      // British English
+        case SetLanguage_FRCA:   return "fr";      // Canadian French
+        case SetLanguage_ES419:  return "es";      // Latin American Spanish
+        case SetLanguage_ZHHANS: return "zh-CN";   // [4.0.0+]
+        case SetLanguage_ZHHANT: return "zh-TW";   // [4.0.0+]
+        case SetLanguage_PTBR:   return "pt";      // [10.1.0+]
+        // A future firmware language this build predates: English, not the
+        // developer's own locale.
+        default:                 return "en";
+    }
 }
 
 bool copyFile(const std::string& src, const std::string& dst) {

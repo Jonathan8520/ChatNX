@@ -67,7 +67,7 @@ inline constexpr int IMAGE_TIER[] = { 1, 0, 0, 2, 1 };
 struct LanguageChoice { const char* code; const char* name; };
 
 inline constexpr LanguageChoice LANGUAGES[] = {
-    {"fr", "Français"}, {"en", "English"}, {"es", "Español"}, {"de", "Deutsch"},
+    {"en", "English"}, {"fr", "Français"}, {"es", "Español"}, {"de", "Deutsch"},
     {"it", "Italiano"}, {"pt", "Português"}, {"nl", "Nederlands"}, {"tr", "Türkçe"},
     {"pl", "Polski"}, {"ru", "Русский"}, {"uk", "Українська"}, {"cs", "Čeština"},
     {"ro", "Română"}, {"el", "Ελληνικά"}, {"ar", "العربية"}, {"he", "עברית"},

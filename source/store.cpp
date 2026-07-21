@@ -91,14 +91,16 @@ static bool writeConfigTemplate() {
     mkdir(CONFIG_DIR, 0777);
     FILE* f = fopen(CONFIG_PATH, "wb");
     if (!f) return false;
-    const char* tpl =
-        "{\n"
-        "  \"puter_token\": \"PASTE_YOUR_TOKEN_HERE\",\n"
-        "  \"model\": \"claude-haiku-4-5\",\n"
-        "  \"image_driver\": \"cloudflare-image-generation\",\n"
-        "  \"language\": \"fr\"\n"
-        "}\n";
-    fwrite(tpl, 1, strlen(tpl), f);
+    // First launch: open in the console's own language rather than the
+    // developer's. Unsupported or undetectable -> English.
+    std::string tpl =
+        std::string("{\n")
+        + "  \"puter_token\": \"PASTE_YOUR_TOKEN_HERE\",\n"
+        + "  \"model\": \"claude-haiku-4-5\",\n"
+        + "  \"image_driver\": \"cloudflare-image-generation\",\n"
+        + "  \"language\": \"" + detectSystemLanguage() + "\"\n"
+        + "}\n";
+    fwrite(tpl.data(), 1, tpl.size(), f);
     fclose(f);
     return true;
 }

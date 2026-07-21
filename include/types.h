@@ -14,7 +14,7 @@
 struct Config {
     std::string token;
     std::string model       = "claude-haiku-4-5";          // cheap tier AND vision-capable (screenshots work out of the box)
-    std::string language    = "fr";
+    std::string language    = "en";
     std::string imageDriver = "cloudflare-image-generation"; // FLUX eco (~free), returns bytes directly
 };
 
