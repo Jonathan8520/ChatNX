@@ -26,7 +26,7 @@ Unofficial homebrew project, not affiliated with Nintendo.
 
 - Nintendo Switch on Custom Firmware (Atmosphère)
 - A Wi-Fi connection
-- A Puter account and an API token ([puter.com/dashboard](https://puter.com/dashboard))
+- A Puter account and an API token ([https://puter.com/dashboard#account](https://puter.com/dashboard#account))
 
 ## Installation
 
