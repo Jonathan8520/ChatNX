@@ -460,14 +460,21 @@ static bool classifyImageIntent(const Config& cfg, const std::vector<Message>& h
     CURL* curl = curl_easy_init();
     if (!curl) return false;
 
+    // The confirmation clause is deliberately conditional. Worded as a plain "a
+    // 'yes' also counts", the router fired on a bare "oui" with nothing proposed
+    // (6/6 on live probes) and drew a picture of the user's own words instead of
+    // answering them. Requiring a visible offer scores 7/7 across the cases in
+    // tests/run_live.sh, explicit multilingual requests included.
     static const char* SYS =
         "You are the image-intent router for a chat app. Read the whole conversation. "
         "If the user's LATEST message asks to create, generate, draw, make or render an image, "
-        "picture, photo, logo, illustration or drawing — including when they merely confirm or "
-        "refer to an image idea proposed earlier (e.g. 'yes', 'go ahead', 'generate it') — you "
-        "MUST call generate_image with a vivid, self-contained English prompt describing exactly "
-        "what to draw, resolving any references using the conversation. For ANY other message, "
-        "do NOT call the tool; just reply with the single word CHAT.";
+        "picture, photo, logo, illustration or drawing, you MUST call generate_image with a "
+        "vivid, self-contained English prompt describing exactly what to draw, resolving any "
+        "references using the conversation. A bare confirmation such as 'yes', 'ok' or 'go "
+        "ahead' counts as such a request ONLY when an assistant message visible in this "
+        "conversation actually offered to create an image; if no such offer is visible, it is "
+        "not a request. For ANY other message, do NOT call the tool; just reply with the "
+        "single word CHAT.";
     static const char* TOOLS =
         "[{\"type\":\"function\",\"function\":{\"name\":\"generate_image\","
         "\"description\":\"Generate an image from a text prompt.\",\"parameters\":{\"type\":\"object\","

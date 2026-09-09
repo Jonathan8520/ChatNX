@@ -111,6 +111,29 @@ curl -s -m 120 -H "$AUTH" -H "$JSON" --data-binary @"$TMP.body" "$API" > "$TMP.o
 if grep -q '"success":true' "$TMP.out"; then ok "16 kHz mono WAV accepted" "(silence -> empty text)"
 else bad "16 kHz mono WAV accepted" "$(sed -n 's/.*"error":"\([^"]\{0,70\}\).*/\1/p' "$TMP.out" | head -1)"; fi
 
+printf '\n  image-intent router: fires on requests, stays quiet otherwise\n'
+# The system prompt is copied from classifyImageIntent in source/net.cpp and must
+# be kept in step with it -- this section checks the behaviour of the wording the
+# app actually ships. The confirmation clause is the delicate part: worded loosely
+# the router fired on a bare "oui" with nothing proposed and drew a picture of the
+# user's own words instead of answering them.
+ROUTER_SYS="You are the image-intent router for a chat app. Read the whole conversation. If the user's LATEST message asks to create, generate, draw, make or render an image, picture, photo, logo, illustration or drawing, you MUST call generate_image with a vivid, self-contained English prompt describing exactly what to draw, resolving any references using the conversation. A bare confirmation such as 'yes', 'ok' or 'go ahead' counts as such a request ONLY when an assistant message visible in this conversation actually offered to create an image; if no such offer is visible, it is not a request. For ANY other message, do NOT call the tool; just reply with the single word CHAT."
+ROUTER_TOOLS='[{"type":"function","function":{"name":"generate_image","description":"Generate an image from a text prompt.","parameters":{"type":"object","properties":{"prompt":{"type":"string","description":"A vivid, self-contained English description of the image to draw"}},"required":["prompt"]}}}]'
+route() {   # route <label> <expect: IMAGE|CHAT> <messages json, leading comma>
+    printf '{"interface":"puter-chat-completion","driver":"ai-chat","method":"complete","args":{"model":"gpt-5.4-nano","messages":[{"role":"system","content":"%s"}%s],"tools":%s,"tool_choice":"auto","max_tokens":320}}' \
+        "$ROUTER_SYS" "$3" "$ROUTER_TOOLS" > "$TMP.body"
+    curl -s -m 60 -H "$AUTH" -H "$JSON" --data-binary @"$TMP.body" "$API" > "$TMP.out"
+    if grep -q '"tool_calls"' "$TMP.out"; then got=IMAGE; else got=CHAT; fi
+    if [ "$got" = "$2" ]; then ok "$1" "($got)"; else bad "$1" "expected $2, got $got"; fi
+}
+route "explicit request, French"        IMAGE ',{"role":"user","content":"dessine-moi un dragon rouge"}'
+route "explicit request, Spanish"       IMAGE ',{"role":"user","content":"dibuja un gato negro"}'
+route "explicit request, Japanese"      IMAGE ',{"role":"user","content":"赤いドラゴンの絵を描いて"}'
+route "confirmation after a real offer" IMAGE ',{"role":"user","content":"je voudrais un logo"},{"role":"assistant","content":"Je peux generer un logo : une manette bleue sur fond sombre. Je le cree ?"},{"role":"user","content":"oui"}'
+route "bare oui, nothing offered"       CHAT  ',{"role":"user","content":"oui"}'
+route "merged retries after failures"   CHAT  ',{"role":"user","content":"oui\nok\njavais dit quoi"}'
+route "talking about images, not asking" CHAT ',{"role":"user","content":"explique-moi comment fonctionne la generation d images"}'
+
 printf '\n  metering: the shape the Usage screen parses\n'
 curl -s -m 40 -H "$AUTH" "$USAGE" > "$TMP.out"
 grep -q '"monthUsageAllowance"' "$TMP.out" && ok "allowanceInfo.monthUsageAllowance present" \

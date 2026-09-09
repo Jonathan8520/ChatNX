@@ -7,20 +7,25 @@ static bool isPlainText(const Message& m) {
 }
 
 std::vector<Message> apiHistory(const std::vector<Message>& history, size_t maxTurns) {
-    std::vector<Message> out;
-    size_t start = history.size() > maxTurns ? history.size() - maxTurns : 0;
-    for (size_t i = start; i < history.size(); ++i) {
-        const Message& m = history[i];
+    // Order matters: drop and merge FIRST, window last, so maxTurns counts real
+    // conversational turns. Windowing first let error bubbles eat the budget --
+    // three failed sends in a row consumed half a six-turn window and pushed the
+    // assistant's replies out of view entirely, which is how the image router
+    // ended up judging a bare "oui" with no conversation around it.
+    std::vector<Message> merged;
+    for (const Message& m : history) {
         if (m.role == "error") continue;   // UI-only bubble, not a valid API role
 
-        if (!out.empty() && out.back().role == m.role
-            && isPlainText(out.back()) && isPlainText(m)
-            && !out.back().text.empty() && !m.text.empty()) {
-            out.back().text += "\n" + m.text;
-            out.back().timestamp = m.timestamp;   // the run is dated by its last turn
+        if (!merged.empty() && merged.back().role == m.role
+            && isPlainText(merged.back()) && isPlainText(m)
+            && !merged.back().text.empty() && !m.text.empty()) {
+            merged.back().text += "\n" + m.text;
+            merged.back().timestamp = m.timestamp;   // the run is dated by its last turn
             continue;
         }
-        out.push_back(m);
+        merged.push_back(m);
     }
-    return out;
+
+    if (merged.size() <= maxTurns) return merged;
+    return std::vector<Message>(merged.end() - (long)maxTurns, merged.end());
 }

@@ -7,8 +7,9 @@
 //  Pure logic, no I/O and no globals, so it is covered by tests/ on the host.
 // ============================================================================
 
-// Keeps the last `maxTurns` entries, drops the UI-only "error" bubbles, and
-// merges consecutive turns that share a role.
+// Drops the UI-only "error" bubbles, merges consecutive turns that share a role,
+// and keeps the last `maxTurns` of what remains — in that order, so the budget
+// counts real conversational turns rather than being spent on dropped bubbles.
 //
 // The merge is the point. Providers behind Puter want alternating roles and
 // silently glue a run of same-role messages into one WITH NO SEPARATOR, so

@@ -96,11 +96,30 @@ int run_history() {
         is("maxTurns 0 yields nothing", apiHistory(h, 0).empty());
     }
     {
-        // Windowing happens before merging, so a window that starts mid-run still
-        // produces one clean turn rather than a fragment glued to nothing.
+        // Merging happens BEFORE windowing, so a run counts as the single turn it
+        // becomes rather than being clipped in the middle.
         std::vector<Message> h = {msg("user", "1"), msg("user", "2"), msg("user", "3")};
-        is("a window starting mid-run is still merged",
-           shape(apiHistory(h, 2)) == "user:2\n3", shape(apiHistory(h, 2)));
+        is("a run counts as one turn against the budget",
+           shape(apiHistory(h, 2)) == "user:1\n2\n3", shape(apiHistory(h, 2)));
+    }
+    {
+        // The bug this ordering fixes: error bubbles used to be windowed in and
+        // then dropped, so three failed sends spent three of six slots and pushed
+        // the assistant's replies out of view. The image router then judged a bare
+        // "oui" with no conversation around it, and drew a picture unasked.
+        std::vector<Message> h = {
+            msg("user", "salut"), msg("assistant", "Bienvenue sur ChatNX."),
+            msg("user", "test"), msg("error", "network error"),
+            msg("user", "oui"),  msg("error", "network error"),
+            msg("user", "ok"),   msg("error", "network error"),
+            msg("user", "javais dit quoi"),
+        };
+        std::vector<Message> out = apiHistory(h, 6);
+        is("dropped bubbles do not eat the window",
+           shape(out) == "user:salut|assistant:Bienvenue sur ChatNX.|user:test\noui\nok\njavais dit quoi",
+           shape(out));
+        is("the assistant's reply stays in view",
+           out.size() >= 2 && out[1].role == "assistant");
     }
 
     check::section("no empty content is produced by merging");
