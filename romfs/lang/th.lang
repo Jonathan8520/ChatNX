@@ -38,18 +38,13 @@ confirm_delete	ต้องการลบการสนทนานี้จ�
 yes_delete	ใช่ ลบเลย
 no_cancel	ยกเลิก
 config_required	ต้องตั้งค่า Puter
-reload_config	โหลดการตั้งค่าใหม่
 enter_token	ป้อนโทเคน
 token_missing	ไม่มีโทเคน: กด Y เพื่อป้อน
 token_saved	บันทึกโทเคน Puter แล้ว A: เริ่ม
-config_reloaded	โหลดการตั้งค่าใหม่แล้ว
-add_token_first	เพิ่มโทเคน Puter ของคุณก่อน (Y)
 save_error	ไม่สามารถบันทึก config.json
 selected_model_label	โมเดล
 active_label	ใช้งานอยู่
 choose	เลือก
-requests	คำขอที่ส่ง
-tokens_est	โทเคนโดยประมาณที่ส่ง
 kbd_msg_header	ข้อความถึง ChatNX
 kbd_msg_guide	พิมพ์ข้อความของคุณ แล้วยืนยัน
 kbd_msg_ok	ส่ง

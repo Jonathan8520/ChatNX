@@ -51,18 +51,13 @@ confirm_delete	Supprimer cette conversation ?
 yes_delete	Oui, supprimer
 no_cancel	Annuler
 config_required	Configuration Puter requise
-reload_config	Recharger la configuration
 enter_token	Saisir le jeton
 token_missing	Jeton manquant : appuyez sur Y pour le saisir.
 token_saved	Jeton Puter enregistré. A: commencer
-config_reloaded	Configuration rechargée.
-add_token_first	Ajoutez d'abord votre jeton Puter (Y).
 save_error	Impossible d'enregistrer config.json.
 selected_model_label	MODÈLE
 active_label	Actif
 choose	Choisir
-requests	Requêtes envoyées
-tokens_est	Tokens estimés envoyés
 kbd_msg_header	Message pour ChatNX
 kbd_msg_guide	Écrivez votre message puis validez.
 kbd_msg_ok	Envoyer

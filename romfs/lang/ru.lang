@@ -38,18 +38,13 @@ confirm_delete	Действительно удалить эту беседу?
 yes_delete	Да, удалить
 no_cancel	Отмена
 config_required	Требуется настройка Puter
-reload_config	Перезагрузить конфигурацию
 enter_token	Ввести токен
 token_missing	Токен отсутствует: нажмите Y, чтобы ввести его.
 token_saved	Токен Puter сохранён. A: старт
-config_reloaded	Конфигурация перезагружена.
-add_token_first	Сначала добавьте свой токен Puter (Y).
 save_error	Не удалось сохранить config.json.
 selected_model_label	МОДЕЛЬ
 active_label	Активно
 choose	Выбрать
-requests	Отправлено запросов
-tokens_est	Примерно отправлено токенов
 kbd_msg_header	Сообщение для ChatNX
 kbd_msg_guide	Введите сообщение, затем подтвердите.
 kbd_msg_ok	Отправить

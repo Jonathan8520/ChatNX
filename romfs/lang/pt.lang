@@ -38,18 +38,13 @@ confirm_delete	Excluir esta conversa?
 yes_delete	Sim, excluir
 no_cancel	Cancelar
 config_required	Configuração do Puter necessária
-reload_config	Recarregar configuração
 enter_token	Inserir token
 token_missing	Token em falta: prima Y para inseri-lo.
 token_saved	Token Puter salvo. A: iniciar
-config_reloaded	Configuração recarregada.
-add_token_first	Adicione primeiro o seu token Puter (Y).
 save_error	Não foi possível salvar config.json.
 selected_model_label	MODELO
 active_label	Ativo
 choose	Escolher
-requests	Pedidos enviados
-tokens_est	Tokens estimados enviados
 kbd_msg_header	Mensagem para ChatNX
 kbd_msg_guide	Escreva a mensagem e confirme.
 kbd_msg_ok	Enviar

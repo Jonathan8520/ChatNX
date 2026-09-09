@@ -51,18 +51,13 @@ confirm_delete	Really delete this conversation?
 yes_delete	Yes, delete
 no_cancel	Cancel
 config_required	Puter configuration required
-reload_config	Reload configuration
 enter_token	Enter token
 token_missing	Token missing: press Y to enter it.
 token_saved	Puter token saved. A: start
-config_reloaded	Configuration reloaded.
-add_token_first	Add your Puter token first (Y).
 save_error	Unable to save config.json.
 selected_model_label	MODEL
 active_label	Active
 choose	Select
-requests	Requests sent
-tokens_est	Estimated tokens sent
 kbd_msg_header	Message to ChatNX
 kbd_msg_guide	Type your message, then confirm.
 kbd_msg_ok	Send

@@ -38,18 +38,13 @@ confirm_delete	Vil du virkelig slette denne samtalen?
 yes_delete	Ja, slett
 no_cancel	Avbryt
 config_required	Puter-konfigurasjon kreves
-reload_config	Last inn konfigurasjon på nytt
 enter_token	Skriv inn token
 token_missing	Token mangler: trykk på Y for å skrive den inn.
 token_saved	Puter-token lagret. A: start
-config_reloaded	Konfigurasjonen ble lastet inn på nytt.
-add_token_first	Legg til Puter-tokenen din først (Y).
 save_error	Kan ikke lagre config.json.
 selected_model_label	MODELL
 active_label	Aktiv
 choose	Velg
-requests	Sendte forespørsler
-tokens_est	Estimerte sendte tokens
 kbd_msg_header	Melding til ChatNX
 kbd_msg_guide	Skriv meldingen din, og bekreft.
 kbd_msg_ok	Send

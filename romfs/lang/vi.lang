@@ -38,18 +38,13 @@ confirm_delete	Thực sự xóa cuộc trò chuyện này?
 yes_delete	Có, xóa
 no_cancel	Hủy
 config_required	Cần cấu hình Puter
-reload_config	Tải lại cấu hình
 enter_token	Nhập token
 token_missing	Thiếu token: nhấn Y để nhập.
 token_saved	Đã lưu token Puter. A: bắt đầu
-config_reloaded	Đã tải lại cấu hình.
-add_token_first	Thêm token Puter của bạn trước (Y).
 save_error	Không thể lưu config.json.
 selected_model_label	MÔ HÌNH
 active_label	Đang hoạt động
 choose	Chọn
-requests	Yêu cầu đã gửi
-tokens_est	Token ước tính đã gửi
 kbd_msg_header	Tin nhắn đến ChatNX
 kbd_msg_guide	Nhập tin nhắn của bạn, rồi xác nhận.
 kbd_msg_ok	Gửi

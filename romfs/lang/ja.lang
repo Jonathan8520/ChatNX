@@ -38,18 +38,13 @@ confirm_delete	この会話を本当に削除しますか？
 yes_delete	はい、削除
 no_cancel	キャンセル
 config_required	Puter の設定が必要です
-reload_config	設定を再読み込み
 enter_token	トークンを入力
 token_missing	トークンがありません：Y を押して入力してください。
 token_saved	Puter トークンを保存しました。A: 開始
-config_reloaded	設定を再読み込みしました。
-add_token_first	先に Puter トークンを追加してください (Y)。
 save_error	config.json を保存できません。
 selected_model_label	モデル
 active_label	使用中
 choose	選択
-requests	送信したリクエスト
-tokens_est	送信した推定トークン
 kbd_msg_header	ChatNX へのメッセージ
 kbd_msg_guide	メッセージを入力して確定してください。
 kbd_msg_ok	送信

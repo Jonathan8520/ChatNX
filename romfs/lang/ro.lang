@@ -38,18 +38,13 @@ confirm_delete	Sigur ștergi această conversație?
 yes_delete	Da, șterge
 no_cancel	Anulează
 config_required	Configurare Puter necesară
-reload_config	Reîncarcă configurarea
 enter_token	Introdu tokenul
 token_missing	Token lipsă: apasă Y pentru a-l introduce.
 token_saved	Token Puter salvat. A: pornește
-config_reloaded	Configurare reîncărcată.
-add_token_first	Adaugă mai întâi tokenul Puter (Y).
 save_error	Nu se poate salva config.json.
 selected_model_label	MODEL
 active_label	Activ
 choose	Alege
-requests	Cereri trimise
-tokens_est	Tokenuri estimate trimise
 kbd_msg_header	Mesaj către ChatNX
 kbd_msg_guide	Scrie mesajul, apoi confirmă.
 kbd_msg_ok	Trimite

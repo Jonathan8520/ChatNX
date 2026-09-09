@@ -38,18 +38,13 @@ confirm_delete	이 대화를 정말 삭제하시겠습니까?
 yes_delete	예, 삭제
 no_cancel	취소
 config_required	Puter 설정 필요
-reload_config	설정 다시 불러오기
 enter_token	토큰 입력
 token_missing	토큰 없음: Y를 눌러 입력하세요.
 token_saved	Puter 토큰이 저장되었습니다. A: 시작
-config_reloaded	설정을 다시 불러왔습니다.
-add_token_first	먼저 Puter 토큰을 추가하세요 (Y).
 save_error	config.json을 저장할 수 없습니다.
 selected_model_label	모델
 active_label	사용 중
 choose	선택
-requests	보낸 요청
-tokens_est	예상 전송 토큰
 kbd_msg_header	ChatNX에 보내는 메시지
 kbd_msg_guide	메시지를 입력한 후 확인하세요.
 kbd_msg_ok	보내기

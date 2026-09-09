@@ -38,18 +38,13 @@ confirm_delete	Διαγραφή αυτής της συνομιλίας;
 yes_delete	Ναι, διαγραφή
 no_cancel	Άκυρο
 config_required	Απαιτείται διαμόρφωση Puter
-reload_config	Επαναφόρτωση διαμόρφωσης
 enter_token	Εισαγωγή token
 token_missing	Λείπει το token: πατήστε Y για εισαγωγή.
 token_saved	Το token Puter αποθηκεύτηκε. A: έναρξη
-config_reloaded	Η διαμόρφωση επαναφορτώθηκε.
-add_token_first	Προσθέστε πρώτα το token Puter (Y).
 save_error	Αδυναμία αποθήκευσης του config.json.
 selected_model_label	ΜΟΝΤΕΛΟ
 active_label	Ενεργό
 choose	Επιλογή
-requests	Αιτήματα που στάλθηκαν
-tokens_est	Εκτιμώμενα tokens που στάλθηκαν
 kbd_msg_header	Μήνυμα προς ChatNX
 kbd_msg_guide	Πληκτρολογήστε το μήνυμά σας και επιβεβαιώστε.
 kbd_msg_ok	Αποστολή

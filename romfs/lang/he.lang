@@ -38,18 +38,13 @@ confirm_delete	באמת למחוק את השיחה הזו?
 yes_delete	כן, מחק
 no_cancel	ביטול
 config_required	נדרשת הגדרת Puter
-reload_config	טען מחדש את ההגדרה
 enter_token	הזן אסימון
 token_missing	אסימון חסר: לחץ Y כדי להזין אותו.
 token_saved	אסימון Puter נשמר. A: התחל
-config_reloaded	ההגדרה נטענה מחדש.
-add_token_first	הוסף תחילה את אסימון Puter (Y).
 save_error	לא ניתן לשמור את config.json.
 selected_model_label	מודל
 active_label	פעיל
 choose	בחר
-requests	בקשות שנשלחו
-tokens_est	אסימונים משוערים שנשלחו
 kbd_msg_header	הודעה אל ChatNX
 kbd_msg_guide	הקלד את ההודעה שלך, ואז אשר.
 kbd_msg_ok	שלח

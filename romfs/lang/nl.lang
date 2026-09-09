@@ -38,18 +38,13 @@ confirm_delete	Dit gesprek echt verwijderen?
 yes_delete	Ja, verwijderen
 no_cancel	Annuleren
 config_required	Puter-configuratie vereist
-reload_config	Configuratie herladen
 enter_token	Token invoeren
 token_missing	Token ontbreekt: druk op Y om het in te voeren.
 token_saved	Puter-token opgeslagen. A: starten
-config_reloaded	Configuratie herladen.
-add_token_first	Voeg eerst je Puter-token toe (Y).
 save_error	Kan config.json niet opslaan.
 selected_model_label	MODEL
 active_label	Actief
 choose	Kiezen
-requests	Verzonden verzoeken
-tokens_est	Geschatte verzonden tokens
 kbd_msg_header	Bericht aan ChatNX
 kbd_msg_guide	Typ je bericht en bevestig.
 kbd_msg_ok	Verzenden

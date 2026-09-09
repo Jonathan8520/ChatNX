@@ -38,18 +38,13 @@ confirm_delete	Bu sohbeti silmek istediğinize emin misiniz?
 yes_delete	Evet, sil
 no_cancel	İptal
 config_required	Puter yapılandırması gerekli
-reload_config	Yapılandırmayı yeniden yükle
 enter_token	Jetonu gir
 token_missing	Jeton eksik: girmek için Y'ye basın.
 token_saved	Puter jetonu kaydedildi. A: başla
-config_reloaded	Yapılandırma yeniden yüklendi.
-add_token_first	Önce Puter jetonunuzu ekleyin (Y).
 save_error	config.json kaydedilemedi.
 selected_model_label	MODEL
 active_label	Aktif
 choose	Seç
-requests	Gönderilen istekler
-tokens_est	Gönderilen tahmini token
 kbd_msg_header	ChatNX'e mesaj
 kbd_msg_guide	Mesajınızı yazın ve onaylayın.
 kbd_msg_ok	Gönder

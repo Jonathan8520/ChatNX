@@ -38,18 +38,13 @@ confirm_delete	确定删除此对话吗？
 yes_delete	是，删除
 no_cancel	取消
 config_required	需要配置 Puter
-reload_config	重新加载配置
 enter_token	输入令牌
 token_missing	缺少令牌：按 Y 键输入。
 token_saved	Puter 令牌已保存。A: 开始
-config_reloaded	配置已重新加载。
-add_token_first	请先添加你的 Puter 令牌 (Y)。
 save_error	无法保存 config.json。
 selected_model_label	模型
 active_label	使用中
 choose	选择
-requests	已发送请求
-tokens_est	估计已发送令牌
 kbd_msg_header	发送给 ChatNX 的消息
 kbd_msg_guide	输入你的消息，然后确认。
 kbd_msg_ok	发送

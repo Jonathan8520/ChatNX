@@ -38,18 +38,13 @@ confirm_delete	Opravdu smazat tuto konverzaci?
 yes_delete	Ano, smazat
 no_cancel	Zrušit
 config_required	Vyžadována konfigurace Puter
-reload_config	Znovu načíst konfiguraci
 enter_token	Zadat token
 token_missing	Chybí token: stiskněte Y pro jeho zadání.
 token_saved	Token Puter uložen. A: start
-config_reloaded	Konfigurace znovu načtena.
-add_token_first	Nejprve přidejte svůj token Puter (Y).
 save_error	Nelze uložit config.json.
 selected_model_label	MODEL
 active_label	Aktivní
 choose	Vybrat
-requests	Odeslané požadavky
-tokens_est	Odhadované odeslané tokeny
 kbd_msg_header	Zpráva pro ChatNX
 kbd_msg_guide	Napište zprávu a potvrďte.
 kbd_msg_ok	Odeslat

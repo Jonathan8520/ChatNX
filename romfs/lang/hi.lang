@@ -38,18 +38,13 @@ confirm_delete	क्या वाकई इस वार्तालाप क�
 yes_delete	हाँ, हटाएँ
 no_cancel	रद्द करें
 config_required	Puter कॉन्फ़िगरेशन आवश्यक
-reload_config	कॉन्फ़िगरेशन पुनः लोड करें
 enter_token	टोकन दर्ज करें
 token_missing	टोकन गायब: दर्ज करने के लिए Y दबाएँ।
 token_saved	Puter टोकन सहेजा गया। A: शुरू करें
-config_reloaded	कॉन्फ़िगरेशन पुनः लोड हो गया।
-add_token_first	पहले अपना Puter टोकन जोड़ें (Y)।
 save_error	config.json सहेजा नहीं जा सका।
 selected_model_label	मॉडल
 active_label	सक्रिय
 choose	चुनें
-requests	भेजे गए अनुरोध
-tokens_est	अनुमानित भेजे गए टोकन
 kbd_msg_header	ChatNX को संदेश
 kbd_msg_guide	अपना संदेश टाइप करें, फिर पुष्टि करें।
 kbd_msg_ok	भेजें

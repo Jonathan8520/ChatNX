@@ -38,18 +38,13 @@ confirm_delete	確定刪除此對話嗎？
 yes_delete	是，刪除
 no_cancel	取消
 config_required	需要設定 Puter
-reload_config	重新載入設定
 enter_token	輸入權杖
 token_missing	缺少權杖：按 Y 鍵輸入。
 token_saved	Puter 權杖已儲存。A: 開始
-config_reloaded	設定已重新載入。
-add_token_first	請先新增你的 Puter 權杖 (Y)。
 save_error	無法儲存 config.json。
 selected_model_label	模型
 active_label	使用中
 choose	選擇
-requests	已傳送請求
-tokens_est	估計已傳送權杖
 kbd_msg_header	傳送給 ChatNX 的訊息
 kbd_msg_guide	輸入你的訊息，然後確認。
 kbd_msg_ok	傳送

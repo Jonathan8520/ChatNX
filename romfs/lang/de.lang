@@ -38,18 +38,13 @@ confirm_delete	Dieses Gespräch wirklich löschen?
 yes_delete	Ja, löschen
 no_cancel	Abbrechen
 config_required	Puter-Konfiguration erforderlich
-reload_config	Konfiguration neu laden
 enter_token	Token eingeben
 token_missing	Token fehlt: drücke Y zum Eingeben.
 token_saved	Puter-Token gespeichert. A: starten
-config_reloaded	Konfiguration neu geladen.
-add_token_first	Füge zuerst deinen Puter-Token hinzu (Y).
 save_error	config.json konnte nicht gespeichert werden.
 selected_model_label	MODELL
 active_label	Aktiv
 choose	Wählen
-requests	Gesendete Anfragen
-tokens_est	Geschätzte gesendete Tokens
 kbd_msg_header	Nachricht an ChatNX
 kbd_msg_guide	Nachricht eingeben und bestätigen.
 kbd_msg_ok	Senden

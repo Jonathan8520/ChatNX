@@ -38,18 +38,13 @@ confirm_delete	هل تريد حقًا حذف هذه المحادثة؟
 yes_delete	نعم، احذف
 no_cancel	إلغاء
 config_required	إعداد Puter مطلوب
-reload_config	إعادة تحميل الإعداد
 enter_token	إدخال الرمز
 token_missing	الرمز مفقود: اضغط Y لإدخاله.
 token_saved	تم حفظ رمز Puter. A: ابدأ
-config_reloaded	تمت إعادة تحميل الإعداد.
-add_token_first	أضف رمز Puter أولًا (Y).
 save_error	تعذّر حفظ config.json.
 selected_model_label	النموذج
 active_label	نشط
 choose	اختيار
-requests	الطلبات المرسلة
-tokens_est	الرموز المرسلة المقدّرة
 kbd_msg_header	رسالة إلى ChatNX
 kbd_msg_guide	اكتب رسالتك ثم أكّد.
 kbd_msg_ok	إرسال
