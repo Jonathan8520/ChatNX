@@ -22,7 +22,7 @@ quota_monthly	Allocation offerte par Puter, renouvelée chaque mois
 usage_details	Détails d'utilisation
 sort	Trier
 sort_cost	coût
-sort_count	nombre
+sort_amount	quantité
 sort_name	nom
 gallery	Galerie d'images
 gallery_generated	générée

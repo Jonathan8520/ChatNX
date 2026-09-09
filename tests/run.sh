@@ -15,7 +15,7 @@
 #  new ones per run is a lot of interruption for nothing.
 #
 #  Usage:  sh tests/run.sh [--clean] [suite ...]
-#          suite = json | history | util | store | i18n | image  (default: all)
+#          suite = json | history | usage | util | store | i18n | image  (default: all)
 #  Exits non-zero if any suite fails.
 # ============================================================================
 set -u
@@ -59,7 +59,7 @@ INC="-I$GEN -I$ROOT/tests/stubs -I$ROOT/tests -I$ROOT/include"
 # Headers are not tracked per-object; if any of them is newer than an object,
 # that object is stale. Cheap, and correct in the direction that matters.
 HEADERS="$GEN/constants.h $ROOT/include/types.h $ROOT/include/util.h $ROOT/include/json.h \
-$ROOT/include/store.h $ROOT/include/i18n.h $ROOT/include/history.h $ROOT/tests/check.h $ROOT/tests/suites.h \
+$ROOT/include/store.h $ROOT/include/i18n.h $ROOT/include/history.h $ROOT/include/usage.h $ROOT/tests/check.h $ROOT/tests/suites.h \
 $ROOT/tests/stubs/switch.h $ROOT/tests/stubs/SDL2/SDL.h"
 
 stale() {     # stale <object> <source>
@@ -83,11 +83,13 @@ compile() {   # compile <source> <object>
 compile "$ROOT/source/util.cpp"     "$OBJ/util.o"
 compile "$ROOT/source/json.cpp"     "$OBJ/json.o"
 compile "$ROOT/source/history.cpp"  "$OBJ/history.o"
+compile "$ROOT/source/usage.cpp"    "$OBJ/usage.o"
 compile "$ROOT/source/store.cpp"    "$OBJ/store.o"
 compile "$BUILD/i18n_host.cpp"      "$OBJ/i18n.o"
 compile "$ROOT/tests/main.cpp"      "$OBJ/main.o"
 compile "$ROOT/tests/test_json.cpp" "$OBJ/test_json.o"
 compile "$ROOT/tests/test_history.cpp" "$OBJ/test_history.o"
+compile "$ROOT/tests/test_usage.cpp" "$OBJ/test_usage.o"
 compile "$ROOT/tests/test_util.cpp" "$OBJ/test_util.o"
 compile "$ROOT/tests/test_store.cpp" "$OBJ/test_store.o"
 compile "$ROOT/tests/test_i18n.cpp" "$OBJ/test_i18n.o"

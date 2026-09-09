@@ -22,7 +22,7 @@ quota_monthly	Free allowance from Puter, renewed every month
 usage_details	Usage details
 sort	Sort
 sort_cost	cost
-sort_count	count
+sort_amount	amount
 sort_name	name
 gallery	Image gallery
 gallery_generated	generated

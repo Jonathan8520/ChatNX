@@ -1097,11 +1097,11 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
 
         // Per-resource breakdown (scrollable) — mirrors Puter's dashboard "Usage
         // Details" table. Data comes free with the quota fetch. Y cycles the sort.
-        const char* sortKey = state.usageSortMode == 1 ? "sort_count"
+        const char* sortKey = state.usageSortMode == 1 ? "sort_amount"
                             : state.usageSortMode == 2 ? "sort_name" : "sort_cost";
         if (state.usageSortMode == 1)
             std::sort(qDetails.begin(), qDetails.end(),
-                      [](const UsageEntry& a, const UsageEntry& b) { return a.count > b.count; });
+                      [](const UsageEntry& a, const UsageEntry& b) { return a.units > b.units; });
         else if (state.usageSortMode == 2)
             std::sort(qDetails.begin(), qDetails.end(),
                       [](const UsageEntry& a, const UsageEntry& b) { return a.name < b.name; });

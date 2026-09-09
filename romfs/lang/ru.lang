@@ -98,7 +98,6 @@ language	Язык ИИ и интерфейса
 
 sort	Сортировка
 sort_cost	стоимость
-sort_count	количество
 sort_name	имя
 gallery	Галерея изображений
 gallery_generated	сгенерировано

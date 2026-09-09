@@ -3,6 +3,7 @@
 #include "history.h"
 #include "i18n.h"
 #include "json.h"
+#include "usage.h"
 #include "util.h"
 
 #include <SDL2/SDL.h>
@@ -222,36 +223,11 @@ static bool fetchPuterUsageImpl(const std::string& token,
     if (allowance <= 0) { code = NetError::BadResponse; return false; }
 
     // Per-resource breakdown — the same data the Puter dashboard shows under
-    // "Usage Details". It's a JSON object of "provider:model:type" -> {cost,count,
-    // units}; walk the entries by hand (no full JSON parser here) and sort by cost.
-    details.clear();
-    size_t up = response.find("\"usage\":{");
-    if (up != std::string::npos) {
-        size_t i = up + 8;                 // points at the opening '{'
-        int depth = 0; size_t blockStart = i, blockEnd = i;
-        for (; i < response.size(); ++i) {
-            if (response[i] == '{') ++depth;
-            else if (response[i] == '}') { if (--depth == 0) { blockEnd = i; break; } }
-        }
-        const std::string block = response.substr(blockStart, blockEnd - blockStart + 1);
-        size_t p = 1;                      // skip the block's own '{'
-        while (p < block.size()) {
-            size_t k1 = block.find('"', p);       if (k1 == std::string::npos) break;
-            size_t k2 = block.find('"', k1 + 1);  if (k2 == std::string::npos) break;
-            size_t ob = block.find('{', k2);      if (ob == std::string::npos) break;
-            size_t oe = block.find('}', ob);      if (oe == std::string::npos) break;
-            const std::string obj = block.substr(ob, oe - ob + 1);
-            UsageEntry e;
-            e.name  = block.substr(k1 + 1, k2 - k1 - 1);
-            e.cost  = jsonNumberAfter(obj, "cost");
-            e.count = (long)jsonNumberAfter(obj, "count");
-            e.units = (long)jsonNumberAfter(obj, "units");
-            details.push_back(std::move(e));
-            p = oe + 1;
-        }
-        std::sort(details.begin(), details.end(),
-                  [](const UsageEntry& a, const UsageEntry& b) { return a.cost > b.cost; });
-    }
+    // "Usage Details". Parsing lives in usage.cpp so it can be tested off-console
+    // against real payloads; the Usage screen sorts it per the chosen mode.
+    details = parseUsageBreakdown(response);
+    std::sort(details.begin(), details.end(),
+              [](const UsageEntry& a, const UsageEntry& b) { return a.cost > b.cost; });
     return true;
 }
 

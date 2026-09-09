@@ -98,7 +98,6 @@ language	AI 및 인터페이스 언어
 
 sort	정렬
 sort_cost	비용
-sort_count	횟수
 sort_name	이름
 gallery	이미지 갤러리
 gallery_generated	생성됨

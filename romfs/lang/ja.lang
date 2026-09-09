@@ -98,7 +98,6 @@ language	AIとUIの言語
 
 sort	並べ替え
 sort_cost	コスト
-sort_count	回数
 sort_name	名前
 gallery	画像ギャラリー
 gallery_generated	生成
