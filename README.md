@@ -101,6 +101,16 @@ Headers live in `include/`, implementations in `source/`:
 - Conversations are saved on the SD card (custom `.cnx` format).
 - The on-screen keyboard behaves better in handheld mode than docked.
 - Responses are shown as plain text (any Markdown is stripped).
+- **Typing is limited to the scripts the console itself supports.** The interface
+  and the AI's replies work in all 28 languages, but text entry goes through the
+  Switch's own keyboard, and the console ships keyboards for only eleven
+  languages: Japanese, English, French, German, Italian, Spanish, Simplified and
+  Traditional Chinese, Korean, Dutch, Portuguese and Russian. Hebrew, Arabic,
+  Thai, Hindi and Greek have no Switch keyboard at all, and the Russian one lacks
+  the Ukrainian letters і, ї, є and ґ. Those languages are readable but not
+  typeable; voice dictation is the only other input path. This is a limitation of
+  the console, not of the app — the system keyboard offers no way to add a
+  layout.
 
 ## Acknowledgements
 
