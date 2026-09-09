@@ -36,7 +36,7 @@ struct Message {
 };
 
 // One row of the Puter metering breakdown (mirrors the dashboard's Usage Details:
-// name = "provider:model:type", cost is in Puter's 1e-8 USD units).
+// name = "provider:model:type").
 struct UsageEntry {
     std::string name;
     double cost  = 0;   // credits, as returned (was 1e-8 USD before Sept 2026)
