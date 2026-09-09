@@ -4,10 +4,19 @@ Two suites, both runnable from a development machine with no Switch attached.
 
 ```sh
 sh tests/run.sh                                  # offline, free, no network
+sh tests/run.sh store i18n                       # just those suites
+sh tests/run.sh --clean                          # force a full rebuild
 PUTER_TOKEN=eyJ... sh tests/run_live.sh          # checks the live Puter API
 ```
 
 Both exit non-zero on failure.
+
+Everything links into a single `tests/build/chatnx_tests.exe`, and the build is
+incremental: rerunning with nothing changed writes no new file at all. Real-time
+antivirus stops to inspect every freshly written unsigned executable, so one
+binary that usually is not rebuilt beats five that always are. If Avast (or
+similar) still interrupts on the first build of the day, whitelist
+`tests/build/`.
 
 ## `run.sh` — offline
 
@@ -23,12 +32,13 @@ tests drive the real code without an SD card:
 - `constants.h` with the `sdmc:/` paths pointed at a scratch directory
 - a copy of `i18n.cpp` with `romfs:/lang` pointed at the repo's `romfs/lang`
 
-Covered: base64 (the images and STT audio ride on it), `jsonEscape`, the `.cnx`
-escaping, `utf8Truncate`, token validation, response parsing for every provider
-shape, config migration and the driver/model pairing rules, `.cnx` round-trips
-including recovery from an interrupted save, all 28 languages plus the English
-fallback, and image decoding through `stb_image` including hostile input. Two
-checks fuzz all 256 byte values.
+Covered, 94 checks across five suites: base64 (the images and STT audio ride on
+it), `jsonEscape`, the `.cnx` escaping, `utf8Truncate`, token validation,
+response parsing for every provider shape, config migration and the
+driver/model pairing rules, `.cnx` round-trips including recovery from an
+interrupted save, all 28 languages plus the English fallback, and image
+decoding through `stb_image` including hostile input. Two checks fuzz all 256
+byte values.
 
 Needs a host `g++` (`scoop install mingw`); override with `CXX=...`.
 

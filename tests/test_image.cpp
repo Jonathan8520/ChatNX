@@ -3,6 +3,7 @@
 // generateImage() uses -- locate "base64,", base64Decode, hand the bytes to
 // stb_image. run.sh passes the asset paths as arguments.
 #include "check.h"
+#include "suites.h"
 #include "util.h"
 #include <cstring>
 #include <string>
@@ -39,13 +40,13 @@ static void decodes(const char* label, const std::string& bytes) {
     }
 }
 
-int main(int argc, char** argv) {
-    if (argc < 3) {
-        printf("usage: test_image <png> <jpg>\n");
-        return 2;
-    }
-    const std::string png = slurp(argv[1]);
-    const std::string jpg = slurp(argv[2]);
+int run_image(const char* pngPath, const char* jpgPath) {
+    check::reset();
+    const std::string png = slurp(pngPath);
+    const std::string jpg = slurp(jpgPath);
+    is("assets readable", !png.empty() && !jpg.empty(),
+       std::to_string(png.size()) + " / " + std::to_string(jpg.size()) + " bytes");
+    if (png.empty() || jpg.empty()) return check::report("image");
 
     check::section("data-URL round-trip (the shape Puter returns)");
     {

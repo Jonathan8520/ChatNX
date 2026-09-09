@@ -1,11 +1,13 @@
 // Response parsing: the shapes Puter actually returns, and the shapes that must
 // not be mistaken for an answer.
 #include "check.h"
+#include "suites.h"
 #include "json.h"
 
 using check::is;
 
-int main() {
+int run_json() {
+    check::reset();
     check::section("extractAssistantText - provider shapes");
     // OpenAI / Gemini / DeepSeek: content is a plain string.
     is("string content",

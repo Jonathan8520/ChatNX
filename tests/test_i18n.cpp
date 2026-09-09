@@ -2,6 +2,7 @@
 // translation falls back to English instead of showing the raw key on screen.
 // run.sh compiles a copy of i18n.cpp whose romfs path points at romfs/lang.
 #include "check.h"
+#include "suites.h"
 #include "i18n.h"
 #include "constants.h"
 #include <cstring>
@@ -15,7 +16,8 @@ static Config withLanguage(const char* code) {
     return c;
 }
 
-int main() {
+int run_i18n() {
+    check::reset();
     check::section("all shipped languages load");
     {
         int loaded = 0;

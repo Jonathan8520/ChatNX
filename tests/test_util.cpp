@@ -1,6 +1,7 @@
 // Encoding and escaping. Everything here sits on a path where a silent bug
 // corrupts user data: chat requests, saved history, image and audio payloads.
 #include "check.h"
+#include "suites.h"
 #include "util.h"
 #include "json.h"
 
@@ -14,7 +15,8 @@ static bool jsonRoundTrip(const std::string& raw) {
     return jsonStringValue(doc, "k") == raw;
 }
 
-int main() {
+int run_util() {
+    check::reset();
     check::section("base64 - carries images and STT audio");
     is("plain text", base64Decode(base64Encode("hello")) == "hello");
     // The classic trap: bytes >= 0x80 read as signed char and corrupted.

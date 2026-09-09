@@ -11,6 +11,9 @@ namespace check {
 inline int g_total = 0;
 inline int g_failed = 0;
 
+// All suites share one process, so each resets the counters before it starts.
+inline void reset() { g_total = 0; g_failed = 0; }
+
 // Output is flushed after every line: if a suite crashes, the transcript still
 // shows exactly which check it died on.
 inline void section(const char* title) { printf("\n  %s\n", title); fflush(stdout); }

@@ -2,6 +2,7 @@
 // friends at a scratch directory (see the generated constants.h), so these tests
 // exercise the real load/save code without an SD card.
 #include "check.h"
+#include "suites.h"
 #include "store.h"
 #include "constants.h"
 #include <cstdio>
@@ -22,7 +23,8 @@ static Config load() {
     return loadConfig(created);
 }
 
-int main() {
+int run_store() {
+    check::reset();
     check::section("config.json - migrating away from dead image drivers");
     // These three are broken on Puter's side. A config still naming one would
     // fail every image request, so loadConfig must move it to the default.

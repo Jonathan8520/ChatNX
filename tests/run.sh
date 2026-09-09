@@ -9,7 +9,13 @@
 #    - i18n copy    with romfs:/lang pointed at the repo's romfs/lang
 #  so the tests drive the real code without an SD card mounted.
 #
-#  Usage:  sh tests/run.sh          (from anywhere in the repo)
+#  Everything links into ONE executable and the build is incremental: a rerun
+#  with nothing changed produces no new binary at all. That matters because
+#  real-time antivirus inspects every freshly written unsigned .exe, and five
+#  new ones per run is a lot of interruption for nothing.
+#
+#  Usage:  sh tests/run.sh [--clean] [suite ...]
+#          suite = json | util | store | i18n | image   (default: all)
 #  Exits non-zero if any suite fails.
 # ============================================================================
 set -u
@@ -21,7 +27,10 @@ set -u
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && { pwd -W 2>/dev/null || pwd; })
 BUILD="$ROOT/tests/build"
 GEN="$BUILD/include"
-SD="$BUILD/sd/config/ChatNX"
+OBJ="$BUILD/obj"
+BIN="$BUILD/chatnx_tests.exe"
+
+if [ "${1:-}" = "--clean" ]; then rm -rf "$BUILD"; shift; fi
 
 CXX=${CXX:-$(command -v g++ || true)}
 if [ -z "$CXX" ]; then
@@ -29,65 +38,67 @@ if [ -z "$CXX" ]; then
     exit 2
 fi
 
-rm -rf "$BUILD"
-mkdir -p "$GEN" "$SD" "$BUILD/obj"
+mkdir -p "$GEN" "$OBJ" "$BUILD/sd/config/ChatNX"
 
-# Scratch versions of the two files that hardcode Horizon paths.
+# Regenerate the two path-patched files, but only replace them when the content
+# actually differs -- otherwise their timestamp moves on every run and the
+# incremental build below rebuilds everything, every time.
+refresh() {   # refresh <generated path> <content on stdin>
+    cat > "$1.new"
+    if [ -f "$1" ] && cmp -s "$1" "$1.new"; then rm -f "$1.new"; else mv -f "$1.new" "$1"; fi
+}
 sed -e "s#sdmc:/config/ChatNX#$BUILD/sd/config/ChatNX#g" \
     -e "s#sdmc:/config/chatbotNX#$BUILD/sd/config/chatbotNX#g" \
-    "$ROOT/include/constants.h" > "$GEN/constants.h"
+    "$ROOT/include/constants.h" | refresh "$GEN/constants.h"
 sed -e "s#romfs:/lang/#$ROOT/romfs/lang/#g" \
-    "$ROOT/source/i18n.cpp" > "$BUILD/i18n_host.cpp"
+    "$ROOT/source/i18n.cpp" | refresh "$BUILD/i18n_host.cpp"
 
 CXXFLAGS="-std=gnu++17 -Wall -Wextra -O1 -g"
 INC="-I$GEN -I$ROOT/tests/stubs -I$ROOT/tests -I$ROOT/include"
 
+# Headers are not tracked per-object; if any of them is newer than an object,
+# that object is stale. Cheap, and correct in the direction that matters.
+HEADERS="$GEN/constants.h $ROOT/include/types.h $ROOT/include/util.h $ROOT/include/json.h \
+$ROOT/include/store.h $ROOT/include/i18n.h $ROOT/tests/check.h $ROOT/tests/suites.h \
+$ROOT/tests/stubs/switch.h $ROOT/tests/stubs/SDL2/SDL.h"
+
+stale() {     # stale <object> <source>
+    [ -f "$1" ] || return 0
+    [ "$2" -nt "$1" ] && return 0
+    for h in $HEADERS; do [ -f "$h" ] && [ "$h" -nt "$1" ] && return 0; done
+    return 1
+}
+
+built=0
 compile() {   # compile <source> <object>
-    if ! "$CXX" $CXXFLAGS $INC -c "$1" -o "$2"; then
-        echo "error: failed to compile $1" >&2
-        exit 2
+    if stale "$2" "$1"; then
+        built=$((built + 1))
+        if ! "$CXX" $CXXFLAGS $INC -c "$1" -o "$2"; then
+            echo "error: failed to compile $1" >&2
+            exit 2
+        fi
     fi
 }
 
-echo "  compiler: $CXX"
-echo "  building modules under test..."
-compile "$ROOT/source/util.cpp"  "$BUILD/obj/util.o"
-compile "$ROOT/source/json.cpp"  "$BUILD/obj/json.o"
-compile "$ROOT/source/store.cpp" "$BUILD/obj/store.o"
-compile "$BUILD/i18n_host.cpp"   "$BUILD/obj/i18n.o"
+compile "$ROOT/source/util.cpp"     "$OBJ/util.o"
+compile "$ROOT/source/json.cpp"     "$OBJ/json.o"
+compile "$ROOT/source/store.cpp"    "$OBJ/store.o"
+compile "$BUILD/i18n_host.cpp"      "$OBJ/i18n.o"
+compile "$ROOT/tests/main.cpp"      "$OBJ/main.o"
+compile "$ROOT/tests/test_json.cpp" "$OBJ/test_json.o"
+compile "$ROOT/tests/test_util.cpp" "$OBJ/test_util.o"
+compile "$ROOT/tests/test_store.cpp" "$OBJ/test_store.o"
+compile "$ROOT/tests/test_i18n.cpp" "$OBJ/test_i18n.o"
+compile "$ROOT/tests/test_image.cpp" "$OBJ/test_image.o"
 
-link() {      # link <test name> <objects...>
-    name=$1; shift
-    if ! "$CXX" $CXXFLAGS $INC "$ROOT/tests/$name.cpp" "$@" -o "$BUILD/$name"; then
-        echo "error: failed to build $name" >&2
+if [ "$built" -gt 0 ] || [ ! -f "$BIN" ]; then
+    if ! "$CXX" $CXXFLAGS "$OBJ"/*.o -o "$BIN"; then
+        echo "error: link failed" >&2
         exit 2
     fi
-}
-
-link test_json  "$BUILD/obj/json.o"
-link test_util  "$BUILD/obj/util.o" "$BUILD/obj/json.o"
-link test_store "$BUILD/obj/store.o" "$BUILD/obj/util.o" "$BUILD/obj/json.o" "$BUILD/obj/i18n.o"
-link test_i18n  "$BUILD/obj/i18n.o" "$BUILD/obj/util.o"
-link test_image "$BUILD/obj/util.o"
-
-failed=0
-run() {       # run <test name> [args...]
-    name=$1; shift
-    printf '\n=== %s ===\n' "$name"
-    if "$BUILD/$name" "$@"; then :; else failed=$((failed + 1)); fi
-}
-
-run test_json
-run test_util
-run test_store
-run test_i18n
-run test_image "$ROOT/romfs/logo.png" "$ROOT/assets/icon.jpg"
-
-printf '\n============================================================\n'
-if [ "$failed" -eq 0 ]; then
-    echo "  all suites passed"
+    echo "  built $built object(s), relinked $BIN"
 else
-    echo "  $failed suite(s) FAILED"
+    echo "  nothing changed; reusing $BIN"
 fi
-printf '============================================================\n'
-exit "$failed"
+
+"$BIN" "$ROOT/romfs/logo.png" "$ROOT/assets/icon.jpg" "$@"
