@@ -1,5 +1,6 @@
 #include "net.h"
 #include "constants.h"
+#include "history.h"
 #include "i18n.h"
 #include "json.h"
 #include "util.h"
@@ -97,18 +98,20 @@ static std::string buildRequest(const Config& cfg, const std::vector<Message>& h
         + CHAT_DRIVER + "\",\"method\":\"complete\",\"args\":{";
     body += "\"model\":\"" + jsonEscape(cfg.model) + "\",\"messages\":[";
     body += "{\"role\":\"system\",\"content\":\"" + jsonEscape(systemPrompt(cfg)) + "\"}";
-    size_t start = history.size() > 16 ? history.size() - 16 : 0;
-    for (size_t i = start; i < history.size(); ++i) {
-        if (history[i].role == "error") continue;   // UI-only bubble, not a valid API role
-        body += ",{\"role\":\"" + jsonEscape(history[i].role) + "\",\"content\":";
+    // Windowing, error-bubble removal and same-role merging all live in
+    // apiHistory (history.cpp) so they can be tested off-console; this loop only
+    // renders what comes back.
+    const std::vector<Message> turns = apiHistory(history, 16);
+    for (const Message& m : turns) {
+        body += ",{\"role\":\"" + jsonEscape(m.role) + "\",\"content\":";
         // Image bytes were pre-read on the main thread into Message::imageData
         // (Horizon fsdev is not thread-safe), so this worker touches no files.
-        if (!history[i].imageData.empty() && history[i].role == "user") {
-            const std::string& mp = history[i].imagePath;
+        if (!m.imageData.empty() && m.role == "user") {
+            const std::string& mp = m.imagePath;
             std::string mime = mp.size() >= 4 && mp.substr(mp.size() - 4) == ".png"
                 ? "image/png" : "image/jpeg";
-            std::string encoded = base64Encode(history[i].imageData);
-            body += "[{\"type\":\"text\",\"text\":\"" + jsonEscape(history[i].text) + "\"},";
+            std::string encoded = base64Encode(m.imageData);
+            body += "[{\"type\":\"text\",\"text\":\"" + jsonEscape(m.text) + "\"},";
             if (cfg.model.find("claude") != std::string::npos) {
                 body += "{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\""
                     + mime + "\",\"data\":\"" + encoded + "\"}}]";
@@ -119,9 +122,9 @@ static std::string buildRequest(const Config& cfg, const std::vector<Message>& h
         } else {
             // Never emit empty content: Puter/Claude reject a message with no content,
             // and a generated-image assistant turn carries only an imagePath (no text).
-            std::string content = history[i].text;
+            std::string content = m.text;
             if (content.empty())
-                content = history[i].imagePath.empty() ? " " : "[generated an image]";
+                content = m.imagePath.empty() ? " " : "[generated an image]";
             body += "\"" + jsonEscape(content) + "\"";
         }
         body += "}";
@@ -477,13 +480,13 @@ static bool classifyImageIntent(const Config& cfg, const std::vector<Message>& h
         + CHAT_DRIVER + "\",\"method\":\"complete\",\"args\":{";
     body += "\"model\":\"gpt-5.4-nano\",\"messages\":[";
     body += "{\"role\":\"system\",\"content\":\"" + jsonEscape(SYS) + "\"}";
-    size_t start = history.size() > 6 ? history.size() - 6 : 0;
-    for (size_t i = start; i < history.size(); ++i) {
-        if (history[i].role == "error") continue;
-        std::string text = history[i].text;
-        if (text.empty()) text = history[i].imagePath.empty() ? std::string() : std::string("[generated an image]");
+    // Same shaping as the chat request: without it the retries left behind by a
+    // failed turn arrive glued together, and the router reads gibberish.
+    for (const Message& m : apiHistory(history, 6)) {
+        std::string text = m.text;
+        if (text.empty()) text = m.imagePath.empty() ? std::string() : std::string("[generated an image]");
         if (text.empty()) continue;
-        std::string role = (history[i].role == "user") ? "user" : "assistant";
+        std::string role = (m.role == "user") ? "user" : "assistant";
         body += ",{\"role\":\"" + role + "\",\"content\":\"" + jsonEscape(text) + "\"}";
     }
     body += "],\"tools\":" + std::string(TOOLS) + ",\"tool_choice\":\"auto\",\"max_tokens\":320}}";
