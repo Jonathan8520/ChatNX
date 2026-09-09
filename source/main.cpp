@@ -981,7 +981,8 @@ int main(int, char**) {
                     } else if (state.menuSelection == 1) {
                         state.screen = Screen::ImageEngine; state.imageEngineSelection = IMAGE_ENGINE_COUNT;  // default: custom row
                         for (int i = 0; i < IMAGE_ENGINE_COUNT; ++i)
-                            if (state.config.imageDriver == IMAGE_ENGINES[i].driver) state.imageEngineSelection = i;
+                            if (state.config.imageDriver == IMAGE_ENGINES[i].driver
+                                && state.config.imageModel == IMAGE_ENGINES[i].model) state.imageEngineSelection = i;
                     } else if (state.menuSelection == 2) {
                         state.screen = Screen::Languages; state.languageSelection = 0;
                         for (int i = 0; i < LANGUAGE_COUNT; ++i) if (state.config.language == LANGUAGES[i].code) state.languageSelection = i;
@@ -1030,6 +1031,7 @@ int main(int, char**) {
                 if (down & HidNpadButton_A) {
                     if (state.imageEngineSelection < IMAGE_ENGINE_COUNT) {
                         state.config.imageDriver = IMAGE_ENGINES[state.imageEngineSelection].driver;
+                        state.config.imageModel  = IMAGE_ENGINES[state.imageEngineSelection].model;
                         saveConfig(state.config);
                         showToast(state, std::string(uiText(state.config, "engine_selected")) + IMAGE_ENGINES[state.imageEngineSelection].label, Theme::success);
                         state.screen = Screen::Options; state.menuSelection = 1;
@@ -1039,6 +1041,7 @@ int main(int, char**) {
                         std::string custom;
                         if (openDriverKeyboard(state.config, state.config.imageDriver, custom) && !custom.empty()) {
                             state.config.imageDriver = custom;
+                            state.config.imageModel.clear();   // a hand-typed driver picks its own default model
                             saveConfig(state.config);
                             showToast(state, std::string(uiText(state.config, "engine_selected")) + custom, Theme::success);
                             state.screen = Screen::Options; state.menuSelection = 1;

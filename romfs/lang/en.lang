@@ -16,6 +16,7 @@ usage_title	ChatNX usage
 refresh	Refresh
 usage_quota	Quota used
 remaining	Remaining
+credits	credits
 usage_info	Monthly data provided by Puter in real time.
 quota_monthly	Free allowance from Puter, renewed every month
 usage_details	Usage details

@@ -15,7 +15,13 @@ struct Config {
     std::string token;
     std::string model       = "claude-haiku-4-5";          // cheap tier AND vision-capable (screenshots work out of the box)
     std::string language    = "en";
-    std::string imageDriver = "cloudflare-image-generation"; // FLUX eco (~free), returns bytes directly
+    // An image engine is the PAIR (driver, model): two entries in IMAGE_ENGINES
+    // can share a driver and differ only by model, so neither field identifies an
+    // engine on its own. Empty model = let the driver pick its own default.
+    // Default is the cheapest working engine (gpt-image-1-mini, ~4 credits/image);
+    // the previous default, cloudflare-image-generation, is broken server-side.
+    std::string imageDriver = "openai-image-generation";
+    std::string imageModel  = "";
 };
 
 struct Message {
@@ -33,7 +39,7 @@ struct Message {
 // name = "provider:model:type", cost is in Puter's 1e-8 USD units).
 struct UsageEntry {
     std::string name;
-    double cost  = 0;   // divide by 1e8 for USD
+    double cost  = 0;   // credits, as returned (was 1e-8 USD before Sept 2026)
     long   count = 0;
     long   units = 0;
 };

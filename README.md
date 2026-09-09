@@ -44,7 +44,8 @@ the token from inside the app (Y on the config screen) or edit that file directl
 {
   "puter_token": "<your token>",
   "model": "claude-haiku-4-5",
-  "image_driver": "cloudflare-image-generation",
+  "image_driver": "openai-image-generation",
+  "image_model": "",
   "language": "en"
 }
 ```

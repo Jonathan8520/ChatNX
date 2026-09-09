@@ -865,7 +865,8 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         std::string langName = state.config.language;
         for (const auto& l : LANGUAGES) if (state.config.language == l.code) langName = l.name;
         const char* engineName = state.config.imageDriver.c_str();
-        for (const auto& e : IMAGE_ENGINES) if (state.config.imageDriver == e.driver) engineName = e.label;
+        for (const auto& e : IMAGE_ENGINES)
+            if (state.config.imageDriver == e.driver && state.config.imageModel == e.model) engineName = e.label;
 
         // Label + right-aligned value (for settings) or chevron (for actions).
         struct Row { const char* label; std::string value; bool isAction; };
@@ -912,7 +913,7 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         
         // Version and developer signature centered at the bottom
         int vw = 0, vh = 0;
-        std::string versionStr = "ChatNX v1.0.0";
+        std::string versionStr = "ChatNX v" APP_VERSION_STR;
         measureText(small, versionStr, &vw, &vh);
         drawText(renderer, small, versionStr, mainPaneX + (mainPaneW - vw) / 2, Layout::optSigY, Theme::textMuted);
 
@@ -971,11 +972,15 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
         // Built-in engines end with a virtual "custom driver" row (index
         // IMAGE_ENGINE_COUNT) so any Puter image driver ID can be typed by hand.
         bool customDriver = true;
-        for (int i = 0; i < IMAGE_ENGINE_COUNT; ++i) if (state.config.imageDriver == IMAGE_ENGINES[i].driver) customDriver = false;
+        for (int i = 0; i < IMAGE_ENGINE_COUNT; ++i)
+            if (state.config.imageDriver == IMAGE_ENGINES[i].driver
+                && state.config.imageModel == IMAGE_ENGINES[i].model) customDriver = false;
         for (int i = 0; i <= IMAGE_ENGINE_COUNT; ++i) {
             bool customRow = (i == IMAGE_ENGINE_COUNT);
             int yPos = Layout::modBaseY + i * Layout::modStep;
-            bool active = customRow ? customDriver : (state.config.imageDriver == IMAGE_ENGINES[i].driver);
+            bool active = customRow ? customDriver
+                                    : (state.config.imageDriver == IMAGE_ENGINES[i].driver
+                                       && state.config.imageModel == IMAGE_ENGINES[i].model);
             SDL_Color itemBg = active ? Theme::bgElevated : Theme::bgCard;
             fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, itemBg);
             drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, Theme::accentMuted);
@@ -1061,8 +1066,16 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             char line[160];
             snprintf(line, sizeof(line), "%s : %.1f %%", uiText(state.config, "usage_quota"), percent);
             drawText(renderer, font, line, mainPaneX + 70, cardY + 26, Theme::textPrimary);
-            snprintf(line, sizeof(line), "%s : %.2f / %.2f USD", uiText(state.config, "remaining"),
-                     qRemain / 100000000.0, qAllow / 100000000.0);
+            // Puter switched the metering unit from 1e-8 USD to plain "credits"
+            // (allowance 1000/month) in Sept 2026 — the figures are already in the
+            // display unit, so there is no longer any scaling to undo. Both uiText
+            // pointers are fetched first: the language table can be (re)loaded by
+            // the first call, and mixing that with a second call inside one
+            // snprintf argument list leaves the evaluation order doing the work.
+            const char* remainLbl = uiText(state.config, "remaining");
+            const char* creditLbl = uiText(state.config, "credits");
+            snprintf(line, sizeof(line), "%s : %.1f / %.0f %s", remainLbl,
+                     qRemain, qAllow, creditLbl);
             drawText(renderer, small, line, mainPaneX + 70, cardY + 72, Theme::success);
 
             int barW = mainPaneW - 140;
@@ -1134,12 +1147,15 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
                     int uw = 0; measureText(small, u, &uw, nullptr);
                     drawText(renderer, small, u, unitsX - uw, ry + 6, Theme::textSecondary);
 
-                    double usd = e.cost / 100000000.0;
+                    // Already in credits (see the quota card above): no scaling.
+                    // Anything from a credit up is worth noticing on a 1000/month
+                    // allowance, so that's where the row switches to the warning colour.
+                    double credits = e.cost;
                     char c[32];
-                    if (usd >= 0.01) snprintf(c, sizeof(c), "$%.2f", usd);
-                    else             snprintf(c, sizeof(c), "$%.4f", usd);
+                    if (credits >= 1.0) snprintf(c, sizeof(c), "%.1f", credits);
+                    else                snprintf(c, sizeof(c), "%.3f", credits);
                     int cw = 0; measureText(small, c, &cw, nullptr);
-                    drawText(renderer, small, c, costX - cw, ry + 6, usd >= 0.01 ? Theme::warning : Theme::textMuted);
+                    drawText(renderer, small, c, costX - cw, ry + 6, credits >= 1.0 ? Theme::warning : Theme::textMuted);
 
                     fillRect(renderer, mainPaneX + 50, ry + rowH - 1, mainPaneW - 100, 1, Theme::accentMuted);
                 }

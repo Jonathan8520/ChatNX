@@ -89,8 +89,13 @@ static std::string systemPrompt(const Config& cfg) {
         "Use plain text only: no Markdown, no code fences, no asterisks, no headings.";
 }
 
-static std::string buildRequest(const Config& cfg, const std::vector<Message>& history) {
-    std::string body = "{\"model\":\"" + jsonEscape(cfg.model) + "\",\"messages\":[";
+static std::string buildRequest(const Config& cfg, const std::vector<Message>& history,
+                                bool withTemperature) {
+    // Chat goes through the universal driver endpoint: the real request is the
+    // `args` object, wrapped in the interface/driver/method envelope.
+    std::string body = std::string("{\"interface\":\"") + CHAT_INTERFACE + "\",\"driver\":\""
+        + CHAT_DRIVER + "\",\"method\":\"complete\",\"args\":{";
+    body += "\"model\":\"" + jsonEscape(cfg.model) + "\",\"messages\":[";
     body += "{\"role\":\"system\",\"content\":\"" + jsonEscape(systemPrompt(cfg)) + "\"}";
     size_t start = history.size() > 16 ? history.size() - 16 : 0;
     for (size_t i = start; i < history.size(); ++i) {
@@ -121,7 +126,9 @@ static std::string buildRequest(const Config& cfg, const std::vector<Message>& h
         }
         body += "}";
     }
-    body += "],\"temperature\":0.4,\"max_tokens\":700}";
+    body += "]";
+    if (withTemperature) body += ",\"temperature\":0.4";
+    body += ",\"max_tokens\":700}}";
     return body;
 }
 
@@ -286,12 +293,13 @@ void startQuotaFetch(AppState& state) {
 
 // ---- Chat request ----------------------------------------------------------
 
-static bool callPuter(const Config& cfg, const std::vector<Message>& history,
-                      std::string& answer, NetError& code, std::string& apiDetail) {
+// One POST to the driver endpoint. Split out of callPuter so the temperature
+// fallback below can replay the request without duplicating the curl setup.
+static bool postChat(const Config& cfg, const std::string& body,
+                     std::string& response, long& status, CURLcode& cc) {
     CURL* curl = curl_easy_init();
-    if (!curl) { code = NetError::ClientInit; return false; }
-    std::string response;
-    std::string body = buildRequest(cfg, history);
+    if (!curl) return false;
+    response.clear();
     std::string auth = "Authorization: Bearer " + cfg.token;
     curl_slist* headers = nullptr;
     headers = curl_slist_append(headers, auth.c_str());
@@ -308,11 +316,31 @@ static bool callPuter(const Config& cfg, const std::vector<Message>& history,
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 90L);
     curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/2.0");
 
-    CURLcode cc = curl_easy_perform(curl);
-    long status = 0;
+    cc = curl_easy_perform(curl);
+    status = 0;
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
     curl_slist_free_all(headers);
     curl_easy_cleanup(curl);
+    return true;
+}
+
+static bool callPuter(const Config& cfg, const std::vector<Message>& history,
+                      std::string& answer, NetError& code, std::string& apiDetail) {
+    std::string response;
+    long status = 0;
+    CURLcode cc = CURLE_OK;
+    if (!postChat(cfg, buildRequest(cfg, history, true), response, status, cc)) {
+        code = NetError::ClientInit; return false;
+    }
+
+    // Some models (OpenAI's reasoning line — gpt-5.5 today) accept only their
+    // default temperature and hard-fail on ours. The set isn't knowable ahead of
+    // time, least of all for an ID typed into the "custom model" row, so rather
+    // than carry a list that rots we let the server tell us and replay once
+    // without the parameter. Every model answers fine that way; only the models
+    // that reject it lose the deliberate 0.4.
+    if (cc == CURLE_OK && status == 400 && response.find("temperature") != std::string::npos)
+        postChat(cfg, buildRequest(cfg, history, false), response, status, cc);
 
     if (cc != CURLE_OK) {
         code = classifyError(0, cc);
@@ -320,6 +348,13 @@ static bool callPuter(const Config& cfg, const std::vector<Message>& history,
     }
     if (status < 200 || status >= 300) {
         code = classifyError(status, CURLE_OK);
+        apiDetail = extractApiError(response);
+        return false;
+    }
+    // /drivers/call can answer HTTP 200 with the failure inside the body, so a
+    // 2xx is not proof of success on its own (same guard as generateImage).
+    if (response.find("\"success\":true") == std::string::npos) {
+        code = NetError::Rejected;
         apiDetail = extractApiError(response);
         return false;
     }
@@ -438,7 +473,9 @@ static bool classifyImageIntent(const Config& cfg, const std::vector<Message>& h
 
     // Feed the last few turns so references like "yes, generate it" resolve to the
     // image actually discussed, instead of a generic hallucinated prompt.
-    std::string body = "{\"model\":\"gpt-5.4-nano\",\"messages\":[";
+    std::string body = std::string("{\"interface\":\"") + CHAT_INTERFACE + "\",\"driver\":\""
+        + CHAT_DRIVER + "\",\"method\":\"complete\",\"args\":{";
+    body += "\"model\":\"gpt-5.4-nano\",\"messages\":[";
     body += "{\"role\":\"system\",\"content\":\"" + jsonEscape(SYS) + "\"}";
     size_t start = history.size() > 6 ? history.size() - 6 : 0;
     for (size_t i = start; i < history.size(); ++i) {
@@ -449,7 +486,7 @@ static bool classifyImageIntent(const Config& cfg, const std::vector<Message>& h
         std::string role = (history[i].role == "user") ? "user" : "assistant";
         body += ",{\"role\":\"" + role + "\",\"content\":\"" + jsonEscape(text) + "\"}";
     }
-    body += "],\"tools\":" + std::string(TOOLS) + ",\"tool_choice\":\"auto\",\"max_tokens\":320}";
+    body += "],\"tools\":" + std::string(TOOLS) + ",\"tool_choice\":\"auto\",\"max_tokens\":320}}";
 
     std::string response;
     std::string auth = "Authorization: Bearer " + cfg.token;
@@ -491,10 +528,10 @@ static bool generateImage(const Config& cfg, const std::string& prompt,
 
     std::string driver = cfg.imageDriver.empty() ? std::string("openai-image-generation") : cfg.imageDriver;
 
-    // Some drivers require an explicit model (Together 400s without one). Look it
-    // up from the engine table; built-in drivers with an empty model send none.
-    std::string model;
-    for (const auto& e : IMAGE_ENGINES) if (driver == e.driver) { model = e.model; break; }
+    // The model is part of the selected engine, not derivable from the driver: two
+    // engines can share a driver and differ only by model (OpenAI mini vs HD), so
+    // it is stored alongside the driver in the config. Empty = driver's own default.
+    const std::string& model = cfg.imageModel;
 
     std::string args = "{\"prompt\":\"" + jsonEscape(prompt) + "\"";
     if (!model.empty()) args += ",\"model\":\"" + jsonEscape(model) + "\"";
@@ -534,8 +571,8 @@ static bool generateImage(const Config& cfg, const std::string& prompt,
         apiDetail = extractApiError(response);
         return false;
     }
-    // `result` is either an inline base64 data-URL (openai/cloudflare/gemini/xai)
-    // or a plain http(s) link to the image (Together). Handle both.
+    // `result` is either an inline base64 data-URL (OpenAI, Gemini) or a plain
+    // http(s) link to the image (xAI today). Handle both.
     std::string result = jsonStringValue(response, "result");
     std::string png;
     size_t mark = result.find("base64,");

@@ -16,9 +16,29 @@ inline constexpr const char* LEGACY_CONFIG_DIR = "sdmc:/config/chatbotNX";
 // in the REC indicator (ui.cpp). Kept modest to limit STT quota per clip.
 inline constexpr int MIC_MAX_SECONDS = 15;
 
-inline constexpr const char* API_URL   = "https://api.puter.com/puterai/openai/v1/chat/completions";
+// The version shown in the UI, injected by the Makefile from APP_VERSION so the
+// NACP metadata and the Options screen can never disagree. The fallback only
+// applies to builds driven by something other than this Makefile.
+#ifndef APP_VERSION_STR
+#define APP_VERSION_STR "dev"
+#endif
+
+// Puter's universal driver endpoint. The old OpenAI-compatible chat route
+// (/puterai/openai/v1/chat/completions) became subscription-only in Sept 2026:
+// it answers 402 "subscription_required" on every free account, which is what
+// ChatNX users have. The free path is the same `ai-chat` driver puter.js uses,
+// so chat, image generation and speech-to-text now all go through /drivers/call.
+inline constexpr const char* API_URL   = "https://api.puter.com/drivers/call";
 inline constexpr const char* USAGE_URL = "https://api.puter.com/metering/usage";
 inline constexpr const char* IMAGE_URL = "https://api.puter.com/drivers/call";  // txt2img driver
+
+// Chat is a driver call like everything else. `ai-chat` is the ONLY driver on
+// the puter-chat-completion interface (every provider name — openai, claude,
+// gemini… — answers "Driver not found"); it routes to the provider itself from
+// the `model` argument, and normalises both OpenAI- and Anthropic-shaped
+// message content, so the per-family payload in buildRequest still applies.
+inline constexpr const char* CHAT_INTERFACE = "puter-chat-completion";
+inline constexpr const char* CHAT_DRIVER    = "ai-chat";
 
 // Curated shortlist — every ID here was verified to return 200 on the Puter
 // puterai chat endpoint (2026-07). The endpoint also accepts provider-prefixed
@@ -36,33 +56,44 @@ inline constexpr int MODEL_COUNT = (int)(sizeof(MODELS) / sizeof(MODELS[0]));
 // users ($0.25 allowance) can see what burns their quota. Fable is the priciest.
 inline constexpr int MODEL_TIER[] = { 0, 1, 0, 1, 2, 0, 0 };
 
-// Image-generation engines (Puter /drivers/call). Cost per image varies a lot:
-// FLUX (Cloudflare/Together) ~free, gpt-image ~$0.01, Gemini ~$0.04. Labels are
-// hardcoded on purpose (kept out of i18n). `model` is empty for drivers that pick
-// their own default; the `together` driver REQUIRES an explicit model (it 400s
-// with "Model not found: undefined" otherwise).
+// Image-generation engines (Puter /drivers/call). Labels are hardcoded on purpose
+// (kept out of i18n). `model` is empty for drivers that pick their own default.
 //
-// NOTE: replicate-image-generation was DROPPED (2026-07-14). Live test showed the
-// Puter driver hangs ~77 s then returns HTTP 500 "Internal Server Error" on every
-// call — broken server-side, nothing fixable here. Cloudflare/Together are the
-// same FLUX-eco path and work. Any driver ID can still be typed via the on-screen
-// "custom driver" row. Don't add/re-add a driver without a fresh live 200.
+// Measured cost per 1024x1024 image, Sept 2026, by diffing the metering counter
+// (the monthly free allowance is 1000 credits — see the Usage screen):
+//   openai-image-generation, no model  ->  gpt-image-1-mini "low",  4.4 credits
+//   openai-image-generation, gpt-image-1                        -> 22.3 credits
+//   xai-image-generation                                        -> 40.0 credits
+//   gemini-image-generation                                     -> 77.8 credits
+// There is no longer a free image engine: Cloudflare and Together were the two
+// ~$0.00 FLUX options and both are broken server-side (see below).
 //
-// Together returns `result` as a short URL (not a base64 data-URL); generateImage
-// (net.cpp) fetches that URL to get the image bytes.
+// DROPPED, all three broken on Puter's side — do not re-add without a fresh live
+// 200, none of this is fixable from here:
+//   cloudflare-image-generation — the Puter driver injects width/height/num_steps
+//     that Cloudflare's schema now rejects ("Additional or unevaluated properties
+//     not allowed"); sending our own values does not override them.
+//   together-image-generation — Puter whitelists FLUX.1-schnell / FLUX.1-krea-dev,
+//     but Together answers "Unable to access non-serverless model" for each, and
+//     every other name fails Puter's whitelist first.
+//   replicate-image-generation — hangs ~60 s then errors out (2026-07 and again
+//     2026-09, different message each time).
+// Any driver ID can still be typed via the on-screen "custom driver" row.
+//
+// Some drivers return `result` as a plain URL rather than a base64 data-URL (xAI
+// does today); generateImage (net.cpp) fetches that URL to get the image bytes.
 struct ImageEngine { const char* label; const char* driver; const char* model; };
 inline constexpr ImageEngine IMAGE_ENGINES[] = {
-    {"OpenAI (gpt-image)",    "openai-image-generation",     ""},
-    {"Cloudflare FLUX (eco)", "cloudflare-image-generation", ""},
-    {"Together FLUX (eco)",   "together-image-generation",   "black-forest-labs/FLUX.1-schnell"},
-    {"Gemini (Nano Banana)",  "gemini-image-generation",     ""},
-    {"xAI Grok",              "xai-image-generation",        ""},
+    {"OpenAI (gpt-image mini)", "openai-image-generation", ""},
+    {"OpenAI (gpt-image HD)",   "openai-image-generation", "gpt-image-1"},
+    {"xAI Grok",                "xai-image-generation",    ""},
+    {"Gemini (Nano Banana)",    "gemini-image-generation", ""},
 };
 inline constexpr int IMAGE_ENGINE_COUNT = (int)(sizeof(IMAGE_ENGINES) / sizeof(IMAGE_ENGINES[0]));
 
-// Cost tier per image engine (index-aligned with IMAGE_ENGINES), from live Puter
-// pricing: 0 = ~$0.00 (eco), 1 = ~$0.01-0.02, 2 = ~$0.04. Rendered as $/$$/$$$.
-inline constexpr int IMAGE_TIER[] = { 1, 0, 0, 2, 1 };
+// Cost tier per image engine (index-aligned with IMAGE_ENGINES), from the credit
+// costs above: 0 = cheapest (~4 cr), 1 = ~20-40 cr, 2 = ~78 cr. Rendered as $/$$/$$$.
+inline constexpr int IMAGE_TIER[] = { 0, 1, 1, 2 };
 
 struct LanguageChoice { const char* code; const char* name; };
 

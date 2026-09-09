@@ -10,7 +10,7 @@ include $(DEVKITPRO)/libnx/switch_rules
 TARGET		:=	ChatNX
 export APP_TITLE	:=	ChatNX
 export APP_AUTHOR	:=	Jonathan8520
-export APP_VERSION	:=	1.0.0
+export APP_VERSION	:=	1.0.1
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=	data
@@ -24,7 +24,7 @@ ARCH	:=	-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
 CFLAGS	:=	-g -Wall -O2 -ffunction-sections \
 			$(ARCH) $(DEFINES)
 
-CFLAGS	+=	$(INCLUDE) -D__SWITCH__
+CFLAGS	+=	$(INCLUDE) -D__SWITCH__ -DAPP_VERSION_STR='"$(APP_VERSION)"'
 
 CXXFLAGS	:= $(CFLAGS) -fno-rtti -std=gnu++17 -pthread
 

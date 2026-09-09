@@ -1,6 +1,7 @@
 #include "json.h"
 
 #include <cstdlib>
+#include <cstring>
 
 bool parseJsonStringAt(const std::string& json, size_t quote, std::string& out) {
     if (quote >= json.size() || json[quote] != '"') return false;
@@ -90,18 +91,49 @@ double jsonNumberAfter(const std::string& json, const char* key, size_t start) {
     return std::strtod(json.c_str() + pos + 1, nullptr);
 }
 
+// Pulls the assistant's reply out of a /drivers/call chat response. It always
+// lives at result.message.content, but the shape depends on which provider the
+// `ai-chat` driver routed to:
+//   OpenAI / Gemini / DeepSeek — content is a plain string.
+//   Anthropic — content is an ARRAY of typed blocks, and reasoning models emit a
+//     "thinking" block BEFORE the answer, so taking the first block blindly would
+//     show the model's private reasoning instead of its reply. We take the first
+//     block whose type is "text".
+// Anything else (notably content:null, which is what a tool-call turn returns)
+// yields an empty string, which the caller treats as a bad response.
 std::string extractAssistantText(const std::string& json) {
-    size_t choices = json.find("\"choices\"");
-    if (choices == std::string::npos) return {};
-    size_t message = json.find("\"message\"", choices);
+    size_t result = json.find("\"result\"");
+    if (result == std::string::npos) return {};
+    size_t message = json.find("\"message\"", result);
     if (message == std::string::npos) return {};
     size_t content = json.find("\"content\"", message);
     if (content == std::string::npos) return {};
     size_t colon = json.find(':', content + 9);
     if (colon == std::string::npos) return {};
-    size_t quote = json.find('"', colon + 1);
+    size_t v = colon + 1;
+    while (v < json.size() && isSpace(json[v])) ++v;
+    if (v >= json.size()) return {};
+
     std::string out;
-    if (!parseJsonStringAt(json, quote, out)) return {};
+    if (json[v] == '"') {                       // string content — done
+        if (!parseJsonStringAt(json, v, out)) return {};
+        return out;
+    }
+    if (json[v] != '[') return {};              // null, or a shape we don't know
+
+    static const char* MARK = "\"type\":\"text\"";
+    size_t end   = json.find(']', v);
+    size_t block = json.find(MARK, v);
+    if (block == std::string::npos) return {};
+    if (end != std::string::npos && block > end) return {};   // marker is past the array
+    size_t text = json.find("\"text\"", block + std::strlen(MARK));
+    if (text == std::string::npos) return {};
+    size_t tcolon = json.find(':', text + 6);
+    if (tcolon == std::string::npos) return {};
+    size_t q = tcolon + 1;
+    while (q < json.size() && isSpace(json[q])) ++q;
+    if (q >= json.size() || json[q] != '"') return {};
+    if (!parseJsonStringAt(json, q, out)) return {};
     return out;
 }
 

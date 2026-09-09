@@ -97,7 +97,8 @@ static bool writeConfigTemplate() {
         std::string("{\n")
         + "  \"puter_token\": \"PASTE_YOUR_TOKEN_HERE\",\n"
         + "  \"model\": \"claude-haiku-4-5\",\n"
-        + "  \"image_driver\": \"cloudflare-image-generation\",\n"
+        + "  \"image_driver\": \"openai-image-generation\",\n"
+        + "  \"image_model\": \"\",\n"
         + "  \"language\": \"" + detectSystemLanguage() + "\"\n"
         + "}\n";
     fwrite(tpl.data(), 1, tpl.size(), f);
@@ -122,9 +123,31 @@ Config loadConfig(bool& created) {
     std::string model = jsonStringValue(json, "model");
     std::string language = jsonStringValue(json, "language");
     std::string imageDriver = jsonStringValue(json, "image_driver");
+    std::string imageModel = jsonStringValue(json, "image_model");
     if (!model.empty()) cfg.model = model;
     if (!language.empty()) cfg.language = language;
-    if (!imageDriver.empty()) cfg.imageDriver = imageDriver;
+    if (!imageDriver.empty()) { cfg.imageDriver = imageDriver; cfg.imageModel = imageModel; }
+    // Migration: configs written before 1.0.1 may point at an image driver that
+    // Puter has since broken server-side (they were the defaults or the eco picks).
+    // Leaving one in place means every image request fails, so fall back to the
+    // default engine rather than stranding the user on a dead driver.
+    for (const char* dead : {"cloudflare-image-generation", "together-image-generation",
+                             "replicate-image-generation"})
+        if (cfg.imageDriver == dead) { cfg.imageDriver = Config{}.imageDriver; cfg.imageModel.clear(); }
+
+    // A hand-edited config can pair a built-in driver with a model belonging to a
+    // different one. Puter does NOT reject that: it routes on the model and ignores
+    // the driver (verified — a "gemini" driver with model gpt-image-1 bills OpenAI's
+    // rate), so the user would silently run and pay for an engine other than the one
+    // the Options screen names. Drop the stray model so the two agree again. Only
+    // built-in drivers are policed: an unknown driver is a deliberate power-user
+    // choice, and its model is left exactly as written.
+    bool builtIn = false, knownPair = false;
+    for (const auto& e : IMAGE_ENGINES) {
+        if (cfg.imageDriver == e.driver) builtIn = true;
+        if (cfg.imageDriver == e.driver && cfg.imageModel == e.model) knownPair = true;
+    }
+    if (builtIn && !knownPair) cfg.imageModel.clear();
     if (cfg.token == "PASTE_YOUR_TOKEN_HERE") cfg.token.clear();
     return cfg;
 }
@@ -137,6 +160,7 @@ bool saveConfig(const Config& cfg) {
     std::string json = "{\n  \"puter_token\": \"" + jsonEscape(cfg.token)
         + "\",\n  \"model\": \"" + jsonEscape(cfg.model)
         + "\",\n  \"image_driver\": \"" + jsonEscape(cfg.imageDriver)
+        + "\",\n  \"image_model\": \"" + jsonEscape(cfg.imageModel)
         + "\",\n  \"language\": \"" + jsonEscape(cfg.language) + "\"\n}\n";
     bool ok = fwrite(json.data(), 1, json.size(), f) == json.size();
     fclose(f);
