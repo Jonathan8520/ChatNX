@@ -300,7 +300,7 @@ static void deleteConversation(AppState& state, const std::string& id) {
     if (wasCurrent) {
         state.messages.clear();
         state.conversationId = newId();
-        state.conversationTitle = uiText(state.config, "new_conversation");
+        state.conversationTitle.clear();   // drawn as "New conversation" in the current language
         state.conversationCreated = nowText();
         state.selectedImageMessage = -1;
     }

@@ -935,10 +935,12 @@ static void drawViewer(SDL_Renderer* r, const Fonts& fonts, AppState& state, Uin
         for (int i = 0; i < (int)state.messages.size(); ++i)
             if (!state.messages[i].imagePath.empty()) { ++seen; ++tot; if (i == state.selectedImageMessage) cur = seen; }
     }
-    if (tot > 1) {
+    if (tot > 1) {   // on the side the hints leave free (they start on the left in RTL)
         char b[32];
         snprintf(b, sizeof(b), "%d / %d", cur, tot);
-        drawLine(r, fonts.small, b, marginL, 300, footerMid, SDL_Color{255, 255, 255, 255}, false);
+        bool rtl = uiRTL(c);
+        drawLine(r, fonts.small, b, rtl ? screenW - marginL - 300 : marginL, 300, footerMid,
+                 SDL_Color{255, 255, 255, 255}, rtl);
     }
 }
 

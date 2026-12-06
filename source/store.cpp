@@ -2,7 +2,6 @@
 #include "catalog.h"
 #include "imagegen.h"
 #include "constants.h"
-#include "i18n.h"
 #include "json.h"
 #include "util.h"
 
@@ -255,7 +254,7 @@ void beginConversation(AppState& state) {
     storeCurrentConversation(state);
     state.messages.clear();
     state.conversationId = newId();
-    state.conversationTitle = uiText(state.config, "new_conversation");
+    state.conversationTitle.clear();   // drawn as "New conversation" in the current language
     state.conversationCreated = nowText();
     state.scrollOffset = 0;
     state.scrollVelocity = 0; state.scrollResidue = 0;
