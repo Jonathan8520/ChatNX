@@ -20,10 +20,10 @@ kbd_msg_header	Viesti ChatNX:lle
 kbd_msg_guide	Kirjoita viestisi ja vahvista.
 kbd_msg_ok	Lähetä
 
-mic_recording	Nauhoittaa...
+mic_recording	Nauhoitetaan...
 mic_transcribing	Litteroidaan...
 mic_no_device	Mikrofonia ei havaittu (USB-kuulokkeet vaaditaan).
-mic_error	Litterointi epaonnistui.
+mic_error	Litterointi epäonnistui.
 stt_rate	Sanelu on rajoitettu 2 kertaan minuutissa. Yritä pian uudelleen.
 edit	Muokkaa
 rename	Nimeä uudelleen

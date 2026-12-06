@@ -20,10 +20,10 @@ kbd_msg_header	Mesaj către ChatNX
 kbd_msg_guide	Scrie mesajul, apoi confirmă.
 kbd_msg_ok	Trimite
 
-mic_recording	Inregistrare...
+mic_recording	Înregistrare...
 mic_transcribing	Transcriere...
-mic_no_device	Niciun microfon detectat (casti USB necesare).
-mic_error	Transcrierea a esuat.
+mic_no_device	Niciun microfon detectat (căști USB necesare).
+mic_error	Transcrierea a eșuat.
 stt_rate	Dictarea este limitată la 2 pe minut. Încearcă din nou în scurt timp.
 edit	Editează
 rename	Redenumește

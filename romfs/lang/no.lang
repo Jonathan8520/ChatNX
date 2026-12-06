@@ -52,7 +52,7 @@ gallery_empty	Ingen bilder ennå. Bilder du sender eller genererer vises her.
 go_to_chat	Gå til samtalen
 preview	Forhåndsvisning
 zoom	Zoom
-net_err_model_hint	Denne modellen er kanskje ikke tilgjengelig lenger — velg en annen i innstillingene.
+net_err_model_hint	Denne modellen er kanskje ikke tilgjengelig lenger — velg en annen under Alternativer.
 model_not_free	Denne modellen er ikke gratis lenger. ChatNX har byttet tilbake til Auto.
 image_cooldown	Neste gratisbilde om {n} s.
 datetime_format	%d.%m.%Y %H:%M

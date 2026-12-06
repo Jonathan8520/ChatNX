@@ -22,7 +22,7 @@ kbd_msg_ok	Skicka
 
 mic_recording	Spelar in...
 mic_transcribing	Transkriberar...
-mic_no_device	Ingen mikrofon hittades (USB-headset kravs).
+mic_no_device	Ingen mikrofon hittades (USB-headset krävs).
 mic_error	Transkription misslyckades.
 stt_rate	Diktering är begränsad till 2 gånger per minut. Försök igen snart.
 edit	Redigera
@@ -52,7 +52,7 @@ gallery_empty	Inga bilder än. Bilder du skickar eller genererar visas här.
 go_to_chat	Gå till chatten
 preview	Förhandsvisning
 zoom	Zoom
-net_err_model_hint	Den här modellen kanske inte längre är tillgänglig — välj en annan i inställningarna.
+net_err_model_hint	Den här modellen kanske inte längre är tillgänglig — välj en annan under Alternativ.
 model_not_free	Den här modellen är inte längre kostnadsfri. ChatNX har bytt tillbaka till Auto.
 image_cooldown	Nästa kostnadsfria bild om {n} s.
 datetime_format	%Y-%m-%d %H:%M

@@ -22,7 +22,7 @@ kbd_msg_ok	Send
 
 mic_recording	Optager...
 mic_transcribing	Transkriberer...
-mic_no_device	Ingen mikrofon fundet (USB-headset paakraevet).
+mic_no_device	Ingen mikrofon fundet (USB-headset påkrævet).
 mic_error	Transkription mislykkedes.
 stt_rate	Diktering er begrænset til 2 gange i minuttet. Prøv igen om lidt.
 edit	Rediger

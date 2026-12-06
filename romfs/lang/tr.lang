@@ -13,22 +13,22 @@ model_selected	Model seçildi:
 lang_selected	Dil seçildi: 
 no_capture	Nintendo/Album'da ekran görüntüsü bulunamadı.
 capture_title	Ekran görüntüsü analizi
-confirm_delete	Bu sohbeti silmek istediğinize emin misiniz?
+confirm_delete	Bu sohbeti silmek istediğinden emin misin?
 no_cancel	İptal
 choose	Seç
 kbd_msg_header	ChatNX'e mesaj
-kbd_msg_guide	Mesajınızı yazın ve onaylayın.
+kbd_msg_guide	Mesajını yaz ve onayla.
 kbd_msg_ok	Gönder
 
-mic_recording	Kayit...
-mic_transcribing	Metne donusturuluyor...
-mic_no_device	Mikrofon bulunamadi (USB kulaklik gerekli).
-mic_error	Metne donusturme basarisiz.
+mic_recording	Kayıt...
+mic_transcribing	Metne dönüştürülüyor...
+mic_no_device	Mikrofon bulunamadı (USB kulaklık gerekli).
+mic_error	Metne dönüştürme başarısız.
 stt_rate	Dikte dakikada 2 kezle sınırlı. Birazdan tekrar dene.
 edit	Düzenle
 rename	Yeniden adlandır
 kbd_title_header	Sohbeti yeniden adlandır
-kbd_title_guide	Yeni başlığı girin.
+kbd_title_guide	Yeni başlığı gir.
 kbd_title_ok	Yeniden adlandır
 screenshot_short	Ekran görüntüsü
 view_capture	Resmi gör
@@ -69,6 +69,6 @@ theme_system	Sistem
 theme_light	Açık
 theme_dark	Koyu
 ai_warning	Yapay zekâ yanıtları yanlış olabilir.
-compose_hint	Mesaj yazın
+compose_hint	Mesaj yaz
 retry	Tekrar dene
 image_save_failed	Görsel SD karta kaydedilemedi.

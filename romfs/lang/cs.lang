@@ -20,10 +20,10 @@ kbd_msg_header	Zpráva pro ChatNX
 kbd_msg_guide	Napište zprávu a potvrďte.
 kbd_msg_ok	Odeslat
 
-mic_recording	Nahravani...
-mic_transcribing	Prepis...
-mic_no_device	Mikrofon nenalezen (vyzadovan USB headset).
-mic_error	Prepis selhal.
+mic_recording	Nahrávání...
+mic_transcribing	Přepis...
+mic_no_device	Mikrofon nenalezen (vyžadován USB headset).
+mic_error	Přepis selhal.
 stt_rate	Diktovat lze nejvýše dvakrát za minutu. Zkuste to za chvíli znovu.
 edit	Upravit
 rename	Přejmenovat
@@ -52,7 +52,7 @@ gallery_empty	Zatím žádné obrázky. Odeslané nebo vygenerované obrázky se
 go_to_chat	Přejít na konverzaci
 preview	Náhled
 zoom	Přiblížení
-net_err_model_hint	Tento model už možná není dostupný — vyber jiný v možnostech.
+net_err_model_hint	Tento model už možná není dostupný — vyberte jiný v možnostech.
 model_not_free	Tento model už není zdarma. ChatNX se přepnul zpět na Auto.
 image_cooldown	Další obrázek zdarma za {n} s.
 datetime_format	%d.%m.%Y %H:%M

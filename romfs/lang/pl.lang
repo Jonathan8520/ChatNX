@@ -22,8 +22,8 @@ kbd_msg_ok	Wyślij
 
 mic_recording	Nagrywanie...
 mic_transcribing	Transkrypcja...
-mic_no_device	Nie wykryto mikrofonu (wymagany zestaw USB).
-mic_error	Transkrypcja nie powiodla sie.
+mic_no_device	Nie wykryto mikrofonu (wymagany zestaw słuchawkowy USB).
+mic_error	Transkrypcja nie powiodła się.
 stt_rate	Limit dyktowania: 2 razy na minutę. Spróbuj ponownie za chwilę.
 edit	Edytuj
 rename	Zmień nazwę

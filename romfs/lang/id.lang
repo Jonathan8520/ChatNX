@@ -17,7 +17,7 @@ confirm_delete	Yakin ingin menghapus percakapan ini?
 no_cancel	Batal
 choose	Pilih
 kbd_msg_header	Pesan ke ChatNX
-kbd_msg_guide	Ketik pesan Anda, lalu konfirmasi.
+kbd_msg_guide	Ketik pesanmu, lalu konfirmasi.
 kbd_msg_ok	Kirim
 
 mic_recording	Merekam...
