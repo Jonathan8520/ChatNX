@@ -30,9 +30,20 @@ std::vector<Message> apiHistory(const std::vector<Message>& history, size_t maxT
     // ended up judging a bare "oui" with no conversation around it.
     const int keep = latestUserImage(history);
     std::vector<Message> merged;
+    bool failed = false;   // an error bubble since the last kept turn
     for (int i = 0; i < (int)history.size(); ++i) {
-        if (history[i].role == "error") continue;   // UI-only bubble, not a valid API role
+        if (history[i].role == "error") { failed = true; continue; }   // UI-only, not a valid API role
         Message m = history[i];
+        // The user wrote again after a failure: close the failed turn so the
+        // new message stays a turn of its own (see FAILED_TURN_NOTE).
+        if (failed && m.role == "user" && !merged.empty() && merged.back().role == "user") {
+            Message note;
+            note.role = "assistant";
+            note.text = FAILED_TURN_NOTE;
+            note.timestamp = history[i - 1].timestamp;
+            merged.push_back(note);
+        }
+        failed = false;
         // Older screenshots go as a note, BEFORE merging, so the turn becomes
         // plain text and joins its neighbours like any other.
         if (m.role == "user" && i != keep && hasPicture(m)) {

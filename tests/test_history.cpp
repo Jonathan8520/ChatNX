@@ -1,8 +1,8 @@
 // Shaping the conversation before it is sent. The merging rule exists because
-// providers behind Puter glue a run of same-role messages together with no
-// separator: verified live, ["AAA"]["BBB"]["CCC"] reaches the model as
-// "AAABBBCCC". That happens in ordinary use -- every failed request leaves the
-// user's message next to an error bubble, and the bubbles are dropped here.
+// providers behind Puter glued a run of same-role messages together with no
+// separator: verified live, ["AAA"]["BBB"]["CCC"] reached the model as
+// "AAABBBCCC". Error bubbles are dropped here; a failed turn the user wrote
+// after is closed with a short assistant note instead of being merged.
 #include "check.h"
 #include "suites.h"
 #include "history.h"
@@ -44,17 +44,47 @@ int run_history() {
            shape(apiHistory(h, 16)));
     }
 
-    check::section("consecutive same-role turns are merged");
+    check::section("a failed turn is closed before the next message");
     {
-        // Exactly the case seen on console: three failed sends, then a fourth.
+        // Three failed sends, then a fourth: each failure becomes a short
+        // assistant turn, so no message is glued to the one that failed.
         std::vector<Message> h = {
             msg("user", "chien"), msg("error", "refused"),
             msg("user", "hry"),   msg("error", "refused"),
             msg("user", "hi"),    msg("error", "refused"),
             msg("user", "stp"),
         };
+        std::string n = std::string("assistant:") + FAILED_TURN_NOTE;
+        is("each failure closes its turn",
+           shape(apiHistory(h, 16)) == "user:chien|" + n + "|user:hry|" + n + "|user:hi|" + n + "|user:stp",
+           shape(apiHistory(h, 16)));
+    }
+    {
+        // Measured live: merged into "draw me a cat", the question made the
+        // model draw again 2 times out of 4 instead of answering it.
+        std::vector<Message> h = {msg("user", "draw me a cat wearing a hat"), msg("error", "Next free image in 31 s."),
+                                  msg("user", "what is the capital of Australia?")};
+        std::vector<Message> out = apiHistory(h, 16);
+        is("a failed drawing does not absorb the next question",
+           out.size() == 3 && out[1].role == "assistant" && out[1].text == FAILED_TURN_NOTE
+           && out[2].text == "what is the capital of Australia?", shape(out));
+    }
+    {
+        std::vector<Message> h = {msg("user", "hi"), msg("error", "e1"), msg("error", "e2"), msg("user", "again")};
+        is("two bubbles in a row -> one note",
+           shape(apiHistory(h, 16)) == std::string("user:hi|assistant:") + FAILED_TURN_NOTE + "|user:again",
+           shape(apiHistory(h, 16)));
+    }
+    {
+        std::vector<Message> h = {msg("user", "hi"), msg("error", "e1")};
+        is("a trailing bubble adds nothing", shape(apiHistory(h, 16)) == "user:hi", shape(apiHistory(h, 16)));
+    }
+
+    check::section("consecutive same-role turns are merged");
+    {
+        std::vector<Message> h = {msg("user", "one"), msg("user", "two"), msg("user", "three")};
         is("a run becomes one turn, newline-separated",
-           shape(apiHistory(h, 16)) == "user:chien\nhry\nhi\nstp", shape(apiHistory(h, 16)));
+           shape(apiHistory(h, 16)) == "user:one\ntwo\nthree", shape(apiHistory(h, 16)));
     }
     {
         std::vector<Message> h = {msg("assistant", "one"), msg("assistant", "two")};
@@ -124,11 +154,11 @@ int run_history() {
     {
         // Once it is plain text, an older image turn merges with its neighbour
         // instead of leaving two user turns in a row.
-        std::vector<Message> h = {msg("user", "look", "/img/a.jpg", "A"), msg("error", "network error"),
-                                  msg("user", "hello?"), msg("assistant", "hi"),
+        std::vector<Message> h = {msg("user", "look", "/img/a.jpg", "A"), msg("user", "hello?"),
+                                  msg("assistant", "hi"),
                                   msg("user", "now this", "/img/b.jpg", "B")};
         std::vector<Message> out = apiHistory(h, 16);
-        is("note turn merges with the retry",
+        is("note turn merges with the next one",
            shape(out) == "user:look\n[screenshot sent earlier]\nhello?|assistant:hi|user:now this", shape(out));
     }
     {
@@ -178,12 +208,14 @@ int run_history() {
             msg("user", "ok"),   msg("error", "network error"),
             msg("user", "javais dit quoi"),
         };
-        std::vector<Message> out = apiHistory(h, 6);
-        is("dropped bubbles do not eat the window",
-           shape(out) == "user:salut|assistant:Bienvenue sur ChatNX.|user:test\noui\nok\njavais dit quoi",
+        std::vector<Message> out = apiHistory(h, 16);
+        std::string n = std::string("assistant:") + FAILED_TURN_NOTE;
+        is("bubbles become notes, the assistant's reply stays in view",
+           shape(out) == "user:salut|assistant:Bienvenue sur ChatNX.|user:test|" + n + "|user:oui|" + n
+                         + "|user:ok|" + n + "|user:javais dit quoi",
            shape(out));
-        is("the assistant's reply stays in view",
-           out.size() >= 2 && out[1].role == "assistant");
+        is("a bare 'oui' follows a failure note, not an offer to draw",
+           out.size() == 9 && out[5].text == FAILED_TURN_NOTE);
     }
 
     check::section("no empty content is produced by merging");

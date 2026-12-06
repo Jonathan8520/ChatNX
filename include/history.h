@@ -7,17 +7,17 @@
 //  Pure logic, no I/O and no globals, so it is covered by tests/ on the host.
 // ============================================================================
 
-// Drops the UI-only "error" bubbles, merges consecutive turns that share a role,
-// and keeps the last `maxTurns` of what remains — in that order, so the budget
-// counts real conversational turns rather than being spent on dropped bubbles.
+// Drops the UI-only "error" bubbles (the API rejects the role), closing a failed
+// turn with FAILED_TURN_NOTE when the user wrote again after it, merges
+// consecutive turns that share a role, and keeps the last `maxTurns` of what
+// remains — in that order, so the budget counts what is really sent.
 //
-// The merge is the point. Providers want alternating roles, and some silently
-// glue a run of same-role messages into one WITH NO SEPARATOR (seen with 1.x), so
-// "chien", "hry", "stp" reach the model as "chienhrystp" and it answers the
-// gibberish rather than the question. Such runs are routine here: a failed
-// request leaves the user's message followed by an error bubble, and dropping
-// those bubbles (the API rejects the role) leaves the retries adjacent. Joining
-// them with a newline keeps the text readable.
+// Providers want alternating roles, and some silently glue a run of same-role
+// messages into one WITH NO SEPARATOR (seen with 1.x), so "chien", "hry", "stp"
+// reach the model as "chienhrystp" and it answers the gibberish rather than the
+// question. Failures no longer leave such runs (the note sits between them);
+// what remains, e.g. a turn that lost its screenshot next to the following
+// one, is joined with a newline, which keeps the text readable.
 //
 // Only ONE picture is ever sent: the latest user turn that carries one keeps
 // it; every older user picture becomes the note "[screenshot sent earlier]"
@@ -41,3 +41,9 @@ bool carriesImage(const std::vector<Message>& turns);
 
 // The note that replaces an older screenshot (not translated: it is for the model).
 inline constexpr const char* EARLIER_SCREENSHOT_NOTE = "[screenshot sent earlier]";
+
+// The assistant turn that stands for a failed request (an error bubble) when
+// the user wrote again after it. Without it the new message was merged into
+// the failed one, and after a failed drawing the model drew again instead of
+// answering the new question.
+inline constexpr const char* FAILED_TURN_NOTE = "[no reply: the request failed]";
