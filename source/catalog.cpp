@@ -117,6 +117,12 @@ std::string visionModelFor(const ModelCatalog& catalog, const Config& cfg) {
     return visionCandidates(catalog).front();
 }
 
+std::string nextVisionModel(const ModelCatalog& catalog, const std::string& failed) {
+    for (const std::string& id : visionCandidates(catalog))
+        if (id != failed) return id;
+    return {};
+}
+
 bool modelSupportsTools(const ModelCatalog& catalog, const std::string& id) {
     for (const ModelInfo& m : catalog.models)
         if (m.id == id) return m.tools;

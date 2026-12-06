@@ -205,6 +205,7 @@ struct ChatOutcome {
     NetError    code = NetError::None;
     std::string apiDetail;
     bool        modelReset = false;   // the user's model stopped being free; it was replaced by auto
+    bool        modelPaid  = false;   // the refusal was PAID_MODEL_AUTH_REQUIRED (not free, or gone)
 };
 
 // One chat completion against `model`, with the gateway's quirks handled:
@@ -216,24 +217,32 @@ static void chatOnce(const Config& cfg, const ModelCatalog& catalog, const std::
     std::string response;
     long status = 0;
     CURLcode cc = CURLE_OK;
-    auto send = [&](const std::string& to, bool temperature) {
-        return postJson(KILO_CHAT_URL, buildChatBody(cfg, to, turns, temperature, modelSupportsTools(catalog, to)),
-                        response, status, cc);
+    // One request to `to`. Some models accept only their default temperature
+    // and hard-fail on ours. The set isn't knowable ahead of time and free
+    // models come and go, so rather than carry a list that rots, let the
+    // server tell us and replay once without the parameter.
+    auto send = [&](const std::string& to) {
+        bool tools = modelSupportsTools(catalog, to);
+        if (!postJson(KILO_CHAT_URL, buildChatBody(cfg, to, turns, true, tools), response, status, cc))
+            return false;
+        if (cc == CURLE_OK && status == 400 && response.find("temperature") != std::string::npos)
+            return postJson(KILO_CHAT_URL, buildChatBody(cfg, to, turns, false, tools), response, status, cc);
+        return true;
     };
-    if (!send(model, true)) { out.code = NetError::ClientInit; return; }
-    // Some models accept only their default temperature and hard-fail on ours.
-    // The set isn't knowable ahead of time and free models come and go, so
-    // rather than carry a list that rots, let the server tell us and replay
-    // once without the parameter.
-    if (cc == CURLE_OK && status == 400 && response.find("temperature") != std::string::npos)
-        send(model, false);
+    // The exchange with `to` failed: say how (the error of THAT exchange).
+    auto failed = [&](const std::string& to, bool picked) {
+        if (cc == CURLE_OK && status >= 200 && status < 300) return false;
+        out.code = classifyFailure(cc != CURLE_OK, cc == CURLE_OPERATION_TIMEDOUT, status, response, picked);
+        if (cc == CURLE_OK) {
+            out.apiDetail = extractApiError(response);
+            out.modelPaid = extractApiErrorCode(response) == "PAID_MODEL_AUTH_REQUIRED";
+        }
+        printf("[CHAT] model=%s curl=%d status=%ld body=%.200s\n", to.c_str(), (int)cc, status, response.c_str());
+        return true;
+    };
 
-    if (cc != CURLE_OK || status < 200 || status >= 300) {
-        out.code = classifyFailure(cc != CURLE_OK, cc == CURLE_OPERATION_TIMEDOUT, status, response, userPicked);
-        if (cc == CURLE_OK) out.apiDetail = extractApiError(response);
-        printf("[CHAT] model=%s curl=%d status=%ld body=%.200s\n", model.c_str(), (int)cc, status, response.c_str());
-        return;
-    }
+    if (!send(model)) { out.code = NetError::ClientInit; return; }
+    if (failed(model, userPicked)) return;
 
     ChatReply reply = readChatReply(response);
     if (reply.answer.empty() && reply.imagePrompt.empty()) {
@@ -246,8 +255,11 @@ static void chatOnce(const Config& cfg, const ModelCatalog& catalog, const std::
         std::string other = retryModel(pool, extractResponseModel(response));
         printf("[CHAT] empty answer from %s, retrying on %s\n",
                extractResponseModel(response).c_str(), other.c_str());
-        if (!other.empty() && send(other, true) && cc == CURLE_OK && status >= 200 && status < 300)
+        if (!other.empty()) {
+            if (!send(other)) { out.code = NetError::ClientInit; return; }
+            if (failed(other, false)) return;   // a limit or an outage, not "empty"
             reply = readChatReply(response);
+        }
     }
     if (reply.answer.empty() && reply.imagePrompt.empty()) { out.code = NetError::BadResponse; return; }
     out.answer      = reply.answer;
@@ -268,15 +280,22 @@ static bool callChat(const Config& cfg, const ModelCatalog& catalog,
     // Only the user's own pick can stop being free "for them"; a refusal of a
     // model we chose means the free service itself refused (ServiceRefused).
     const bool userPicked = userPickedModel(cfg) && model == cfg.model;
+    const bool image = carriesImage(turns);
     chatOnce(cfg, catalog, model, turns, userPicked, out);
-    if (out.code == NetError::ModelNotFree) {
-        // The model the user picked is no longer free. Say so (the main thread
-        // resets the setting) and still answer, with ChatNX's own choice.
+    // The model is no longer free (or gone). If it was the user's pick, say so
+    // (the main thread resets the setting); either way still answer, with
+    // ChatNX's own choice: the free router for text, and for a screenshot the
+    // next model that reads images, never the one that just refused.
+    if (out.code == NetError::ModelNotFree || (image && out.modelPaid)) {
+        const bool reset = out.code == NetError::ModelNotFree;
         Config fallback = cfg;
-        fallback.model = MODEL_AUTO;
-        out = ChatOutcome{};
-        chatOnce(fallback, catalog, modelForTurns(fallback, catalog, turns), turns, false, out);
-        out.modelReset = true;
+        if (reset) fallback.model = MODEL_AUTO;
+        std::string next = image ? nextVisionModel(catalog, model) : textModelFor(fallback);
+        if (!next.empty()) {
+            out = ChatOutcome{};
+            chatOnce(fallback, catalog, next, turns, false, out);
+        }
+        out.modelReset = reset;
     }
     return out.code == NetError::None;
 }

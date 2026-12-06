@@ -117,6 +117,17 @@ int run_catalog() {
            visionCandidates(none).size() == 1 && visionCandidates(none)[0] == VISION_MODEL_FALLBACK);
     }
 
+    check::section("nextVisionModel");
+    {
+        is("the preferred one failed -> the next one",
+           nextVisionModel(cat, "nvidia/nemotron-3.5-super-vl:free") == "stealth/tinsel-alpha");
+        is("another one failed -> the preferred one",
+           nextVisionModel(cat, "stealth/tinsel-alpha") == "nvidia/nemotron-3.5-super-vl:free");
+        ModelCatalog none;
+        is("the fallback itself failed and nothing else is known -> none",
+           nextVisionModel(none, VISION_MODEL_FALLBACK).empty());
+    }
+
     check::section("tools, retry list, free ids");
     {
         ModelCatalog c;
