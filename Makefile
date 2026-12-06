@@ -10,7 +10,7 @@ include $(DEVKITPRO)/libnx/switch_rules
 TARGET		:=	ChatNX
 export APP_TITLE	:=	ChatNX
 export APP_AUTHOR	:=	Jonathan8520
-export APP_VERSION	:=	1.0.1
+export APP_VERSION	:=	2.0.0
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=	data
