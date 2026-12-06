@@ -57,6 +57,7 @@ mic_recording	กำลังบันทึก...
 mic_transcribing	กำลังถอดเสียง...
 mic_no_device	ไม่พบไมโครโฟน (ต้องใช้ชุดหูฟัง USB)
 mic_error	การถอดเสียงล้มเหลว
+stt_rate	การพิมพ์ด้วยเสียงจำกัดไว้ที่ 2 ครั้งต่อนาที ลองใหม่ในอีกสักครู่
 edit	แก้ไข
 edit_conversation	แก้ไขการสนทนา
 rename	เปลี่ยนชื่อ

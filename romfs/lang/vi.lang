@@ -57,6 +57,7 @@ mic_recording	Đang ghi âm...
 mic_transcribing	Đang phiên âm...
 mic_no_device	Không phát hiện micro (cần tai nghe USB).
 mic_error	Phiên âm thất bại.
+stt_rate	Nhập bằng giọng nói bị giới hạn 2 lần mỗi phút. Thử lại sau giây lát.
 edit	Chỉnh sửa
 edit_conversation	Chỉnh sửa cuộc trò chuyện
 rename	Đổi tên

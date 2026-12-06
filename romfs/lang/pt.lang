@@ -57,6 +57,7 @@ mic_recording	Gravando...
 mic_transcribing	Transcrevendo...
 mic_no_device	Nenhum microfone detectado (headset USB necessario).
 mic_error	Falha na transcricao.
+stt_rate	O ditado está limitado a 2 por minuto. Tente novamente em breve.
 edit	Editar
 edit_conversation	Editar conversa
 rename	Renomear

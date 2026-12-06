@@ -215,6 +215,7 @@ struct AppState {
     bool        sttResultReady = false;
     std::string sttResultText;
     bool        sttResultError = false;
+    NetError    sttErrorCode = NetError::None;      // localized on the main thread
     std::string sttConvId;                          // conversation the in-flight transcription belongs to (result routing)
     std::string sttConvCreated;                     // its created-timestamp, so a discarded empty chat can be recreated
 

@@ -57,6 +57,7 @@ mic_recording	Spelar in...
 mic_transcribing	Transkriberar...
 mic_no_device	Ingen mikrofon hittades (USB-headset kravs).
 mic_error	Transkription misslyckades.
+stt_rate	Diktering är begränsad till 2 gånger per minut. Försök igen snart.
 edit	Redigera
 edit_conversation	Redigera konversation
 rename	Byt namn

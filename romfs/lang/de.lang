@@ -57,6 +57,7 @@ mic_recording	Aufnahme...
 mic_transcribing	Transkription...
 mic_no_device	Kein Mikrofon erkannt (USB-Headset erforderlich).
 mic_error	Transkription fehlgeschlagen.
+stt_rate	Spracheingaben sind auf 2 pro Minute begrenzt. Versuche es gleich erneut.
 edit	Bearbeiten
 edit_conversation	Gespräch bearbeiten
 rename	Umbenennen

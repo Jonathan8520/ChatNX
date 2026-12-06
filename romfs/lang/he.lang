@@ -57,6 +57,7 @@ mic_recording	מקליט...
 mic_transcribing	מתמלל...
 mic_no_device	לא זוהה מיקרופון (נדרשות אוזניות USB).
 mic_error	התמלול נכשל.
+stt_rate	ההכתבה מוגבלת לפעמיים בדקה. נסה שוב בקרוב.
 edit	עריכה
 edit_conversation	עריכת שיחה
 rename	שינוי שם

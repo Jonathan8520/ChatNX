@@ -5,11 +5,11 @@
 #include <vector>
 
 // ============================================================================
-//  STT CLIENT — speech-to-text via Puter's OpenAI-compatible Whisper endpoint.
+//  STT CLIENT — speech-to-text through OVHcloud AI Endpoints (Whisper),
+//  anonymous: 2 requests per minute per connection, 60 s of audio at most.
 //
-//  Sends a WAV file (multipart/form-data) to the transcription API and
-//  delivers the result through AppState, following the same async pattern as
-//  startRequest() in net.cpp.
+//  Sends the WAV (multipart/form-data) and delivers the result through
+//  AppState, following the same async pattern as startRequest() in net.cpp.
 // ============================================================================
 
 // Starts a transcription job in the background.  The WAV data is moved into

@@ -57,6 +57,7 @@ mic_recording	Nagrywanie...
 mic_transcribing	Transkrypcja...
 mic_no_device	Nie wykryto mikrofonu (wymagany zestaw USB).
 mic_error	Transkrypcja nie powiodla sie.
+stt_rate	Limit dyktowania: 2 razy na minutę. Spróbuj ponownie za chwilę.
 edit	Edytuj
 edit_conversation	Edytuj rozmowę
 rename	Zmień nazwę

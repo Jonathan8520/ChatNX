@@ -1,8 +1,7 @@
 #include "stt.h"
 #include "constants.h"
 #include "i18n.h"
-#include "json.h"
-#include "util.h"
+#include "speech.h"
 
 #include <SDL2/SDL.h>
 #include <curl/curl.h>
@@ -12,102 +11,88 @@
 #include <vector>
 
 // ============================================================================
-//  STT CLIENT — call puter-speech2txt driver via drivers/call.
+//  STT CLIENT — OVHcloud AI Endpoints Whisper, anonymous, multipart upload.
 // ============================================================================
-
-// TranscriptionJob is declared in types.h.
-// base64Encode() comes from util.h (byte-safe: casts each char to unsigned).
 
 static size_t curlWriteSTT(char* ptr, size_t size, size_t nmemb, void* userdata) {
     size_t bytes = size * nmemb;
     auto* s = static_cast<std::string*>(userdata);
-    if (s->size() + bytes > 16 * 1024 * 1024) return 0;  // abort a runaway response
+    if (s->size() + bytes > 1024 * 1024) return 0;   // a transcription is a few hundred bytes
     s->append(ptr, bytes);
     return bytes;
 }
 
-static int SDLCALL sttThread(void* userdata) {
-    TranscriptionJob* job = static_cast<TranscriptionJob*>(userdata);
-
+// One OpenAI-style transcription request: the WAV as a file part plus the
+// model, the language hint and the answer format. No key: anonymous callers
+// get 2 requests per minute per connection.
+static void postTranscription(const char* url, const std::vector<uint8_t>& wav, const std::string& language,
+                              std::string& response, long& status, CURLcode& cc) {
+    response.clear();
+    status = 0;
     CURL* curl = curl_easy_init();
-    if (!curl) {
-        std::lock_guard<std::mutex> lock(job->state->sttMutex);
-        job->state->sttResultText  = "HTTPS client unavailable.";
-        job->state->sttResultError = true;
-        job->state->sttResultReady = true;
-        job->state->sttBusy.store(false);
-        delete job;
-        return 0;
+    if (!curl) { cc = CURLE_FAILED_INIT; return; }
+    curl_mime* form = curl_mime_init(curl);
+    curl_mimepart* part = curl_mime_addpart(form);
+    curl_mime_name(part, "file");
+    curl_mime_data(part, reinterpret_cast<const char*>(wav.data()), wav.size());
+    curl_mime_filename(part, "speech.wav");
+    curl_mime_type(part, "audio/wav");
+    part = curl_mime_addpart(form);
+    curl_mime_name(part, "model");
+    curl_mime_data(part, OVH_STT_MODEL, CURL_ZERO_TERMINATED);
+    if (!language.empty()) {
+        part = curl_mime_addpart(form);
+        curl_mime_name(part, "language");
+        curl_mime_data(part, language.c_str(), CURL_ZERO_TERMINATED);
     }
+    part = curl_mime_addpart(form);
+    curl_mime_name(part, "response_format");
+    curl_mime_data(part, "json", CURL_ZERO_TERMINATED);
 
-    std::string response;
-
-    // Encode audio to base64 Data URL
-    std::string audioB64 = "data:audio/wav;base64," +
-        base64Encode(std::string(job->wavData.begin(), job->wavData.end()));
-
-    // Whisper expects ISO 639-1 codes; our codes are already in that format
-    // except zh-CN / zh-TW which Whisper maps to "zh".
-    std::string langHint = job->language;
-    if (langHint.size() > 2 && langHint[2] == '-') langHint = langHint.substr(0, 2);
-
-    // Build JSON payload for drivers/call
-    std::string jsonBody = "{\"interface\":\"puter-speech2txt\",\"service\":\"openai-speech2txt\",\"method\":\"transcribe\",\"args\":{";
-    jsonBody += "\"file\":\"" + audioB64 + "\"";
-    if (!langHint.empty()) {
-        jsonBody += ",\"language\":\"" + langHint + "\"";
-    }
-    jsonBody += "}}";
-
-    curl_slist* headers = nullptr;
-    headers = curl_slist_append(headers, "Content-Type: text/plain;actually=json");
-
-    // Puter drivers endpoint
-    std::string driverUrl = "https://api.puter.com/drivers/call";
-
-    curl_easy_setopt(curl, CURLOPT_URL, driverUrl.c_str());
-    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, jsonBody.c_str());
-    curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, (long)jsonBody.size());
+    curl_easy_setopt(curl, CURLOPT_URL, url);
+    curl_easy_setopt(curl, CURLOPT_MIMEPOST, form);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curlWriteSTT);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L);
-    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/2.0");
-
-    CURLcode cc = curl_easy_perform(curl);
-    long status = 0;
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/" APP_VERSION_STR);
+    cc = curl_easy_perform(curl);
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
-    curl_slist_free_all(headers);
+    curl_mime_free(form);
     curl_easy_cleanup(curl);
+}
 
-    std::string text;
-    bool ok = false;
+static int SDLCALL sttThread(void* userdata) {
+    TranscriptionJob* job = static_cast<TranscriptionJob*>(userdata);
+    const std::string language = sttLanguage(job->language);
 
-    if (cc != CURLE_OK) {
-        text = std::string("Network error: ") + curl_easy_strerror(cc);
-    } else if (status < 200 || status >= 300) {
-        text = extractApiError(response);
-        if (text.empty()) text = "Puter STT HTTP error " + std::to_string(status);
-    } else {
-        // Parse {"success":true,"result":{"text":"..."}} response
-        text = jsonStringValue(response, "text");
-        if (!text.empty()) {
-            ok = true;
-        } else {
-            // Check for error inside success=false payload
-            text = jsonStringValue(response, "message");
-            if (text.empty()) text = "Could not parse transcription response.";
-        }
+    std::string response;
+    long status = 0;
+    CURLcode cc = CURLE_OK;
+    postTranscription(OVH_STT_URL, job->wavData, language, response, status, cc);
+    // The per-model host is the one that answered end to end; the documented
+    // router is kept for the day that host moves (gone, or no longer resolves).
+    if (cc == CURLE_COULDNT_RESOLVE_HOST || (cc == CURLE_OK && status == 404)) {
+        printf("[STT] %s unavailable (curl=%d status=%ld), trying %s\n", OVH_STT_URL, (int)cc, status, OVH_STT_FALLBACK_URL);
+        postTranscription(OVH_STT_FALLBACK_URL, job->wavData, language, response, status, cc);
     }
 
-    printf("[STT] %s — status=%ld, text=%s\n", ok ? "OK" : "FAIL", status,
-           text.substr(0, 80).c_str());
+    // Worker thread: codes only, the main thread writes the localized text.
+    NetError code = NetError::None;
+    std::string text;
+    if (cc != CURLE_OK)                     code = cc == CURLE_OPERATION_TIMEDOUT ? NetError::Timeout : NetError::Network;
+    else if (status == 429)                 code = NetError::RateLimited;
+    else if (status >= 500)                 code = NetError::ServerDown;
+    else if (status < 200 || status >= 300) code = NetError::Rejected;
+    else text = transcriptionText(response);   // empty: nothing intelligible was heard
 
+    printf("[STT] curl=%d status=%ld text=%.80s body=%.120s\n", (int)cc, status, text.c_str(),
+           code == NetError::None ? "" : response.c_str());
     {
         std::lock_guard<std::mutex> lock(job->state->sttMutex);
         job->state->sttResultText  = text;
-        job->state->sttResultError = !ok;
+        job->state->sttResultError = code != NetError::None;
+        job->state->sttErrorCode   = code;
         job->state->sttResultReady = true;
     }
     job->state->sttBusy.store(false);
@@ -128,14 +113,14 @@ void startTranscription(AppState& state, std::vector<uint8_t> wavData) {
         std::move(wavData)
     };
 
-    SDL_Thread* thread = SDL_CreateThreadWithStackSize(
-        sttThread, "stt-http", 8 * 1024 * 1024, job);
+    SDL_Thread* thread = SDL_CreateThreadWithStackSize(sttThread, "stt-http", 2 * 1024 * 1024, job);
     if (!thread) {
         delete job;
         state.sttBusy.store(false);
         std::lock_guard<std::mutex> lock(state.sttMutex);
-        state.sttResultText  = std::string("Failed to start STT: ") + SDL_GetError();
+        state.sttResultText.clear();
         state.sttResultError = true;
+        state.sttErrorCode   = NetError::ClientInit;
         state.sttResultReady = true;
         return;
     }

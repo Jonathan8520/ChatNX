@@ -16,7 +16,8 @@ inline constexpr const char* LEGACY_CONFIG_DIR = "sdmc:/config/chatbotNX";
 
 // Voice dictation: hard cap on a single recording (seconds). Capture auto-stops
 // here — enforced in main.cpp (UI timer) and audio.cpp (buffer cap), and shown
-// in the REC indicator (ui.cpp). Kept modest to limit STT quota per clip.
+// in the REC indicator (ui.cpp). Far below the service's own 60 s per
+// anonymous request; long enough for a question, short enough to upload fast.
 inline constexpr int MIC_MAX_SECONDS = 15;
 
 // The version shown in the UI, injected by the Makefile from APP_VERSION so the
@@ -56,6 +57,18 @@ inline constexpr const char* VISION_MODEL_FALLBACK = "nvidia/nemotron-3.5-super-
 // least IMAGE_COOLDOWN_SECONDS apart, HTTP 402 + Retry-After beyond that.
 inline constexpr const char* POLLINATIONS_IMAGE_URL = "https://image.pollinations.ai/prompt/";
 inline constexpr int IMAGE_COOLDOWN_SECONDS = 45;
+
+// OVHcloud AI Endpoints (dictation), OpenAI-compatible transcription, no key:
+// 2 requests per minute per connection and model. The documented router host
+// answered every anonymous call from a cloud IP with a 429 carrying a YEARLY
+// cap (2026-12-06), while the model's own host (the catalog's api_base_url)
+// transcribed. So the model host goes first and the router is the fallback,
+// used only if the first stops existing (404, or the name no longer resolves).
+inline constexpr const char* OVH_STT_URL =
+    "https://whisper-large-v3-turbo.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/audio/transcriptions";
+inline constexpr const char* OVH_STT_FALLBACK_URL =
+    "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/audio/transcriptions";
+inline constexpr const char* OVH_STT_MODEL = "whisper-large-v3-turbo";
 
 // Curated shortlist — every ID here was verified to return 200 on the Puter
 // puterai chat endpoint (2026-07). The endpoint also accepts provider-prefixed

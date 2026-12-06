@@ -57,6 +57,7 @@ mic_recording	Opname...
 mic_transcribing	Transcriptie...
 mic_no_device	Geen microfoon gedetecteerd (USB-headset vereist).
 mic_error	Transcriptie mislukt.
+stt_rate	Dicteren kan maximaal 2 keer per minuut. Probeer het zo opnieuw.
 edit	Bewerken
 edit_conversation	Gesprek bewerken
 rename	Hernoemen

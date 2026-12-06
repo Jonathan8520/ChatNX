@@ -8,7 +8,7 @@
 
 int main(int argc, char** argv) {
     if (argc < 3) {
-        printf("usage: chatnx_tests <png> <jpg> [json|kilo|catalog|history|util|store|i18n|image ...]\n");
+        printf("usage: chatnx_tests <png> <jpg> [json|kilo|catalog|history|util|store|i18n|image|speech ...]\n");
         return 2;
     }
     const char* png = argv[1];
@@ -30,6 +30,7 @@ int main(int argc, char** argv) {
     if (wanted("util"))    { printf("\n=== util ===\n");    failed += run_util()    ? 1 : 0; }
     if (wanted("store")) { printf("\n=== store ===\n"); failed += run_store() ? 1 : 0; }
     if (wanted("i18n"))  { printf("\n=== i18n ===\n");  failed += run_i18n()  ? 1 : 0; }
+    if (wanted("speech")) { printf("\n=== speech ===\n"); failed += run_speech() ? 1 : 0; }
     if (wanted("image")) { printf("\n=== image ===\n"); failed += run_image(png, jpg) ? 1 : 0; }
 
     printf("\n============================================================\n");

@@ -57,6 +57,7 @@ mic_recording	Inregistrare...
 mic_transcribing	Transcriere...
 mic_no_device	Niciun microfon detectat (casti USB necesare).
 mic_error	Transcrierea a esuat.
+stt_rate	Dictarea este limitată la 2 pe minut. Încearcă din nou în scurt timp.
 edit	Editează
 edit_conversation	Editează conversația
 rename	Redenumește

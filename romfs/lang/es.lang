@@ -57,6 +57,7 @@ mic_recording	Grabando...
 mic_transcribing	Transcribiendo...
 mic_no_device	No se detecto microfono (auriculares USB requeridos).
 mic_error	Error en la transcripcion.
+stt_rate	El dictado está limitado a 2 por minuto. Inténtalo de nuevo en breve.
 edit	Editar
 edit_conversation	Editar conversación
 rename	Renombrar

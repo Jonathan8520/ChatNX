@@ -57,6 +57,7 @@ mic_recording	Tar opp...
 mic_transcribing	Transkriberer...
 mic_no_device	Ingen mikrofon funnet (USB-headset kreves).
 mic_error	Transkripsjonen mislyktes.
+stt_rate	Diktering er begrenset til 2 ganger i minuttet. Prøv igjen snart.
 edit	Rediger
 edit_conversation	Rediger samtale
 rename	Gi nytt navn

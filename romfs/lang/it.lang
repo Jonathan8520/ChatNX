@@ -57,6 +57,7 @@ mic_recording	Registrazione...
 mic_transcribing	Trascrizione...
 mic_no_device	Nessun microfono rilevato (cuffie USB richieste).
 mic_error	Trascrizione fallita.
+stt_rate	La dettatura è limitata a 2 al minuto. Riprova a breve.
 edit	Modifica
 edit_conversation	Modifica conversazione
 rename	Rinomina

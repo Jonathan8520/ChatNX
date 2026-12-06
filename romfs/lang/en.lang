@@ -72,6 +72,7 @@ mic_recording	Recording...
 mic_transcribing	Transcribing...
 mic_no_device	No microphone detected (USB headset required).
 mic_error	Transcription failed.
+stt_rate	Dictation is limited to 2 per minute. Try again shortly.
 screenshot_short	Screenshot
 select_capture	Browse images
 view_capture	View image

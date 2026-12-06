@@ -57,6 +57,7 @@ mic_recording	Nahravani...
 mic_transcribing	Prepis...
 mic_no_device	Mikrofon nenalezen (vyzadovan USB headset).
 mic_error	Prepis selhal.
+stt_rate	Diktovat lze nejvýše dvakrát za minutu. Zkuste to za chvíli znovu.
 edit	Upravit
 edit_conversation	Upravit konverzaci
 rename	Přejmenovat

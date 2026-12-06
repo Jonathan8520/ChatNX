@@ -57,6 +57,7 @@ mic_recording	Kayit...
 mic_transcribing	Metne donusturuluyor...
 mic_no_device	Mikrofon bulunamadi (USB kulaklik gerekli).
 mic_error	Metne donusturme basarisiz.
+stt_rate	Dikte dakikada 2 kezle sınırlı. Birazdan tekrar dene.
 edit	Düzenle
 edit_conversation	Sohbeti düzenle
 rename	Yeniden adlandır

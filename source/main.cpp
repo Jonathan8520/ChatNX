@@ -1042,9 +1042,14 @@ int main(int, char**) {
         {
             std::lock_guard<std::mutex> lock(state.sttMutex);
             if (state.sttResultReady) {
-                if (state.sttResultError) {
-                    state.status = uiText(state.config, "mic_error");
-                } else if (!state.sttResultText.empty()) {
+                if (state.sttResultError || state.sttResultText.empty()) {
+                    // The free service allows 2 dictations a minute: say so,
+                    // rather than a generic failure the user would retry at once.
+                    std::string why = uiText(state.config,
+                        state.sttErrorCode == NetError::RateLimited ? "stt_rate" : "mic_error");
+                    state.status = why;
+                    showToast(state, why, Theme::warning);
+                } else {
                     // Inject the transcribed text as a user message and send. Route to
                     // the conversation the user was in when they SPOKE, not the one now
                     // on screen — otherwise switching chats mid-transcription dropped

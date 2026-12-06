@@ -57,6 +57,7 @@ mic_recording	녹음 중...
 mic_transcribing	변환 중...
 mic_no_device	마이크를 찾을 수 없습니다 (USB 헤드셋 필요).
 mic_error	변환에 실패했습니다.
+stt_rate	음성 입력은 1분에 2회로 제한됩니다. 잠시 후 다시 시도하세요.
 edit	편집
 edit_conversation	대화 편집
 rename	이름 변경

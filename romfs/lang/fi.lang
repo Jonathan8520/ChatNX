@@ -57,6 +57,7 @@ mic_recording	Nauhoittaa...
 mic_transcribing	Litteroidaan...
 mic_no_device	Mikrofonia ei havaittu (USB-kuulokkeet vaaditaan).
 mic_error	Litterointi epaonnistui.
+stt_rate	Sanelu on rajoitettu 2 kertaan minuutissa. Yritä pian uudelleen.
 edit	Muokkaa
 edit_conversation	Muokkaa keskustelua
 rename	Nimeä uudelleen

@@ -72,6 +72,7 @@ mic_recording	Enregistrement...
 mic_transcribing	Transcription...
 mic_no_device	Aucun micro détecté (casque USB requis).
 mic_error	Échec de la transcription.
+stt_rate	Dictée limitée à 2 par minute. Réessayez dans un instant.
 screenshot_short	Capture
 select_capture	Parcourir
 view_capture	Voir l'image

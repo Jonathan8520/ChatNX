@@ -57,6 +57,7 @@ mic_recording	Merekam...
 mic_transcribing	Mentranskripsi...
 mic_no_device	Mikrofon tidak terdeteksi (headset USB diperlukan).
 mic_error	Transkripsi gagal.
+stt_rate	Dikte suara dibatasi 2 kali per menit. Tunggu sebentar, lalu coba lagi.
 edit	Edit
 edit_conversation	Edit percakapan
 rename	Ganti nama
