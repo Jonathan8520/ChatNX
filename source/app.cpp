@@ -247,7 +247,9 @@ static void keepPickerSelectionVisible(AppState& state) {
     while (state.pickerSel >= state.pickerFirst + uiPickerVisibleRows(state)) ++state.pickerFirst;
 }
 
-static void openModelPicker(AppState& state) {
+// The picker's rows: Auto, then the free models by name. The selection stays
+// on `selectedId` (Auto if it is not listed).
+static void buildModelRows(AppState& state, const std::string& selectedId) {
     state.pickerModels.clear();
     for (const ModelInfo& m : state.catalog.models)
         if (m.id != TEXT_MODEL_AUTO) state.pickerModels.push_back(m);   // that one is what "Auto" means
@@ -255,11 +257,17 @@ static void openModelPicker(AppState& state) {
                      [](const ModelInfo& a, const ModelInfo& b) { return lowerAscii(a.name) < lowerAscii(b.name); });
     state.pickerSel = 0;
     for (int i = 0; i < (int)state.pickerModels.size(); ++i)
-        if (state.pickerModels[i].id == state.config.model) state.pickerSel = i + 1;
+        if (state.pickerModels[i].id == selectedId) state.pickerSel = i + 1;
+    keepPickerSelectionVisible(state);
+}
+
+static void openModelPicker(AppState& state) {
+    // The list could not be downloaded at startup (offline then?): try again.
+    if (!state.catalogFresh) startCatalogFetch(state);
     state.pickerReturn = Screen::Options;
     state.screen = Screen::Models;
     state.pickerFirst = 0;
-    keepPickerSelectionVisible(state);
+    buildModelRows(state, state.config.model);
 }
 
 static void openLanguagePicker(AppState& state) {
@@ -439,6 +447,7 @@ static bool handleNotice(AppState& state, const Nav& n) {
             state.config.noticeAccepted = true;
             saveConfig(state.config);
             state.screen = Screen::Chat;
+            startCatalogFetch(state);   // nothing is sent before the notice is accepted
         } else {
             state.screen = Screen::Options;
         }
@@ -756,6 +765,12 @@ static void handleViewer(AppState& state, const Nav& n) {
 static void pollChatResult(AppState& state) {
     std::lock_guard<std::mutex> lock(state.resultMutex);
     if (!state.resultReady) return;
+    // The conversation that asked, even if the user moved on; it may also
+    // have been deleted meanwhile, and then nothing is kept.
+    const std::string convId = state.resultConvId;
+    bool sameConv = convId.empty() || convId == state.conversationId;
+    bool targetExists = sameConv || conversationIndex(state, convId) >= 0;
+    if (!targetExists) state.resultImageBytes.clear();
     // A picture comes back as bytes; the file is written here, on the main
     // thread (the SD card is not safe to use from a worker).
     bool hadImageBytes = !state.resultImageBytes.empty();
@@ -776,22 +791,21 @@ static void pollChatResult(AppState& state) {
                           : state.resultText,
                   nowText(), ""};
     // The model the user picked stopped being free; the worker already
-    // answered through the free router. Make that the setting too.
-    if (state.resultModelReset) {
-        state.resultModelReset = false;
+    // answered through the free router. Make that the setting too, unless the
+    // user has picked another model since.
+    if (state.resultModelReset && state.config.model == state.resultModel) {
         state.config.model = MODEL_AUTO;
         saveConfig(state.config);
         showToast(state, uiText(state.config, "model_not_free"));
     }
-    // Deliver to the conversation that asked, even if the user moved on.
-    bool sameConv = state.pendingConvId.empty() || state.pendingConvId == state.conversationId;
+    state.resultModelReset = false;
     if (sameConv) {
         state.messages.push_back(reply);
         state.messages.back().born = SDL_GetTicks();
         state.scrollOffset = 1000000; state.scrollVelocity = 0; state.scrollAnimTarget = -1;
         storeCurrentConversation(state);
     } else {
-        deliverToConversation(state, state.pendingConvId, reply);
+        deliverToConversation(state, convId, reply);
     }
     state.resultReady = false;
 }
@@ -807,6 +821,7 @@ static void pollCatalog(AppState& state) {
         fresh = std::move(state.catalogFetched);
     }
     if (!fetched) return;
+    state.catalogFresh = true;
     state.catalog = std::move(fresh);
     // An empty answer is real (no free model today) but must not erase the
     // last useful cache.
@@ -814,6 +829,12 @@ static void pollCatalog(AppState& state) {
     if (resetUnknownModel(state.config, catalogFreeIds(state.catalog))) {
         saveConfig(state.config);
         showToast(state, uiText(state.config, "model_not_free"));
+    }
+    // The picker is open: show the new list, the selection on the same row.
+    if (state.screen == Screen::Models) {
+        std::string selected = state.pickerSel > 0 && state.pickerSel <= (int)state.pickerModels.size()
+            ? state.pickerModels[state.pickerSel - 1].id : std::string(MODEL_AUTO);
+        buildModelRows(state, selected);
     }
 }
 
@@ -861,9 +882,9 @@ void appStart(AppState& state) {
     state.screen = state.config.noticeAccepted ? Screen::Chat : Screen::Notice;
     state.micAvailable = audioHasDevice();
     // Last launch's model list right away; the current one from the network
-    // in the background.
+    // in the background, once the notice has been accepted.
     state.catalog = loadModelCache();
-    startCatalogFetch(state);
+    if (state.config.noticeAccepted) startCatalogFetch(state);
 }
 
 bool appFrame(AppState& state, const Fonts& fonts, u64 down, u64 held) {
@@ -951,7 +972,15 @@ bool appFrame(AppState& state, const Fonts& fonts, u64 down, u64 held) {
 void appStop(AppState& state) {
     if (state.recording) stopRecording(state, false);
     // Every detached worker holds &state and uses curl: wait for them all
-    // before `state` and curl go away. Each has its own timeout.
-    while (state.busy.load() || state.sttBusy.load() || state.catalogBusy.load()) SDL_Delay(20);
+    // before `state` and curl go away. Cancelled, their transfers end at once;
+    // what they bring back is still delivered (an interrupted answer as an
+    // error, which Retry can redo next time).
+    netCancelAll();
+    while (state.busy.load() || state.sttBusy.load() || state.catalogBusy.load()) {
+        pollChatResult(state);
+        pollTranscription(state);
+        SDL_Delay(20);
+    }
+    pollChatResult(state);
     storeCurrentConversation(state);
 }

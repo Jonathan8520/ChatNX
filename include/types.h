@@ -158,7 +158,9 @@ struct AppState {
     bool        resultReady = false;
     std::string resultText;                        // holds the answer on success
     std::vector<unsigned char> resultImageBytes;   // raw image bytes on an image turn; the MAIN thread writes them to disk (worker never touches fs)
-    std::string pendingConvId;                     // conversation the in-flight request belongs to (result routing)
+    std::string pendingConvId;                     // conversation the in-flight request belongs to (typing line)
+    std::string resultConvId;                      // conversation the finished result belongs to (routing)
+    std::string resultModel;                       // the model setting that request was made with
     bool        resultError = false;
     NetError    resultErrorCode = NetError::None;   // localized on the main thread
     std::string resultApiDetail;                    // the service's raw error text, if any
@@ -218,11 +220,13 @@ struct AppState {
     std::mutex        catalogMutex;
     bool              catalogReady = false;   // a fetch finished (success or not)
     bool              catalogOk    = false;   // ...and produced a catalog
+    bool              catalogFresh = false;   // MAIN THREAD: a fetch succeeded this session
     ModelCatalog      catalogFetched;
 };
 
 struct RequestJob {
     AppState*   state;
+    std::string convId;             // the conversation the answer goes to
     Config      config;
     std::vector<Message> history;   // image bytes are pre-loaded into each Message on the main thread
     ModelCatalog catalog;           // a copy: the main thread may replace state.catalog meanwhile

@@ -12,6 +12,7 @@
 #include <curl/curl.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <ctime>
 #include <mutex>
@@ -89,6 +90,21 @@ static size_t curlWrite(char* ptr, size_t size, size_t nmemb, void* userdata) {
 // The User-Agent every request sends: honest about what is calling.
 static const char* USER_AGENT = "ChatNX/" APP_VERSION_STR;
 
+static std::atomic<bool> g_netCancel{false};
+void netCancelAll() { g_netCancel.store(true); }
+bool netCancelled() { return g_netCancel.load(); }
+
+// curl calls this during a transfer, about once a second at least; non-zero
+// aborts it (CURLE_ABORTED_BY_CALLBACK).
+static int abortIfCancelled(void*, curl_off_t, curl_off_t, curl_off_t, curl_off_t) {
+    return g_netCancel.load() ? 1 : 0;
+}
+
+static void allowCancel(CURL* curl) {
+    curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, abortIfCancelled);
+    curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
+}
+
 // One anonymous GET into a buffer, following redirects. Returns false only if
 // curl could not even start; HTTP and transport outcomes are in status / cc,
 // and the Retry-After header (seconds, 0 if absent) in *retryAfter if asked.
@@ -105,6 +121,7 @@ static bool httpGet(const std::string& url, std::string& out, long& status, CURL
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, timeoutSeconds);
     curl_easy_setopt(curl, CURLOPT_USERAGENT, USER_AGENT);
+    allowCancel(curl);
     cc = curl_easy_perform(curl);
     status = 0;
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
@@ -171,6 +188,7 @@ static bool postJson(const char* url, const std::string& body,
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 90L);
     curl_easy_setopt(curl, CURLOPT_USERAGENT, USER_AGENT);
+    allowCancel(curl);
 
     cc = curl_easy_perform(curl);
     status = 0;
@@ -374,8 +392,18 @@ static int SDLCALL chatThread(void* userdata) {
         out.apiDetail.clear();
         ok = generateImage(*st, imagePrompt, imageBytes, out.code, out.apiDetail, waitSeconds);
     }
+    // One result slot: if the main thread has not taken the previous one yet
+    // (it does every frame), wait for it rather than overwrite it.
+    for (;;) {
+        std::unique_lock<std::mutex> lock(st->resultMutex);
+        if (!st->resultReady) break;
+        lock.unlock();
+        SDL_Delay(10);
+    }
     {
         std::lock_guard<std::mutex> lock(st->resultMutex);
+        st->resultConvId     = job->convId;
+        st->resultModel      = job->config.model;
         st->resultText       = (ok && !wantImage) ? out.answer : std::string();
         st->resultImageBytes = (ok &&  wantImage) ? std::move(imageBytes) : std::vector<unsigned char>();
         st->resultError      = !ok;
@@ -384,8 +412,10 @@ static int SDLCALL chatThread(void* userdata) {
         st->resultModelReset = out.modelReset;
         st->resultWaitSeconds = waitSeconds;
         st->resultReady      = true;
+        // Inside the lock: the main thread never sees the result without
+        // `busy` already cleared, so a request it starts is never dropped.
+        st->busy.store(false);
     }
-    st->busy.store(false);
     delete job;
     return 0;
 }
@@ -398,7 +428,7 @@ static void startChat(AppState& state, std::vector<Message> history, const std::
     if (state.busy.exchange(true)) return;
     state.pendingConvId = convId;                  // route the answer back to this chat
     state.typingBorn    = SDL_GetTicks();          // fades the "writing" line in
-    RequestJob* job = new RequestJob{&state, state.config, std::move(history), state.catalog};
+    RequestJob* job = new RequestJob{&state, convId, state.config, std::move(history), state.catalog};
     preloadRequestImages(job->history, imagePath);   // main-thread file read
     SDL_Thread* thread = SDL_CreateThreadWithStackSize(chatThread, "chat-http", 2 * 1024 * 1024, job);
     if (!thread) {
@@ -407,6 +437,8 @@ static void startChat(AppState& state, std::vector<Message> history, const std::
         std::lock_guard<std::mutex> lock(state.resultMutex);
         state.resultText.clear();
         state.resultImageBytes.clear();
+        state.resultConvId    = convId;
+        state.resultModel     = state.config.model;
         state.resultError     = true;
         state.resultErrorCode = NetError::ClientInit;
         state.resultApiDetail = SDL_GetError();

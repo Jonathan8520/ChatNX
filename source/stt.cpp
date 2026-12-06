@@ -1,6 +1,7 @@
 #include "stt.h"
 #include "constants.h"
 #include "i18n.h"
+#include "net.h"
 #include "speech.h"
 
 #include <SDL2/SDL.h>
@@ -20,6 +21,10 @@ static size_t curlWriteSTT(char* ptr, size_t size, size_t nmemb, void* userdata)
     if (s->size() + bytes > 1024 * 1024) return 0;   // a transcription is a few hundred bytes
     s->append(ptr, bytes);
     return bytes;
+}
+
+static int abortIfCancelled(void*, curl_off_t, curl_off_t, curl_off_t, curl_off_t) {
+    return netCancelled() ? 1 : 0;   // quitting: give up at once
 }
 
 // One OpenAI-style transcription request: the WAV as a file part plus the
@@ -56,6 +61,8 @@ static void postTranscription(const char* url, const std::vector<uint8_t>& wav, 
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L);
     curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/" APP_VERSION_STR);
+    curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, abortIfCancelled);
+    curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
     cc = curl_easy_perform(curl);
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
     curl_mime_free(form);

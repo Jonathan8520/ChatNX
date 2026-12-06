@@ -25,6 +25,11 @@ void startSmartRequestFor(AppState& state, const std::string& convId);
 // which keeps it and writes the cache. No-op while a fetch is running.
 void startCatalogFetch(AppState& state);
 
+// Quitting: every transfer in progress gives up at once (and any started
+// later), so the workers end without waiting for their timeouts.
+void netCancelAll();
+bool netCancelled();
+
 // Maps a NetError code to a localized, human-readable message (the service's own
 // error text, when short, is appended in parentheses). MAIN THREAD ONLY: it
 // calls uiText(), whose tables must not be touched from a worker thread.
