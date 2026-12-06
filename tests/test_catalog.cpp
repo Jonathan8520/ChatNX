@@ -120,12 +120,18 @@ int run_catalog() {
     check::section("nextVisionModel");
     {
         is("the preferred one failed -> the next one",
-           nextVisionModel(cat, "nvidia/nemotron-3.5-super-vl:free") == "stealth/tinsel-alpha");
+           nextVisionModel(cat, {"nvidia/nemotron-3.5-super-vl:free"}) == "stealth/tinsel-alpha");
         is("another one failed -> the preferred one",
-           nextVisionModel(cat, "stealth/tinsel-alpha") == "nvidia/nemotron-3.5-super-vl:free");
+           nextVisionModel(cat, {"stealth/tinsel-alpha"}) == "nvidia/nemotron-3.5-super-vl:free");
+        is("first one empty, its retry refused -> neither of them",
+           nextVisionModel(cat, {"nvidia/nemotron-3.5-super-vl:free", "stealth/tinsel-alpha"}) == "openrouter/free");
+        is("an empty entry (no refusal recorded) is ignored",
+           nextVisionModel(cat, {"nvidia/nemotron-3.5-super-vl:free", ""}) == "stealth/tinsel-alpha");
+        is("all of them had the turn -> none",
+           nextVisionModel(cat, {"nvidia/nemotron-3.5-super-vl:free", "stealth/tinsel-alpha", "openrouter/free"}).empty());
         ModelCatalog none;
         is("the fallback itself failed and nothing else is known -> none",
-           nextVisionModel(none, VISION_MODEL_FALLBACK).empty());
+           nextVisionModel(none, {VISION_MODEL_FALLBACK}).empty());
     }
 
     check::section("tools, retry list, free ids");

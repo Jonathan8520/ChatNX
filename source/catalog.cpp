@@ -2,6 +2,7 @@
 #include "constants.h"
 #include "cJSON.h"
 
+#include <algorithm>
 #include <cstring>
 
 // The picker is a list on a 720p screen: a catalog with hundreds of free
@@ -117,9 +118,9 @@ std::string visionModelFor(const ModelCatalog& catalog, const Config& cfg) {
     return visionCandidates(catalog).front();
 }
 
-std::string nextVisionModel(const ModelCatalog& catalog, const std::string& failed) {
+std::string nextVisionModel(const ModelCatalog& catalog, const std::vector<std::string>& avoid) {
     for (const std::string& id : visionCandidates(catalog))
-        if (id != failed) return id;
+        if (std::find(avoid.begin(), avoid.end(), id) == avoid.end()) return id;
     return {};
 }
 

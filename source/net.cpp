@@ -206,14 +206,17 @@ struct ChatOutcome {
     std::string apiDetail;
     bool        modelReset = false;   // the user's model stopped being free; it was replaced by auto
     bool        modelPaid  = false;   // the refusal was PAID_MODEL_AUTH_REQUIRED (not free, or gone)
+    std::string refusedBy;            // the model that refused that way: never asked again for this turn
 };
 
 // One chat completion against `model`, with the gateway's quirks handled:
 // a 400 about temperature is replayed without it, and an empty answer gets one
 // retry on another free model. The generate_image tool is offered to every
 // model that accepts tools, so the same request answers or asks for a drawing.
+// The retry never goes to a model in `avoid` (they already had this turn).
 static void chatOnce(const Config& cfg, const ModelCatalog& catalog, const std::string& model,
-                     const std::vector<Message>& turns, bool userPicked, ChatOutcome& out) {
+                     const std::vector<Message>& turns, bool userPicked, ChatOutcome& out,
+                     const std::vector<std::string>& avoid = {}) {
     std::string response;
     long status = 0;
     CURLcode cc = CURLE_OK;
@@ -236,6 +239,7 @@ static void chatOnce(const Config& cfg, const ModelCatalog& catalog, const std::
         if (cc == CURLE_OK) {
             out.apiDetail = extractApiError(response);
             out.modelPaid = extractApiErrorCode(response) == "PAID_MODEL_AUTH_REQUIRED";
+            if (out.modelPaid) out.refusedBy = to;
         }
         printf("[CHAT] model=%s curl=%d status=%ld body=%.200s\n", to.c_str(), (int)cc, status, response.c_str());
         return true;
@@ -252,6 +256,7 @@ static void chatOnce(const Config& cfg, const ModelCatalog& catalog, const std::
         // on another model that reads images.
         std::vector<std::string> pool = carriesImage(turns) ? visionCandidates(catalog) : retryCandidates(catalog);
         pool.erase(std::remove(pool.begin(), pool.end(), model), pool.end());
+        for (const std::string& id : avoid) pool.erase(std::remove(pool.begin(), pool.end(), id), pool.end());
         std::string other = retryModel(pool, extractResponseModel(response));
         printf("[CHAT] empty answer from %s, retrying on %s\n",
                extractResponseModel(response).c_str(), other.c_str());
@@ -290,10 +295,13 @@ static bool callChat(const Config& cfg, const ModelCatalog& catalog,
         const bool reset = out.code == NetError::ModelNotFree;
         Config fallback = cfg;
         if (reset) fallback.model = MODEL_AUTO;
-        std::string next = image ? nextVisionModel(catalog, model) : textModelFor(fallback);
+        // Neither the first model nor the one its empty-answer retry went to
+        // and that refused is asked again.
+        const std::vector<std::string> avoid = {model, out.refusedBy};
+        std::string next = image ? nextVisionModel(catalog, avoid) : textModelFor(fallback);
         if (!next.empty()) {
             out = ChatOutcome{};
-            chatOnce(fallback, catalog, next, turns, false, out);
+            chatOnce(fallback, catalog, next, turns, false, out, avoid);
         }
         out.modelReset = reset;
     }

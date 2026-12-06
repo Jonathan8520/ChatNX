@@ -40,9 +40,10 @@ std::string visionModelFor(const ModelCatalog& catalog, const Config& cfg);
 // model that failed, it is also the retry list of an image turn.
 std::vector<std::string> visionCandidates(const ModelCatalog& catalog);
 
-// The vision model to try when `failed` refused an image turn (it stopped being
-// free, or is gone): the best candidate other than it, "" if there is none.
-std::string nextVisionModel(const ModelCatalog& catalog, const std::string& failed);
+// The vision model to try when an image turn was refused (a model stopped
+// being free, or is gone): the best candidate not in `avoid` (the models that
+// already had the turn), "" if there is none.
+std::string nextVisionModel(const ModelCatalog& catalog, const std::vector<std::string>& avoid);
 
 // Whether `id` accepts the tools parameter. Unknown IDs (catalog not loaded,
 // or the model is not in it) count as yes: every free model advertised it on
