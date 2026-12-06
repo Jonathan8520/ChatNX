@@ -55,44 +55,8 @@ inline constexpr int MODEL_COUNT = (int)(sizeof(MODELS) / sizeof(MODELS[0]));
 // users ($0.25 allowance) can see what burns their quota. Fable is the priciest.
 inline constexpr int MODEL_TIER[] = { 0, 1, 0, 1, 2, 0, 0 };
 
-// Image-generation engines (Puter /drivers/call). Labels are hardcoded on purpose
-// (kept out of i18n). `model` is empty for drivers that pick their own default.
-//
-// Measured cost per 1024x1024 image, Sept 2026, by diffing the metering counter
-// (the monthly free allowance is 1000 credits — see the Usage screen):
-//   openai-image-generation, no model  ->  gpt-image-1-mini "low",  4.4 credits
-//   openai-image-generation, gpt-image-1                        -> 22.3 credits
-//   xai-image-generation                                        -> 40.0 credits
-//   gemini-image-generation                                     -> 77.8 credits
-// There is no longer a free image engine: Cloudflare and Together were the two
-// ~$0.00 FLUX options and both are broken server-side (see below).
-//
-// DROPPED, all three broken on Puter's side — do not re-add without a fresh live
-// 200, none of this is fixable from here:
-//   cloudflare-image-generation — the Puter driver injects width/height/num_steps
-//     that Cloudflare's schema now rejects ("Additional or unevaluated properties
-//     not allowed"); sending our own values does not override them.
-//   together-image-generation — Puter whitelists FLUX.1-schnell / FLUX.1-krea-dev,
-//     but Together answers "Unable to access non-serverless model" for each, and
-//     every other name fails Puter's whitelist first.
-//   replicate-image-generation — hangs ~60 s then errors out (2026-07 and again
-//     2026-09, different message each time).
-// Any driver ID can still be typed via the on-screen "custom driver" row.
-//
-// Some drivers return `result` as a plain URL rather than a base64 data-URL (xAI
-// does today); generateImage (net.cpp) fetches that URL to get the image bytes.
-struct ImageEngine { const char* label; const char* driver; const char* model; };
-inline constexpr ImageEngine IMAGE_ENGINES[] = {
-    {"OpenAI (gpt-image mini)", "openai-image-generation", ""},
-    {"OpenAI (gpt-image HD)",   "openai-image-generation", "gpt-image-1"},
-    {"xAI Grok",                "xai-image-generation",    ""},
-    {"Gemini (Nano Banana)",    "gemini-image-generation", ""},
-};
-inline constexpr int IMAGE_ENGINE_COUNT = (int)(sizeof(IMAGE_ENGINES) / sizeof(IMAGE_ENGINES[0]));
-
-// Cost tier per image engine (index-aligned with IMAGE_ENGINES), from the credit
-// costs above: 0 = cheapest (~4 cr), 1 = ~20-40 cr, 2 = ~78 cr. Rendered as $/$$/$$$.
-inline constexpr int IMAGE_TIER[] = { 0, 1, 1, 2 };
+// The config value meaning "let ChatNX pick a free model" (see Config::model).
+inline constexpr const char* MODEL_AUTO = "auto";
 
 struct LanguageChoice { const char* code; const char* name; };
 

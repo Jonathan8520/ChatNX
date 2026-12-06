@@ -200,10 +200,7 @@ static bool postChat(const Config& cfg, const std::string& body,
     CURL* curl = curl_easy_init();
     if (!curl) return false;
     response.clear();
-    std::string auth = "Authorization: Bearer " + cfg.token;
-    curl_slist* headers = nullptr;
-    headers = curl_slist_append(headers, auth.c_str());
-    headers = curl_slist_append(headers, "Content-Type: application/json; charset=utf-8");
+    curl_slist* headers = curl_slist_append(nullptr, "Content-Type: application/json; charset=utf-8");
 
     curl_easy_setopt(curl, CURLOPT_URL, API_URL);
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
@@ -396,9 +393,7 @@ static bool classifyImageIntent(const Config& cfg, const std::vector<Message>& h
     body += "],\"tools\":" + std::string(TOOLS) + ",\"tool_choice\":\"auto\",\"max_tokens\":320}}";
 
     std::string response;
-    std::string auth = "Authorization: Bearer " + cfg.token;
-    curl_slist* headers = curl_slist_append(nullptr, auth.c_str());
-    headers = curl_slist_append(headers, "Content-Type: application/json; charset=utf-8");
+    curl_slist* headers = curl_slist_append(nullptr, "Content-Type: application/json; charset=utf-8");
     curl_easy_setopt(curl, CURLOPT_URL, API_URL);
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
     curl_easy_setopt(curl, CURLOPT_POST, 1L);
@@ -433,23 +428,14 @@ static bool generateImage(const Config& cfg, const std::string& prompt,
     CURL* curl = curl_easy_init();
     if (!curl) { code = NetError::ClientInit; return false; }
 
-    std::string driver = cfg.imageDriver.empty() ? std::string("openai-image-generation") : cfg.imageDriver;
-
-    // The model is part of the selected engine, not derivable from the driver: two
-    // engines can share a driver and differ only by model (OpenAI mini vs HD), so
-    // it is stored alongside the driver in the config. Empty = driver's own default.
-    const std::string& model = cfg.imageModel;
-
-    std::string args = "{\"prompt\":\"" + jsonEscape(prompt) + "\"";
-    if (!model.empty()) args += ",\"model\":\"" + jsonEscape(model) + "\"";
-    args += "}";
+    (void)cfg;
+    const std::string driver = "openai-image-generation";
+    std::string args = "{\"prompt\":\"" + jsonEscape(prompt) + "\"}";
     std::string body =
         "{\"interface\":\"puter-image-generation\",\"driver\":\"" + jsonEscape(driver) + "\","
         "\"method\":\"generate\",\"args\":" + args + "}";
     std::string response;
-    std::string auth = "Authorization: Bearer " + cfg.token;
-    curl_slist* headers = curl_slist_append(nullptr, auth.c_str());
-    headers = curl_slist_append(headers, "Content-Type: application/json; charset=utf-8");
+    curl_slist* headers = curl_slist_append(nullptr, "Content-Type: application/json; charset=utf-8");
     curl_easy_setopt(curl, CURLOPT_URL, IMAGE_URL);
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
     curl_easy_setopt(curl, CURLOPT_POST, 1L);

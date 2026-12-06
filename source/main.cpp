@@ -193,6 +193,7 @@ int main(int, char**) {
     bool configCreated = false;
     AppState state;
     state.config = loadConfig(configCreated);
+    if (state.config.dirty && saveConfig(state.config)) state.config.dirty = false;
     state.conversations = loadConversations();
     state.conversationId = newId();
     state.conversationTitle = uiText(state.config, "new_conversation");

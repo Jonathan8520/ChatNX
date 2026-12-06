@@ -12,16 +12,16 @@
 // ============================================================================
 
 struct Config {
-    std::string token;
-    std::string model       = "claude-haiku-4-5";          // cheap tier AND vision-capable (screenshots work out of the box)
-    std::string language    = "en";
-    // An image engine is the PAIR (driver, model): two entries in IMAGE_ENGINES
-    // can share a driver and differ only by model, so neither field identifies an
-    // engine on its own. Empty model = let the driver pick its own default.
-    // Default is the cheapest working engine (gpt-image-1-mini, ~4 credits/image);
-    // the previous default, cloudflare-image-generation, is broken server-side.
-    std::string imageDriver = "openai-image-generation";
-    std::string imageModel  = "";
+    // "auto" (MODEL_AUTO) = kilo-auto/free for text turns and an automatically
+    // chosen free vision model for turns that carry a screenshot. Anything else
+    // is a free model ID from the Kilo catalog that the user picked.
+    std::string model          = "auto";
+    std::string language       = "en";
+    bool        noticeAccepted = false;   // the first-launch privacy notice was acknowledged
+    // Transient, NEVER persisted: loadConfig() dropped or reset something (a 1.x
+    // Puter token, a model that is not a free Kilo ID...). The main thread saves
+    // right away so the old values leave the SD card.
+    bool        dirty          = false;
 };
 
 struct Message {
@@ -216,7 +216,6 @@ struct RequestJob {
 
 struct TranscriptionJob {
     AppState*              state;
-    std::string            token;
     std::string            language;
     std::vector<uint8_t>   wavData;
 };

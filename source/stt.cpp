@@ -41,7 +41,6 @@ static int SDLCALL sttThread(void* userdata) {
     }
 
     std::string response;
-    std::string auth = "Authorization: Bearer " + job->token;
 
     // Encode audio to base64 Data URL
     std::string audioB64 = "data:audio/wav;base64," +
@@ -61,7 +60,6 @@ static int SDLCALL sttThread(void* userdata) {
     jsonBody += "}}";
 
     curl_slist* headers = nullptr;
-    headers = curl_slist_append(headers, auth.c_str());
     headers = curl_slist_append(headers, "Content-Type: text/plain;actually=json");
 
     // Puter drivers endpoint
@@ -126,7 +124,6 @@ void startTranscription(AppState& state, std::vector<uint8_t> wavData) {
 
     TranscriptionJob* job = new TranscriptionJob{
         &state,
-        state.config.token,
         state.config.language,
         std::move(wavData)
     };

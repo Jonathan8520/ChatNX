@@ -85,6 +85,22 @@ std::string jsonStringValue(const std::string& json, const char* key) {
     return {};
 }
 
+bool jsonBoolValue(const std::string& json, const char* key, bool fallback) {
+    std::string marker = std::string("\"") + key + "\"";
+    for (size_t pos = json.find(marker); pos != std::string::npos;
+         pos = json.find(marker, pos + 1)) {
+        if (!isKeyPosition(json, pos)) continue;
+        size_t colon = json.find(':', pos + marker.size());
+        if (colon == std::string::npos) return fallback;
+        size_t v = colon + 1;
+        while (v < json.size() && isSpace(json[v])) ++v;
+        if (json.compare(v, 4, "true") == 0)  return true;
+        if (json.compare(v, 5, "false") == 0) return false;
+        return fallback;
+    }
+    return fallback;
+}
+
 double jsonNumberAfter(const std::string& json, const char* key, size_t start) {
     size_t pos = json.find(std::string("\"") + key + "\"", start);
     if (pos == std::string::npos || (pos = json.find(':', pos)) == std::string::npos) return 0;

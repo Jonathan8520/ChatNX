@@ -1,5 +1,6 @@
 #pragma once
 #include "types.h"
+#include <string>
 #include <vector>
 
 // ============================================================================
@@ -12,8 +13,18 @@ void migrateLegacyConfig();
 bool saveConversations(const std::vector<Conversation>& conversations);
 std::vector<Conversation> loadConversations();
 
+// Reads config.json, or writes the first-launch one (created = true). Values
+// that 1.x left behind are dropped and Config::dirty is set so the caller saves.
 Config loadConfig(bool& created);
 bool   saveConfig(const Config& cfg);
+
+// True for "auto" and for IDs shaped like a Kilo model ("provider/name").
+bool isPlausibleModelId(const std::string& model);
+
+// Once the free-model catalog is known: a picked model that is no longer in it
+// goes back to "auto". Returns true if cfg changed (the caller saves). An empty
+// list means "catalog unknown" and changes nothing.
+bool resetUnknownModel(Config& cfg, const std::vector<std::string>& freeIds);
 
 // Writes generated-image bytes under CONFIG_DIR/images, returning the new file
 // path (empty on failure). MUST be called on the main thread — Horizon's fsdev is

@@ -18,6 +18,17 @@ static void writeConfig(const std::string& body) {
     fclose(f);
 }
 
+static std::string readText(const char* path) {
+    std::string out;
+    FILE* f = fopen(path, "rb");
+    if (!f) return out;
+    char buf[512];
+    size_t n;
+    while ((n = fread(buf, 1, sizeof(buf), f)) > 0) out.append(buf, n);
+    fclose(f);
+    return out;
+}
+
 static Config load() {
     bool created = false;
     return loadConfig(created);
@@ -25,72 +36,94 @@ static Config load() {
 
 int run_store() {
     check::reset();
-    check::section("config.json - migrating away from dead image drivers");
-    // These three are broken on Puter's side. A config still naming one would
-    // fail every image request, so loadConfig must move it to the default.
-    for (const char* dead : {"cloudflare-image-generation", "together-image-generation",
-                             "replicate-image-generation"}) {
-        writeConfig(std::string("{\"image_driver\":\"") + dead + "\"}");
-        Config c = load();
-        is((std::string(dead) + " -> default").c_str(),
-           c.imageDriver == "openai-image-generation" && c.imageModel.empty(), c.imageDriver);
+    check::section("config.json - first launch");
+    {
+        remove(CONFIG_PATH);
+        bool created = false;
+        Config c = loadConfig(created);
+        std::string onDisk = readText(CONFIG_PATH);
+        is("template written", created && !onDisk.empty(), onDisk);
+        is("defaults: auto model, notice not yet accepted",
+           c.model == "auto" && !c.noticeAccepted && !c.dirty, c.model);
+        is("language detected (stub -> en)", c.language == "en", c.language);
+        is("template has no token field", onDisk.find("token") == std::string::npos, onDisk);
+        bool again = true;
+        Config c2 = loadConfig(again);
+        is("second launch reads it back, no rewrite", !again && c2.model == "auto" && !c2.dirty);
     }
 
-    check::section("config.json - (driver, model) must stay coherent");
-    // Puter routes on the model and ignores the driver, so a mismatched pair
-    // would silently run and bill an engine other than the one the UI names.
-    writeConfig(R"({"image_driver":"gemini-image-generation","image_model":"gpt-image-1"})");
+    check::section("config.json - upgrading a 1.x config");
+    // The exact shape 1.0.1 wrote, token included.
+    writeConfig("{\n  \"puter_token\": \"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.c2lnbmF0dXJl\",\n"
+                "  \"model\": \"claude-haiku-4-5\",\n"
+                "  \"image_driver\": \"openai-image-generation\",\n"
+                "  \"image_model\": \"\",\n"
+                "  \"language\": \"ja\"\n}\n");
     {
         Config c = load();
-        is("mismatched pair -> stray model dropped",
-           c.imageDriver == "gemini-image-generation" && c.imageModel.empty(), c.imageModel);
+        is("loads, language kept", c.language == "ja", c.language);
+        is("Puter model reset to auto", c.model == "auto", c.model);
+        is("flagged for an immediate rewrite", c.dirty);
+        is("notice still to be shown", !c.noticeAccepted);
+        is("rewrite succeeds", saveConfig(c));
+        std::string onDisk = readText(CONFIG_PATH);
+        is("token gone from the file", onDisk.find("puter_token") == std::string::npos
+                                       && onDisk.find("eyJ") == std::string::npos, onDisk);
+        is("image engine fields gone", onDisk.find("image_") == std::string::npos, onDisk);
+        Config r = load();
+        is("rewritten file is clean (no further rewrite)", !r.dirty && r.language == "ja" && r.model == "auto");
     }
-    writeConfig(R"({"image_driver":"openai-image-generation","image_model":"gpt-image-1"})");
+    writeConfig(R"({"puter_token":"PASTE_YOUR_TOKEN_HERE","model":"gpt-5.4-nano","language":"fr"})");
     {
         Config c = load();
-        is("valid pair (OpenAI HD) kept",
-           c.imageDriver == "openai-image-generation" && c.imageModel == "gpt-image-1", c.imageModel);
+        is("1.x template placeholder: also dropped", c.dirty && c.model == "auto" && c.language == "fr");
     }
-    writeConfig(R"({"image_driver":"openai-image-generation","image_model":""})");
+
+    check::section("config.json - model validation");
+    writeConfig(R"({"model":"nvidia/nemotron-3.5-super-vl:free","language":"en","notice_accepted":true})");
     {
         Config c = load();
-        is("valid pair (OpenAI mini) kept",
-           c.imageDriver == "openai-image-generation" && c.imageModel.empty());
+        is("Kilo-shaped ID kept until the catalog is known",
+           c.model == "nvidia/nemotron-3.5-super-vl:free" && !c.dirty, c.model);
+        Config k = c;
+        is("still free -> kept",
+           !resetUnknownModel(k, {"kilo-auto/free", "nvidia/nemotron-3.5-super-vl:free"})
+           && k.model == c.model);
+        Config u = c;
+        is("no longer free -> auto",
+           resetUnknownModel(u, {"kilo-auto/free", "openrouter/free"}) && u.model == "auto", u.model);
+        Config e = c;
+        is("catalog unknown (empty) -> unchanged", !resetUnknownModel(e, {}) && e.model == c.model);
+        Config a; a.model = "auto";
+        is("auto is never reset", !resetUnknownModel(a, {"kilo-auto/free"}) && a.model == "auto");
     }
-    // A hand-typed driver is a deliberate power-user choice: leave it alone.
-    writeConfig(R"({"image_driver":"some-custom-driver","image_model":"custom-model"})");
-    {
-        Config c = load();
-        is("custom driver left untouched",
-           c.imageDriver == "some-custom-driver" && c.imageModel == "custom-model", c.imageModel);
-    }
+    is("anthropic/claude-sonnet-5 is ID-shaped", isPlausibleModelId("anthropic/claude-sonnet-5"));
+    is("claude-sonnet-5 is not", !isPlausibleModelId("claude-sonnet-5"));
+    is("auto is", isPlausibleModelId("auto"));
 
     check::section("config.json - reading and writing");
-    writeConfig(R"({"puter_token":"PASTE_YOUR_TOKEN_HERE","model":"claude-sonnet-5","language":"ja"})");
-    {
-        Config c = load();
-        is("token placeholder cleared", c.token.empty());
-        is("model and language read back", c.model == "claude-sonnet-5" && c.language == "ja");
-    }
     writeConfig("{}");
     {
         Config c = load();
         is("empty config -> defaults",
-           c.model == Config{}.model && c.language == Config{}.language
-           && c.imageDriver == "openai-image-generation");
+           c.model == Config{}.model && c.language == Config{}.language && !c.noticeAccepted);
     }
+    writeConfig(R"({"model":"auto","notice_accepted":"true"})");
+    is("a quoted \"true\" is not a bool", !load().noticeAccepted);
+    writeConfig(R"({"model":"auto", "notice_accepted" : true , "language":"de"})");
+    is("spaced-out bool still read", load().noticeAccepted);
     {
         Config w;
-        w.token = "eyJhbGciOi.JIUzI1NiIs.a_signature_long_enough";
-        w.model = "claude-fable-5";
+        w.model = "openrouter/free";
         w.language = "vi";
-        w.imageDriver = "openai-image-generation";
-        w.imageModel = "gpt-image-1";
+        w.noticeAccepted = true;
         saveConfig(w);
         Config r = load();
         is("saveConfig -> loadConfig round-trip",
-           r.token == w.token && r.model == w.model && r.language == w.language
-           && r.imageDriver == w.imageDriver && r.imageModel == w.imageModel);
+           r.model == w.model && r.language == w.language && r.noticeAccepted && !r.dirty);
+        w.noticeAccepted = false;
+        saveConfig(w);
+        is("notice flag written as false too", !load().noticeAccepted);
     }
 
     check::section(".cnx history - round-trip");

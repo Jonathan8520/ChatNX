@@ -14,7 +14,7 @@ void migrateLegacyConfig() {
     if (stat(CONFIG_DIR, &st) == 0) return;         // new location already present
     if (stat(LEGACY_CONFIG_DIR, &st) != 0) return;  // nothing to migrate
     mkdir("sdmc:/config", 0777);
-    rename(LEGACY_CONFIG_DIR, CONFIG_DIR);           // keep the user's token + history
+    rename(LEGACY_CONFIG_DIR, CONFIG_DIR);           // keep the user's settings + history
 }
 
 bool saveConversations(const std::vector<Conversation>& conversations) {
@@ -86,24 +86,31 @@ std::vector<Conversation> loadConversations() {
     return out;
 }
 
-static bool writeConfigTemplate() {
+// The whole config.json, as saveConfig writes it. Kept in one place so the
+// first-launch template and a normal save can never drift apart.
+static std::string configJson(const Config& cfg) {
+    return "{\n  \"model\": \"" + jsonEscape(cfg.model)
+        + "\",\n  \"language\": \"" + jsonEscape(cfg.language)
+        + "\",\n  \"notice_accepted\": " + (cfg.noticeAccepted ? "true" : "false")
+        + "\n}\n";
+}
+
+static bool writeConfigFile(const Config& cfg) {
     mkdir("sdmc:/config", 0777);
     mkdir(CONFIG_DIR, 0777);
     FILE* f = fopen(CONFIG_PATH, "wb");
     if (!f) return false;
-    // First launch: open in the console's own language rather than the
-    // developer's. Unsupported or undetectable -> English.
-    std::string tpl =
-        std::string("{\n")
-        + "  \"puter_token\": \"PASTE_YOUR_TOKEN_HERE\",\n"
-        + "  \"model\": \"claude-haiku-4-5\",\n"
-        + "  \"image_driver\": \"openai-image-generation\",\n"
-        + "  \"image_model\": \"\",\n"
-        + "  \"language\": \"" + detectSystemLanguage() + "\"\n"
-        + "}\n";
-    fwrite(tpl.data(), 1, tpl.size(), f);
-    fclose(f);
-    return true;
+    std::string json = configJson(cfg);
+    bool ok = fwrite(json.data(), 1, json.size(), f) == json.size();
+    if (fclose(f) != 0) ok = false;
+    return ok;
+}
+
+bool isPlausibleModelId(const std::string& model) {
+    // Every Kilo model ID is "provider/name" (kilo-auto/free, openrouter/free,
+    // nvidia/nemotron-...:free). 1.x stored bare Puter IDs such as
+    // "claude-haiku-4-5" or "gpt-5.4-nano": none of them has a slash.
+    return model == MODEL_AUTO || model.find('/') != std::string::npos;
 }
 
 Config loadConfig(bool& created) {
@@ -112,59 +119,46 @@ Config loadConfig(bool& created) {
     if (json.empty()) {
         // readFile() also returns empty when the file is there but unreadable (a
         // transient SD error). Only lay down the template when the config is
-        // genuinely absent -- otherwise we would wipe the user's saved token.
+        // genuinely absent -- otherwise we would overwrite the user's settings.
         struct stat st{};
         if (stat(CONFIG_PATH, &st) == 0 && st.st_size > 0) return Config{};
-        created = writeConfigTemplate();
-        json = readFile(CONFIG_PATH);
+        // First launch: open in the console's own language rather than the
+        // developer's. Unsupported or undetectable -> English.
+        Config fresh;
+        fresh.language = detectSystemLanguage();
+        created = writeConfigFile(fresh);
+        return fresh;
     }
     Config cfg;
-    cfg.token = jsonStringValue(json, "puter_token");
     std::string model = jsonStringValue(json, "model");
     std::string language = jsonStringValue(json, "language");
-    std::string imageDriver = jsonStringValue(json, "image_driver");
-    std::string imageModel = jsonStringValue(json, "image_model");
     if (!model.empty()) cfg.model = model;
     if (!language.empty()) cfg.language = language;
-    if (!imageDriver.empty()) { cfg.imageDriver = imageDriver; cfg.imageModel = imageModel; }
-    // Migration: configs written before 1.0.1 may point at an image driver that
-    // Puter has since broken server-side (they were the defaults or the eco picks).
-    // Leaving one in place means every image request fails, so fall back to the
-    // default engine rather than stranding the user on a dead driver.
-    for (const char* dead : {"cloudflare-image-generation", "together-image-generation",
-                             "replicate-image-generation"})
-        if (cfg.imageDriver == dead) { cfg.imageDriver = Config{}.imageDriver; cfg.imageModel.clear(); }
+    cfg.noticeAccepted = jsonBoolValue(json, "notice_accepted", false);
 
-    // A hand-edited config can pair a built-in driver with a model belonging to a
-    // different one. Puter does NOT reject that: it routes on the model and ignores
-    // the driver (verified — a "gemini" driver with model gpt-image-1 bills OpenAI's
-    // rate), so the user would silently run and pay for an engine other than the one
-    // the Options screen names. Drop the stray model so the two agree again. Only
-    // built-in drivers are policed: an unknown driver is a deliberate power-user
-    // choice, and its model is left exactly as written.
-    bool builtIn = false, knownPair = false;
-    for (const auto& e : IMAGE_ENGINES) {
-        if (cfg.imageDriver == e.driver) builtIn = true;
-        if (cfg.imageDriver == e.driver && cfg.imageModel == e.model) knownPair = true;
-    }
-    if (builtIn && !knownPair) cfg.imageModel.clear();
-    if (cfg.token == "PASTE_YOUR_TOKEN_HERE") cfg.token.clear();
+    // 1.x configs carry a Puter token and an image engine. 2.0.0 needs neither,
+    // and the token is a credential: flag the config so the main thread rewrites
+    // it at once and the token leaves the SD card.
+    for (const char* legacy : {"puter_token", "image_driver", "image_model"})
+        if (json.find(std::string("\"") + legacy + "\"") != std::string::npos) cfg.dirty = true;
+
+    // A 1.x model ID means nothing to Kilo (and would be a paid model there if
+    // it existed): back to Auto. A slash-shaped ID survives until the catalog
+    // is known, where resetUnknownModel() checks it against the free list.
+    if (!isPlausibleModelId(cfg.model)) { cfg.model = MODEL_AUTO; cfg.dirty = true; }
     return cfg;
 }
 
+bool resetUnknownModel(Config& cfg, const std::vector<std::string>& freeIds) {
+    if (cfg.model == MODEL_AUTO || freeIds.empty()) return false;   // nothing to check against
+    for (const std::string& id : freeIds)
+        if (id == cfg.model) return false;
+    cfg.model = MODEL_AUTO;
+    return true;
+}
+
 bool saveConfig(const Config& cfg) {
-    mkdir("sdmc:/config", 0777);
-    mkdir(CONFIG_DIR, 0777);
-    FILE* f = fopen(CONFIG_PATH, "wb");
-    if (!f) return false;
-    std::string json = "{\n  \"puter_token\": \"" + jsonEscape(cfg.token)
-        + "\",\n  \"model\": \"" + jsonEscape(cfg.model)
-        + "\",\n  \"image_driver\": \"" + jsonEscape(cfg.imageDriver)
-        + "\",\n  \"image_model\": \"" + jsonEscape(cfg.imageModel)
-        + "\",\n  \"language\": \"" + jsonEscape(cfg.language) + "\"\n}\n";
-    bool ok = fwrite(json.data(), 1, json.size(), f) == json.size();
-    fclose(f);
-    return ok;
+    return writeConfigFile(cfg);
 }
 
 std::string saveGeneratedImage(const std::vector<unsigned char>& bytes) {

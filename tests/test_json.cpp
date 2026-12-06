@@ -45,6 +45,14 @@ int run_json() {
     is("null value is not harvested", jsonStringValue(R"({"model":null,"other":"x"})", "model").empty());
     is("missing key", jsonStringValue(R"({"a":"b"})", "model").empty());
 
+    check::section("jsonBoolValue");
+    is("true", jsonBoolValue(R"({"notice_accepted":true})", "notice_accepted", false));
+    is("false", !jsonBoolValue(R"({"notice_accepted":false})", "notice_accepted", true));
+    is("absent -> fallback", jsonBoolValue(R"({"a":1})", "notice_accepted", true));
+    is("string is not a bool", !jsonBoolValue(R"({"notice_accepted":"true"})", "notice_accepted", false));
+    is("key inside a value ignored",
+       !jsonBoolValue(R"({"x":"\"notice_accepted\":true","notice_accepted":false})", "notice_accepted", true));
+
     check::section("extractApiError");
     is("puter error body",
        extractApiError(R"({"error":"Model not found: x","message":"Model not found: x","code":"bad_request"})")
