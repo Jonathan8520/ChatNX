@@ -10,7 +10,8 @@
 // Drops the UI-only "error" bubbles (the API rejects the role), closing a failed
 // turn with FAILED_TURN_NOTE when the user wrote again after it, merges
 // consecutive turns that share a role, and keeps the last `maxTurns` of what
-// remains — in that order, so the budget counts what is really sent.
+// remains — in that order, so the budget counts what is really sent. The
+// failure notes ride along with the turn they close and are not counted.
 //
 // Providers want alternating roles, and some silently glue a run of same-role
 // messages into one WITH NO SEPARATOR (seen with 1.x), so "chien", "hry", "stp"

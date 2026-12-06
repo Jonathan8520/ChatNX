@@ -30,6 +30,7 @@ std::vector<Message> apiHistory(const std::vector<Message>& history, size_t maxT
     // ended up judging a bare "oui" with no conversation around it.
     const int keep = latestUserImage(history);
     std::vector<Message> merged;
+    std::vector<bool> isNote;   // per merged turn: a FAILED_TURN_NOTE
     bool failed = false;   // an error bubble since the last kept turn
     for (int i = 0; i < (int)history.size(); ++i) {
         if (history[i].role == "error") { failed = true; continue; }   // UI-only, not a valid API role
@@ -42,6 +43,7 @@ std::vector<Message> apiHistory(const std::vector<Message>& history, size_t maxT
             note.text = FAILED_TURN_NOTE;
             note.timestamp = history[i - 1].timestamp;
             merged.push_back(note);
+            isNote.push_back(true);
         }
         failed = false;
         // Older screenshots go as a note, BEFORE merging, so the turn becomes
@@ -60,8 +62,21 @@ std::vector<Message> apiHistory(const std::vector<Message>& history, size_t maxT
             continue;
         }
         merged.push_back(m);
+        isNote.push_back(false);
     }
 
-    if (merged.size() <= maxTurns) return merged;
-    return std::vector<Message>(merged.end() - (long)maxTurns, merged.end());
+    // The notes ride along with the failed turn they close and do not count:
+    // otherwise each failed send costs two of the maxTurns, as much as a whole
+    // exchange, and a few in a row push the screenshot and the replies out.
+    // At most 2 * maxTurns turns, since a note always follows a real one.
+    size_t real = 0, start = merged.size();
+    while (start > 0) {
+        if (!isNote[start - 1]) {
+            if (real == maxTurns) break;
+            ++real;
+        }
+        --start;
+    }
+    while (start < merged.size() && isNote[start]) ++start;   // never open on a note cut from its turn
+    return std::vector<Message>(merged.begin() + (long)start, merged.end());
 }

@@ -208,7 +208,7 @@ int run_history() {
             msg("user", "ok"),   msg("error", "network error"),
             msg("user", "javais dit quoi"),
         };
-        std::vector<Message> out = apiHistory(h, 16);
+        std::vector<Message> out = apiHistory(h, 6);
         std::string n = std::string("assistant:") + FAILED_TURN_NOTE;
         is("bubbles become notes, the assistant's reply stays in view",
            shape(out) == "user:salut|assistant:Bienvenue sur ChatNX.|user:test|" + n + "|user:oui|" + n
@@ -216,6 +216,27 @@ int run_history() {
            shape(out));
         is("a bare 'oui' follows a failure note, not an offer to draw",
            out.size() == 9 && out[5].text == FAILED_TURN_NOTE);
+    }
+    {
+        // A screenshot, its answer, then seven sends lost in a Wi-Fi outage:
+        // the follow-up question must still carry the picture.
+        std::vector<Message> h = {msg("user", "translate this", "/img/s.jpg", "SHOT"),
+                                  msg("assistant", "It says: welcome.")};
+        for (int i = 0; i < 7; ++i) {
+            h.push_back(msg("user", "try " + std::to_string(i)));
+            h.push_back(msg("error", "network error"));
+        }
+        h.push_back(msg("user", "and the second line?"));
+        std::vector<Message> out = apiHistory(h, 16);
+        is("failure notes do not push the screenshot out", carriesImage(out) && out[0].imageData == "SHOT",
+           std::to_string(out.size()));
+    }
+    {
+        // Cut right after a note: the note goes with the turn it closes.
+        std::vector<Message> h = {msg("user", "a"), msg("error", "e"), msg("user", "b"),
+                                  msg("assistant", "c"), msg("user", "d")};
+        is("the window never opens on a note", shape(apiHistory(h, 3)) == "user:b|assistant:c|user:d",
+           shape(apiHistory(h, 3)));
     }
 
     check::section("no empty content is produced by merging");
