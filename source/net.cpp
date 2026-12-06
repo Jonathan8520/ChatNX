@@ -4,6 +4,7 @@
 #include "i18n.h"
 #include "json.h"
 #include "kilo.h"
+#include "catalog.h"
 #include "util.h"
 
 #include <SDL2/SDL.h>
@@ -76,32 +77,73 @@ static size_t curlWrite(char* ptr, size_t size, size_t nmemb, void* userdata) {
     return bytes;
 }
 
-// GET an arbitrary URL into a byte buffer, following redirects. Used for image
-// drivers (e.g. Together) whose `result` is a link to the image rather than an
-// inline base64 data-URL. No Authorization header: the URL is a provider CDN
-// link on a foreign host, so we must NOT leak the Puter token to it.
-static bool httpGetBinary(const std::string& url, std::string& out) {
+// The User-Agent every request sends: honest about what is calling.
+static const char* USER_AGENT = "ChatNX/" APP_VERSION_STR;
+
+// One anonymous GET into a buffer, following redirects. Returns false only if
+// curl could not even start; HTTP and transport outcomes are in status / cc.
+static bool httpGet(const std::string& url, std::string& out, long& status, CURLcode& cc,
+                    long timeoutSeconds) {
     CURL* curl = curl_easy_init();
     if (!curl) return false;
+    out.clear();
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curlWrite);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &out);
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L);
-    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/2.0");
-    CURLcode cc = curl_easy_perform(curl);
-    long status = 0;
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, timeoutSeconds);
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, USER_AGENT);
+    cc = curl_easy_perform(curl);
+    status = 0;
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
     curl_easy_cleanup(curl);
-    return cc == CURLE_OK && status >= 200 && status < 300 && out.size() >= 8;
+    return true;
+}
+
+// GET an image link (Puter drivers that answer with a URL instead of inline
+// bytes). Success means a 2xx with something image-sized in it.
+static bool httpGetBinary(const std::string& url, std::string& out) {
+    long status = 0;
+    CURLcode cc = CURLE_OK;
+    return httpGet(url, out, status, cc, 60) && cc == CURLE_OK
+        && status >= 200 && status < 300 && out.size() >= 8;
+}
+
+// ---- Model catalog ---------------------------------------------------------
+
+static int SDLCALL catalogThread(void* userdata) {
+    AppState* state = static_cast<AppState*>(userdata);
+    std::string body;
+    long status = 0;
+    CURLcode cc = CURLE_OK;
+    ModelCatalog catalog;
+    // ~625 KB: generous timeout, the app is usable meanwhile (cache or fallbacks).
+    bool ok = httpGet(KILO_MODELS_URL, body, status, cc, 60) && cc == CURLE_OK && status == 200
+           && parseModelCatalog(body, catalog);
+    printf("[MODELS] curl=%d status=%ld bytes=%u -> %s, %u free\n", (int)cc, status,
+           (unsigned)body.size(), ok ? "parsed" : "failed", (unsigned)catalog.models.size());
+    {
+        std::lock_guard<std::mutex> lock(state->catalogMutex);
+        state->catalogFetched = std::move(catalog);
+        state->catalogOk      = ok;
+        state->catalogReady   = true;
+    }
+    state->catalogBusy.store(false);
+    return 0;
+}
+
+void startCatalogFetch(AppState& state) {
+    if (state.catalogBusy.exchange(true)) return;
+    // Parsing 460 nested objects stays far from 2 MB of stack (cJSON is
+    // iterative over arrays, recursive only per nesting level).
+    SDL_Thread* thread = SDL_CreateThreadWithStackSize(catalogThread, "models-http", 2 * 1024 * 1024, &state);
+    if (!thread) { state.catalogBusy.store(false); return; }
+    SDL_DetachThread(thread);
 }
 
 // ---- Chat request ----------------------------------------------------------
-
-// The User-Agent every request sends: honest about what is calling.
-static const char* USER_AGENT = "ChatNX/" APP_VERSION_STR;
 
 // One anonymous JSON POST. No Authorization header, on purpose: the services
 // are used without an account, and there is no credential to leak. Returns
@@ -144,8 +186,8 @@ struct ChatOutcome {
 // One chat completion against `model`, with the gateway's quirks handled:
 // a 400 about temperature is replayed without it, and an empty answer gets one
 // retry on another free text model.
-static void chatOnce(const Config& cfg, const std::string& model, const std::vector<Message>& turns,
-                     bool userPicked, ChatOutcome& out) {
+static void chatOnce(const Config& cfg, const ModelCatalog& catalog, const std::string& model,
+                     const std::vector<Message>& turns, bool userPicked, ChatOutcome& out) {
     std::string response;
     long status = 0;
     CURLcode cc = CURLE_OK;
@@ -171,8 +213,7 @@ static void chatOnce(const Config& cfg, const std::string& model, const std::vec
         // Every free model reasons first; now and then one spends its whole
         // budget there and returns nothing. One retry on a different free text
         // model, never the one that just failed.
-        std::vector<std::string> candidates(std::begin(TEXT_RETRY_FALLBACK), std::end(TEXT_RETRY_FALLBACK));
-        std::string other = retryModel(candidates, extractResponseModel(response));
+        std::string other = retryModel(retryCandidates(catalog), extractResponseModel(response));
         printf("[CHAT] empty answer from %s, retrying on %s\n",
                extractResponseModel(response).c_str(), other.c_str());
         if (!other.empty() && postJson(KILO_CHAT_URL, buildChatBody(cfg, other, turns, true), response, status, cc)
@@ -183,17 +224,18 @@ static void chatOnce(const Config& cfg, const std::string& model, const std::vec
     out.answer = answer;
 }
 
-static bool callChat(const Config& cfg, const std::vector<Message>& history, ChatOutcome& out) {
+static bool callChat(const Config& cfg, const ModelCatalog& catalog,
+                     const std::vector<Message>& history, ChatOutcome& out) {
     const std::vector<Message> turns = apiHistory(history, 16);
     bool userPicked = userPickedModel(cfg);
-    chatOnce(cfg, textModelFor(cfg), turns, userPicked, out);
+    chatOnce(cfg, catalog, textModelFor(cfg), turns, userPicked, out);
     if (out.code == NetError::ModelNotFree) {
         // The model the user picked is no longer free. Say so (the main thread
         // resets the setting) and still answer, through the free router.
         Config fallback = cfg;
         fallback.model = MODEL_AUTO;
         out = ChatOutcome{};
-        chatOnce(fallback, textModelFor(fallback), turns, false, out);
+        chatOnce(fallback, catalog, textModelFor(fallback), turns, false, out);
         out.modelReset = true;
     }
     return out.code == NetError::None;
@@ -216,7 +258,7 @@ static void preloadRequestImages(std::vector<Message>& history, const std::strin
 static int SDLCALL requestThread(void* userdata) {
     RequestJob* job = static_cast<RequestJob*>(userdata);
     ChatOutcome out;
-    bool ok = callChat(job->config, job->history, out);
+    bool ok = callChat(job->config, job->catalog, job->history, out);
     {
         std::lock_guard<std::mutex> lock(job->state->resultMutex);
         job->state->resultText       = ok ? out.answer : std::string();
@@ -236,7 +278,7 @@ void startRequest(AppState& state, const std::string& imagePath) {
     state.status = uiText(state.config, "ai_thinking");
     state.pendingConvId = state.conversationId;   // route the answer back to this chat
     state.typingBorn    = SDL_GetTicks();          // anchor the typing-dots intro
-    RequestJob* job = new RequestJob{&state, state.config, state.messages};
+    RequestJob* job = new RequestJob{&state, state.config, state.messages, state.catalog};
     preloadRequestImages(job->history, imagePath);   // main-thread file reads
     SDL_Thread* thread = SDL_CreateThreadWithStackSize(
         requestThread, "chat-http", 2 * 1024 * 1024, job);
@@ -417,7 +459,7 @@ static int SDLCALL smartThread(void* userdata) {
     std::vector<unsigned char> imageBytes;
     bool ok = wantImage
         ? generateImage(job->config, imagePrompt, imageBytes, out.code, out.apiDetail)
-        : callChat(job->config, job->history, out);
+        : callChat(job->config, job->catalog, job->history, out);
     {
         std::lock_guard<std::mutex> lock(st->resultMutex);
         st->resultText       = (ok && !wantImage) ? out.answer : std::string();
@@ -440,7 +482,7 @@ static void startSmartRequestCore(AppState& state, std::vector<Message> history,
     state.status = uiText(state.config, "ai_thinking");
     state.pendingConvId = convId;                  // route the answer back to this chat
     state.typingBorn    = SDL_GetTicks();          // anchor the typing-dots intro
-    RequestJob* job = new RequestJob{&state, state.config, std::move(history)};
+    RequestJob* job = new RequestJob{&state, state.config, std::move(history), state.catalog};
     preloadRequestImages(job->history, {});   // main-thread file reads (historical images)
     SDL_Thread* thread = SDL_CreateThreadWithStackSize(
         smartThread, "chat-smart", 2 * 1024 * 1024, job);

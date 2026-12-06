@@ -26,6 +26,12 @@ bool isPlausibleModelId(const std::string& model);
 // list means "catalog unknown" and changes nothing.
 bool resetUnknownModel(Config& cfg, const std::vector<std::string>& freeIds);
 
+// The free-model catalog cached on the SD card (MODELS_CACHE_PATH). Load
+// returns an empty catalog when there is no usable cache. MAIN THREAD ONLY,
+// like every other file access.
+ModelCatalog loadModelCache();
+bool         saveModelCache(const ModelCatalog& catalog);
+
 // Writes generated-image bytes under CONFIG_DIR/images, returning the new file
 // path (empty on failure). MUST be called on the main thread — Horizon's fsdev is
 // not thread-safe, so the network worker returns the bytes and this does the write.

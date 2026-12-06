@@ -35,6 +35,22 @@ struct Message {
     Uint32 born = 0;       // SDL_GetTicks() when it first appeared on-screen; 0 = loaded from disk / settled (no intro animation)
 };
 
+// One free model from Kilo Gateway's catalog (GET /models, isFree == true).
+struct ModelInfo {
+    std::string id;
+    std::string name;
+    bool        imageInput = false;   // architecture.input_modalities has "image"
+    bool        tools      = false;   // supported_parameters has "tools"
+};
+
+// The free models as last known: fetched at startup, cached on the SD card.
+// Empty when neither the network nor the cache has provided it yet; every
+// consumer then falls back to the last-resort IDs in constants.h.
+struct ModelCatalog {
+    std::vector<ModelInfo>   models;      // catalog order
+    std::vector<std::string> autoModels;  // what kilo-auto/free routes to (autoRouting.models)
+};
+
 struct AppScreenshot {
     std::string path;
     std::string label;
@@ -197,6 +213,15 @@ struct AppState {
     std::string sttConvId;                          // conversation the in-flight transcription belongs to (result routing)
     std::string sttConvCreated;                     // its created-timestamp, so a discarded empty chat can be recreated
 
+    // Free-model catalog. `catalog` is the MAIN thread's copy (cache, then the
+    // fresh download); the worker hands its result over through catalogFetched.
+    ModelCatalog      catalog;
+    std::atomic<bool> catalogBusy{false};
+    std::mutex        catalogMutex;
+    bool              catalogReady = false;   // a fetch finished (success or not)
+    bool              catalogOk    = false;   // ...and produced a catalog
+    ModelCatalog      catalogFetched;
+
     float deleteDialogScale = 0.0f;
     bool deleteDialogClosing = false;
     int deleteDialogPendingAction = 0;
@@ -214,6 +239,7 @@ struct RequestJob {
     AppState*   state;
     Config      config;
     std::vector<Message> history;   // image bytes are pre-loaded into each Message on the main thread
+    ModelCatalog catalog;           // a copy: the main thread may replace state.catalog meanwhile
 };
 
 struct TranscriptionJob {

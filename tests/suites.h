@@ -6,6 +6,7 @@
 
 int run_json();
 int run_kilo();
+int run_catalog();
 int run_util();
 int run_store();
 int run_i18n();

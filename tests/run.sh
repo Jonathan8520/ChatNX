@@ -2,7 +2,7 @@
 # ============================================================================
 #  Native (host) test suite — no Switch, no network, no devkitPro.
 #
-#  util, json, kilo, store and i18n are portable C++; only types.h drags in <switch.h>
+#  util, json, kilo, catalog, store and i18n are portable C++; only types.h drags in <switch.h>
 #  and <SDL2/SDL.h>, which tests/stubs supplies. Two files are generated into
 #  the build directory rather than edited in place:
 #    - constants.h  with the sdmc:/ paths pointed at a scratch dir
@@ -15,7 +15,7 @@
 #  new ones per run is a lot of interruption for nothing.
 #
 #  Usage:  sh tests/run.sh [--clean] [suite ...]
-#          suite = json | kilo | history | util | store | i18n | image  (default: all)
+#          suite = json | kilo | catalog | history | util | store | i18n | image  (default: all)
 #  Exits non-zero if any suite fails.
 # ============================================================================
 set -u
@@ -71,7 +71,7 @@ INC="-I$GEN -I$ROOT/tests/stubs -I$ROOT/tests -I$ROOT/include"
 # Headers are not tracked per-object; if any of them is newer than an object,
 # that object is stale. Cheap, and correct in the direction that matters.
 HEADERS="$GEN/constants.h $ROOT/include/types.h $ROOT/include/util.h $ROOT/include/json.h \
-$ROOT/include/store.h $ROOT/include/i18n.h $ROOT/include/kilo.h $ROOT/include/cJSON.h $ROOT/include/history.h $ROOT/tests/check.h $ROOT/tests/suites.h \
+$ROOT/include/store.h $ROOT/include/i18n.h $ROOT/include/kilo.h $ROOT/include/catalog.h $ROOT/include/cJSON.h $ROOT/include/history.h $ROOT/tests/check.h $ROOT/tests/suites.h \
 $ROOT/tests/stubs/switch.h $ROOT/tests/stubs/SDL2/SDL.h"
 
 stale() {     # stale <object> <source>
@@ -106,6 +106,7 @@ compile_c() { # compile_c <source> <object>
 compile "$ROOT/source/util.cpp"     "$OBJ/util.o"
 compile "$ROOT/source/json.cpp"     "$OBJ/json.o"
 compile "$ROOT/source/kilo.cpp"     "$OBJ/kilo.o"
+compile "$ROOT/source/catalog.cpp"  "$OBJ/catalog.o"
 compile_c "$ROOT/source/cJSON.c"    "$OBJ/cJSON.o"
 compile "$ROOT/source/history.cpp"  "$OBJ/history.o"
 compile "$ROOT/source/store.cpp"    "$OBJ/store.o"
@@ -113,6 +114,7 @@ compile "$BUILD/i18n_host.cpp"      "$OBJ/i18n.o"
 compile "$ROOT/tests/main.cpp"      "$OBJ/main.o"
 compile "$ROOT/tests/test_json.cpp" "$OBJ/test_json.o"
 compile "$ROOT/tests/test_kilo.cpp" "$OBJ/test_kilo.o"
+compile "$ROOT/tests/test_catalog.cpp" "$OBJ/test_catalog.o"
 compile "$ROOT/tests/test_history.cpp" "$OBJ/test_history.o"
 compile "$ROOT/tests/test_util.cpp" "$OBJ/test_util.o"
 compile "$ROOT/tests/test_store.cpp" "$OBJ/test_store.o"

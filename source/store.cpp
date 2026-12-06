@@ -1,4 +1,5 @@
 #include "store.h"
+#include "catalog.h"
 #include "constants.h"
 #include "i18n.h"
 #include "json.h"
@@ -159,6 +160,26 @@ bool resetUnknownModel(Config& cfg, const std::vector<std::string>& freeIds) {
 
 bool saveConfig(const Config& cfg) {
     return writeConfigFile(cfg);
+}
+
+ModelCatalog loadModelCache() {
+    ModelCatalog catalog;
+    std::string json = readFile(MODELS_CACHE_PATH);
+    // A torn or damaged cache is no worse than none: the fallbacks apply and
+    // the next successful download replaces it.
+    if (json.empty() || !parseModelCatalog(json, catalog)) return ModelCatalog{};
+    return catalog;
+}
+
+bool saveModelCache(const ModelCatalog& catalog) {
+    mkdir("sdmc:/config", 0777);
+    mkdir(CONFIG_DIR, 0777);
+    FILE* f = fopen(MODELS_CACHE_PATH, "wb");
+    if (!f) return false;
+    std::string json = catalogCacheJson(catalog);
+    bool ok = fwrite(json.data(), 1, json.size(), f) == json.size();
+    if (fclose(f) != 0) ok = false;
+    return ok;
 }
 
 std::string saveGeneratedImage(const std::vector<unsigned char>& bytes) {

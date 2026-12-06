@@ -10,6 +10,7 @@
 #include "album.h"
 #include "audio.h"
 #include "gfx.h"
+#include "catalog.h"
 #include "constants.h"
 #include "i18n.h"
 #include "keyboard.h"
@@ -268,6 +269,11 @@ int main(int, char**) {
     PadState pad;
     padConfigureInput(1, HidNpadStyleSet_NpadStandard);
     padInitializeDefault(&pad);
+
+    // Free models: last launch's list right away, the current one from the
+    // network in the background (it is ~625 KB; the app is usable meanwhile).
+    state.catalog = loadModelCache();
+    startCatalogFetch(state);
 
     bool running = true;
     while (running && appletMainLoop()) {
@@ -1008,6 +1014,30 @@ int main(int, char**) {
             }
         }
 
+        // ── Free-model catalog (once per launch) ──
+        {
+            bool fetched = false;
+            ModelCatalog fresh;
+            {
+                std::lock_guard<std::mutex> lock(state.catalogMutex);
+                if (state.catalogReady) {
+                    state.catalogReady = false;
+                    fetched = state.catalogOk;
+                    fresh = std::move(state.catalogFetched);
+                }
+            }
+            if (fetched) {
+                state.catalog = std::move(fresh);
+                // An empty answer is real (no free model today) but must not
+                // erase the last useful cache.
+                if (!state.catalog.models.empty()) saveModelCache(state.catalog);
+                if (resetUnknownModel(state.config, catalogFreeIds(state.catalog))) {
+                    saveConfig(state.config);
+                    showToast(state, uiText(state.config, "model_not_free"), Theme::warning);
+                }
+            }
+        }
+
         // ── STT (voice transcription) results ──
         {
             std::lock_guard<std::mutex> lock(state.sttMutex);
@@ -1167,7 +1197,7 @@ int main(int, char**) {
     // curl_global_cleanup(): each one holds &state and uses curl, so returning
     // while one is still in flight is a use-after-free / curl-after-cleanup. Each
     // worker has its own request timeout, so this cannot hang forever.
-    while (state.busy.load() || state.sttBusy.load()) SDL_Delay(20);
+    while (state.busy.load() || state.sttBusy.load() || state.catalogBusy.load()) SDL_Delay(20);
     storeCurrentConversation(state);
     audioExit();
     shutdownThumbnailPipeline();   // stop the decoder before its textures are freed

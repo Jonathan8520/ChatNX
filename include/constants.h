@@ -7,6 +7,9 @@
 inline constexpr const char* CONFIG_DIR    = "sdmc:/config/ChatNX";
 inline constexpr const char* CONFIG_PATH   = "sdmc:/config/ChatNX/config.json";
 inline constexpr const char* HISTORY_PATH  = "sdmc:/config/ChatNX/conversations.cnx";
+// The last free-model list fetched from Kilo, so the model picker and the
+// vision choice work on the next launch even before (or without) the network.
+inline constexpr const char* MODELS_CACHE_PATH = "sdmc:/config/ChatNX/models_cache.json";
 
 // Pre-rename location — migrated to CONFIG_DIR on first launch (see store.cpp).
 inline constexpr const char* LEGACY_CONFIG_DIR = "sdmc:/config/chatbotNX";

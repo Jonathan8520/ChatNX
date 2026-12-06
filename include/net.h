@@ -17,7 +17,12 @@ void startSmartRequest(AppState& state);
 // arrives after the user has switched to another chat). No-op if it was deleted.
 void startSmartRequestFor(AppState& state, const std::string& convId);
 
-// Maps a NetError code to a localized, human-readable message (Puter's own
+// Downloads the free-model catalog (GET /models) in the background. The
+// result lands in state.catalogFetched / catalogReady for the main thread,
+// which keeps it and writes the cache. No-op while a fetch is running.
+void startCatalogFetch(AppState& state);
+
+// Maps a NetError code to a localized, human-readable message (the service's own
 // error text, when short, is appended in parentheses). MAIN THREAD ONLY: it
 // calls uiText(), whose tables must not be touched from a worker thread.
 std::string netErrorText(const Config& cfg, NetError code, const std::string& apiDetail = {});
