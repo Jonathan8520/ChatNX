@@ -1,57 +1,24 @@
-thinking	TÄNKER...
 welcome	Välkommen till ChatNX
-start	Tryck på A för att skriva ett meddelande.
 write	Skriv
 new	Ny
-conversations	Konversationer
 options	Alternativ
 back	Tillbaka
-usage	Användning och kvot
-token	Ändra Puter-token
 quit	Avsluta ChatNX
-choose_model	Välj AI-modell
 model_note	Kostnadsfria modeller ändras över tid. Auto väljer en åt dig.
-response_language	Svarsspråk
-usage_title	ChatNX-användning
-refresh	Uppdatera
-usage_quota	Använd kvot
-remaining	Återstår
-credits	krediter
-usage_info	Månadsdata tillhandahålls av Puter i realtid.
-quota_monthly	Gratis kvot från Puter, förnyas varje månad
-usage_details	Användningsdetaljer
 none_saved	Inga sparade konversationer
 delete	Radera
-you	DU
-error_label	FEL
-assistant_label	CHATNX
 new_conversation	Ny konversation
-new_conv_status	Ny konversation.
-response_received	Svar mottaget. A: fortsätt
-request_failed	Begäran misslyckades.
 ai_thinking	Genererar ett svar...
-loading_quota	Läser in Puter-kvot...
 model_selected	Vald modell: 
 lang_selected	Valt språk: 
 no_capture	Ingen skärmbild hittades i Nintendo/Album.
 capture_title	Analys av skärmbild
 confirm_delete	Vill du verkligen radera den här konversationen?
-yes_delete	Ja, radera
 no_cancel	Avbryt
-config_required	Puter-konfiguration krävs
-enter_token	Ange token
-token_missing	Token saknas: tryck på Y för att ange den.
-token_saved	Puter-token sparad. A: starta
-save_error	Det gick inte att spara config.json.
-selected_model_label	MODELL
-active_label	Aktiv
 choose	Välj
 kbd_msg_header	Meddelande till ChatNX
 kbd_msg_guide	Skriv ditt meddelande och bekräfta sedan.
 kbd_msg_ok	Skicka
-kbd_token_header	Puter-token
-kbd_token_guide	Klistra in token från din Puter-panel.
-kbd_token_ok	Spara
 
 mic_recording	Spelar in...
 mic_transcribing	Transkriberar...
@@ -59,50 +26,25 @@ mic_no_device	Ingen mikrofon hittades (USB-headset kravs).
 mic_error	Transkription misslyckades.
 stt_rate	Diktering är begränsad till 2 gånger per minut. Försök igen snart.
 edit	Redigera
-edit_conversation	Redigera konversation
 rename	Byt namn
 kbd_title_header	Byt namn på konversation
 kbd_title_guide	Ange den nya titeln.
 kbd_title_ok	Byt namn
 screenshot_short	Skärmbild
-select_capture	Bläddra
 view_capture	Visa bild
 mic_short	Tala
-
-token_invalid_format	Ogiltigt tokenformat (det måste börja med eyJ).
-pair_title	Trådlös konfiguration
-pair_step1	1. Anslut Switch och din telefon till samma Wi-Fi
-pair_step2	2. Skanna QR-koden eller öppna adressen
-pair_step3	3. Skapa en token på puter.com/dashboard#account ("Create Token")
-pair_step4	4. Klistra in din Puter-token och skicka
-pair_or_open	Eller öppna detta på din telefon:
-pair_status	Anslutningsstatus:
-pair_downloading	Laddar ner QR-kod...
-pair_srv_inactive	Server inaktiv
-pair_no_wifi	Ingen Wi-Fi. Anslut Switch till ett nätverk för att para.
-pair_waiting	Väntar på en anslutning...
-pair_connected	Telefon ansluten (anger token...)
-pair_received	Token mottagen, konfigurerar...
-pair_invalid	Ogiltig Puter-token
-validate	Bekräfta
 
 net_err_client	Det gick inte att starta den säkra anslutningen.
 net_err_network	Nätverksfel. Kontrollera Wi-Fi-anslutningen.
 net_err_timeout	Begäran fick timeout. Kontrollera din anslutning och försök igen.
 net_err_refused	Den kostnadsfria AI-tjänsten nekade begäran. Kontrollera om det finns en uppdatering av ChatNX.
-net_err_auth	Ogiltig eller utgången Puter-token. Uppdatera den i alternativen.
 net_err_rate	Gränsen är nådd: 200 meddelanden per timme och anslutning.
 net_err_server	AI-tjänsten är tillfälligt otillgänglig. Försök igen senare.
 net_err_rejected	AI-tjänsten avvisade begäran.
 net_err_response	AI-tjänsten skickade ett tomt eller oläsbart svar. Försök igen.
 model	Text-AI-modell
-model_image	Bild-AI-modell
 language	AI- & gränssnittsspråk
 
-sort	Sortera
-sort_cost	kostnad
-sort_amount	mängd
-sort_name	namn
 gallery	Bildgalleri
 gallery_generated	genererad
 gallery_given	tillhandahållen
@@ -110,15 +52,11 @@ gallery_empty	Inga bilder än. Bilder du skickar eller genererar visas här.
 go_to_chat	Gå till chatten
 preview	Förhandsvisning
 zoom	Zoom
-pair_config_file	På en dator kan du hoppa över detta: skriv in token direkt i /config/ChatNX/config.json på SD-kortet.
 net_err_model_hint	Den här modellen kanske inte längre är tillgänglig — välj en annan i inställningarna.
 model_not_free	Den här modellen är inte längre kostnadsfri. ChatNX har bytt tillbaka till Auto.
 image_cooldown	Nästa kostnadsfria bild om {n} s.
 datetime_format	%Y-%m-%d %H:%M
 
-engine_selected	Bildmotor: 
-custom_model	Anpassad modell...
-custom_driver	Anpassad motor...
 model_auto	Auto (rekommenderas)
 models_offline	Övriga kostnadsfria modeller visas här när ChatNX är online.
 vision_badge	Skärmbilder

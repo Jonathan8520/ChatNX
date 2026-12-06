@@ -1,57 +1,24 @@
-thinking	DENKT NA...
 welcome	Welkom bij ChatNX
-start	Druk op A om een bericht te schrijven.
 write	Schrijven
 new	Nieuw
-conversations	Gesprekken
 options	Opties
 back	Terug
-usage	Gebruik en quotum
-token	Puter-token wijzigen
 quit	ChatNX afsluiten
-choose_model	AI-model kiezen
 model_note	Gratis modellen veranderen met de tijd. Met Automatisch kiest ChatNX er een voor je.
-response_language	Antwoordtaal
-usage_title	ChatNX-gebruik
-refresh	Vernieuwen
-usage_quota	Quotum gebruikt
-remaining	Resterend
-credits	credits
-usage_info	Maandelijkse gegevens van Puter in realtime.
-quota_monthly	Gratis tegoed van Puter, elke maand vernieuwd
-usage_details	Gebruiksdetails
 none_saved	Geen opgeslagen gesprekken
 delete	Verwijderen
-you	JIJ
-error_label	FOUT
-assistant_label	CHATNX
 new_conversation	Nieuw gesprek
-new_conv_status	Nieuw gesprek.
-response_received	Antwoord ontvangen. A: doorgaan
-request_failed	Verzoek mislukt.
 ai_thinking	Antwoord genereren...
-loading_quota	Puter-quotum laden...
 model_selected	Model geselecteerd: 
 lang_selected	Taal geselecteerd: 
 no_capture	Geen screenshot gevonden in Nintendo/Album.
 capture_title	Screenshot-analyse
 confirm_delete	Dit gesprek echt verwijderen?
-yes_delete	Ja, verwijderen
 no_cancel	Annuleren
-config_required	Puter-configuratie vereist
-enter_token	Token invoeren
-token_missing	Token ontbreekt: druk op Y om het in te voeren.
-token_saved	Puter-token opgeslagen. A: starten
-save_error	Kan config.json niet opslaan.
-selected_model_label	MODEL
-active_label	Actief
 choose	Kiezen
 kbd_msg_header	Bericht aan ChatNX
 kbd_msg_guide	Typ je bericht en bevestig.
 kbd_msg_ok	Verzenden
-kbd_token_header	Puter-token
-kbd_token_guide	Plak het token uit het Puter-dashboard.
-kbd_token_ok	Opslaan
 
 mic_recording	Opname...
 mic_transcribing	Transcriptie...
@@ -59,50 +26,25 @@ mic_no_device	Geen microfoon gedetecteerd (USB-headset vereist).
 mic_error	Transcriptie mislukt.
 stt_rate	Dicteren kan maximaal 2 keer per minuut. Probeer het zo opnieuw.
 edit	Bewerken
-edit_conversation	Gesprek bewerken
 rename	Hernoemen
 kbd_title_header	Gesprek hernoemen
 kbd_title_guide	Voer de nieuwe titel in.
 kbd_title_ok	Hernoemen
 screenshot_short	Screenshot
-select_capture	Bladeren
 view_capture	Bekijk afbeelding
 mic_short	Spreken
-
-token_invalid_format	Ongeldig tokenformaat (het moet met eyJ beginnen).
-pair_title	Draadloze installatie
-pair_step1	1. Verbind de Switch en je telefoon met hetzelfde Wi-Fi
-pair_step2	2. Scan de QR-code of open het adres
-pair_step3	3. Maak een token aan op puter.com/dashboard#account ("Create Token")
-pair_step4	4. Plak je Puter-token en verstuur
-pair_or_open	Of open dit op je telefoon:
-pair_status	Verbindingsstatus:
-pair_downloading	QR-code downloaden...
-pair_srv_inactive	Server inactief
-pair_no_wifi	Geen Wi-Fi. Verbind de Switch met een netwerk om te koppelen.
-pair_waiting	Wachten op een verbinding...
-pair_connected	Telefoon verbonden (token invoeren...)
-pair_received	Token ontvangen, configureren...
-pair_invalid	Ongeldig Puter-token
-validate	Bevestigen
 
 net_err_client	Kan de beveiligde verbinding niet starten.
 net_err_network	Netwerkfout. Controleer de Wi-Fi-verbinding.
 net_err_timeout	De aanvraag is verlopen. Controleer je verbinding en probeer opnieuw.
 net_err_refused	De gratis AI-dienst heeft de aanvraag geweigerd. Kijk of er een update van ChatNX is.
-net_err_auth	Ongeldig of verlopen Puter-token. Werk het bij in de opties.
 net_err_rate	Limiet bereikt: 200 berichten per uur per verbinding.
 net_err_server	De AI-dienst is tijdelijk niet beschikbaar. Probeer het later opnieuw.
 net_err_rejected	De AI-dienst heeft de aanvraag afgewezen.
 net_err_response	De AI-dienst stuurde een leeg of onleesbaar antwoord. Probeer het opnieuw.
 model	Tekst-AI-model
-model_image	Beeld-AI-model
 language	AI- & interfacetaal
 
-sort	Sorteren
-sort_cost	kosten
-sort_amount	hoeveelheid
-sort_name	naam
 gallery	Afbeeldingengalerij
 gallery_generated	gegenereerd
 gallery_given	aangeleverd
@@ -110,15 +52,11 @@ gallery_empty	Nog geen afbeeldingen. Verzonden of gegenereerde afbeeldingen vers
 go_to_chat	Ga naar gesprek
 preview	Voorbeeld
 zoom	Zoom
-pair_config_file	Op een pc kun je dit ook overslaan: zet het token rechtstreeks in /config/ChatNX/config.json op de SD-kaart.
 net_err_model_hint	Dit model is mogelijk niet meer beschikbaar — kies een ander in de opties.
 model_not_free	Dit model is niet meer gratis. ChatNX is teruggeschakeld naar Automatisch.
 image_cooldown	Volgende gratis afbeelding over {n} s.
 datetime_format	%d-%m-%Y %H:%M
 
-engine_selected	Afbeeldingsengine: 
-custom_model	Aangepast model...
-custom_driver	Aangepaste engine...
 model_auto	Automatisch (aanbevolen)
 models_offline	De andere gratis modellen verschijnen hier zodra ChatNX online is.
 vision_badge	Screenshots

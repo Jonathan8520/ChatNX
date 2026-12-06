@@ -1,57 +1,24 @@
-thinking	思考中...
 welcome	歡迎使用 ChatNX
-start	按 A 鍵寫訊息。
 write	寫訊息
 new	新增
-conversations	對話
 options	選項
 back	返回
-usage	用量與配額
-token	變更 Puter 權杖
 quit	結束 ChatNX
-choose_model	選擇 AI 模型
 model_note	免費模型會隨時間變動。「自動」會幫你挑選一個。
-response_language	回覆語言
-usage_title	ChatNX 用量
-refresh	重新整理
-usage_quota	已用配額
-remaining	剩餘
-credits	點數
-usage_info	每月資料由 Puter 即時提供。
-quota_monthly	Puter 免費額度，每月更新
-usage_details	使用詳情
 none_saved	沒有已儲存的對話
 delete	刪除
-you	你
-error_label	錯誤
-assistant_label	CHATNX
 new_conversation	新對話
-new_conv_status	新對話。
-response_received	已收到回覆。A: 繼續
-request_failed	請求失敗。
 ai_thinking	正在產生回覆...
-loading_quota	正在載入 Puter 配額...
 model_selected	已選擇模型：
 lang_selected	已選擇語言：
 no_capture	在 Nintendo/Album 中找不到螢幕截圖。
 capture_title	螢幕截圖分析
 confirm_delete	確定刪除此對話嗎？
-yes_delete	是，刪除
 no_cancel	取消
-config_required	需要設定 Puter
-enter_token	輸入權杖
-token_missing	缺少權杖：按 Y 鍵輸入。
-token_saved	Puter 權杖已儲存。A: 開始
-save_error	無法儲存 config.json。
-selected_model_label	模型
-active_label	使用中
 choose	選擇
 kbd_msg_header	傳送給 ChatNX 的訊息
 kbd_msg_guide	輸入你的訊息，然後確認。
 kbd_msg_ok	傳送
-kbd_token_header	Puter 權杖
-kbd_token_guide	貼上來自 Puter 儀表板的權杖。
-kbd_token_ok	儲存
 
 mic_recording	錄音中...
 mic_transcribing	轉寫中...
@@ -59,50 +26,25 @@ mic_no_device	未偵測到麥克風（需要USB耳機）。
 mic_error	轉寫失敗。
 stt_rate	語音輸入每分鐘限 2 次。請稍後重試。
 edit	編輯
-edit_conversation	編輯對話
 rename	重新命名
 kbd_title_header	重新命名對話
 kbd_title_guide	輸入新標題。
 kbd_title_ok	重新命名
 screenshot_short	螢幕截圖
-select_capture	瀏覽圖片
 view_capture	檢視圖片
 mic_short	說話
-
-token_invalid_format	權杖格式無效（必須以 eyJ 開頭）。
-pair_title	無線設定
-pair_step1	1. 將 Switch 和手機連接到同一個 Wi-Fi
-pair_step2	2. 掃描 QR 碼或開啟位址
-pair_step3	3. 在 puter.com/dashboard#account 建立權杖（「Create Token」）
-pair_step4	4. 貼上你的 Puter 權杖並提交
-pair_or_open	或在手機上開啟此頁面：
-pair_status	連線狀態：
-pair_downloading	正在下載 QR 碼...
-pair_srv_inactive	伺服器未啟用
-pair_no_wifi	沒有 Wi-Fi。請將 Switch 連接到網路以配對。
-pair_waiting	正在等待連線...
-pair_connected	手機已連線（正在輸入權杖...）
-pair_received	已收到權杖，正在設定...
-pair_invalid	無效的 Puter 權杖
-validate	確認
 
 net_err_client	無法建立安全連線。
 net_err_network	網路錯誤。請檢查 Wi-Fi 連線。
 net_err_timeout	請求逾時。請檢查連線後重試。
 net_err_refused	免費 AI 服務拒絕了請求。請檢查 ChatNX 是否有更新。
-net_err_auth	Puter 權杖無效或已過期。請在選項中更新。
 net_err_rate	已達上限：每個連線每小時最多 200 則訊息。
 net_err_server	AI 服務暫時無法使用。請稍後重試。
 net_err_rejected	請求被 AI 服務拒絕。
 net_err_response	AI 服務的回覆為空或無法讀取。請重試。
 model	文字 AI 模型
-model_image	圖像 AI 模型
 language	AI 與介面語言
 
-sort	排序
-sort_cost	費用
-sort_amount	數量
-sort_name	名稱
 gallery	圖片庫
 gallery_generated	生成
 gallery_given	提供
@@ -110,15 +52,11 @@ gallery_empty	尚無圖片。你傳送或生成的圖片會顯示在這裡。
 go_to_chat	前往對話
 preview	預覽
 zoom	縮放
-pair_config_file	在電腦上也可以跳過這一步：直接在 SD 卡的 /config/ChatNX/config.json 中填入權杖。
 net_err_model_hint	此模型可能已無法使用 — 請在選項中選擇其他模型。
 model_not_free	此模型已不再免費。ChatNX 已切換回「自動」。
 image_cooldown	距離下一張免費圖片還有 {n} 秒。
 datetime_format	%Y/%m/%d %H:%M
 
-engine_selected	圖像引擎：
-custom_model	自訂模型...
-custom_driver	自訂引擎...
 model_auto	自動（建議）
 models_offline	ChatNX 連上網路後，其他免費模型會顯示在這裡。
 vision_badge	圖片辨識

@@ -1,57 +1,24 @@
-thinking	सोच रहा है...
 welcome	ChatNX में आपका स्वागत है
-start	संदेश लिखने के लिए A दबाएँ।
 write	लिखें
 new	नया
-conversations	वार्तालाप
 options	विकल्प
 back	वापस
-usage	उपयोग और कोटा
-token	Puter टोकन बदलें
 quit	ChatNX से बाहर निकलें
-choose_model	AI मॉडल चुनें
 model_note	मुफ़्त मॉडल समय के साथ बदलते रहते हैं। ऑटो आपके लिए एक मॉडल चुनता है।
-response_language	उत्तर की भाषा
-usage_title	ChatNX उपयोग
-refresh	ताज़ा करें
-usage_quota	उपयोग किया गया कोटा
-remaining	शेष
-credits	क्रेडिट
-usage_info	मासिक डेटा Puter द्वारा वास्तविक समय में प्रदान किया जाता है।
-quota_monthly	Puter की मुफ़्त सीमा, हर महीने नवीनीकृत होती है
-usage_details	उपयोग विवरण
 none_saved	कोई सहेजा गया वार्तालाप नहीं
 delete	हटाएँ
-you	आप
-error_label	त्रुटि
-assistant_label	CHATNX
 new_conversation	नया वार्तालाप
-new_conv_status	नया वार्तालाप।
-response_received	उत्तर प्राप्त हुआ। A: जारी रखें
-request_failed	अनुरोध विफल रहा।
 ai_thinking	उत्तर बनाया जा रहा है...
-loading_quota	Puter कोटा लोड हो रहा है...
 model_selected	चयनित मॉडल: 
 lang_selected	चयनित भाषा: 
 no_capture	Nintendo/Album में कोई स्क्रीनशॉट नहीं मिला।
 capture_title	स्क्रीनशॉट विश्लेषण
 confirm_delete	क्या वाकई इस वार्तालाप को हटाना है?
-yes_delete	हाँ, हटाएँ
 no_cancel	रद्द करें
-config_required	Puter कॉन्फ़िगरेशन आवश्यक
-enter_token	टोकन दर्ज करें
-token_missing	टोकन गायब: दर्ज करने के लिए Y दबाएँ।
-token_saved	Puter टोकन सहेजा गया। A: शुरू करें
-save_error	config.json सहेजा नहीं जा सका।
-selected_model_label	मॉडल
-active_label	सक्रिय
 choose	चुनें
 kbd_msg_header	ChatNX को संदेश
 kbd_msg_guide	अपना संदेश टाइप करें, फिर पुष्टि करें।
 kbd_msg_ok	भेजें
-kbd_token_header	Puter टोकन
-kbd_token_guide	अपने Puter डैशबोर्ड से टोकन पेस्ट करें।
-kbd_token_ok	सहेजें
 
 mic_recording	रिकॉर्ड हो रहा है...
 mic_transcribing	ट्रांसक्रिप्शन...
@@ -59,50 +26,25 @@ mic_no_device	कोई माइक्रोफ़ोन नहीं मिल
 mic_error	ट्रांसक्रिप्शन विफल।
 stt_rate	डिक्टेशन की सीमा प्रति मिनट 2 बार है। थोड़ी देर में पुनः प्रयास करें।
 edit	संपादित करें
-edit_conversation	वार्तालाप संपादित करें
 rename	नाम बदलें
 kbd_title_header	वार्तालाप का नाम बदलें
 kbd_title_guide	नया शीर्षक दर्ज करें।
 kbd_title_ok	नाम बदलें
 screenshot_short	स्क्रीनशॉट
-select_capture	छवि ब्राउज़ करें
 view_capture	छवि देखें
 mic_short	बोलें
-
-token_invalid_format	अमान्य टोकन प्रारूप (यह eyJ से शुरू होना चाहिए)।
-pair_title	वायरलेस सेटअप
-pair_step1	1. Switch और अपने फ़ोन को एक ही Wi-Fi से कनेक्ट करें
-pair_step2	2. QR कोड स्कैन करें या पता खोलें
-pair_step3	3. puter.com/dashboard#account पर एक टोकन बनाएँ ("Create Token")
-pair_step4	4. अपना Puter टोकन पेस्ट करें और भेजें
-pair_or_open	या इसे अपने फ़ोन पर खोलें:
-pair_status	कनेक्शन स्थिति:
-pair_downloading	QR कोड डाउनलोड हो रहा है...
-pair_srv_inactive	सर्वर निष्क्रिय
-pair_no_wifi	कोई Wi-Fi नहीं। पेयर करने के लिए Switch को नेटवर्क से कनेक्ट करें।
-pair_waiting	कनेक्शन की प्रतीक्षा हो रही है...
-pair_connected	फ़ोन कनेक्ट हुआ (टोकन दर्ज हो रहा है...)
-pair_received	टोकन प्राप्त हुआ, कॉन्फ़िगर हो रहा है...
-pair_invalid	अमान्य Puter टोकन
-validate	पुष्टि करें
 
 net_err_client	सुरक्षित कनेक्शन शुरू नहीं किया जा सका।
 net_err_network	नेटवर्क त्रुटि। Wi-Fi कनेक्शन जाँचें।
 net_err_timeout	अनुरोध का समय समाप्त हो गया। अपना कनेक्शन जाँचें और पुनः प्रयास करें।
 net_err_refused	मुफ़्त AI सेवा ने अनुरोध अस्वीकार कर दिया। ChatNX के अपडेट की जाँच करें।
-net_err_auth	अमान्य या समाप्त हो चुका Puter टोकन। इसे विकल्पों में अपडेट करें।
 net_err_rate	सीमा पूरी हो गई: प्रति कनेक्शन प्रति घंटे 200 संदेश।
 net_err_server	AI सेवा अस्थायी रूप से अनुपलब्ध है। बाद में पुनः प्रयास करें।
 net_err_rejected	AI सेवा ने अनुरोध अस्वीकार कर दिया।
 net_err_response	AI सेवा ने खाली या अपठनीय उत्तर भेजा। पुनः प्रयास करें।
 model	टेक्स्ट AI मॉडल
-model_image	इमेज AI मॉडल
 language	AI और इंटरफ़ेस भाषा
 
-sort	क्रमबद्ध करें
-sort_cost	लागत
-sort_amount	मात्रा
-sort_name	नाम
 gallery	छवि गैलरी
 gallery_generated	निर्मित
 gallery_given	प्रदान की गई
@@ -110,15 +52,11 @@ gallery_empty	अभी कोई छवि नहीं। आपके भे�
 go_to_chat	चैट पर जाएँ
 preview	पूर्वावलोकन
 zoom	ज़ूम
-pair_config_file	PC पर आप इसे छोड़ भी सकते हैं: टोकन सीधे SD कार्ड की /config/ChatNX/config.json फ़ाइल में लिखें।
 net_err_model_hint	हो सकता है यह मॉडल अब उपलब्ध न हो — विकल्पों में से दूसरा चुनें।
 model_not_free	यह मॉडल अब मुफ़्त नहीं है। ChatNX वापस ऑटो पर आ गया है।
 image_cooldown	अगली मुफ़्त छवि {n} सेकंड में।
 datetime_format	%d/%m/%Y %H:%M
 
-engine_selected	छवि इंजन: 
-custom_model	कस्टम मॉडल...
-custom_driver	कस्टम इंजन...
 model_auto	ऑटो (अनुशंसित)
 models_offline	ChatNX के ऑनलाइन होते ही अन्य मुफ़्त मॉडल यहाँ दिखेंगे।
 vision_badge	स्क्रीनशॉट

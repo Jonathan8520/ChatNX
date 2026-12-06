@@ -1,57 +1,24 @@
-thinking	يفكر...
 welcome	مرحبًا بك في ChatNX
-start	اضغط A لكتابة رسالة.
 write	كتابة
 new	جديد
-conversations	المحادثات
 options	الخيارات
 back	رجوع
-usage	الاستخدام والحصة
-token	تغيير رمز Puter
 quit	الخروج من ChatNX
-choose_model	اختر نموذج الذكاء الاصطناعي
 model_note	تتغير النماذج المجانية بمرور الوقت. يختار الوضع التلقائي نموذجًا لك.
-response_language	لغة الرد
-usage_title	استخدام ChatNX
-refresh	تحديث
-usage_quota	الحصة المستخدمة
-remaining	المتبقي
-credits	رصيد
-usage_info	بيانات شهرية يوفرها Puter في الوقت الفعلي.
-quota_monthly	حصة مجانية من Puter، تتجدد كل شهر
-usage_details	تفاصيل الاستخدام
 none_saved	لا توجد محادثات محفوظة
 delete	حذف
-you	أنت
-error_label	خطأ
-assistant_label	CHATNX
 new_conversation	محادثة جديدة
-new_conv_status	محادثة جديدة.
-response_received	تم استلام الرد. A: متابعة
-request_failed	فشل الطلب.
 ai_thinking	جارٍ إنشاء رد...
-loading_quota	جارٍ تحميل حصة Puter...
 model_selected	النموذج المحدد: 
 lang_selected	اللغة المحددة: 
 no_capture	لم يتم العثور على لقطة شاشة في Nintendo/Album.
 capture_title	تحليل لقطة الشاشة
 confirm_delete	هل تريد حقًا حذف هذه المحادثة؟
-yes_delete	نعم، احذف
 no_cancel	إلغاء
-config_required	إعداد Puter مطلوب
-enter_token	إدخال الرمز
-token_missing	الرمز مفقود: اضغط Y لإدخاله.
-token_saved	تم حفظ رمز Puter. A: ابدأ
-save_error	تعذّر حفظ config.json.
-selected_model_label	النموذج
-active_label	نشط
 choose	اختيار
 kbd_msg_header	رسالة إلى ChatNX
 kbd_msg_guide	اكتب رسالتك ثم أكّد.
 kbd_msg_ok	إرسال
-kbd_token_header	رمز Puter
-kbd_token_guide	الصق الرمز من لوحة تحكم Puter.
-kbd_token_ok	حفظ
 
 mic_recording	جارٍ التسجيل...
 mic_transcribing	جارٍ النسخ...
@@ -59,50 +26,25 @@ mic_no_device	لم يتم اكتشاف ميكروفون (يلزم سماعة USB
 mic_error	فشل النسخ الصوتي.
 stt_rate	يقتصر الإملاء الصوتي على مرتين في الدقيقة. أعد المحاولة قريبًا.
 edit	تعديل
-edit_conversation	تعديل المحادثة
 rename	إعادة تسمية
 kbd_title_header	إعادة تسمية المحادثة
 kbd_title_guide	أدخل العنوان الجديد.
 kbd_title_ok	إعادة تسمية
 screenshot_short	لقطة
-select_capture	تصفح الصور
 view_capture	عرض الصورة
 mic_short	تحدّث
-
-token_invalid_format	تنسيق الرمز غير صالح (يجب أن يبدأ بـ eyJ).
-pair_title	الإعداد اللاسلكي
-pair_step1	1. اربط Switch وهاتفك بنفس شبكة Wi-Fi
-pair_step2	2. امسح رمز QR أو افتح العنوان
-pair_step3	3. أنشئ رمزًا على puter.com/dashboard#account ("Create Token")
-pair_step4	4. الصق رمز Puter الخاص بك وأرسله
-pair_or_open	أو افتح هذا على هاتفك:
-pair_status	حالة الاتصال:
-pair_downloading	جارٍ تنزيل رمز QR...
-pair_srv_inactive	الخادم غير نشط
-pair_no_wifi	لا يوجد Wi-Fi. اربط Switch بشبكة للإقران.
-pair_waiting	في انتظار الاتصال...
-pair_connected	تم توصيل الهاتف (جارٍ إدخال الرمز...)
-pair_received	تم استلام الرمز، جارٍ الإعداد...
-pair_invalid	رمز Puter غير صالح
-validate	تأكيد
 
 net_err_client	تعذّر بدء الاتصال الآمن.
 net_err_network	خطأ في الشبكة. تحقق من اتصال Wi-Fi.
 net_err_timeout	انتهت مهلة الطلب. تحقق من اتصالك وأعد المحاولة.
 net_err_refused	رفضت خدمة الذكاء الاصطناعي المجانية الطلب. تحقق من وجود تحديث لـ ChatNX.
-net_err_auth	رمز Puter غير صالح أو منتهي الصلاحية. حدّثه في الخيارات.
 net_err_rate	تم بلوغ الحد: 200 رسالة في الساعة لكل اتصال.
 net_err_server	خدمة الذكاء الاصطناعي غير متاحة مؤقتًا. أعد المحاولة لاحقًا.
 net_err_rejected	رفضت خدمة الذكاء الاصطناعي الطلب.
 net_err_response	أرسلت خدمة الذكاء الاصطناعي ردًا فارغًا أو غير مقروء. أعد المحاولة.
 model	نموذج ذكاء نصي
-model_image	نموذج ذكاء صور
 language	لغة الذكاء والواجهة
 
-sort	فرز
-sort_cost	التكلفة
-sort_amount	الكمية
-sort_name	الاسم
 gallery	معرض الصور
 gallery_generated	مُولَّدة
 gallery_given	مُقدَّمة
@@ -110,15 +52,11 @@ gallery_empty	لا توجد صور بعد. ستظهر هنا الصور التي
 go_to_chat	الذهاب إلى المحادثة
 preview	معاينة
 zoom	تكبير
-pair_config_file	على الكمبيوتر يمكنك تجاوز ذلك: اكتب الرمز مباشرة في /config/ChatNX/config.json على بطاقة SD.
 net_err_model_hint	قد لا يكون هذا النموذج متاحًا بعد الآن — اختر نموذجًا آخر من الخيارات.
 model_not_free	لم يعد هذا النموذج مجانيًا. عاد ChatNX إلى الوضع التلقائي.
 image_cooldown	الصورة المجانية التالية بعد {n} ث.
 datetime_format	%d/%m/%Y %H:%M
 
-engine_selected	محرك الصور: 
-custom_model	نموذج مخصص...
-custom_driver	محرك مخصص...
 model_auto	تلقائي (موصى به)
 models_offline	ستظهر النماذج المجانية الأخرى هنا بمجرد اتصال ChatNX بالإنترنت.
 vision_badge	لقطات شاشة

@@ -1,29 +1,10 @@
-thinking	THINKING...
 welcome	Welcome to ChatNX
-start	Press A to write a message.
 write	Write
 new	New
-conversations	Conversations
 options	Options
 back	Back
-usage	Usage and quota
-token	Change Puter token
 quit	Quit ChatNX
-choose_model	Choose AI model
 model_note	Free models change over time. Auto picks one for you.
-response_language	Response language
-usage_title	ChatNX usage
-refresh	Refresh
-usage_quota	Quota used
-remaining	Remaining
-credits	credits
-usage_info	Monthly data provided by Puter in real time.
-quota_monthly	Free allowance from Puter, renewed every month
-usage_details	Usage details
-sort	Sort
-sort_cost	cost
-sort_amount	amount
-sort_name	name
 gallery	Image gallery
 gallery_generated	generated
 gallery_given	provided
@@ -31,39 +12,20 @@ gallery_empty	No images yet. Images you send or generate will appear here.
 go_to_chat	Go to chat
 none_saved	No saved conversations
 edit	Edit
-edit_conversation	Edit conversation
 rename	Rename
 delete	Delete
-you	YOU
-error_label	ERROR
-assistant_label	CHATNX
 new_conversation	New conversation
-new_conv_status	New conversation.
-response_received	Response received. A: continue
-request_failed	Request failed.
 ai_thinking	Generating a response...
-loading_quota	Loading Puter quota...
 model_selected	Model selected: 
 lang_selected	Language selected: 
 no_capture	No screenshot found in Nintendo/Album.
 capture_title	Screenshot analysis
 confirm_delete	Really delete this conversation?
-yes_delete	Yes, delete
 no_cancel	Cancel
-config_required	Puter configuration required
-enter_token	Enter token
-token_missing	Token missing: press Y to enter it.
-token_saved	Puter token saved. A: start
-save_error	Unable to save config.json.
-selected_model_label	MODEL
-active_label	Active
 choose	Select
 kbd_msg_header	Message to ChatNX
 kbd_msg_guide	Type your message, then confirm.
 kbd_msg_ok	Send
-kbd_token_header	Puter token
-kbd_token_guide	Paste the token from your Puter dashboard.
-kbd_token_ok	Save
 kbd_title_header	Rename conversation
 kbd_title_guide	Enter the new title.
 kbd_title_ok	Rename
@@ -74,35 +36,15 @@ mic_no_device	No microphone detected (USB headset required).
 mic_error	Transcription failed.
 stt_rate	Dictation is limited to 2 per minute. Try again shortly.
 screenshot_short	Screenshot
-select_capture	Browse images
 view_capture	View image
 preview	Preview
 zoom	Zoom
 mic_short	Speak
 
-token_invalid_format	Invalid token format (it must start with eyJ).
-pair_title	Wireless setup
-pair_step1	1. Connect the Switch and your phone to the same Wi-Fi
-pair_step2	2. Scan the QR code or open the address
-pair_step3	3. Create a token at puter.com/dashboard#account ("Create Token")
-pair_step4	4. Paste your Puter token and submit
-pair_or_open	Or open this address in any browser:
-pair_status	Connection status:
-pair_config_file	On a PC you can also skip this: edit the token directly in /config/ChatNX/config.json on the SD card.
-pair_downloading	Downloading QR code...
-pair_srv_inactive	Server inactive
-pair_no_wifi	No Wi-Fi. Connect the Switch to a network to pair.
-pair_waiting	Waiting for a connection...
-pair_connected	Phone connected (entering token...)
-pair_received	Token received, configuring...
-pair_invalid	Invalid Puter token
-validate	Confirm
-
 net_err_client	Could not start the secure connection.
 net_err_network	Network error. Check the Wi-Fi connection.
 net_err_timeout	The request timed out. Check your connection and retry.
 net_err_refused	The free AI service refused the request. Check for a ChatNX update.
-net_err_auth	Invalid or expired Puter token. Update it in the options.
 net_err_rate	Limit reached: 200 messages per hour per connection.
 net_err_server	The AI service is temporarily unavailable. Try again later.
 net_err_rejected	The AI service rejected the request.
@@ -111,13 +53,8 @@ net_err_model_hint	This model may no longer be available — pick another in the
 model_not_free	This model is no longer free. ChatNX switched back to Auto.
 image_cooldown	Next free image in {n} s.
 model	Text AI model
-model_image	Image AI model
 language	AI & interface language
 datetime_format	%m/%d/%Y %I:%M %p
-
-engine_selected	Image engine: 
-custom_model	Custom model...
-custom_driver	Custom engine...
 
 model_auto	Auto (recommended)
 models_offline	The other free models will appear here once ChatNX is online.

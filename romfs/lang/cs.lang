@@ -1,57 +1,24 @@
-thinking	PŘEMÝŠLÍM...
 welcome	Vítejte v ChatNX
-start	Stiskněte A pro napsání zprávy.
 write	Napsat
 new	Nový
-conversations	Konverzace
 options	Možnosti
 back	Zpět
-usage	Využití a kvóta
-token	Změnit token Puter
 quit	Ukončit ChatNX
-choose_model	Vyberte model AI
 model_note	Bezplatné modely se časem mění. Auto za vás jeden vybere.
-response_language	Jazyk odpovědí
-usage_title	Využití ChatNX
-refresh	Obnovit
-usage_quota	Využitá kvóta
-remaining	Zbývá
-credits	kreditů
-usage_info	Měsíční data poskytovaná Puter v reálném čase.
-quota_monthly	Bezplatný limit od Puteru, obnovuje se každý měsíc
-usage_details	Podrobnosti o využití
 none_saved	Žádné uložené konverzace
 delete	Smazat
-you	VY
-error_label	CHYBA
-assistant_label	CHATNX
 new_conversation	Nová konverzace
-new_conv_status	Nová konverzace.
-response_received	Odpověď přijata. A: pokračovat
-request_failed	Požadavek selhal.
 ai_thinking	Generuji odpověď...
-loading_quota	Načítání kvóty Puter...
 model_selected	Vybraný model: 
 lang_selected	Vybraný jazyk: 
 no_capture	V Nintendo/Album nebyl nalezen žádný snímek obrazovky.
 capture_title	Analýza snímku obrazovky
 confirm_delete	Opravdu smazat tuto konverzaci?
-yes_delete	Ano, smazat
 no_cancel	Zrušit
-config_required	Vyžadována konfigurace Puter
-enter_token	Zadat token
-token_missing	Chybí token: stiskněte Y pro jeho zadání.
-token_saved	Token Puter uložen. A: start
-save_error	Nelze uložit config.json.
-selected_model_label	MODEL
-active_label	Aktivní
 choose	Vybrat
 kbd_msg_header	Zpráva pro ChatNX
 kbd_msg_guide	Napište zprávu a potvrďte.
 kbd_msg_ok	Odeslat
-kbd_token_header	Token Puter
-kbd_token_guide	Vložte token z panelu Puter.
-kbd_token_ok	Uložit
 
 mic_recording	Nahravani...
 mic_transcribing	Prepis...
@@ -59,50 +26,25 @@ mic_no_device	Mikrofon nenalezen (vyzadovan USB headset).
 mic_error	Prepis selhal.
 stt_rate	Diktovat lze nejvýše dvakrát za minutu. Zkuste to za chvíli znovu.
 edit	Upravit
-edit_conversation	Upravit konverzaci
 rename	Přejmenovat
 kbd_title_header	Přejmenovat konverzaci
 kbd_title_guide	Zadejte nový název.
 kbd_title_ok	Přejmenovat
 screenshot_short	Snímek
-select_capture	Procházet
 view_capture	Zobrazit obrázek
 mic_short	Mluvit
-
-token_invalid_format	Neplatný formát tokenu (musí začínat eyJ).
-pair_title	Bezdrátové nastavení
-pair_step1	1. Připojte Switch a telefon ke stejné Wi-Fi
-pair_step2	2. Naskenujte QR kód nebo otevřete adresu
-pair_step3	3. Vytvořte token na puter.com/dashboard#account („Create Token")
-pair_step4	4. Vložte svůj Puter token a odešlete
-pair_or_open	Nebo otevřete toto v telefonu:
-pair_status	Stav připojení:
-pair_downloading	Stahování QR kódu...
-pair_srv_inactive	Server neaktivní
-pair_no_wifi	Žádná Wi-Fi. Připojte Switch k síti pro spárování.
-pair_waiting	Čekání na připojení...
-pair_connected	Telefon připojen (zadávání tokenu...)
-pair_received	Token přijat, konfigurace...
-pair_invalid	Neplatný Puter token
-validate	Potvrdit
 
 net_err_client	Nepodařilo se navázat zabezpečené připojení.
 net_err_network	Chyba sítě. Zkontrolujte připojení Wi-Fi.
 net_err_timeout	Časový limit požadavku vypršel. Zkontrolujte připojení a zkuste to znovu.
 net_err_refused	Bezplatná služba AI odepřela přístup. Zkontrolujte, zda není k dispozici aktualizace ChatNX.
-net_err_auth	Neplatný nebo vypršelý Puter token. Aktualizujte jej v možnostech.
 net_err_rate	Dosažen limit: 200 zpráv za hodinu na jedno připojení.
 net_err_server	Služba AI je dočasně nedostupná. Zkuste to později.
 net_err_rejected	Služba AI požadavek odmítla.
 net_err_response	Služba AI vrátila prázdnou nebo nečitelnou odpověď. Zkuste to znovu.
 model	Textový model AI
-model_image	Obrazový model AI
 language	Jazyk AI a rozhraní
 
-sort	Řadit
-sort_cost	cena
-sort_amount	množství
-sort_name	název
 gallery	Galerie obrázků
 gallery_generated	vygenerováno
 gallery_given	poskytnuto
@@ -110,15 +52,11 @@ gallery_empty	Zatím žádné obrázky. Odeslané nebo vygenerované obrázky se
 go_to_chat	Přejít na konverzaci
 preview	Náhled
 zoom	Přiblížení
-pair_config_file	Na počítači se tomu můžeš vyhnout: zapiš token přímo do /config/ChatNX/config.json na SD kartě.
 net_err_model_hint	Tento model už možná není dostupný — vyber jiný v možnostech.
 model_not_free	Tento model už není zdarma. ChatNX se přepnul zpět na Auto.
 image_cooldown	Další obrázek zdarma za {n} s.
 datetime_format	%d.%m.%Y %H:%M
 
-engine_selected	Obrazový engine: 
-custom_model	Vlastní model...
-custom_driver	Vlastní engine...
 model_auto	Auto (doporučeno)
 models_offline	Další bezplatné modely se zde zobrazí, jakmile bude ChatNX online.
 vision_badge	Snímky

@@ -1,57 +1,24 @@
-thinking	思考中...
 welcome	ChatNX へようこそ
-start	A ボタンでメッセージを書く。
 write	書く
 new	新規
-conversations	会話
 options	オプション
 back	戻る
-usage	使用量とクォータ
-token	Puter トークンを変更
 quit	ChatNX を終了
-choose_model	AI モデルを選択
 model_note	無料モデルは随時変わります。「自動」がモデルを選んでくれます。
-response_language	応答言語
-usage_title	ChatNX の使用状況
-refresh	更新
-usage_quota	使用済みクォータ
-remaining	残り
-credits	クレジット
-usage_info	月間データは Puter がリアルタイムで提供します。
-quota_monthly	Puter の無料枠。毎月更新されます
-usage_details	使用状況の詳細
 none_saved	保存された会話はありません
 delete	削除
-you	あなた
-error_label	エラー
-assistant_label	CHATNX
 new_conversation	新しい会話
-new_conv_status	新しい会話。
-response_received	応答を受信しました。A: 続行
-request_failed	リクエストに失敗しました。
 ai_thinking	応答を生成中...
-loading_quota	Puter クォータを読み込み中...
 model_selected	選択されたモデル：
 lang_selected	選択された言語：
 no_capture	Nintendo/Album にスクリーンショットが見つかりません。
 capture_title	スクリーンショット分析
 confirm_delete	この会話を本当に削除しますか？
-yes_delete	はい、削除
 no_cancel	キャンセル
-config_required	Puter の設定が必要です
-enter_token	トークンを入力
-token_missing	トークンがありません：Y を押して入力してください。
-token_saved	Puter トークンを保存しました。A: 開始
-save_error	config.json を保存できません。
-selected_model_label	モデル
-active_label	使用中
 choose	選択
 kbd_msg_header	ChatNX へのメッセージ
 kbd_msg_guide	メッセージを入力して確定してください。
 kbd_msg_ok	送信
-kbd_token_header	Puter トークン
-kbd_token_guide	Puter ダッシュボードのトークンを貼り付けてください。
-kbd_token_ok	保存
 
 mic_recording	録音中...
 mic_transcribing	文字起こし中...
@@ -59,50 +26,25 @@ mic_no_device	マイクが検出されません（USBヘッドセットが必要
 mic_error	文字起こしに失敗しました。
 stt_rate	音声入力は1分あたり2回までです。しばらくしてから再試行してください。
 edit	編集
-edit_conversation	会話を編集
 rename	名前を変更
 kbd_title_header	会話の名前を変更
 kbd_title_guide	新しいタイトルを入力してください。
 kbd_title_ok	変更
 screenshot_short	キャプチャ
-select_capture	画像を閲覧
 view_capture	画像を表示
 mic_short	話す
-
-token_invalid_format	トークンの形式が無効です（eyJ で始まる必要があります）。
-pair_title	ワイヤレス設定
-pair_step1	1. Switch とスマートフォンを同じ Wi-Fi に接続します
-pair_step2	2. QRコードをスキャンするか、アドレスを開きます
-pair_step3	3. puter.com/dashboard#account でトークンを作成します（「Create Token」）
-pair_step4	4. Puter トークンを貼り付けて送信します
-pair_or_open	またはスマートフォンでこれを開きます：
-pair_status	接続状態：
-pair_downloading	QRコードをダウンロード中...
-pair_srv_inactive	サーバーが非アクティブです
-pair_no_wifi	Wi-Fi がありません。ペアリングするには Switch をネットワークに接続してください。
-pair_waiting	接続を待っています...
-pair_connected	スマートフォンが接続されました（トークンを入力中...）
-pair_received	トークンを受信しました。設定中...
-pair_invalid	無効な Puter トークン
-validate	決定
 
 net_err_client	セキュア接続を開始できませんでした。
 net_err_network	ネットワークエラーです。Wi-Fi 接続を確認してください。
 net_err_timeout	リクエストがタイムアウトしました。接続を確認して再試行してください。
 net_err_refused	無料の AI サービスにリクエストを拒否されました。ChatNX のアップデートを確認してください。
-net_err_auth	Puter トークンが無効または期限切れです。オプションで更新してください。
 net_err_rate	上限に達しました：メッセージは接続ごとに1時間あたり200件までです。
 net_err_server	AI サービスは一時的に利用できません。後で再試行してください。
 net_err_rejected	AI サービスがリクエストを受け付けませんでした。
 net_err_response	AI サービスからの応答が空か、読み取れませんでした。再試行してください。
 model	テキストAIモデル
-model_image	画像AIモデル
 language	AIとUIの言語
 
-sort	並べ替え
-sort_cost	コスト
-sort_amount	数量
-sort_name	名前
 gallery	画像ギャラリー
 gallery_generated	生成
 gallery_given	提供
@@ -110,15 +52,11 @@ gallery_empty	まだ画像がありません。送信または生成した画像
 go_to_chat	チャットへ移動
 preview	プレビュー
 zoom	ズーム
-pair_config_file	PC ではこの手順を省略できます。SD カードの /config/ChatNX/config.json にトークンを直接書き込んでください。
 net_err_model_hint	このモデルは利用できなくなった可能性があります。オプションで別のモデルを選んでください。
 model_not_free	このモデルは無料ではなくなりました。ChatNX は「自動」に戻しました。
 image_cooldown	次の無料画像まであと{n}秒です。
 datetime_format	%Y/%m/%d %H:%M
 
-engine_selected	画像エンジン：
-custom_model	カスタムモデル...
-custom_driver	カスタムエンジン...
 model_auto	自動（推奨）
 models_offline	ChatNX がオンラインになると、ほかの無料モデルがここに表示されます。
 vision_badge	画像対応

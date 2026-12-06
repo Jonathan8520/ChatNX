@@ -1,29 +1,10 @@
-thinking	RÉFLEXION...
 welcome	Bienvenue sur ChatNX
-start	Appuyez sur A pour écrire un message.
 write	Écrire
 new	Nouveau
-conversations	Conversations
 options	Options
 back	Retour
-usage	Usage et quota
-token	Modifier le jeton Puter
 quit	Quitter ChatNX
-choose_model	Choisir le modèle IA
 model_note	Les modèles gratuits changent au fil du temps. Auto en choisit un pour vous.
-response_language	Langue des réponses
-usage_title	Usage ChatNX
-refresh	Actualiser
-usage_quota	Quota utilisé
-remaining	Restant
-credits	crédits
-usage_info	Données mensuelles fournies par Puter en temps réel.
-quota_monthly	Allocation offerte par Puter, renouvelée chaque mois
-usage_details	Détails d'utilisation
-sort	Trier
-sort_cost	coût
-sort_amount	quantité
-sort_name	nom
 gallery	Galerie d'images
 gallery_generated	générée
 gallery_given	fournie
@@ -31,39 +12,20 @@ gallery_empty	Aucune image pour l'instant. Les images envoyées ou générées a
 go_to_chat	Aller à la discussion
 none_saved	Aucune conversation sauvegardée
 edit	Modifier
-edit_conversation	Modifier la conversation
 rename	Renommer
 delete	Supprimer
-you	VOUS
-error_label	ERREUR
-assistant_label	CHATNX
 new_conversation	Nouvelle conversation
-new_conv_status	Nouvelle conversation.
-response_received	Réponse reçue. A: continuer
-request_failed	La requête a échoué.
 ai_thinking	Génération de la réponse...
-loading_quota	Chargement du quota Puter...
 model_selected	Modèle sélectionné : 
 lang_selected	Langue sélectionnée : 
 no_capture	Aucune capture trouvée dans Nintendo/Album.
 capture_title	Analyse d'une capture
 confirm_delete	Supprimer cette conversation ?
-yes_delete	Oui, supprimer
 no_cancel	Annuler
-config_required	Configuration Puter requise
-enter_token	Saisir le jeton
-token_missing	Jeton manquant : appuyez sur Y pour le saisir.
-token_saved	Jeton Puter enregistré. A: commencer
-save_error	Impossible d'enregistrer config.json.
-selected_model_label	MODÈLE
-active_label	Actif
 choose	Choisir
 kbd_msg_header	Message pour ChatNX
 kbd_msg_guide	Écrivez votre message puis validez.
 kbd_msg_ok	Envoyer
-kbd_token_header	Jeton Puter
-kbd_token_guide	Collez le jeton créé sur le tableau de bord Puter.
-kbd_token_ok	Enregistrer
 kbd_title_header	Renommer la conversation
 kbd_title_guide	Saisissez le nouveau titre.
 kbd_title_ok	Renommer
@@ -74,35 +36,15 @@ mic_no_device	Aucun micro détecté (casque USB requis).
 mic_error	Échec de la transcription.
 stt_rate	Dictée limitée à 2 par minute. Réessayez dans un instant.
 screenshot_short	Capture
-select_capture	Parcourir
 view_capture	Voir l'image
 preview	Aperçu
 zoom	Zoom
 mic_short	Parler
 
-token_invalid_format	Format de jeton invalide (il doit commencer par eyJ).
-pair_title	Configuration sans fil
-pair_step1	1. Connectez la Switch et votre téléphone au même Wi-Fi
-pair_step2	2. Scannez le QR code ou ouvrez l'adresse
-pair_step3	3. Créez un jeton sur puter.com/dashboard#account (« Create Token »)
-pair_step4	4. Collez votre jeton Puter et validez
-pair_or_open	Ou ouvre cette adresse dans un navigateur :
-pair_status	Statut de la connexion :
-pair_config_file	Sur PC tu peux aussi éviter tout ça : renseigne le jeton directement dans /config/ChatNX/config.json sur la carte SD.
-pair_downloading	Téléchargement du QR code...
-pair_srv_inactive	Serveur inactif
-pair_no_wifi	Pas de Wi-Fi. Connectez la Switch à un réseau pour appairer.
-pair_waiting	En attente de connexion...
-pair_connected	Téléphone connecté (saisie du jeton...)
-pair_received	Jeton reçu, configuration...
-pair_invalid	Jeton Puter invalide
-validate	Valider
-
 net_err_client	Impossible d'établir la connexion sécurisée.
 net_err_network	Erreur réseau. Vérifiez la connexion Wi-Fi.
 net_err_timeout	La requête a expiré. Vérifiez votre connexion et réessayez.
 net_err_refused	Le service d'IA gratuit a refusé la requête. Vérifiez s'il existe une mise à jour de ChatNX.
-net_err_auth	Jeton Puter invalide ou expiré. Mettez-le à jour dans les options.
 net_err_rate	Limite atteinte : 200 messages par heure et par connexion.
 net_err_server	Le service d'IA est temporairement indisponible. Réessayez plus tard.
 net_err_rejected	Le service d'IA a rejeté la requête.
@@ -111,13 +53,9 @@ net_err_model_hint	Ce modèle n'est peut-être plus disponible — choisissez-en
 model_not_free	Ce modèle n'est plus gratuit. ChatNX est repassé sur Auto.
 image_cooldown	Prochaine image gratuite dans {n} s.
 model	Modèle IA texte
-model_image	Modèle IA image
 language	Langue IA & interface
 datetime_format	%d/%m/%Y %H:%M
 
-engine_selected	Moteur d'image : 
-custom_model	Modèle personnalisé...
-custom_driver	Moteur personnalisé...
 model_auto	Auto (recommandé)
 models_offline	Les autres modèles gratuits apparaîtront ici dès que ChatNX sera en ligne.
 vision_badge	Captures

@@ -1,57 +1,24 @@
-thinking	RIFLESSIONE...
 welcome	Benvenuto su ChatNX
-start	Premi A per scrivere un messaggio.
 write	Scrivi
 new	Nuovo
-conversations	Conversazioni
 options	Opzioni
 back	Indietro
-usage	Utilizzo e quota
-token	Cambia token Puter
 quit	Esci da ChatNX
-choose_model	Scegli il modello IA
 model_note	I modelli gratuiti cambiano nel tempo. Auto ne sceglie uno per te.
-response_language	Lingua di risposta
-usage_title	Utilizzo ChatNX
-refresh	Aggiorna
-usage_quota	Quota utilizzata
-remaining	Rimanente
-credits	crediti
-usage_info	Dati mensili forniti da Puter in tempo reale.
-quota_monthly	Credito gratuito di Puter, rinnovato ogni mese
-usage_details	Dettagli di utilizzo
 none_saved	Nessuna conversazione salvata
 delete	Elimina
-you	TU
-error_label	ERRORE
-assistant_label	CHATNX
 new_conversation	Nuova conversazione
-new_conv_status	Nuova conversazione.
-response_received	Risposta ricevuta. A: continua
-request_failed	Richiesta fallita.
 ai_thinking	Generazione risposta...
-loading_quota	Caricamento quota Puter...
 model_selected	Modello selezionato: 
 lang_selected	Lingua selezionata: 
 no_capture	Nessuno screenshot trovato in Nintendo/Album.
 capture_title	Analisi screenshot
 confirm_delete	Eliminare questa conversazione?
-yes_delete	Sì, elimina
 no_cancel	Annulla
-config_required	Configurazione Puter necessaria
-enter_token	Inserisci token
-token_missing	Token mancante: premi Y per inserirlo.
-token_saved	Token Puter salvato. A: inizia
-save_error	Impossibile salvare config.json.
-selected_model_label	MODELLO
-active_label	Attivo
 choose	Scegli
 kbd_msg_header	Messaggio per ChatNX
 kbd_msg_guide	Scrivi il messaggio e conferma.
 kbd_msg_ok	Invia
-kbd_token_header	Token Puter
-kbd_token_guide	Incolla il token dalla dashboard Puter.
-kbd_token_ok	Salva
 
 mic_recording	Registrazione...
 mic_transcribing	Trascrizione...
@@ -59,50 +26,25 @@ mic_no_device	Nessun microfono rilevato (cuffie USB richieste).
 mic_error	Trascrizione fallita.
 stt_rate	La dettatura è limitata a 2 al minuto. Riprova a breve.
 edit	Modifica
-edit_conversation	Modifica conversazione
 rename	Rinomina
 kbd_title_header	Rinomina conversazione
 kbd_title_guide	Inserisci il nuovo titolo.
 kbd_title_ok	Rinomina
 screenshot_short	Cattura
-select_capture	Sfoglia
 view_capture	Vedi immagine
 mic_short	Parla
-
-token_invalid_format	Formato del token non valido (deve iniziare con eyJ).
-pair_title	Configurazione wireless
-pair_step1	1. Collega la Switch e il tuo telefono alla stessa Wi-Fi
-pair_step2	2. Scansiona il codice QR o apri l'indirizzo
-pair_step3	3. Crea un token su puter.com/dashboard#account («Create Token»)
-pair_step4	4. Incolla il tuo token Puter e invia
-pair_or_open	Oppure apri questo sul tuo telefono:
-pair_status	Stato della connessione:
-pair_downloading	Download del codice QR in corso...
-pair_srv_inactive	Server inattivo
-pair_no_wifi	Nessuna Wi-Fi. Collega la Switch a una rete per abbinare.
-pair_waiting	In attesa di una connessione...
-pair_connected	Telefono connesso (inserimento del token...)
-pair_received	Token ricevuto, configurazione...
-pair_invalid	Token Puter non valido
-validate	Conferma
 
 net_err_client	Impossibile avviare la connessione sicura.
 net_err_network	Errore di rete. Controlla la connessione Wi-Fi.
 net_err_timeout	Richiesta scaduta. Controlla la connessione e riprova.
 net_err_refused	Il servizio IA gratuito ha rifiutato la richiesta. Controlla se è disponibile un aggiornamento di ChatNX.
-net_err_auth	Token Puter non valido o scaduto. Aggiornalo nelle opzioni.
 net_err_rate	Limite raggiunto: 200 messaggi all'ora per connessione.
 net_err_server	Il servizio IA è temporaneamente non disponibile. Riprova più tardi.
 net_err_rejected	Il servizio IA ha respinto la richiesta.
 net_err_response	Il servizio IA ha inviato una risposta vuota o illeggibile. Riprova.
 model	Modello IA testo
-model_image	Modello IA immagine
 language	Lingua IA e interfaccia
 
-sort	Ordina
-sort_cost	costo
-sort_amount	quantità
-sort_name	nome
 gallery	Galleria immagini
 gallery_generated	generata
 gallery_given	fornita
@@ -110,15 +52,11 @@ gallery_empty	Nessuna immagine per ora. Le immagini inviate o generate appariran
 go_to_chat	Vai alla conversazione
 preview	Anteprima
 zoom	Zoom
-pair_config_file	Su PC puoi anche evitare tutto questo: inserisci il token direttamente in /config/ChatNX/config.json sulla scheda SD.
 net_err_model_hint	Questo modello potrebbe non essere più disponibile — scegline un altro nelle opzioni.
 model_not_free	Questo modello non è più gratuito. ChatNX è tornato su Auto.
 image_cooldown	Prossima immagine gratuita tra {n} s.
 datetime_format	%d/%m/%Y %H:%M
 
-engine_selected	Motore immagini: 
-custom_model	Modello personalizzato...
-custom_driver	Motore personalizzato...
 model_auto	Auto (consigliato)
 models_offline	Gli altri modelli gratuiti appariranno qui quando ChatNX sarà online.
 vision_badge	Screenshot

@@ -1,57 +1,24 @@
-thinking	BERPIKIR...
 welcome	Selamat datang di ChatNX
-start	Tekan A untuk menulis pesan.
 write	Tulis
 new	Baru
-conversations	Percakapan
 options	Opsi
 back	Kembali
-usage	Penggunaan dan kuota
-token	Ubah token Puter
 quit	Keluar dari ChatNX
-choose_model	Pilih model AI
 model_note	Model gratis berubah seiring waktu. Mode Otomatis akan memilih satu untukmu.
-response_language	Bahasa respons
-usage_title	Penggunaan ChatNX
-refresh	Segarkan
-usage_quota	Kuota terpakai
-remaining	Tersisa
-credits	kredit
-usage_info	Data bulanan disediakan oleh Puter secara real-time.
-quota_monthly	Kuota gratis dari Puter, diperbarui setiap bulan
-usage_details	Detail penggunaan
 none_saved	Tidak ada percakapan tersimpan
 delete	Hapus
-you	ANDA
-error_label	KESALAHAN
-assistant_label	CHATNX
 new_conversation	Percakapan baru
-new_conv_status	Percakapan baru.
-response_received	Respons diterima. A: lanjutkan
-request_failed	Permintaan gagal.
 ai_thinking	Membuat respons...
-loading_quota	Memuat kuota Puter...
 model_selected	Model dipilih: 
 lang_selected	Bahasa dipilih: 
 no_capture	Tidak ada tangkapan layar di Nintendo/Album.
 capture_title	Analisis tangkapan layar
 confirm_delete	Yakin ingin menghapus percakapan ini?
-yes_delete	Ya, hapus
 no_cancel	Batal
-config_required	Konfigurasi Puter diperlukan
-enter_token	Masukkan token
-token_missing	Token tidak ada: tekan Y untuk memasukkannya.
-token_saved	Token Puter disimpan. A: mulai
-save_error	Tidak dapat menyimpan config.json.
-selected_model_label	MODEL
-active_label	Aktif
 choose	Pilih
 kbd_msg_header	Pesan ke ChatNX
 kbd_msg_guide	Ketik pesan Anda, lalu konfirmasi.
 kbd_msg_ok	Kirim
-kbd_token_header	Token Puter
-kbd_token_guide	Tempel token dari dasbor Puter Anda.
-kbd_token_ok	Simpan
 
 mic_recording	Merekam...
 mic_transcribing	Mentranskripsi...
@@ -59,50 +26,25 @@ mic_no_device	Mikrofon tidak terdeteksi (headset USB diperlukan).
 mic_error	Transkripsi gagal.
 stt_rate	Dikte suara dibatasi 2 kali per menit. Tunggu sebentar, lalu coba lagi.
 edit	Edit
-edit_conversation	Edit percakapan
 rename	Ganti nama
 kbd_title_header	Ganti nama percakapan
 kbd_title_guide	Masukkan judul baru.
 kbd_title_ok	Ganti nama
 screenshot_short	Tangkapan
-select_capture	Jelajahi
 view_capture	Lihat gambar
 mic_short	Bicara
-
-token_invalid_format	Format token tidak valid (harus diawali dengan eyJ).
-pair_title	Pengaturan nirkabel
-pair_step1	1. Hubungkan Switch dan ponsel kamu ke Wi-Fi yang sama
-pair_step2	2. Pindai kode QR atau buka alamatnya
-pair_step3	3. Buat token di puter.com/dashboard#account ("Create Token")
-pair_step4	4. Tempel token Puter kamu lalu kirim
-pair_or_open	Atau buka ini di ponsel kamu:
-pair_status	Status koneksi:
-pair_downloading	Mengunduh kode QR...
-pair_srv_inactive	Server tidak aktif
-pair_no_wifi	Tidak ada Wi-Fi. Hubungkan Switch ke jaringan untuk memasangkan.
-pair_waiting	Menunggu koneksi...
-pair_connected	Ponsel terhubung (memasukkan token...)
-pair_received	Token diterima, mengonfigurasi...
-pair_invalid	Token Puter tidak valid
-validate	Konfirmasi
 
 net_err_client	Tidak dapat memulai koneksi aman.
 net_err_network	Kesalahan jaringan. Periksa koneksi Wi-Fi.
 net_err_timeout	Permintaan habis waktu. Periksa koneksimu dan coba lagi.
 net_err_refused	Layanan AI gratis menolak permintaan. Periksa apakah ada pembaruan ChatNX.
-net_err_auth	Token Puter tidak valid atau kedaluwarsa. Perbarui di opsi.
 net_err_rate	Batas tercapai: 200 pesan per jam per koneksi.
 net_err_server	Layanan AI sementara tidak tersedia. Coba lagi nanti.
 net_err_rejected	Permintaan ditolak oleh layanan AI.
 net_err_response	Layanan AI mengirim respons kosong atau tidak terbaca. Coba lagi.
 model	Model AI teks
-model_image	Model AI gambar
 language	Bahasa AI & antarmuka
 
-sort	Urutkan
-sort_cost	biaya
-sort_amount	jumlah
-sort_name	nama
 gallery	Galeri gambar
 gallery_generated	dihasilkan
 gallery_given	disediakan
@@ -110,15 +52,11 @@ gallery_empty	Belum ada gambar. Gambar yang kamu kirim atau hasilkan akan muncul
 go_to_chat	Buka percakapan
 preview	Pratinjau
 zoom	Zoom
-pair_config_file	Di PC kamu bisa melewati ini: tulis token langsung di /config/ChatNX/config.json pada kartu SD.
 net_err_model_hint	Model ini mungkin sudah tidak tersedia — pilih yang lain di opsi.
 model_not_free	Model ini tidak lagi gratis. ChatNX kembali ke mode Otomatis.
 image_cooldown	Gambar gratis berikutnya dalam {n} detik.
 datetime_format	%d/%m/%Y %H:%M
 
-engine_selected	Mesin gambar: 
-custom_model	Model khusus...
-custom_driver	Mesin khusus...
 model_auto	Otomatis (disarankan)
 models_offline	Model gratis lainnya akan muncul di sini setelah ChatNX terhubung ke internet.
 vision_badge	Baca gambar

@@ -1,57 +1,24 @@
-thinking	กำลังคิด...
 welcome	ยินดีต้อนรับสู่ ChatNX
-start	กด A เพื่อเขียนข้อความ
 write	เขียน
 new	ใหม่
-conversations	การสนทนา
 options	ตัวเลือก
 back	กลับ
-usage	การใช้งานและโควตา
-token	เปลี่ยนโทเคน Puter
 quit	ออกจาก ChatNX
-choose_model	เลือกโมเดล AI
 model_note	โมเดลฟรีเปลี่ยนไปตามเวลา โหมดอัตโนมัติจะเลือกให้คุณเอง
-response_language	ภาษาของคำตอบ
-usage_title	การใช้งาน ChatNX
-refresh	รีเฟรช
-usage_quota	โควตาที่ใช้ไป
-remaining	คงเหลือ
-credits	เครดิต
-usage_info	ข้อมูลรายเดือนจาก Puter แบบเรียลไทม์
-quota_monthly	โควตาฟรีจาก Puter รีเซ็ตทุกเดือน
-usage_details	รายละเอียดการใช้งาน
 none_saved	ไม่มีการสนทนาที่บันทึกไว้
 delete	ลบ
-you	คุณ
-error_label	ข้อผิดพลาด
-assistant_label	CHATNX
 new_conversation	การสนทนาใหม่
-new_conv_status	การสนทนาใหม่
-response_received	ได้รับคำตอบแล้ว A: ดำเนินการต่อ
-request_failed	คำขอล้มเหลว
 ai_thinking	กำลังสร้างคำตอบ...
-loading_quota	กำลังโหลดโควตา Puter...
 model_selected	โมเดลที่เลือก: 
 lang_selected	ภาษาที่เลือก: 
 no_capture	ไม่พบภาพหน้าจอใน Nintendo/Album
 capture_title	การวิเคราะห์ภาพหน้าจอ
 confirm_delete	ต้องการลบการสนทนานี้จริงหรือ?
-yes_delete	ใช่ ลบเลย
 no_cancel	ยกเลิก
-config_required	ต้องตั้งค่า Puter
-enter_token	ป้อนโทเคน
-token_missing	ไม่มีโทเคน: กด Y เพื่อป้อน
-token_saved	บันทึกโทเคน Puter แล้ว A: เริ่ม
-save_error	ไม่สามารถบันทึก config.json
-selected_model_label	โมเดล
-active_label	ใช้งานอยู่
 choose	เลือก
 kbd_msg_header	ข้อความถึง ChatNX
 kbd_msg_guide	พิมพ์ข้อความของคุณ แล้วยืนยัน
 kbd_msg_ok	ส่ง
-kbd_token_header	โทเคน Puter
-kbd_token_guide	วางโทเคนจากแดชบอร์ด Puter ของคุณ
-kbd_token_ok	บันทึก
 
 mic_recording	กำลังบันทึก...
 mic_transcribing	กำลังถอดเสียง...
@@ -59,50 +26,25 @@ mic_no_device	ไม่พบไมโครโฟน (ต้องใช้ช�
 mic_error	การถอดเสียงล้มเหลว
 stt_rate	การพิมพ์ด้วยเสียงจำกัดไว้ที่ 2 ครั้งต่อนาที ลองใหม่ในอีกสักครู่
 edit	แก้ไข
-edit_conversation	แก้ไขการสนทนา
 rename	เปลี่ยนชื่อ
 kbd_title_header	เปลี่ยนชื่อการสนทนา
 kbd_title_guide	ป้อนชื่อใหม่
 kbd_title_ok	เปลี่ยนชื่อ
 screenshot_short	ภาพหน้าจอ
-select_capture	เรียกดูภาพ
 view_capture	ดูภาพ
 mic_short	พูด
-
-token_invalid_format	รูปแบบโทเคนไม่ถูกต้อง (ต้องขึ้นต้นด้วย eyJ)
-pair_title	การตั้งค่าไร้สาย
-pair_step1	1. เชื่อมต่อ Switch และโทรศัพท์ของคุณเข้ากับ Wi-Fi เดียวกัน
-pair_step2	2. สแกนคิวอาร์โค้ดหรือเปิดที่อยู่
-pair_step3	3. สร้างโทเคนที่ puter.com/dashboard#account ("Create Token")
-pair_step4	4. วางโทเคน Puter ของคุณแล้วส่ง
-pair_or_open	หรือเปิดสิ่งนี้บนโทรศัพท์ของคุณ:
-pair_status	สถานะการเชื่อมต่อ:
-pair_downloading	กำลังดาวน์โหลดคิวอาร์โค้ด...
-pair_srv_inactive	เซิร์ฟเวอร์ไม่ทำงาน
-pair_no_wifi	ไม่มี Wi-Fi เชื่อมต่อ Switch เข้ากับเครือข่ายเพื่อจับคู่
-pair_waiting	กำลังรอการเชื่อมต่อ...
-pair_connected	เชื่อมต่อโทรศัพท์แล้ว (กำลังป้อนโทเคน...)
-pair_received	ได้รับโทเคนแล้ว กำลังตั้งค่า...
-pair_invalid	โทเคน Puter ไม่ถูกต้อง
-validate	ยืนยัน
 
 net_err_client	ไม่สามารถเริ่มการเชื่อมต่อที่ปลอดภัยได้
 net_err_network	เกิดข้อผิดพลาดเครือข่าย ตรวจสอบการเชื่อมต่อ Wi-Fi
 net_err_timeout	คำขอหมดเวลา ตรวจสอบการเชื่อมต่อแล้วลองใหม่
 net_err_refused	บริการ AI ฟรีปฏิเสธคำขอ ตรวจดูว่ามีอัปเดต ChatNX หรือไม่
-net_err_auth	โทเคน Puter ไม่ถูกต้องหรือหมดอายุ อัปเดตในตัวเลือก
 net_err_rate	ถึงขีดจำกัดแล้ว: 200 ข้อความต่อชั่วโมงต่อการเชื่อมต่อ
 net_err_server	บริการ AI ไม่พร้อมใช้งานชั่วคราว ลองใหม่ภายหลัง
 net_err_rejected	บริการ AI ปฏิเสธคำขอ
 net_err_response	บริการ AI ส่งคำตอบที่ว่างเปล่าหรืออ่านไม่ได้ ลองใหม่อีกครั้ง
 model	โมเดล AI ข้อความ
-model_image	โมเดล AI รูปภาพ
 language	ภาษา AI และส่วนติดต่อ
 
-sort	เรียงลำดับ
-sort_cost	ค่าใช้จ่าย
-sort_amount	จำนวน
-sort_name	ชื่อ
 gallery	แกลเลอรีรูปภาพ
 gallery_generated	สร้างขึ้น
 gallery_given	ที่ให้มา
@@ -110,15 +52,11 @@ gallery_empty	ยังไม่มีรูปภาพ รูปที่ค�
 go_to_chat	ไปที่แชท
 preview	ดูตัวอย่าง
 zoom	ซูม
-pair_config_file	บนพีซีคุณข้ามขั้นตอนนี้ได้: ใส่โทเค็นลงใน /config/ChatNX/config.json บนการ์ด SD โดยตรง
 net_err_model_hint	โมเดลนี้อาจไม่พร้อมใช้งานแล้ว — เลือกโมเดลอื่นในตัวเลือก
 model_not_free	โมเดลนี้ไม่ฟรีแล้ว ChatNX จึงเปลี่ยนกลับไปใช้โหมดอัตโนมัติ
 image_cooldown	สร้างภาพฟรีได้อีกครั้งใน {n} วินาที
 datetime_format	%d/%m/%Y %H:%M
 
-engine_selected	เอนจินรูปภาพ: 
-custom_model	โมเดลกำหนดเอง...
-custom_driver	เอนจินกำหนดเอง...
 model_auto	อัตโนมัติ (แนะนำ)
 models_offline	โมเดลฟรีอื่นๆ จะปรากฏที่นี่เมื่อ ChatNX ออนไลน์
 vision_badge	รองรับภาพ

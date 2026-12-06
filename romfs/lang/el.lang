@@ -1,57 +1,24 @@
-thinking	ΣΚΕΦΤΟΜΑΙ...
 welcome	Καλώς ήρθατε στο ChatNX
-start	Πατήστε A για να γράψετε μήνυμα.
 write	Γράψε
 new	Νέα
-conversations	Συνομιλίες
 options	Επιλογές
 back	Πίσω
-usage	Χρήση και όριο
-token	Αλλαγή token Puter
 quit	Έξοδος από το ChatNX
-choose_model	Επιλέξτε μοντέλο AI
 model_note	Τα δωρεάν μοντέλα αλλάζουν με τον καιρό. Το «Αυτόματο» επιλέγει ένα για εσάς.
-response_language	Γλώσσα απάντησης
-usage_title	Χρήση ChatNX
-refresh	Ανανέωση
-usage_quota	Όριο που χρησιμοποιήθηκε
-remaining	Υπόλοιπο
-credits	μονάδες
-usage_info	Μηνιαία δεδομένα από το Puter σε πραγματικό χρόνο.
-quota_monthly	Δωρεάν όριο από την Puter, ανανεώνεται κάθε μήνα
-usage_details	Λεπτομέρειες χρήσης
 none_saved	Καμία αποθηκευμένη συνομιλία
 delete	Διαγραφή
-you	ΕΣΥ
-error_label	ΣΦΑΛΜΑ
-assistant_label	CHATNX
 new_conversation	Νέα συνομιλία
-new_conv_status	Νέα συνομιλία.
-response_received	Ελήφθη απάντηση. A: συνέχεια
-request_failed	Το αίτημα απέτυχε.
 ai_thinking	Δημιουργία απάντησης...
-loading_quota	Φόρτωση ορίου Puter...
 model_selected	Επιλεγμένο μοντέλο: 
 lang_selected	Επιλεγμένη γλώσσα: 
 no_capture	Δεν βρέθηκε στιγμιότυπο στο Nintendo/Album.
 capture_title	Ανάλυση στιγμιότυπου
 confirm_delete	Διαγραφή αυτής της συνομιλίας;
-yes_delete	Ναι, διαγραφή
 no_cancel	Άκυρο
-config_required	Απαιτείται διαμόρφωση Puter
-enter_token	Εισαγωγή token
-token_missing	Λείπει το token: πατήστε Y για εισαγωγή.
-token_saved	Το token Puter αποθηκεύτηκε. A: έναρξη
-save_error	Αδυναμία αποθήκευσης του config.json.
-selected_model_label	ΜΟΝΤΕΛΟ
-active_label	Ενεργό
 choose	Επιλογή
 kbd_msg_header	Μήνυμα προς ChatNX
 kbd_msg_guide	Πληκτρολογήστε το μήνυμά σας και επιβεβαιώστε.
 kbd_msg_ok	Αποστολή
-kbd_token_header	Token Puter
-kbd_token_guide	Επικολλήστε το token από τον πίνακα Puter.
-kbd_token_ok	Αποθήκευση
 
 mic_recording	Εγγραφή...
 mic_transcribing	Μεταγραφή...
@@ -59,50 +26,25 @@ mic_no_device	Δεν βρέθηκε μικρόφωνο (απαιτείται USB
 mic_error	Η μεταγραφή απέτυχε.
 stt_rate	Η υπαγόρευση περιορίζεται σε 2 φορές το λεπτό. Δοκιμάστε ξανά σε λίγο.
 edit	Επεξεργασία
-edit_conversation	Επεξεργασία συνομιλίας
 rename	Μετονομασία
 kbd_title_header	Μετονομασία συνομιλίας
 kbd_title_guide	Εισαγάγετε τον νέο τίτλο.
 kbd_title_ok	Μετονομασία
 screenshot_short	Στιγμιότυπο
-select_capture	Περιήγηση
 view_capture	Προβολή εικόνας
 mic_short	Ομιλία
-
-token_invalid_format	Μη έγκυρη μορφή token (πρέπει να αρχίζει με eyJ).
-pair_title	Ασύρματη ρύθμιση
-pair_step1	1. Συνδέστε το Switch και το τηλέφωνό σας στο ίδιο Wi-Fi
-pair_step2	2. Σαρώστε τον κωδικό QR ή ανοίξτε τη διεύθυνση
-pair_step3	3. Δημιουργήστε ένα token στο puter.com/dashboard#account («Create Token»)
-pair_step4	4. Επικολλήστε το token Puter και υποβάλετε
-pair_or_open	Ή ανοίξτε αυτό στο τηλέφωνό σας:
-pair_status	Κατάσταση σύνδεσης:
-pair_downloading	Λήψη κωδικού QR...
-pair_srv_inactive	Ο διακομιστής είναι ανενεργός
-pair_no_wifi	Χωρίς Wi-Fi. Συνδέστε το Switch σε δίκτυο για σύζευξη.
-pair_waiting	Αναμονή για σύνδεση...
-pair_connected	Το τηλέφωνο συνδέθηκε (εισαγωγή token...)
-pair_received	Το token ελήφθη, γίνεται ρύθμιση...
-pair_invalid	Μη έγκυρο token Puter
-validate	Επιβεβαίωση
 
 net_err_client	Δεν ήταν δυνατή η έναρξη της ασφαλούς σύνδεσης.
 net_err_network	Σφάλμα δικτύου. Ελέγξτε τη σύνδεση Wi-Fi.
 net_err_timeout	Το αίτημα έληξε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.
 net_err_refused	Η δωρεάν υπηρεσία AI αρνήθηκε το αίτημα. Ελέγξτε για ενημέρωση του ChatNX.
-net_err_auth	Μη έγκυρο ή ληγμένο token Puter. Ενημερώστε το στις επιλογές.
 net_err_rate	Συμπληρώθηκε το όριο: 200 μηνύματα την ώρα ανά σύνδεση.
 net_err_server	Η υπηρεσία AI δεν είναι προσωρινά διαθέσιμη. Δοκιμάστε ξανά αργότερα.
 net_err_rejected	Η υπηρεσία AI απέρριψε το αίτημα.
 net_err_response	Η υπηρεσία AI έστειλε κενή ή μη αναγνώσιμη απάντηση. Δοκιμάστε ξανά.
 model	Μοντέλο AI κειμένου
-model_image	Μοντέλο AI εικόνας
 language	Γλώσσα AI & περιβάλλοντος
 
-sort	Ταξινόμηση
-sort_cost	κόστος
-sort_amount	ποσότητα
-sort_name	όνομα
 gallery	Συλλογή εικόνων
 gallery_generated	δημιουργήθηκε
 gallery_given	δόθηκε
@@ -110,15 +52,11 @@ gallery_empty	Δεν υπάρχουν εικόνες ακόμη. Οι εικόν
 go_to_chat	Μετάβαση στη συνομιλία
 preview	Προεπισκόπηση
 zoom	Ζουμ
-pair_config_file	Σε υπολογιστή μπορείς να το αποφύγεις: γράψε το token απευθείας στο /config/ChatNX/config.json στην κάρτα SD.
 net_err_model_hint	Αυτό το μοντέλο ίσως δεν είναι πλέον διαθέσιμο — επίλεξε άλλο στις επιλογές.
 model_not_free	Αυτό το μοντέλο δεν είναι πλέον δωρεάν. Το ChatNX επέστρεψε στο «Αυτόματο».
 image_cooldown	Επόμενη δωρεάν εικόνα σε {n} δευτ.
 datetime_format	%d/%m/%Y %H:%M
 
-engine_selected	Μηχανή εικόνας: 
-custom_model	Προσαρμοσμένο μοντέλο...
-custom_driver	Προσαρμοσμένη μηχανή...
 model_auto	Αυτόματο (συνιστάται)
 models_offline	Τα άλλα δωρεάν μοντέλα θα εμφανιστούν εδώ μόλις το ChatNX συνδεθεί στο διαδίκτυο.
 vision_badge	Στιγμιότυπα

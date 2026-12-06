@@ -1,57 +1,24 @@
-thinking	ДУМАЮ...
 welcome	Ласкаво просимо до ChatNX
-start	Натисніть A, щоб написати повідомлення.
 write	Написати
 new	Новий
-conversations	Розмови
 options	Налаштування
 back	Назад
-usage	Використання та квота
-token	Змінити токен Puter
 quit	Вийти з ChatNX
-choose_model	Виберіть модель ШІ
 model_note	Безкоштовні моделі з часом змінюються. «Авто» вибере одну з них за вас.
-response_language	Мова відповідей
-usage_title	Використання ChatNX
-refresh	Оновити
-usage_quota	Використана квота
-remaining	Залишилось
-credits	кредитів
-usage_info	Щомісячні дані надаються Puter у реальному часі.
-quota_monthly	Безкоштовний ліміт від Puter, оновлюється щомісяця
-usage_details	Деталі використання
 none_saved	Немає збережених розмов
 delete	Видалити
-you	ВИ
-error_label	ПОМИЛКА
-assistant_label	CHATNX
 new_conversation	Нова розмова
-new_conv_status	Нова розмова.
-response_received	Відповідь отримано. A: продовжити
-request_failed	Запит не вдався.
 ai_thinking	Генерування відповіді...
-loading_quota	Завантаження квоти Puter...
 model_selected	Вибрана модель: 
 lang_selected	Вибрана мова: 
 no_capture	Знімок екрана не знайдено в Nintendo/Album.
 capture_title	Аналіз знімка екрана
 confirm_delete	Справді видалити цю розмову?
-yes_delete	Так, видалити
 no_cancel	Скасувати
-config_required	Потрібна конфігурація Puter
-enter_token	Ввести токен
-token_missing	Токен відсутній: натисніть Y, щоб ввести його.
-token_saved	Токен Puter збережено. A: старт
-save_error	Не вдалося зберегти config.json.
-selected_model_label	МОДЕЛЬ
-active_label	Активно
 choose	Вибрати
 kbd_msg_header	Повідомлення для ChatNX
 kbd_msg_guide	Введіть повідомлення, потім підтвердьте.
 kbd_msg_ok	Надіслати
-kbd_token_header	Токен Puter
-kbd_token_guide	Вставте токен з панелі Puter.
-kbd_token_ok	Зберегти
 
 mic_recording	Запис...
 mic_transcribing	Транскрипцiя...
@@ -59,50 +26,25 @@ mic_no_device	Мiкрофон не виявлено (потрiбна USB-гар�
 mic_error	Помилка транскрипцiї.
 stt_rate	Диктування доступне щонайбільше 2 рази на хвилину. Повторіть спробу трохи згодом.
 edit	Змінити
-edit_conversation	Змінити розмову
 rename	Перейменувати
 kbd_title_header	Перейменувати розмову
 kbd_title_guide	Введіть новий заголовок.
 kbd_title_ok	Перейменувати
 screenshot_short	Знімок
-select_capture	Огляд
 view_capture	Відкрити зображення
 mic_short	Говорити
-
-token_invalid_format	Недійсний формат токена (він має починатися з eyJ).
-pair_title	Бездротове налаштування
-pair_step1	1. Підключіть Switch і телефон до однієї мережі Wi-Fi
-pair_step2	2. Відскануйте QR-код або відкрийте адресу
-pair_step3	3. Створіть токен на puter.com/dashboard#account («Create Token»)
-pair_step4	4. Вставте токен Puter і надішліть
-pair_or_open	Або відкрийте це на телефоні:
-pair_status	Стан підключення:
-pair_downloading	Завантаження QR-коду...
-pair_srv_inactive	Сервер неактивний
-pair_no_wifi	Немає Wi-Fi. Підключіть Switch до мережі для сполучення.
-pair_waiting	Очікування підключення...
-pair_connected	Телефон підключено (введення токена...)
-pair_received	Токен отримано, налаштування...
-pair_invalid	Недійсний токен Puter
-validate	Підтвердити
 
 net_err_client	Не вдалося встановити захищене з'єднання.
 net_err_network	Помилка мережі. Перевірте підключення до Wi-Fi.
 net_err_timeout	Час очікування запиту минув. Перевірте з'єднання та повторіть спробу.
 net_err_refused	Безкоштовний ШІ-сервіс відмовив у доступі. Перевірте, чи є оновлення ChatNX.
-net_err_auth	Недійсний або застарілий токен Puter. Оновіть його в параметрах.
 net_err_rate	Досягнуто ліміту: 200 повідомлень на годину з одного підключення.
 net_err_server	ШІ-сервіс тимчасово недоступний. Повторіть спробу пізніше.
 net_err_rejected	ШІ-сервіс відхилив запит.
 net_err_response	ШІ-сервіс надіслав порожню або нечитабельну відповідь. Повторіть спробу.
 model	Текстова ШІ-модель
-model_image	ШІ-модель зображень
 language	Мова ШІ та інтерфейсу
 
-sort	Сортування
-sort_cost	вартість
-sort_amount	кількість
-sort_name	назва
 gallery	Галерея зображень
 gallery_generated	згенеровано
 gallery_given	надано
@@ -110,15 +52,11 @@ gallery_empty	Поки що немає зображень. Надіслані а
 go_to_chat	Перейти до чату
 preview	Перегляд
 zoom	Масштаб
-pair_config_file	На комп'ютері це можна пропустити: впишіть токен прямо в /config/ChatNX/config.json на SD-карті.
 net_err_model_hint	Можливо, ця модель більше недоступна — виберіть іншу в налаштуваннях.
 model_not_free	Ця модель більше не безкоштовна. ChatNX знову використовує «Авто».
 image_cooldown	Наступне безкоштовне зображення через {n} с.
 datetime_format	%d.%m.%Y %H:%M
 
-engine_selected	Рушій зображень: 
-custom_model	Власна модель...
-custom_driver	Власний рушій...
 model_auto	Авто (рекомендовано)
 models_offline	Інші безкоштовні моделі з'являться тут, коли ChatNX підключиться до мережі.
 vision_badge	Знімки екрана

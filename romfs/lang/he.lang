@@ -1,57 +1,24 @@
-thinking	חושב...
 welcome	ברוך הבא ל-ChatNX
-start	לחץ A כדי לכתוב הודעה.
 write	כתוב
 new	חדש
-conversations	שיחות
 options	אפשרויות
 back	חזרה
-usage	שימוש ומכסה
-token	שנה את אסימון Puter
 quit	צא מ-ChatNX
-choose_model	בחר מודל AI
 model_note	המודלים החינמיים משתנים עם הזמן. מצב אוטומטי בוחר עבורך מודל.
-response_language	שפת התגובה
-usage_title	שימוש ב-ChatNX
-refresh	רענן
-usage_quota	מכסה שנוצלה
-remaining	נותר
-credits	קרדיטים
-usage_info	נתונים חודשיים מסופקים על ידי Puter בזמן אמת.
-quota_monthly	מכסה חינמית מ-Puter, מתחדשת מדי חודש
-usage_details	פרטי שימוש
 none_saved	אין שיחות שמורות
 delete	מחק
-you	אתה
-error_label	שגיאה
-assistant_label	CHATNX
 new_conversation	שיחה חדשה
-new_conv_status	שיחה חדשה.
-response_received	התקבלה תגובה. A: המשך
-request_failed	הבקשה נכשלה.
 ai_thinking	מפיק תגובה...
-loading_quota	טוען מכסת Puter...
 model_selected	המודל שנבחר: 
 lang_selected	השפה שנבחרה: 
 no_capture	לא נמצא צילום מסך ב-Nintendo/Album.
 capture_title	ניתוח צילום מסך
 confirm_delete	באמת למחוק את השיחה הזו?
-yes_delete	כן, מחק
 no_cancel	ביטול
-config_required	נדרשת הגדרת Puter
-enter_token	הזן אסימון
-token_missing	אסימון חסר: לחץ Y כדי להזין אותו.
-token_saved	אסימון Puter נשמר. A: התחל
-save_error	לא ניתן לשמור את config.json.
-selected_model_label	מודל
-active_label	פעיל
 choose	בחר
 kbd_msg_header	הודעה אל ChatNX
 kbd_msg_guide	הקלד את ההודעה שלך, ואז אשר.
 kbd_msg_ok	שלח
-kbd_token_header	אסימון Puter
-kbd_token_guide	הדבק את האסימון מלוח הבקרה של Puter.
-kbd_token_ok	שמור
 
 mic_recording	מקליט...
 mic_transcribing	מתמלל...
@@ -59,50 +26,25 @@ mic_no_device	לא זוהה מיקרופון (נדרשות אוזניות USB).
 mic_error	התמלול נכשל.
 stt_rate	ההכתבה מוגבלת לפעמיים בדקה. נסה שוב בקרוב.
 edit	עריכה
-edit_conversation	עריכת שיחה
 rename	שינוי שם
 kbd_title_header	שינוי שם השיחה
 kbd_title_guide	הזן את הכותרת החדשה.
 kbd_title_ok	שנה שם
 screenshot_short	צילום מסך
-select_capture	עיון בתמונות
 view_capture	הצג תמונה
 mic_short	דבר
-
-token_invalid_format	פורמט אסימון לא חוקי (הוא חייב להתחיל ב-eyJ).
-pair_title	הגדרה אלחוטית
-pair_step1	1. חבר את ה-Switch ואת הטלפון לאותו Wi-Fi
-pair_step2	2. סרוק את קוד ה-QR או פתח את הכתובת
-pair_step3	3. צור אסימון בכתובת puter.com/dashboard#account ("Create Token")
-pair_step4	4. הדבק את אסימון ה-Puter ושלח
-pair_or_open	או פתח זאת בטלפון שלך:
-pair_status	סטטוס החיבור:
-pair_downloading	מוריד את קוד ה-QR...
-pair_srv_inactive	השרת אינו פעיל
-pair_no_wifi	אין Wi-Fi. חבר את ה-Switch לרשת כדי לצמד.
-pair_waiting	ממתין לחיבור...
-pair_connected	הטלפון מחובר (מזין אסימון...)
-pair_received	האסימון התקבל, מגדיר...
-pair_invalid	אסימון Puter לא חוקי
-validate	אישור
 
 net_err_client	לא ניתן היה להתחיל את החיבור המאובטח.
 net_err_network	שגיאת רשת. בדוק את חיבור ה-Wi-Fi.
 net_err_timeout	תם הזמן הקצוב לבקשה. בדוק את החיבור ונסה שוב.
 net_err_refused	שירות ה-AI החינמי דחה את הבקשה. בדוק אם יש עדכון ל-ChatNX.
-net_err_auth	אסימון Puter לא חוקי או שפג תוקפו. עדכן אותו באפשרויות.
 net_err_rate	הגעת למגבלה: 200 הודעות בשעה לכל חיבור.
 net_err_server	שירות ה-AI אינו זמין באופן זמני. נסה שוב מאוחר יותר.
 net_err_rejected	שירות ה-AI דחה את הבקשה.
 net_err_response	שירות ה-AI שלח תגובה ריקה או לא קריאה. נסה שוב.
 model	מודל AI טקסט
-model_image	מודל AI תמונה
 language	שפת AI וממשק
 
-sort	מיון
-sort_cost	עלות
-sort_amount	כמות
-sort_name	שם
 gallery	גלריית תמונות
 gallery_generated	נוצרה
 gallery_given	סופקה
@@ -110,15 +52,11 @@ gallery_empty	אין עדיין תמונות. תמונות שתשלח או תי�
 go_to_chat	מעבר לשיחה
 preview	תצוגה מקדימה
 zoom	זום
-pair_config_file	במחשב אפשר לדלג על זה: כתוב את הטוקן ישירות בקובץ /config/ChatNX/config.json בכרטיס ה-SD.
 net_err_model_hint	ייתכן שהמודל הזה כבר אינו זמין — בחר אחר באפשרויות.
 model_not_free	המודל הזה כבר אינו חינמי. ChatNX חזר למצב אוטומטי.
 image_cooldown	התמונה החינמית הבאה בעוד {n} שניות.
 datetime_format	%d/%m/%Y %H:%M
 
-engine_selected	מנוע תמונה: 
-custom_model	מודל מותאם אישית...
-custom_driver	מנוע מותאם אישית...
 model_auto	אוטומטי (מומלץ)
 models_offline	שאר המודלים החינמיים יופיעו כאן ברגע ש-ChatNX יתחבר לאינטרנט.
 vision_badge	צילומי מסך

@@ -1,57 +1,24 @@
-thinking	AJATTELEE...
 welcome	Tervetuloa ChatNX:ään
-start	Paina A kirjoittaaksesi viestin.
 write	Kirjoita
 new	Uusi
-conversations	Keskustelut
 options	Asetukset
 back	Takaisin
-usage	Käyttö ja kiintiö
-token	Vaihda Puter-token
 quit	Sulje ChatNX
-choose_model	Valitse tekoälymalli
 model_note	Ilmaiset mallit vaihtuvat ajan myötä. Automaattinen valitsee mallin puolestasi.
-response_language	Vastauskieli
-usage_title	ChatNX-käyttö
-refresh	Päivitä
-usage_quota	Käytetty kiintiö
-remaining	Jäljellä
-credits	krediittiä
-usage_info	Puter tarjoaa kuukausittaiset tiedot reaaliajassa.
-quota_monthly	Ilmainen kiintiö Puterilta, uusitaan joka kuukausi
-usage_details	Käyttötiedot
 none_saved	Ei tallennettuja keskusteluja
 delete	Poista
-you	SINÄ
-error_label	VIRHE
-assistant_label	CHATNX
 new_conversation	Uusi keskustelu
-new_conv_status	Uusi keskustelu.
-response_received	Vastaus vastaanotettu. A: jatka
-request_failed	Pyyntö epäonnistui.
 ai_thinking	Luodaan vastausta...
-loading_quota	Ladataan Puter-kiintiötä...
 model_selected	Valittu malli: 
 lang_selected	Valittu kieli: 
 no_capture	Kuvakaappausta ei löytynyt kansiosta Nintendo/Album.
 capture_title	Kuvakaappauksen analyysi
 confirm_delete	Poistetaanko tämä keskustelu?
-yes_delete	Kyllä, poista
 no_cancel	Peruuta
-config_required	Puter-määritys vaaditaan
-enter_token	Syötä token
-token_missing	Token puuttuu: paina Y syöttääksesi sen.
-token_saved	Puter-token tallennettu. A: aloita
-save_error	Tiedoston config.json tallennus epäonnistui.
-selected_model_label	MALLI
-active_label	Aktiivinen
 choose	Valitse
 kbd_msg_header	Viesti ChatNX:lle
 kbd_msg_guide	Kirjoita viestisi ja vahvista.
 kbd_msg_ok	Lähetä
-kbd_token_header	Puter-token
-kbd_token_guide	Liitä token Puter-paneelistasi.
-kbd_token_ok	Tallenna
 
 mic_recording	Nauhoittaa...
 mic_transcribing	Litteroidaan...
@@ -59,50 +26,25 @@ mic_no_device	Mikrofonia ei havaittu (USB-kuulokkeet vaaditaan).
 mic_error	Litterointi epaonnistui.
 stt_rate	Sanelu on rajoitettu 2 kertaan minuutissa. Yritä pian uudelleen.
 edit	Muokkaa
-edit_conversation	Muokkaa keskustelua
 rename	Nimeä uudelleen
 kbd_title_header	Nimeä keskustelu uudelleen
 kbd_title_guide	Anna uusi otsikko.
 kbd_title_ok	Nimeä uudelleen
 screenshot_short	Kuvakaappaus
-select_capture	Selaa
 view_capture	Näytä kuva
 mic_short	Puhu
-
-token_invalid_format	Virheellinen token-muoto (sen on alettava eyJ).
-pair_title	Langaton määritys
-pair_step1	1. Yhdistä Switch ja puhelimesi samaan Wi-Fi-verkkoon
-pair_step2	2. Skannaa QR-koodi tai avaa osoite
-pair_step3	3. Luo token osoitteessa puter.com/dashboard#account ("Create Token")
-pair_step4	4. Liitä Puter-tokenisi ja lähetä
-pair_or_open	Tai avaa tämä puhelimessasi:
-pair_status	Yhteyden tila:
-pair_downloading	Ladataan QR-koodia...
-pair_srv_inactive	Palvelin ei ole aktiivinen
-pair_no_wifi	Ei Wi-Fiä. Yhdistä Switch verkkoon parinmuodostusta varten.
-pair_waiting	Odotetaan yhteyttä...
-pair_connected	Puhelin yhdistetty (syötetään tokenia...)
-pair_received	Token vastaanotettu, määritetään...
-pair_invalid	Virheellinen Puter-token
-validate	Vahvista
 
 net_err_client	Suojattua yhteyttä ei voitu muodostaa.
 net_err_network	Verkkovirhe. Tarkista Wi-Fi-yhteys.
 net_err_timeout	Pyyntö aikakatkaistiin. Tarkista yhteytesi ja yritä uudelleen.
 net_err_refused	Ilmainen tekoälypalvelu hylkäsi pyynnön. Tarkista ChatNX:n päivitykset.
-net_err_auth	Virheellinen tai vanhentunut Puter-token. Päivitä se asetuksissa.
 net_err_rate	Raja saavutettu: 200 viestiä tunnissa yhteyttä kohden.
 net_err_server	Tekoälypalvelu ei ole tilapäisesti käytettävissä. Yritä myöhemmin uudelleen.
 net_err_rejected	Tekoälypalvelu hylkäsi pyynnön.
 net_err_response	Tekoälypalvelu lähetti tyhjän tai lukukelvottoman vastauksen. Yritä uudelleen.
 model	Teksti-AI-malli
-model_image	Kuva-AI-malli
 language	AI- ja käyttöliittymäkieli
 
-sort	Lajittele
-sort_cost	hinta
-sort_amount	määrä
-sort_name	nimi
 gallery	Kuvagalleria
 gallery_generated	luotu
 gallery_given	annettu
@@ -110,15 +52,11 @@ gallery_empty	Ei vielä kuvia. Lähettämäsi tai luomasi kuvat näkyvät tääl
 go_to_chat	Siirry keskusteluun
 preview	Esikatselu
 zoom	Zoomaus
-pair_config_file	Tietokoneella voit ohittaa tämän: kirjoita token suoraan SD-kortin tiedostoon /config/ChatNX/config.json.
 net_err_model_hint	Tämä malli ei ehkä ole enää saatavilla — valitse toinen asetuksista.
 model_not_free	Tämä malli ei ole enää ilmainen. ChatNX vaihtoi takaisin valintaan Automaattinen.
 image_cooldown	Seuraava ilmainen kuva {n} s:n kuluttua.
 datetime_format	%d.%m.%Y %H:%M
 
-engine_selected	Kuvamoottori: 
-custom_model	Mukautettu malli...
-custom_driver	Mukautettu moottori...
 model_auto	Automaattinen (suositeltu)
 models_offline	Muut ilmaiset mallit näkyvät täällä, kun ChatNX on verkossa.
 vision_badge	Kuvatuki

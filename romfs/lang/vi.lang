@@ -1,57 +1,24 @@
-thinking	ĐANG NGHĨ...
 welcome	Chào mừng đến với ChatNX
-start	Nhấn A để viết tin nhắn.
 write	Viết
 new	Mới
-conversations	Cuộc trò chuyện
 options	Tùy chọn
 back	Quay lại
-usage	Sử dụng và hạn mức
-token	Đổi token Puter
 quit	Thoát ChatNX
-choose_model	Chọn mô hình AI
 model_note	Các mô hình miễn phí thay đổi theo thời gian. Chế độ Tự động sẽ chọn giúp bạn.
-response_language	Ngôn ngữ trả lời
-usage_title	Mức sử dụng ChatNX
-refresh	Làm mới
-usage_quota	Hạn mức đã dùng
-remaining	Còn lại
-credits	tín dụng
-usage_info	Dữ liệu hằng tháng do Puter cung cấp theo thời gian thực.
-quota_monthly	Hạn mức miễn phí từ Puter, làm mới mỗi tháng
-usage_details	Chi tiết sử dụng
 none_saved	Không có cuộc trò chuyện đã lưu
 delete	Xóa
-you	BẠN
-error_label	LỖI
-assistant_label	CHATNX
 new_conversation	Cuộc trò chuyện mới
-new_conv_status	Cuộc trò chuyện mới.
-response_received	Đã nhận phản hồi. A: tiếp tục
-request_failed	Yêu cầu thất bại.
 ai_thinking	Đang tạo phản hồi...
-loading_quota	Đang tải hạn mức Puter...
 model_selected	Mô hình đã chọn: 
 lang_selected	Ngôn ngữ đã chọn: 
 no_capture	Không tìm thấy ảnh chụp màn hình trong Nintendo/Album.
 capture_title	Phân tích ảnh chụp màn hình
 confirm_delete	Thực sự xóa cuộc trò chuyện này?
-yes_delete	Có, xóa
 no_cancel	Hủy
-config_required	Cần cấu hình Puter
-enter_token	Nhập token
-token_missing	Thiếu token: nhấn Y để nhập.
-token_saved	Đã lưu token Puter. A: bắt đầu
-save_error	Không thể lưu config.json.
-selected_model_label	MÔ HÌNH
-active_label	Đang hoạt động
 choose	Chọn
 kbd_msg_header	Tin nhắn đến ChatNX
 kbd_msg_guide	Nhập tin nhắn của bạn, rồi xác nhận.
 kbd_msg_ok	Gửi
-kbd_token_header	Token Puter
-kbd_token_guide	Dán token từ bảng điều khiển Puter của bạn.
-kbd_token_ok	Lưu
 
 mic_recording	Đang ghi âm...
 mic_transcribing	Đang phiên âm...
@@ -59,50 +26,25 @@ mic_no_device	Không phát hiện micro (cần tai nghe USB).
 mic_error	Phiên âm thất bại.
 stt_rate	Nhập bằng giọng nói bị giới hạn 2 lần mỗi phút. Thử lại sau giây lát.
 edit	Chỉnh sửa
-edit_conversation	Chỉnh sửa cuộc trò chuyện
 rename	Đổi tên
 kbd_title_header	Đổi tên cuộc trò chuyện
 kbd_title_guide	Nhập tiêu đề mới.
 kbd_title_ok	Đổi tên
 screenshot_short	Ảnh chụp
-select_capture	Duyệt ảnh
 view_capture	Xem ảnh
 mic_short	Nói
-
-token_invalid_format	Định dạng token không hợp lệ (phải bắt đầu bằng eyJ).
-pair_title	Thiết lập không dây
-pair_step1	1. Kết nối Switch và điện thoại của bạn vào cùng một Wi-Fi
-pair_step2	2. Quét mã QR hoặc mở địa chỉ
-pair_step3	3. Tạo token tại puter.com/dashboard#account ("Create Token")
-pair_step4	4. Dán token Puter của bạn và gửi
-pair_or_open	Hoặc mở cái này trên điện thoại của bạn:
-pair_status	Trạng thái kết nối:
-pair_downloading	Đang tải mã QR...
-pair_srv_inactive	Máy chủ không hoạt động
-pair_no_wifi	Không có Wi-Fi. Kết nối Switch với mạng để ghép nối.
-pair_waiting	Đang chờ kết nối...
-pair_connected	Đã kết nối điện thoại (đang nhập token...)
-pair_received	Đã nhận token, đang cấu hình...
-pair_invalid	Token Puter không hợp lệ
-validate	Xác nhận
 
 net_err_client	Không thể bắt đầu kết nối bảo mật.
 net_err_network	Lỗi mạng. Kiểm tra kết nối Wi-Fi.
 net_err_timeout	Yêu cầu đã hết thời gian chờ. Kiểm tra kết nối và thử lại.
 net_err_refused	Dịch vụ AI miễn phí đã từ chối yêu cầu. Hãy kiểm tra bản cập nhật ChatNX.
-net_err_auth	Token Puter không hợp lệ hoặc đã hết hạn. Cập nhật trong tùy chọn.
 net_err_rate	Đã đạt giới hạn: 200 tin nhắn mỗi giờ cho mỗi kết nối.
 net_err_server	Dịch vụ AI tạm thời không khả dụng. Thử lại sau.
 net_err_rejected	Yêu cầu đã bị dịch vụ AI từ chối.
 net_err_response	Dịch vụ AI trả về phản hồi trống hoặc không đọc được. Hãy thử lại.
 model	Mô hình AI văn bản
-model_image	Mô hình AI hình ảnh
 language	Ngôn ngữ AI & giao diện
 
-sort	Sắp xếp
-sort_cost	chi phí
-sort_amount	số lượng
-sort_name	tên
 gallery	Thư viện ảnh
 gallery_generated	đã tạo
 gallery_given	đã cung cấp
@@ -110,15 +52,11 @@ gallery_empty	Chưa có ảnh nào. Ảnh bạn gửi hoặc tạo sẽ xuất h
 go_to_chat	Đến cuộc trò chuyện
 preview	Xem trước
 zoom	Thu phóng
-pair_config_file	Trên PC bạn có thể bỏ qua bước này: ghi token trực tiếp vào /config/ChatNX/config.json trên thẻ SD.
 net_err_model_hint	Mô hình này có thể không còn khả dụng — hãy chọn mô hình khác trong tùy chọn.
 model_not_free	Mô hình này không còn miễn phí. ChatNX đã chuyển về chế độ Tự động.
 image_cooldown	Ảnh miễn phí tiếp theo sau {n} giây.
 datetime_format	%d/%m/%Y %H:%M
 
-engine_selected	Công cụ ảnh: 
-custom_model	Mô hình tùy chỉnh...
-custom_driver	Công cụ tùy chỉnh...
 model_auto	Tự động (khuyên dùng)
 models_offline	Các mô hình miễn phí khác sẽ xuất hiện ở đây khi ChatNX kết nối mạng.
 vision_badge	Hỗ trợ ảnh

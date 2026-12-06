@@ -1,57 +1,24 @@
-thinking	DÜŞÜNÜYOR...
 welcome	ChatNX'e hoş geldiniz
-start	Mesaj yazmak için A'ya basın.
 write	Yaz
 new	Yeni
-conversations	Sohbetler
 options	Seçenekler
 back	Geri
-usage	Kullanım ve kota
-token	Puter jetonunu değiştir
 quit	ChatNX'ten çık
-choose_model	Yapay zekâ modelini seçin
 model_note	Ücretsiz modeller zamanla değişir. Otomatik senin için birini seçer.
-response_language	Yanıt dili
-usage_title	ChatNX kullanımı
-refresh	Yenile
-usage_quota	Kota kullanıldı
-remaining	Kalan
-credits	kredi
-usage_info	Puter tarafından gerçek zamanlı aylık veriler.
-quota_monthly	Puter'dan ücretsiz kota, her ay yenilenir
-usage_details	Kullanım ayrıntıları
 none_saved	Kayıtlı sohbet yok
 delete	Sil
-you	SEN
-error_label	HATA
-assistant_label	CHATNX
 new_conversation	Yeni sohbet
-new_conv_status	Yeni sohbet.
-response_received	Yanıt alındı. A: devam
-request_failed	İstek başarısız.
 ai_thinking	Yanıt oluşturuluyor...
-loading_quota	Puter kotası yükleniyor...
 model_selected	Model seçildi: 
 lang_selected	Dil seçildi: 
 no_capture	Nintendo/Album'da ekran görüntüsü bulunamadı.
 capture_title	Ekran görüntüsü analizi
 confirm_delete	Bu sohbeti silmek istediğinize emin misiniz?
-yes_delete	Evet, sil
 no_cancel	İptal
-config_required	Puter yapılandırması gerekli
-enter_token	Jetonu gir
-token_missing	Jeton eksik: girmek için Y'ye basın.
-token_saved	Puter jetonu kaydedildi. A: başla
-save_error	config.json kaydedilemedi.
-selected_model_label	MODEL
-active_label	Aktif
 choose	Seç
 kbd_msg_header	ChatNX'e mesaj
 kbd_msg_guide	Mesajınızı yazın ve onaylayın.
 kbd_msg_ok	Gönder
-kbd_token_header	Puter jetonu
-kbd_token_guide	Puter panelinden jetonu yapıştırın.
-kbd_token_ok	Kaydet
 
 mic_recording	Kayit...
 mic_transcribing	Metne donusturuluyor...
@@ -59,50 +26,25 @@ mic_no_device	Mikrofon bulunamadi (USB kulaklik gerekli).
 mic_error	Metne donusturme basarisiz.
 stt_rate	Dikte dakikada 2 kezle sınırlı. Birazdan tekrar dene.
 edit	Düzenle
-edit_conversation	Sohbeti düzenle
 rename	Yeniden adlandır
 kbd_title_header	Sohbeti yeniden adlandır
 kbd_title_guide	Yeni başlığı girin.
 kbd_title_ok	Yeniden adlandır
 screenshot_short	Ekran görüntüsü
-select_capture	Gözat
 view_capture	Resmi gör
 mic_short	Konuş
-
-token_invalid_format	Geçersiz token biçimi (eyJ ile başlamalıdır).
-pair_title	Kablosuz kurulum
-pair_step1	1. Switch'i ve telefonunu aynı Wi-Fi'ye bağla
-pair_step2	2. QR kodunu tara veya adresi aç
-pair_step3	3. puter.com/dashboard#account adresinde bir token oluştur ("Create Token")
-pair_step4	4. Puter tokenini yapıştır ve gönder
-pair_or_open	Veya bunu telefonunda aç:
-pair_status	Bağlantı durumu:
-pair_downloading	QR kodu indiriliyor...
-pair_srv_inactive	Sunucu etkin değil
-pair_no_wifi	Wi-Fi yok. Eşleştirmek için Switch'i bir ağa bağla.
-pair_waiting	Bağlantı bekleniyor...
-pair_connected	Telefon bağlandı (token giriliyor...)
-pair_received	Token alındı, yapılandırılıyor...
-pair_invalid	Geçersiz Puter tokeni
-validate	Onayla
 
 net_err_client	Güvenli bağlantı başlatılamadı.
 net_err_network	Ağ hatası. Wi-Fi bağlantısını kontrol et.
 net_err_timeout	İstek zaman aşımına uğradı. Bağlantını kontrol et ve tekrar dene.
 net_err_refused	Ücretsiz yapay zekâ hizmeti isteği reddetti. ChatNX için güncelleme olup olmadığını kontrol et.
-net_err_auth	Geçersiz veya süresi dolmuş Puter tokeni. Seçeneklerden güncelle.
 net_err_rate	Sınıra ulaşıldı: bağlantı başına saatte 200 mesaj.
 net_err_server	Yapay zekâ hizmeti geçici olarak kullanılamıyor. Daha sonra tekrar dene.
 net_err_rejected	Yapay zekâ hizmeti isteği reddetti.
 net_err_response	Yapay zekâ hizmeti boş veya okunamayan bir yanıt gönderdi. Tekrar dene.
 model	Metin YZ modeli
-model_image	Görüntü YZ modeli
 language	YZ ve arayüz dili
 
-sort	Sırala
-sort_cost	maliyet
-sort_amount	miktar
-sort_name	ad
 gallery	Görsel galerisi
 gallery_generated	oluşturuldu
 gallery_given	sağlandı
@@ -110,15 +52,11 @@ gallery_empty	Henüz görsel yok. Gönderdiğin veya oluşturduğun görseller b
 go_to_chat	Sohbete git
 preview	Önizleme
 zoom	Yakınlaştırma
-pair_config_file	Bilgisayarda bunu atlayabilirsin: jetonu doğrudan SD karttaki /config/ChatNX/config.json dosyasına yaz.
 net_err_model_hint	Bu model artık kullanılamıyor olabilir — seçeneklerden başka birini seç.
 model_not_free	Bu model artık ücretsiz değil. ChatNX, Otomatik seçeneğine geri döndü.
 image_cooldown	Sonraki ücretsiz görsel {n} sn sonra.
 datetime_format	%d.%m.%Y %H:%M
 
-engine_selected	Görüntü motoru: 
-custom_model	Özel model...
-custom_driver	Özel motor...
 model_auto	Otomatik (önerilen)
 models_offline	Diğer ücretsiz modeller, ChatNX çevrimiçi olduğunda burada görünecek.
 vision_badge	Görsel

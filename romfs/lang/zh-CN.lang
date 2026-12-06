@@ -1,57 +1,24 @@
-thinking	思考中...
 welcome	欢迎使用 ChatNX
-start	按 A 键写消息。
 write	写消息
 new	新建
-conversations	对话
 options	选项
 back	返回
-usage	用量与配额
-token	更改 Puter 令牌
 quit	退出 ChatNX
-choose_model	选择 AI 模型
 model_note	免费模型会随时间变化。「自动」会为你挑选一个。
-response_language	回复语言
-usage_title	ChatNX 用量
-refresh	刷新
-usage_quota	已用配额
-remaining	剩余
-credits	积分
-usage_info	每月数据由 Puter 实时提供。
-quota_monthly	Puter 免费额度，每月更新
-usage_details	使用详情
 none_saved	没有已保存的对话
 delete	删除
-you	你
-error_label	错误
-assistant_label	CHATNX
 new_conversation	新对话
-new_conv_status	新对话。
-response_received	已收到回复。A: 继续
-request_failed	请求失败。
 ai_thinking	正在生成回复...
-loading_quota	正在加载 Puter 配额...
 model_selected	已选择模型：
 lang_selected	已选择语言：
 no_capture	在 Nintendo/Album 中未找到截图。
 capture_title	截图分析
 confirm_delete	确定删除此对话吗？
-yes_delete	是，删除
 no_cancel	取消
-config_required	需要配置 Puter
-enter_token	输入令牌
-token_missing	缺少令牌：按 Y 键输入。
-token_saved	Puter 令牌已保存。A: 开始
-save_error	无法保存 config.json。
-selected_model_label	模型
-active_label	使用中
 choose	选择
 kbd_msg_header	发送给 ChatNX 的消息
 kbd_msg_guide	输入你的消息，然后确认。
 kbd_msg_ok	发送
-kbd_token_header	Puter 令牌
-kbd_token_guide	粘贴来自 Puter 仪表板的令牌。
-kbd_token_ok	保存
 
 mic_recording	录音中...
 mic_transcribing	转写中...
@@ -59,50 +26,25 @@ mic_no_device	未检测到麦克风（需要USB耳机）。
 mic_error	转写失败。
 stt_rate	语音输入每分钟限 2 次。请稍后重试。
 edit	编辑
-edit_conversation	编辑对话
 rename	重命名
 kbd_title_header	重命名对话
 kbd_title_guide	输入新标题。
 kbd_title_ok	重命名
 screenshot_short	截图
-select_capture	浏览图片
 view_capture	查看图片
 mic_short	说话
-
-token_invalid_format	令牌格式无效（必须以 eyJ 开头）。
-pair_title	无线设置
-pair_step1	1. 将 Switch 和手机连接到同一 Wi-Fi
-pair_step2	2. 扫描二维码或打开地址
-pair_step3	3. 在 puter.com/dashboard#account 创建令牌（「Create Token」）
-pair_step4	4. 粘贴你的 Puter 令牌并提交
-pair_or_open	或在手机上打开此页面：
-pair_status	连接状态：
-pair_downloading	正在下载二维码...
-pair_srv_inactive	服务器未激活
-pair_no_wifi	无 Wi-Fi。请将 Switch 连接到网络以配对。
-pair_waiting	正在等待连接...
-pair_connected	手机已连接（正在输入令牌...）
-pair_received	已收到令牌，正在配置...
-pair_invalid	无效的 Puter 令牌
-validate	确认
 
 net_err_client	无法建立安全连接。
 net_err_network	网络错误。请检查 Wi-Fi 连接。
 net_err_timeout	请求超时。请检查连接后重试。
 net_err_refused	免费 AI 服务拒绝了请求。请检查 ChatNX 是否有更新。
-net_err_auth	Puter 令牌无效或已过期。请在选项中更新。
 net_err_rate	已达上限：每个连接每小时最多 200 条消息。
 net_err_server	AI 服务暂时不可用。请稍后重试。
 net_err_rejected	请求被 AI 服务拒绝。
 net_err_response	AI 服务的回复为空或无法读取。请重试。
 model	文本 AI 模型
-model_image	图像 AI 模型
 language	AI 与界面语言
 
-sort	排序
-sort_cost	费用
-sort_amount	数量
-sort_name	名称
 gallery	图片库
 gallery_generated	生成
 gallery_given	提供
@@ -110,15 +52,11 @@ gallery_empty	暂无图片。你发送或生成的图片将显示在这里。
 go_to_chat	前往对话
 preview	预览
 zoom	缩放
-pair_config_file	在电脑上也可以跳过这一步：直接在 SD 卡的 /config/ChatNX/config.json 中填写令牌。
 net_err_model_hint	该模型可能已不可用 — 请在选项中选择其他模型。
 model_not_free	此模型已不再免费。ChatNX 已切换回「自动」。
 image_cooldown	距下一张免费图片还有 {n} 秒。
 datetime_format	%Y/%m/%d %H:%M
 
-engine_selected	图像引擎：
-custom_model	自定义模型...
-custom_driver	自定义引擎...
 model_auto	自动（推荐）
 models_offline	ChatNX 联网后，其他免费模型将显示在这里。
 vision_badge	识图

@@ -1,57 +1,24 @@
-thinking	TÆNKER...
 welcome	Velkommen til ChatNX
-start	Tryk på A for at skrive en besked.
 write	Skriv
 new	Ny
-conversations	Samtaler
 options	Indstillinger
 back	Tilbage
-usage	Forbrug og kvote
-token	Skift Puter-token
 quit	Afslut ChatNX
-choose_model	Vælg AI-model
 model_note	Gratis modeller ændrer sig over tid. Auto vælger en for dig.
-response_language	Svarsprog
-usage_title	ChatNX-forbrug
-refresh	Opdater
-usage_quota	Brugt kvote
-remaining	Tilbage
-credits	kreditter
-usage_info	Månedlige data leveret af Puter i realtid.
-quota_monthly	Gratis kvote fra Puter, fornys hver måned
-usage_details	Forbrugsdetaljer
 none_saved	Ingen gemte samtaler
 delete	Slet
-you	DIG
-error_label	FEJL
-assistant_label	CHATNX
 new_conversation	Ny samtale
-new_conv_status	Ny samtale.
-response_received	Svar modtaget. A: fortsæt
-request_failed	Anmodningen mislykkedes.
 ai_thinking	Genererer et svar...
-loading_quota	Indlæser Puter-kvote...
 model_selected	Valgt model: 
 lang_selected	Valgt sprog: 
 no_capture	Intet skærmbillede fundet i Nintendo/Album.
 capture_title	Analyse af skærmbillede
 confirm_delete	Vil du virkelig slette denne samtale?
-yes_delete	Ja, slet
 no_cancel	Annuller
-config_required	Puter-konfiguration påkrævet
-enter_token	Indtast token
-token_missing	Token mangler: tryk på Y for at indtaste den.
-token_saved	Puter-token gemt. A: start
-save_error	Kan ikke gemme config.json.
-selected_model_label	MODEL
-active_label	Aktiv
 choose	Vælg
 kbd_msg_header	Besked til ChatNX
 kbd_msg_guide	Skriv din besked, og bekræft.
 kbd_msg_ok	Send
-kbd_token_header	Puter-token
-kbd_token_guide	Indsæt token fra dit Puter-panel.
-kbd_token_ok	Gem
 
 mic_recording	Optager...
 mic_transcribing	Transkriberer...
@@ -59,50 +26,25 @@ mic_no_device	Ingen mikrofon fundet (USB-headset paakraevet).
 mic_error	Transkription mislykkedes.
 stt_rate	Diktering er begrænset til 2 gange i minuttet. Prøv igen om lidt.
 edit	Rediger
-edit_conversation	Rediger samtale
 rename	Omdøb
 kbd_title_header	Omdøb samtale
 kbd_title_guide	Indtast den nye titel.
 kbd_title_ok	Omdøb
 screenshot_short	Skærmbillede
-select_capture	Gennemse
 view_capture	Vis billede
 mic_short	Tal
-
-token_invalid_format	Ugyldigt tokenformat (det skal begynde med eyJ).
-pair_title	Trådløs opsætning
-pair_step1	1. Forbind Switch og din telefon til det samme Wi-Fi
-pair_step2	2. Scan QR-koden eller åbn adressen
-pair_step3	3. Opret en token på puter.com/dashboard#account („Create Token")
-pair_step4	4. Indsæt din Puter-token og send
-pair_or_open	Eller åbn dette på din telefon:
-pair_status	Forbindelsesstatus:
-pair_downloading	Downloader QR-kode...
-pair_srv_inactive	Server inaktiv
-pair_no_wifi	Intet Wi-Fi. Forbind Switch til et netværk for at parre.
-pair_waiting	Venter på en forbindelse...
-pair_connected	Telefon forbundet (indtaster token...)
-pair_received	Token modtaget, konfigurerer...
-pair_invalid	Ugyldig Puter-token
-validate	Bekræft
 
 net_err_client	Kunne ikke starte den sikre forbindelse.
 net_err_network	Netværksfejl. Tjek Wi-Fi-forbindelsen.
 net_err_timeout	Anmodningen fik timeout. Tjek din forbindelse, og prøv igen.
 net_err_refused	Den gratis AI-tjeneste afviste anmodningen. Se efter en opdatering til ChatNX.
-net_err_auth	Ugyldig eller udløbet Puter-token. Opdater den i indstillingerne.
 net_err_rate	Grænsen er nået: 200 beskeder i timen pr. forbindelse.
 net_err_server	AI-tjenesten er midlertidigt utilgængelig. Prøv igen senere.
 net_err_rejected	AI-tjenesten afviste anmodningen.
 net_err_response	AI-tjenesten sendte et tomt eller ulæseligt svar. Prøv igen.
 model	Tekst-AI-model
-model_image	Billede-AI-model
 language	AI- og grænsefladesprog
 
-sort	Sortér
-sort_cost	pris
-sort_amount	mængde
-sort_name	navn
 gallery	Billedgalleri
 gallery_generated	genereret
 gallery_given	leveret
@@ -110,15 +52,11 @@ gallery_empty	Ingen billeder endnu. Billeder du sender eller genererer vises her
 go_to_chat	Gå til chatten
 preview	Forhåndsvisning
 zoom	Zoom
-pair_config_file	På en pc kan du springe det over: skriv token direkte i /config/ChatNX/config.json på SD-kortet.
 net_err_model_hint	Denne model er muligvis ikke længere tilgængelig — vælg en anden i indstillingerne.
 model_not_free	Denne model er ikke længere gratis. ChatNX har skiftet tilbage til Auto.
 image_cooldown	Næste gratis billede om {n} s.
 datetime_format	%d.%m.%Y %H:%M
 
-engine_selected	Billedmotor: 
-custom_model	Tilpasset model...
-custom_driver	Tilpasset motor...
 model_auto	Auto (anbefalet)
 models_offline	De andre gratis modeller vises her, når ChatNX er online.
 vision_badge	Skærmbilleder
