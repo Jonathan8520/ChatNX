@@ -126,6 +126,9 @@ struct AppState {
     std::vector<ModelInfo> pickerModels;       // free models shown (sorted, without the auto router)
 
     int dialogSelection = 0;                   // ConfirmDelete: 0 Cancel, 1 Delete
+    // The conversation the menu and the delete dialog act on, by id: an answer
+    // arriving meanwhile reorders the list and moves conversationSelection.
+    std::string menuConvId;
 
     // Touch input
     bool  touchActive = false;

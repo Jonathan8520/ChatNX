@@ -557,6 +557,14 @@ static void drawChatPane(SDL_Renderer* r, const Fonts& fonts, AppState& state, U
     addHit(field, Hit::Compose);
 }
 
+// The conversation the menu or the delete dialog is about (by id: the list may
+// have been reordered under it by an answer arriving).
+static std::string menuConversationTitle(const AppState& state) {
+    for (const Conversation& conv : state.conversations)
+        if (conv.id == state.menuConvId) return conv.title;
+    return {};
+}
+
 static bool lastIsError(const AppState& state) {
     return !state.messages.empty() && state.messages.back().role == "error";
 }
@@ -706,8 +714,7 @@ static void drawPicker(SDL_Renderer* r, const Fonts& fonts, const AppState& stat
     std::string title;
     if (state.screen == Screen::Models)         title = uiText(c, "model");
     else if (state.screen == Screen::Languages) title = uiText(c, "language");
-    else if (state.conversationSelection >= 0 && state.conversationSelection < (int)state.conversations.size())
-        title = state.conversations[state.conversationSelection].title;
+    else                                        title = menuConversationTitle(state);
     drawLine(r, fonts.title, title, p.x + 40, p.w - 80, p.y + pickTitleH / 2, P->text, rtl);
     fillRect(r, p.x + 20, p.y + pickTitleH, p.w - 40, 1, P->dialogSeparator);
 
@@ -770,9 +777,7 @@ static void drawPicker(SDL_Renderer* r, const Fonts& fonts, const AppState& stat
 static void drawDeleteDialog(SDL_Renderer* r, const Fonts& fonts, const AppState& state, Uint32 now) {
     const Config& c = state.config;
     drawBackdrop(r, 100);
-    std::string title;
-    if (state.conversationSelection >= 0 && state.conversationSelection < (int)state.conversations.size())
-        title = state.conversations[state.conversationSelection].title;
+    std::string title = menuConversationTitle(state);
     const int textW_ = dlgW - 2 * 115;
     std::vector<std::string> lines = wrapCached(fonts.body, uiText(c, "confirm_delete"), textW_);
     int textH = (int)lines.size() * LINE + (title.empty() ? 0 : 10 + 22);

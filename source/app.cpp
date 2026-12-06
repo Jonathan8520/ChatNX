@@ -270,10 +270,16 @@ static void openLanguagePicker(AppState& state) {
     keepPickerSelectionVisible(state);
 }
 
-static void deleteSelectedConversation(AppState& state) {
-    int n = (int)state.conversations.size();
-    int i = state.conversationSelection;
-    if (i < 0 || i >= n) return;
+// Index of a conversation in the list, -1 if it is not (or no longer) there.
+static int conversationIndex(const AppState& state, const std::string& id) {
+    for (int i = 0; i < (int)state.conversations.size(); ++i)
+        if (state.conversations[i].id == id) return i;
+    return -1;
+}
+
+static void deleteConversation(AppState& state, const std::string& id) {
+    int i = conversationIndex(state, id);
+    if (i < 0) return;
     const Conversation& target = state.conversations[i];
     for (const auto& m : target.messages)
         if (!m.imagePath.empty()) remove(m.imagePath.c_str());
@@ -477,7 +483,9 @@ static void handleChat(AppState& state, const Nav& n) {
                 loadConversation(state, state.conversationSelection);
                 state.sidebarActive = false;
             }
-        } else if ((down & HidNpadButton_Y) && !state.sidebarOnNew && count > 0) {
+        } else if ((down & HidNpadButton_Y) && !state.sidebarOnNew
+                   && state.conversationSelection >= 0 && state.conversationSelection < count) {
+            state.menuConvId = state.conversations[state.conversationSelection].id;
             state.pickerReturn = Screen::Chat;
             state.screen = Screen::ConversationMenu;
             state.pickerSel = 0; state.pickerFirst = 0;
@@ -604,12 +612,13 @@ static void handlePicker(AppState& state, const Nav& n) {
         showToast(state, uiText(state.config, "lang_selected") + std::string(LANGUAGES[state.pickerSel].name));
         closePicker(state);
     } else {   // conversation menu
-        int i = state.conversationSelection;
-        if (i < 0 || i >= (int)state.conversations.size()) { closePicker(state); return; }
+        int i = conversationIndex(state, state.menuConvId);
+        if (i < 0) { closePicker(state); return; }   // deleted meanwhile
         if (state.pickerSel == 0) {
             closePicker(state);
             std::string title;
-            if (openTitleKeyboard(state.config, state.conversations[i].title, title) && !title.empty()) {
+            if (openTitleKeyboard(state.config, state.conversations[i].title, title) && !title.empty()
+                && (i = conversationIndex(state, state.menuConvId)) >= 0) {
                 Conversation& target = state.conversations[i];
                 target.title = utf8Truncate(title, 80);
                 target.updated = nowText();
@@ -628,7 +637,7 @@ static void handleConfirmDelete(AppState& state, const Nav& n) {
     if (n.right) state.dialogSelection = 1;
     if (n.down & HidNpadButton_B) { state.screen = Screen::Chat; state.sidebarActive = true; return; }
     if (n.down & HidNpadButton_A) {
-        if (state.dialogSelection == 1) deleteSelectedConversation(state);
+        if (state.dialogSelection == 1) deleteConversation(state, state.menuConvId);
         state.screen = Screen::Chat;
         state.sidebarActive = true;
     }
