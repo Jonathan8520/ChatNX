@@ -936,7 +936,7 @@ static void drawViewer(SDL_Renderer* r, const Fonts& fonts, AppState& state, Uin
 
 static void drawNotice(SDL_Renderer* r, const Fonts& fonts, const AppState& state, Uint32 now) {
     const Config& c = state.config;
-    drawHeader(r, fonts, state, uiText(c, "notice_title"));
+    drawHeader(r, fonts, state, uiText(c, state.noticeFromAbout ? "about" : "notice_title"));
     bool rtl = uiRTL(c);
     int y = noticeY;
     std::vector<std::string> bodyLines = wrapCached(fonts.body, uiText(c, "notice_body"), noticeW);
