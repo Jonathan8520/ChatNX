@@ -72,3 +72,7 @@ The same script (`scripts/service-check.py`, Python 3, standard library only)
 runs every 6 hours on GitHub and opens an issue labelled `service-down` when a
 check fails. Run it by hand after any change to how the app talks to a service,
 and whenever the app misbehaves for no reason the code can explain.
+
+GitHub turns a scheduled workflow off after 60 days without activity in the
+repository, and says so in the Actions tab: turn "Service monitor" back on
+there (or push anything) to keep the checks running.
