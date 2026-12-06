@@ -287,6 +287,22 @@ static int conversationIndex(const AppState& state, const std::string& id) {
     return -1;
 }
 
+// Saving the current chat moves it to the top and the selection with it.
+// While the user is browsing the sidebar, the focus must stay on the row they
+// chose instead: Y then Delete would otherwise hit the chat they talk in.
+static std::string focusedConversationId(const AppState& state) {
+    int sel = state.conversationSelection;
+    if (!state.sidebarActive || state.sidebarOnNew || sel < 0 || sel >= (int)state.conversations.size())
+        return {};
+    return state.conversations[sel].id;
+}
+
+static void refocusConversation(AppState& state, const std::string& id) {
+    if (id.empty()) return;
+    int i = conversationIndex(state, id);
+    if (i >= 0) state.conversationSelection = i;
+}
+
 static void deleteConversation(AppState& state, const std::string& id) {
     int i = conversationIndex(state, id);
     if (i < 0) return;
@@ -804,7 +820,9 @@ static void pollChatResult(AppState& state) {
         state.messages.push_back(reply);
         state.messages.back().born = SDL_GetTicks();
         state.scrollOffset = 1000000; state.scrollVelocity = 0; state.scrollAnimTarget = -1;
+        std::string focused = focusedConversationId(state);
         storeCurrentConversation(state);
+        refocusConversation(state, focused);
     } else {
         deliverToConversation(state, convId, reply);
     }
@@ -858,7 +876,12 @@ static void pollTranscription(AppState& state) {
     // Send to the conversation the user was in when they SPOKE.
     std::string input = state.sttResultText;
     bool switchedAway = !state.sttConvId.empty() && state.sttConvId != state.conversationId;
-    if (!switchedAway) { sendUserMessage(state, input); return; }
+    if (!switchedAway) {
+        std::string focused = focusedConversationId(state);
+        sendUserMessage(state, input);
+        refocusConversation(state, focused);
+        return;
+    }
     Message userMsg{"user", input, nowText()};
     bool exists = std::any_of(state.conversations.begin(), state.conversations.end(),
                               [&](const Conversation& c) { return c.id == state.sttConvId; });
@@ -870,8 +893,8 @@ static void pollTranscription(AppState& state) {
         state.conversations.insert(state.conversations.begin(), c);
         saveConversations(state.conversations);
         // Everything moved down one row: keep the selection on the same one.
-        if (currentIsSaved(state)) updateSelectionToCurrent(state);
-        else                       ++state.conversationSelection;
+        state.conversationSelection = std::min(state.conversationSelection + 1,
+                                               (int)state.conversations.size() - 1);
     }
     startSmartRequestFor(state, state.sttConvId);
 }
