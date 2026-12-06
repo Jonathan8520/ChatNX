@@ -112,6 +112,7 @@ zoom	Powiększenie
 pair_config_file	Na komputerze możesz to pominąć: wpisz token bezpośrednio w /config/ChatNX/config.json na karcie SD.
 net_err_model_hint	Ten model może być już niedostępny — wybierz inny w opcjach.
 model_not_free	Ten model nie jest już darmowy. ChatNX wrócił do trybu Auto.
+image_cooldown	Następny darmowy obraz za {n} s.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Silnik obrazu: 

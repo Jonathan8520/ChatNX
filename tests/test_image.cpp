@@ -1,12 +1,15 @@
-// The image path, end to end and offline: a data-URL exactly like the one Puter
-// returns is rebuilt from a local asset, then run through the same steps
-// generateImage() uses -- locate "base64,", base64Decode, hand the bytes to
-// stb_image. run.sh passes the asset paths as arguments.
+// The image path, end to end and offline: what the app does with the bytes the
+// image service returns (name the file from its magic bytes, save it, decode
+// it), the request URL, the cooldown arithmetic, and the data-URL a screenshot
+// travels in. run.sh passes the asset paths as arguments.
 #include "check.h"
 #include "suites.h"
+#include "imagegen.h"
+#include "store.h"
 #include "util.h"
 #include <cstring>
 #include <string>
+#include <vector>
 
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_NO_STDIO
@@ -18,8 +21,7 @@ using check::is;
 // function that actually loads images on the console, so it gets covered too.
 static std::string slurp(const char* path) { return readFile(path); }
 
-// Mirrors net.cpp generateImage(): the driver hands back either an inline
-// base64 data-URL or a link, and only the data-URL branch is testable offline.
+// The inverse of the data-URL kilo.cpp builds for a screenshot.
 static std::string decodeDataUrl(const std::string& result) {
     size_t mark = result.find("base64,");
     if (mark == std::string::npos) return {};
@@ -48,7 +50,52 @@ int run_image(const char* pngPath, const char* jpgPath) {
        std::to_string(png.size()) + " / " + std::to_string(jpg.size()) + " bytes");
     if (png.empty() || jpg.empty()) return check::report("image");
 
-    check::section("data-URL round-trip (the shape Puter returns)");
+    check::section("generated image: the bytes name the file");
+    {
+        is("JPEG bytes -> .jpg", extensionForImageBytes(jpg) == ".jpg");
+        is("PNG bytes -> .png", extensionForImageBytes(png) == ".png");
+        is("neither -> refused", extensionForImageBytes("GIF89a....").empty() && extensionForImageBytes("").empty()
+           && extensionForImageBytes("\xFF\xD8").empty());
+        // A 402 JSON body must never pass for a picture.
+        is("rate-limit JSON is not an image",
+           extensionForImageBytes(R"({"status":402,"success":false,"error":{"code":"FREE_LIMIT"}})").empty());
+        std::vector<unsigned char> jb(jpg.begin(), jpg.end()), pb(png.begin(), png.end());
+        std::string jpath = saveGeneratedImage(jb), ppath = saveGeneratedImage(pb);
+        is("a JPEG is saved as .jpg", jpath.size() > 4 && jpath.compare(jpath.size() - 4, 4, ".jpg") == 0, jpath);
+        is("a PNG is saved as .png", ppath.size() > 4 && ppath.compare(ppath.size() - 4, 4, ".png") == 0, ppath);
+        is("saved bytes intact", readFile(jpath.c_str()) == jpg && readFile(ppath.c_str()) == png);
+        std::string junk = "not an image at all, but long enough";
+        is("unknown bytes are not saved", saveGeneratedImage(std::vector<unsigned char>(junk.begin(), junk.end())).empty());
+        remove(jpath.c_str());
+        remove(ppath.c_str());
+    }
+
+    check::section("Pollinations request URL");
+    {
+        std::string u = pollinationsUrl("un canard en armure, style 16-bit", 42);
+        is("documented shape", u == "https://image.pollinations.ai/prompt/un%20canard%20en%20armure%2C%20style%2016-bit"
+                                    "?width=768&height=768&seed=42", u);
+        is("slashes and query characters escaped", pollinationsUrl("a/b?c=d&e#f", 1).find("a%2Fb%3Fc%3Dd%26e%23f?") != std::string::npos);
+        is("UTF-8 escaped byte by byte", pollinationsUrl("\xc3\xa9", 1).find("/prompt/%C3%A9?") != std::string::npos);
+        std::string longPrompt(800, 'a');
+        longPrompt += "\xe6\x97\xa5";
+        std::string lu = pollinationsUrl(longPrompt, 7);
+        size_t start = lu.find("/prompt/") + 8, end = lu.find('?');
+        is("prompt capped at 500 bytes", end - start == 500, std::to_string(end - start));
+        std::string jp;
+        for (int i = 0; i < 200; ++i) jp += "\xe6\x97\xa5";   // 600 bytes of 3-byte characters
+        std::string ju = pollinationsUrl(jp, 7);
+        size_t js = ju.find("/prompt/") + 8, je = ju.find('?');
+        is("cap never splits a character", (je - js) % 9 == 0 && (je - js) / 3 <= 500, std::to_string(je - js));
+    }
+
+    check::section("cooldown arithmetic");
+    is("ready -> 0", secondsUntil(10000, 10000) == 0 && secondsUntil(20000, 10000) == 0);
+    is("rounds up", secondsUntil(10000, 10001) == 1 && secondsUntil(10000, 55000) == 45);
+    is("survives the tick wrap", secondsUntil(0xFFFFF000u, 0x00001000u) == 9
+       && secondsUntil(0x00001000u, 0xFFFFF000u) == 0);
+
+    check::section("screenshot data-URL round-trip");
     {
         std::string dataUrl = "data:image/png;base64," + base64Encode(png);
         std::string decoded = decodeDataUrl(dataUrl);
@@ -56,16 +103,6 @@ int run_image(const char* pngPath, const char* jpgPath) {
            std::to_string(decoded.size()) + " vs " + std::to_string(png.size()));
         is("PNG signature intact",
            decoded.size() > 8 && (unsigned char)decoded[0] == 0x89 && decoded.compare(1, 3, "PNG") == 0);
-        // generateImage rejects anything under 8 bytes before touching stb_image.
-        is("passes the >= 8 byte guard", decoded.size() >= 8);
-    }
-    {
-        // Some drivers return JPEG bytes under a PNG-ish label; stb_image sniffs
-        // the content, so the label never decides.
-        std::string dataUrl = "data:image/png;base64," + base64Encode(jpg);
-        std::string decoded = decodeDataUrl(dataUrl);
-        is("JPEG mislabelled as PNG still decodes", !decoded.empty() && decoded == jpg);
-        decodes("mislabelled JPEG", decoded);
     }
 
     check::section("decoding the formats the app meets");
@@ -84,7 +121,6 @@ int run_image(const char* pngPath, const char* jpgPath) {
         is("truncated PNG rejected cleanly",
            stbi_load_from_memory((const unsigned char*)truncated.data(), (int)truncated.size(),
                                  &w, &h, &c, 4) == nullptr);
-        is("data-URL with no base64 marker -> empty", decodeDataUrl("https://example.com/img.png").empty());
         is("invalid base64 payload does not crash", decodeDataUrl("data:image/png;base64,!!!!").size() < 64);
     }
 

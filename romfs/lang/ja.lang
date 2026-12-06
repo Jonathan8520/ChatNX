@@ -112,6 +112,7 @@ zoom	ズーム
 pair_config_file	PC ではこの手順を省略できます。SD カードの /config/ChatNX/config.json にトークンを直接書き込んでください。
 net_err_model_hint	このモデルは利用できなくなった可能性があります。オプションで別のモデルを選んでください。
 model_not_free	このモデルは無料ではなくなりました。ChatNX は「自動」に戻しました。
+image_cooldown	次の無料画像まであと{n}秒です。
 datetime_format	%Y/%m/%d %H:%M
 
 engine_selected	画像エンジン：

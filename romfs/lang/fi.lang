@@ -112,6 +112,7 @@ zoom	Zoomaus
 pair_config_file	Tietokoneella voit ohittaa tämän: kirjoita token suoraan SD-kortin tiedostoon /config/ChatNX/config.json.
 net_err_model_hint	Tämä malli ei ehkä ole enää saatavilla — valitse toinen asetuksista.
 model_not_free	Tämä malli ei ole enää ilmainen. ChatNX vaihtoi takaisin valintaan Automaattinen.
+image_cooldown	Seuraava ilmainen kuva {n} s:n kuluttua.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Kuvamoottori: 

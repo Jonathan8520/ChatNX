@@ -112,6 +112,7 @@ zoom	Zoom
 pair_config_file	Am PC geht es auch ohne: Trage das Token direkt in /config/ChatNX/config.json auf der SD-Karte ein.
 net_err_model_hint	Dieses Modell ist möglicherweise nicht mehr verfügbar — wähle in den Optionen ein anderes.
 model_not_free	Dieses Modell ist nicht mehr kostenlos. ChatNX hat wieder auf Automatisch umgestellt.
+image_cooldown	Nächstes kostenloses Bild in {n} s.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Bild-Engine: 

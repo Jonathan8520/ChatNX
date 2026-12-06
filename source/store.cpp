@@ -1,5 +1,6 @@
 #include "store.h"
 #include "catalog.h"
+#include "imagegen.h"
 #include "constants.h"
 #include "i18n.h"
 #include "json.h"
@@ -184,11 +185,15 @@ bool saveModelCache(const ModelCatalog& catalog) {
 
 std::string saveGeneratedImage(const std::vector<unsigned char>& bytes) {
     if (bytes.size() < 8) return {};
+    // The bytes name the file: Pollinations sends JPEG, and a .png holding JPEG
+    // data is a trap for anything that trusts the extension.
+    std::string ext = extensionForImageBytes(std::string(bytes.begin(), bytes.begin() + 8));
+    if (ext.empty()) return {};
     mkdir("sdmc:/config", 0777);
     mkdir(CONFIG_DIR, 0777);
     std::string dir = std::string(CONFIG_DIR) + "/images";
     mkdir(dir.c_str(), 0777);
-    std::string path = dir + "/img_" + newId() + ".png";
+    std::string path = dir + "/img_" + newId() + ext;
     FILE* f = fopen(path.c_str(), "wb");
     if (!f) return {};
     bool ok = fwrite(bytes.data(), 1, bytes.size(), f) == bytes.size();

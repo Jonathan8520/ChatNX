@@ -112,6 +112,7 @@ zoom	Yakınlaştırma
 pair_config_file	Bilgisayarda bunu atlayabilirsin: jetonu doğrudan SD karttaki /config/ChatNX/config.json dosyasına yaz.
 net_err_model_hint	Bu model artık kullanılamıyor olabilir — seçeneklerden başka birini seç.
 model_not_free	Bu model artık ücretsiz değil. ChatNX, Otomatik seçeneğine geri döndü.
+image_cooldown	Sonraki ücretsiz görsel {n} sn sonra.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Görüntü motoru: 

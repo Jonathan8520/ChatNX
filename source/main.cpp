@@ -977,7 +977,7 @@ int main(int, char**) {
                               isError
                                   ? netErrorText(state.config,
                                                  state.resultError ? state.resultErrorCode : NetError::BadResponse,
-                                                 state.resultApiDetail)
+                                                 state.resultApiDetail, state.resultWaitSeconds)
                                   : state.resultText,
                               nowText(), ""};
                 // The model the user picked stopped being free; the worker already

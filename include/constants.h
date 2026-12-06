@@ -51,9 +51,11 @@ inline constexpr const char* TEXT_RETRY_FALLBACK[] = {
 // A free model that takes images (read a Japanese dialogue box correctly):
 inline constexpr const char* VISION_MODEL_FALLBACK = "nvidia/nemotron-3.5-super-vl:free";
 
-// Puter's image driver (1.x), still called until image generation moves to
-// Pollinations.
-inline constexpr const char* IMAGE_URL = "https://api.puter.com/drivers/call";
+// Pollinations Classic image API: GET <url><escaped prompt>?width=...,
+// answers a JPEG directly. No key; one image at a time per connection, at
+// least IMAGE_COOLDOWN_SECONDS apart, HTTP 402 + Retry-After beyond that.
+inline constexpr const char* POLLINATIONS_IMAGE_URL = "https://image.pollinations.ai/prompt/";
+inline constexpr int IMAGE_COOLDOWN_SECONDS = 45;
 
 // Curated shortlist — every ID here was verified to return 200 on the Puter
 // puterai chat endpoint (2026-07). The endpoint also accepts provider-prefixed

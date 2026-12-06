@@ -28,4 +28,6 @@ void startCatalogFetch(AppState& state);
 // Maps a NetError code to a localized, human-readable message (the service's own
 // error text, when short, is appended in parentheses). MAIN THREAD ONLY: it
 // calls uiText(), whose tables must not be touched from a worker thread.
-std::string netErrorText(const Config& cfg, NetError code, const std::string& apiDetail = {});
+// ImageCooldown reads "Next free image in N s" with N = `seconds`.
+std::string netErrorText(const Config& cfg, NetError code, const std::string& apiDetail = {},
+                         int seconds = 0);

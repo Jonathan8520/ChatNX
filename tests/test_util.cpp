@@ -92,6 +92,13 @@ int run_util() {
         is("emoji: never exceeds the limit", bounded);
     }
 
+    check::section("percentEncode - the image prompt rides in a URL");
+    is("unreserved kept", percentEncode("AZaz09-._~") == "AZaz09-._~");
+    is("space and reserved escaped", percentEncode(" /?#&=+%") == "%20%2F%3F%23%26%3D%2B%25");
+    is("bytes >= 0x80 escaped, uppercase hex", percentEncode("\xc3\xa9\xff") == "%C3%A9%FF");
+    is("control chars escaped", percentEncode(std::string("a\nb\0c", 5)) == "a%0Ab%00c");
+    is("empty", percentEncode("").empty());
+
     check::section("system language (stub reports failure)");
     is("falls back to \"en\"", detectSystemLanguage() == "en");
 

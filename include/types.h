@@ -106,6 +106,7 @@ enum class NetError {
     ServerDown,    // 5xx — the service is temporarily unavailable
     Rejected,      // other non-2xx — request rejected
     BadResponse,   // 2xx but the body could not be parsed
+    ImageCooldown, // the free image service allows one picture per 45 s; the wait is in seconds
 };
 
 struct AppState {
@@ -163,6 +164,10 @@ struct AppState {
     NetError    resultErrorCode = NetError::None;   // localized on the main thread
     std::string resultApiDetail;                    // the service's raw error text, if any
     bool        resultModelReset = false;           // the picked model stopped being free: switch the setting back to auto
+    int         resultWaitSeconds = 0;              // ImageCooldown: seconds until the next free image
+    // SDL_GetTicks() before which no picture is requested (the free image
+    // service's spacing). Written by the worker after each attempt.
+    std::atomic<Uint32> nextImageAt{0};
     std::string status;
     int         scrollOffset = 0;
     int         scrollAnimTarget = -1;             // >=0: smoothly ease scrollOffset toward this (e.g. cycling chat images); -1 = off

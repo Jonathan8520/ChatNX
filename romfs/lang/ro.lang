@@ -112,6 +112,7 @@ zoom	Zoom
 pair_config_file	Pe PC poți evita tot asta: scrie tokenul direct în /config/ChatNX/config.json de pe cardul SD.
 net_err_model_hint	Este posibil ca acest model să nu mai fie disponibil — alege altul în opțiuni.
 model_not_free	Acest model nu mai este gratuit. ChatNX a revenit la Auto.
+image_cooldown	Următoarea imagine gratuită peste {n} s.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Motor de imagine: 

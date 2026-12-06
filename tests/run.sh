@@ -71,7 +71,7 @@ INC="-I$GEN -I$ROOT/tests/stubs -I$ROOT/tests -I$ROOT/include"
 # Headers are not tracked per-object; if any of them is newer than an object,
 # that object is stale. Cheap, and correct in the direction that matters.
 HEADERS="$GEN/constants.h $ROOT/include/types.h $ROOT/include/util.h $ROOT/include/json.h \
-$ROOT/include/store.h $ROOT/include/i18n.h $ROOT/include/kilo.h $ROOT/include/catalog.h $ROOT/include/cJSON.h $ROOT/include/history.h $ROOT/tests/check.h $ROOT/tests/suites.h \
+$ROOT/include/store.h $ROOT/include/i18n.h $ROOT/include/kilo.h $ROOT/include/catalog.h $ROOT/include/imagegen.h $ROOT/include/cJSON.h $ROOT/include/history.h $ROOT/tests/check.h $ROOT/tests/suites.h \
 $ROOT/tests/stubs/switch.h $ROOT/tests/stubs/SDL2/SDL.h"
 
 stale() {     # stale <object> <source>
@@ -107,6 +107,7 @@ compile "$ROOT/source/util.cpp"     "$OBJ/util.o"
 compile "$ROOT/source/json.cpp"     "$OBJ/json.o"
 compile "$ROOT/source/kilo.cpp"     "$OBJ/kilo.o"
 compile "$ROOT/source/catalog.cpp"  "$OBJ/catalog.o"
+compile "$ROOT/source/imagegen.cpp" "$OBJ/imagegen.o"
 compile_c "$ROOT/source/cJSON.c"    "$OBJ/cJSON.o"
 compile "$ROOT/source/history.cpp"  "$OBJ/history.o"
 compile "$ROOT/source/store.cpp"    "$OBJ/store.o"

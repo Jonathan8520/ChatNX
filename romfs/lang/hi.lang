@@ -112,6 +112,7 @@ zoom	ज़ूम
 pair_config_file	PC पर आप इसे छोड़ भी सकते हैं: टोकन सीधे SD कार्ड की /config/ChatNX/config.json फ़ाइल में लिखें।
 net_err_model_hint	हो सकता है यह मॉडल अब उपलब्ध न हो — विकल्पों में से दूसरा चुनें।
 model_not_free	यह मॉडल अब मुफ़्त नहीं है। ChatNX वापस ऑटो पर आ गया है।
+image_cooldown	अगली मुफ़्त छवि {n} सेकंड में।
 datetime_format	%d/%m/%Y %H:%M
 
 engine_selected	छवि इंजन: 

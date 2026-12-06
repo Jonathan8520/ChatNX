@@ -108,6 +108,7 @@ net_err_rejected	The AI service rejected the request.
 net_err_response	The AI service sent an empty or unreadable answer. Try again.
 net_err_model_hint	This model may no longer be available — pick another in the options.
 model_not_free	This model is no longer free. ChatNX switched back to Auto.
+image_cooldown	Next free image in {n} s.
 model	Text AI model
 model_image	Image AI model
 language	AI & interface language

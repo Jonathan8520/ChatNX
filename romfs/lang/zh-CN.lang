@@ -112,6 +112,7 @@ zoom	缩放
 pair_config_file	在电脑上也可以跳过这一步：直接在 SD 卡的 /config/ChatNX/config.json 中填写令牌。
 net_err_model_hint	该模型可能已不可用 — 请在选项中选择其他模型。
 model_not_free	此模型已不再免费。ChatNX 已切换回「自动」。
+image_cooldown	距下一张免费图片还有 {n} 秒。
 datetime_format	%Y/%m/%d %H:%M
 
 engine_selected	图像引擎：

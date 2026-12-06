@@ -112,6 +112,7 @@ zoom	Thu phóng
 pair_config_file	Trên PC bạn có thể bỏ qua bước này: ghi token trực tiếp vào /config/ChatNX/config.json trên thẻ SD.
 net_err_model_hint	Mô hình này có thể không còn khả dụng — hãy chọn mô hình khác trong tùy chọn.
 model_not_free	Mô hình này không còn miễn phí. ChatNX đã chuyển về chế độ Tự động.
+image_cooldown	Ảnh miễn phí tiếp theo sau {n} giây.
 datetime_format	%d/%m/%Y %H:%M
 
 engine_selected	Công cụ ảnh: 

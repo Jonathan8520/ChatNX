@@ -112,6 +112,7 @@ zoom	확대/축소
 pair_config_file	PC에서는 이 과정을 건너뛸 수 있습니다. SD 카드의 /config/ChatNX/config.json에 토큰을 직접 입력하세요.
 net_err_model_hint	이 모델은 더 이상 사용할 수 없을 수 있습니다 — 옵션에서 다른 모델을 선택하세요.
 model_not_free	이 모델은 더 이상 무료가 아닙니다. ChatNX가 "자동"으로 되돌렸습니다.
+image_cooldown	다음 무료 이미지까지 {n}초 남았습니다.
 datetime_format	%Y. %m. %d. %H:%M
 
 engine_selected	이미지 엔진: 

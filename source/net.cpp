@@ -5,6 +5,7 @@
 #include "json.h"
 #include "kilo.h"
 #include "catalog.h"
+#include "imagegen.h"
 #include "util.h"
 
 #include <SDL2/SDL.h>
@@ -12,6 +13,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <ctime>
 #include <mutex>
 #include <string>
 #include <sys/stat.h>
@@ -36,7 +38,14 @@ static NetError classifyError(long status, CURLcode cc) {
 
 // Localizes a NetError. MAIN THREAD ONLY (see net.h). `apiDetail` is the
 // service's own error text, appended in parentheses when present and short.
-std::string netErrorText(const Config& cfg, NetError code, const std::string& apiDetail) {
+std::string netErrorText(const Config& cfg, NetError code, const std::string& apiDetail, int seconds) {
+    if (code == NetError::ImageCooldown) {
+        std::string msg = uiText(cfg, "image_cooldown");
+        size_t at = msg.find("{n}");
+        if (at != std::string::npos)
+            msg.replace(at, 3, std::to_string(seconds > 0 ? seconds : IMAGE_COOLDOWN_SECONDS));
+        return msg;
+    }
     const char* key;
     switch (code) {
         case NetError::ClientInit:  key = "net_err_client";   break;
@@ -81,9 +90,10 @@ static size_t curlWrite(char* ptr, size_t size, size_t nmemb, void* userdata) {
 static const char* USER_AGENT = "ChatNX/" APP_VERSION_STR;
 
 // One anonymous GET into a buffer, following redirects. Returns false only if
-// curl could not even start; HTTP and transport outcomes are in status / cc.
+// curl could not even start; HTTP and transport outcomes are in status / cc,
+// and the Retry-After header (seconds, 0 if absent) in *retryAfter if asked.
 static bool httpGet(const std::string& url, std::string& out, long& status, CURLcode& cc,
-                    long timeoutSeconds) {
+                    long timeoutSeconds, long* retryAfter = nullptr) {
     CURL* curl = curl_easy_init();
     if (!curl) return false;
     out.clear();
@@ -98,17 +108,12 @@ static bool httpGet(const std::string& url, std::string& out, long& status, CURL
     cc = curl_easy_perform(curl);
     status = 0;
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+    if (retryAfter) {
+        curl_off_t seconds = 0;
+        *retryAfter = curl_easy_getinfo(curl, CURLINFO_RETRY_AFTER, &seconds) == CURLE_OK ? (long)seconds : 0;
+    }
     curl_easy_cleanup(curl);
     return true;
-}
-
-// GET an image link (Puter drivers that answer with a URL instead of inline
-// bytes). Success means a 2xx with something image-sized in it.
-static bool httpGetBinary(const std::string& url, std::string& out) {
-    long status = 0;
-    CURLcode cc = CURLE_OK;
-    return httpGet(url, out, status, cc, 60) && cc == CURLE_OK
-        && status >= 200 && status < 300 && out.size() >= 8;
 }
 
 // ---- Model catalog ---------------------------------------------------------
@@ -300,67 +305,47 @@ static bool lastUserImageHeuristic(const std::vector<Message>& history, std::str
     return false;
 }
 
-// Calls Puter's universal driver endpoint to generate an image, decodes the
-// returned data-URL PNG and writes it under CONFIG_DIR/images. NB: /drivers/call
-// answers HTTP 200 even on failure, so success lives in the body.
-static bool generateImage(const Config& cfg, const std::string& prompt,
-                          std::vector<unsigned char>& outBytes, NetError& code, std::string& apiDetail) {
-    CURL* curl = curl_easy_init();
-    if (!curl) { code = NetError::ClientInit; return false; }
+// Draws `prompt` with Pollinations. Worker thread: returns the raw bytes for
+// the MAIN thread to write (Horizon fsdev is not thread-safe). The service
+// allows one picture per connection every IMAGE_COOLDOWN_SECONDS: a request
+// that would land inside that window is not sent at all, and a 402 says how
+// long to wait (Retry-After). Success is decided on HTTP 200 alone, then the
+// magic bytes: a 402 asked with "Accept: image/*" comes back as a JPEG card
+// saying "Free limit reached", so neither the content type nor the bytes may
+// decide on their own.
+static bool generateImage(AppState& st, const std::string& prompt, std::vector<unsigned char>& outBytes,
+                          NetError& code, std::string& apiDetail, int& waitSeconds) {
+    Uint32 now = SDL_GetTicks();
+    int left = secondsUntil(now, st.nextImageAt.load());
+    if (left > 0) { code = NetError::ImageCooldown; waitSeconds = left; return false; }
 
-    (void)cfg;
-    const std::string driver = "openai-image-generation";
-    std::string args = "{\"prompt\":\"" + jsonEscape(prompt) + "\"}";
-    std::string body =
-        "{\"interface\":\"puter-image-generation\",\"driver\":\"" + jsonEscape(driver) + "\","
-        "\"method\":\"generate\",\"args\":" + args + "}";
-    std::string response;
-    curl_slist* headers = curl_slist_append(nullptr, "Content-Type: application/json; charset=utf-8");
-    curl_easy_setopt(curl, CURLOPT_URL, IMAGE_URL);
-    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-    curl_easy_setopt(curl, CURLOPT_POST, 1L);
-    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, body.c_str());
-    curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, (long)body.size());
-    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curlWrite);
-    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
-    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 120L);   // image gen can be slow
-    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/2.0");
-    CURLcode cc = curl_easy_perform(curl);
+    // A new seed per picture: the service caches by URL, so the same prompt
+    // twice would otherwise return the same image.
+    unsigned seed = (unsigned)time(nullptr) ^ (now << 7);
+    std::string url = pollinationsUrl(prompt, seed % 1000000000u);
+    std::string body;
     long status = 0;
-    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
-    curl_slist_free_all(headers);
-    curl_easy_cleanup(curl);
+    long retryAfter = 0;
+    CURLcode cc = CURLE_OK;
+    if (!httpGet(url, body, status, cc, 120, &retryAfter)) { code = NetError::ClientInit; return false; }
+    printf("[IMG] curl=%d status=%ld bytes=%u retry-after=%ld\n", (int)cc, status, (unsigned)body.size(), retryAfter);
 
-    // One line per attempt so a misbehaving driver is diagnosable over nxlink.
-    // body is truncated: a success carries a huge base64 data-URL. (This is how
-    // replicate-image-generation was caught returning HTTP 500 after ~77 s.)
-    printf("[IMG] driver=%s, curl=%d, status=%ld, body=%.180s\n",
-           driver.c_str(), (int)cc, status, response.c_str());
-
-    if (cc != CURLE_OK) { code = classifyError(0, cc); return false; }
-    if (response.find("\"success\":true") == std::string::npos) {
-        code = NetError::Rejected;
-        apiDetail = extractApiError(response);
+    if (cc == CURLE_OK && (status == 402 || status == 429)) {
+        // Over the free limit. Retry-After is the service's own count; without
+        // one, assume the documented spacing.
+        waitSeconds = retryAfter > 0 && retryAfter < 3600 ? (int)retryAfter : IMAGE_COOLDOWN_SECONDS;
+        st.nextImageAt.store(SDL_GetTicks() + (Uint32)waitSeconds * 1000u);
+        code = NetError::ImageCooldown;
         return false;
     }
-    // `result` is either an inline base64 data-URL (OpenAI, Gemini) or a plain
-    // http(s) link to the image (xAI today). Handle both.
-    std::string result = jsonStringValue(response, "result");
-    std::string png;
-    size_t mark = result.find("base64,");
-    if (mark != std::string::npos) {
-        png = base64Decode(result.substr(mark + 7));
-    } else if (result.rfind("http", 0) == 0) {
-        if (!httpGetBinary(result, png)) { code = NetError::BadResponse; return false; }
-    } else {
-        code = NetError::BadResponse; return false;
+    if (cc != CURLE_OK || status != 200) {
+        code = classifyError(cc == CURLE_OK ? status : 0, cc);
+        if (cc == CURLE_OK) apiDetail = extractApiError(body);
+        return false;
     }
-    if (png.size() < 8) { code = NetError::BadResponse; return false; }
-
-    // Hand the raw bytes back to the MAIN thread, which writes the file (Horizon
-    // fsdev is not thread-safe — writing here races the main thread's saves).
-    outBytes.assign(png.begin(), png.end());
+    if (extensionForImageBytes(body).empty()) { code = NetError::BadResponse; return false; }
+    st.nextImageAt.store(SDL_GetTicks() + (Uint32)IMAGE_COOLDOWN_SECONDS * 1000u);
+    outBytes.assign(body.begin(), body.end());
     return true;
 }
 
@@ -382,11 +367,12 @@ static int SDLCALL chatThread(void* userdata) {
         printf("[CHAT] chat unreachable (%d), drawing from the keyword fallback\n", (int)out.code);
 
     std::vector<unsigned char> imageBytes;
+    int waitSeconds = 0;
     const bool wantImage = !imagePrompt.empty();
     if (wantImage) {
         out.code = NetError::None;
         out.apiDetail.clear();
-        ok = generateImage(job->config, imagePrompt, imageBytes, out.code, out.apiDetail);
+        ok = generateImage(*st, imagePrompt, imageBytes, out.code, out.apiDetail, waitSeconds);
     }
     {
         std::lock_guard<std::mutex> lock(st->resultMutex);
@@ -396,6 +382,7 @@ static int SDLCALL chatThread(void* userdata) {
         st->resultErrorCode  = out.code;
         st->resultApiDetail  = out.apiDetail;
         st->resultModelReset = out.modelReset;
+        st->resultWaitSeconds = waitSeconds;
         st->resultReady      = true;
     }
     st->busy.store(false);

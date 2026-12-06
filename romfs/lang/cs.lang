@@ -112,6 +112,7 @@ zoom	Přiblížení
 pair_config_file	Na počítači se tomu můžeš vyhnout: zapiš token přímo do /config/ChatNX/config.json na SD kartě.
 net_err_model_hint	Tento model už možná není dostupný — vyber jiný v možnostech.
 model_not_free	Tento model už není zdarma. ChatNX se přepnul zpět na Auto.
+image_cooldown	Další obrázek zdarma za {n} s.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Obrazový engine: 

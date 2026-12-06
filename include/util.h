@@ -18,6 +18,9 @@ std::string jsonEscape(const std::string& value);
 std::string base64Encode(const std::string& data);
 std::string base64Decode(const std::string& b64);   // ignores whitespace, stops at '='
 std::string utf8Truncate(const std::string& s, size_t maxBytes);  // never splits a UTF-8 char
+// URL percent-encoding: every byte but A-Z a-z 0-9 - . _ ~ becomes %XX (what
+// curl_easy_escape does, without needing curl, so it is testable on the host).
+std::string percentEncode(const std::string& s);
 bool imageExtension(const std::string& path);
 
 std::string readFile(const char* path);

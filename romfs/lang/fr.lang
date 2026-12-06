@@ -108,6 +108,7 @@ net_err_rejected	Le service d'IA a rejeté la requête.
 net_err_response	Le service d'IA a renvoyé une réponse vide ou illisible. Réessayez.
 net_err_model_hint	Ce modèle n'est peut-être plus disponible — choisissez-en un autre dans les options.
 model_not_free	Ce modèle n'est plus gratuit. ChatNX est repassé sur Auto.
+image_cooldown	Prochaine image gratuite dans {n} s.
 model	Modèle IA texte
 model_image	Modèle IA image
 language	Langue IA & interface

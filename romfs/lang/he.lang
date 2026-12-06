@@ -112,6 +112,7 @@ zoom	זום
 pair_config_file	במחשב אפשר לדלג על זה: כתוב את הטוקן ישירות בקובץ /config/ChatNX/config.json בכרטיס ה-SD.
 net_err_model_hint	ייתכן שהמודל הזה כבר אינו זמין — בחר אחר באפשרויות.
 model_not_free	המודל הזה כבר אינו חינמי. ChatNX חזר למצב אוטומטי.
+image_cooldown	התמונה החינמית הבאה בעוד {n} שניות.
 datetime_format	%d/%m/%Y %H:%M
 
 engine_selected	מנוע תמונה: 
