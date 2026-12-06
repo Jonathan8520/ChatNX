@@ -1,0 +1,49 @@
+name: Service monitor
+
+# Every 6 hours, ask the free services ChatNX depends on (Kilo Gateway,
+# Pollinations, OVHcloud Whisper) whether they still work, anonymously, like
+# the app does. A failing check opens an issue labelled "service-down"; it is
+# commented on only when the set of failing checks changes, and closed once
+# everything passes again. The checks are in scripts/service-check.py (also
+# run by hand with tests/run_live.sh).
+#
+# The run stays green when a service fails: the issue is the alert. It turns
+# red only if the checker itself breaks.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: service-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check the services
+        continue-on-error: true
+        run: python3 scripts/service-check.py --report report.json
+
+      - name: Open, update or close the issue
+        if: hashFiles('report.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/service-check.py --update-issue report.json --repo "$GITHUB_REPOSITORY"
+
+      - name: The checker itself failed
+        if: hashFiles('report.json') == ''
+        run: |
+          echo "::error::scripts/service-check.py wrote no report"
+          exit 1
