@@ -111,7 +111,7 @@ preview	Forhåndsvisning
 zoom	Zoom
 pair_config_file	På en pc kan du springe det over: skriv token direkte i /config/ChatNX/config.json på SD-kortet.
 net_err_model_hint	Denne model er muligvis ikke længere tilgængelig — vælg en anden i indstillingerne.
-model_not_free	Denne model er ikke længere gratis. ChatNX er skiftet tilbage til Auto.
+model_not_free	Denne model er ikke længere gratis. ChatNX har skiftet tilbage til Auto.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Billedmotor: 

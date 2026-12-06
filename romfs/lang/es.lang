@@ -93,7 +93,7 @@ net_err_auth	Token de Puter no válido o caducado. Actualízalo en las opciones.
 net_err_rate	Límite alcanzado: 200 mensajes por hora y por conexión.
 net_err_server	El servicio de IA no está disponible temporalmente. Inténtalo más tarde.
 net_err_rejected	El servicio de IA ha rechazado la solicitud.
-net_err_response	El servicio de IA ha enviado una respuesta vacía o ilegible. Inténtalo de nuevo.
+net_err_response	El servicio de IA ha devuelto una respuesta vacía o ilegible. Inténtalo de nuevo.
 model	Modelo IA de texto
 model_image	Modelo IA de imagen
 language	Idioma IA e interfaz

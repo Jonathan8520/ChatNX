@@ -92,7 +92,7 @@ net_err_refused	무료 AI 서비스가 요청을 거부했습니다. ChatNX 업�
 net_err_auth	잘못되었거나 만료된 Puter 토큰입니다. 옵션에서 업데이트하세요.
 net_err_rate	한도에 도달했습니다. 연결당 시간당 메시지는 200개까지입니다.
 net_err_server	AI 서비스를 일시적으로 사용할 수 없습니다. 나중에 다시 시도하세요.
-net_err_rejected	요청이 AI 서비스에 의해 거부되었습니다.
+net_err_rejected	AI 서비스가 요청을 받아들이지 않았습니다.
 net_err_response	AI 서비스의 응답이 비어 있거나 읽을 수 없습니다. 다시 시도하세요.
 model	텍스트 AI 모델
 model_image	이미지 AI 모델

@@ -90,10 +90,10 @@ net_err_network	ネットワークエラーです。Wi-Fi 接続を確認して�
 net_err_timeout	リクエストがタイムアウトしました。接続を確認して再試行してください。
 net_err_refused	無料の AI サービスにリクエストを拒否されました。ChatNX のアップデートを確認してください。
 net_err_auth	Puter トークンが無効または期限切れです。オプションで更新してください。
-net_err_rate	上限に達しました：接続ごとに1時間あたり200メッセージまでです。
+net_err_rate	上限に達しました：メッセージは接続ごとに1時間あたり200件までです。
 net_err_server	AI サービスは一時的に利用できません。後で再試行してください。
-net_err_rejected	リクエストが AI サービスによって拒否されました。
-net_err_response	AI サービスから空または読み取れない応答が返されました。再試行してください。
+net_err_rejected	AI サービスがリクエストを受け付けませんでした。
+net_err_response	AI サービスからの応答が空か、読み取れませんでした。再試行してください。
 model	テキストAIモデル
 model_image	画像AIモデル
 language	AIとUIの言語

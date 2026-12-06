@@ -93,7 +93,7 @@ net_err_auth	Puter 令牌无效或已过期。请在选项中更新。
 net_err_rate	已达上限：每个连接每小时最多 200 条消息。
 net_err_server	AI 服务暂时不可用。请稍后重试。
 net_err_rejected	请求被 AI 服务拒绝。
-net_err_response	AI 服务返回的响应为空或无法读取。请重试。
+net_err_response	AI 服务的回复为空或无法读取。请重试。
 model	文本 AI 模型
 model_image	图像 AI 模型
 language	AI 与界面语言

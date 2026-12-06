@@ -88,7 +88,7 @@ validate	Conferma
 net_err_client	Impossibile avviare la connessione sicura.
 net_err_network	Errore di rete. Controlla la connessione Wi-Fi.
 net_err_timeout	Richiesta scaduta. Controlla la connessione e riprova.
-net_err_refused	Il servizio IA gratuito ha rifiutato la richiesta. Controlla se c'è un aggiornamento di ChatNX.
+net_err_refused	Il servizio IA gratuito ha rifiutato la richiesta. Controlla se è disponibile un aggiornamento di ChatNX.
 net_err_auth	Token Puter non valido o scaduto. Aggiornalo nelle opzioni.
 net_err_rate	Limite raggiunto: 200 messaggi all'ora per connessione.
 net_err_server	Il servizio IA è temporaneamente non disponibile. Riprova più tardi.

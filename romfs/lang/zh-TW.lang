@@ -93,7 +93,7 @@ net_err_auth	Puter 權杖無效或已過期。請在選項中更新。
 net_err_rate	已達上限：每個連線每小時最多 200 則訊息。
 net_err_server	AI 服務暫時無法使用。請稍後重試。
 net_err_rejected	請求被 AI 服務拒絕。
-net_err_response	AI 服務傳回的回應為空或無法讀取。請重試。
+net_err_response	AI 服務的回覆為空或無法讀取。請重試。
 model	文字 AI 模型
 model_image	圖像 AI 模型
 language	AI 與介面語言
