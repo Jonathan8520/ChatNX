@@ -21,16 +21,34 @@ std::string textModelFor(const Config& cfg);
 bool userPickedModel(const Config& cfg);
 
 // The system prompt: who the assistant is, the reply language (name + ISO code),
-// plain text only, and that image generation IS available.
+// plain text only. Drawing is left to the tool rules.
 std::string systemPrompt(const Config& cfg);
+
+// The rules appended to the system prompt when the generate_image tool is
+// offered: when to call it, and above all when NOT to.
+extern const char* const IMAGE_TOOL_RULES;
 
 // The whole POST body for /chat/completions. `turns` must already be shaped
 // (apiHistory). A user turn whose imageData is set is sent with that image as
 // an OpenAI image_url data-URL part. Every free model is a reasoning model: a
 // small max_tokens is spent on reasoning and leaves an empty answer, so the
 // budget is 2000 with low effort, and the reasoning text is not sent back.
+//
+// withTools offers the generate_image tool (tool_choice auto) and appends
+// IMAGE_TOOL_RULES to the system prompt: ONE request both answers and decides
+// whether the turn is a drawing request (a tool call carries the prompt).
 std::string buildChatBody(const Config& cfg, const std::string& model,
-                          const std::vector<Message>& turns, bool withTemperature);
+                          const std::vector<Message>& turns, bool withTemperature,
+                          bool withTools = false);
+
+// What a successful (2xx) completion asks the app to do: show an answer, or
+// draw (a generate_image tool call with a non-empty prompt). The tool call wins
+// when a model sends both. Both empty means an empty answer.
+struct ChatReply {
+    std::string answer;        // cleaned for the plain-text renderer
+    std::string imagePrompt;   // set: draw this instead of answering
+};
+ChatReply readChatReply(const std::string& response);
 
 // Error classification for one finished exchange (worker-thread safe).
 // transportFailed/timedOut describe curl; status and body the HTTP answer.

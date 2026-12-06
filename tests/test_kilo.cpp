@@ -10,6 +10,11 @@
 using check::is;
 using check::bytes;
 
+// Real kilo-auto/free answers captured on 2026-12-06: a plain answer and a
+// generate_image tool call (content null, prompt in the arguments string).
+static const char* REAL_ANSWER = R"JSON({"id":"gen_01M94BZ6N3JKHTB0TTXVRS9BE7","object":"chat.completion","created":1796516846,"model":"reflection/beam-contributor","choices":[{"index":0,"message":{"role":"assistant","content":"La capitale du Japon est Tokyo."},"logprobs":null,"finish_reason":"stop"}],"usage":{"prompt_tokens":72,"completion_tokens":73,"total_tokens":145,"cost":0,"is_byok":false,"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0,"video_tokens":0},"cost_details":{"upstream_inference_cost":0,"upstream_inference_prompt_cost":0,"upstream_inference_completions_cost":0},"completion_tokens_details":{"reasoning_tokens":63,"image_tokens":0},"cache_creation_input_tokens":0},"system_fingerprint":"fp_wfdrgow6p1","generationId":"gen_01M94BZ6N3JKHTB0TTXVRS9BE7"})JSON";
+static const char* REAL_TOOL_CALL = R"JSON({"id":"gen_01M94BZCM7B1DNHF5BQT4PV720","object":"chat.completion","created":1796516854,"model":"reflection/beam-contributor","choices":[{"index":0,"message":{"role":"assistant","content":null,"tool_calls":[{"id":"call-43da0707-daf8-4f88-bdab-b40e28cdc33a","type":"function","function":{"name":"generate_image","arguments":"{\"prompt\": \"A duck wearing full medieval knight armor, standing upright in a heroic pose, shiny steel plates with intricate engravings, feathered crest on the helmet, small shield and sword, dramatic lighting, fantasy illustration style, high detail\"}"}}]},"logprobs":null,"finish_reason":"tool_calls"}],"usage":{"prompt_tokens":248,"completion_tokens":134,"total_tokens":382,"cost":0,"is_byok":false,"prompt_tokens_details":{"cached_tokens":192,"audio_tokens":0,"video_tokens":0},"cost_details":{"upstream_inference_cost":0,"upstream_inference_prompt_cost":0,"upstream_inference_completions_cost":0},"completion_tokens_details":{"reasoning_tokens":73,"image_tokens":0},"cache_creation_input_tokens":0},"system_fingerprint":"fp_9lie9mnlt4","generationId":"gen_01M94BZCM7B1DNHF5BQT4PV720"})JSON";
+
 static Message turn(const char* role, const std::string& text, const std::string& image = "") {
     Message m;
     m.role = role;
@@ -126,6 +131,61 @@ int run_kilo() {
         root = cJSON_Parse(buildChatBody(cfg, "m/x", aturns, false).c_str());
         is("assistant image bytes ignored", contentAt(root, 1) == "ok");
         cJSON_Delete(root);
+    }
+
+    check::section("buildChatBody - generate_image tool");
+    {
+        std::vector<Message> turns = {turn("user", "Dessine-moi un canard en armure")};
+        cJSON* root = cJSON_Parse(buildChatBody(cfg, "kilo-auto/free", turns, true, true).c_str());
+        is("tool body is valid JSON", root != nullptr);
+        cJSON* tools = cJSON_GetObjectItemCaseSensitive(root, "tools");
+        cJSON* fn = cJSON_GetObjectItemCaseSensitive(cJSON_GetArrayItem(tools, 0), "function");
+        cJSON* name = cJSON_GetObjectItemCaseSensitive(fn, "name");
+        is("one tool: generate_image", cJSON_GetArraySize(tools) == 1 && cJSON_IsString(name)
+           && std::string(name->valuestring) == "generate_image");
+        cJSON* req = cJSON_GetObjectItemCaseSensitive(cJSON_GetObjectItemCaseSensitive(fn, "parameters"), "required");
+        is("prompt is required", cJSON_GetArraySize(req) == 1
+           && std::string(cJSON_GetArrayItem(req, 0)->valuestring) == "prompt");
+        cJSON* choice = cJSON_GetObjectItemCaseSensitive(root, "tool_choice");
+        is("tool_choice auto", cJSON_IsString(choice) && std::string(choice->valuestring) == "auto");
+        std::string sys = contentAt(root, 0);
+        // The clause that stops a bare "oui" from drawing, word for word.
+        is("conditional confirmation clause kept verbatim",
+           sys.find("A bare confirmation such as 'yes', 'ok' or 'go ahead' counts as such a request ONLY "
+                    "when an assistant message visible in this conversation actually offered to create an "
+                    "image; if no such offer is visible, it is not a request.") != std::string::npos);
+        is("ordinary messages get a normal answer",
+           sys.find("just answer it normally") != std::string::npos);
+        // Appended to the chat prompt, this sentence made the model answer
+        // ordinary questions with the word CHAT.
+        is("no 'single word CHAT' instruction", sys.find("CHAT.") == std::string::npos
+           && sys.find("image-intent router") == std::string::npos);
+        is("chat prompt still first", sys.rfind("You are the assistant inside ChatNX", 0) == 0);
+        cJSON_Delete(root);
+
+        root = cJSON_Parse(buildChatBody(cfg, "kilo-auto/free", turns, true, false).c_str());
+        is("no tools when not asked", !cJSON_GetObjectItemCaseSensitive(root, "tools")
+           && !cJSON_GetObjectItemCaseSensitive(root, "tool_choice")
+           && contentAt(root, 0).find("generate_image") == std::string::npos);
+        cJSON_Delete(root);
+    }
+
+    check::section("readChatReply");
+    {
+        ChatReply a = readChatReply(REAL_ANSWER);
+        is("real answer", a.answer == "La capitale du Japon est Tokyo." && a.imagePrompt.empty(), a.answer);
+        ChatReply t = readChatReply(REAL_TOOL_CALL);
+        is("real tool call -> draw", t.imagePrompt.rfind("A duck wearing full medieval knight armor", 0) == 0
+           && t.answer.empty(), t.imagePrompt);
+        ChatReply both = readChatReply(R"({"choices":[{"message":{"content":"Here it is!","tool_calls":[{"type":"function","function":{"name":"generate_image","arguments":"{\"prompt\":\"a red fox\"}"}}]}}]})");
+        is("tool call wins over content", both.imagePrompt == "a red fox" && both.answer.empty());
+        ChatReply noPrompt = readChatReply(R"({"choices":[{"message":{"content":"Sure.","tool_calls":[{"type":"function","function":{"name":"generate_image","arguments":"{}"}}]}}]})");
+        is("tool call without prompt -> the content", noPrompt.imagePrompt.empty() && noPrompt.answer == "Sure.");
+        ChatReply other = readChatReply(R"({"choices":[{"message":{"content":"ok","tool_calls":[{"type":"function","function":{"name":"web_search","arguments":"{\"prompt\":\"x\"}"}}]}}]})");
+        is("unknown tool ignored", other.imagePrompt.empty() && other.answer == "ok");
+        ChatReply empty = readChatReply(R"({"choices":[{"message":{"content":""}}]})");
+        is("empty answer stays empty", empty.answer.empty() && empty.imagePrompt.empty());
+        is("markdown cleaned", readChatReply(R"({"choices":[{"message":{"content":"**Tokyo**"}}]})").answer == "Tokyo");
     }
 
     check::section("classifyFailure");

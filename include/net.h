@@ -6,11 +6,14 @@
 //  AI CLIENT — chat and image requests, on detached threads.
 // ============================================================================
 
-// Starts a chat request in the background. Non-empty imagePath => vision.
+// Every turn is ONE chat request offering the generate_image tool: the model
+// either answers, or asks for a drawing that is then generated.
+
+// Starts the request for the current conversation, with a screenshot attached
+// to this very turn (the capture flow).
 void startRequest(AppState& state, const std::string& imagePath = {});
 
-// Routes a plain text turn: classifies image intent, then either generates an
-// image or answers as chat. Used for keyboard and voice input.
+// Same, for a plain turn (keyboard and voice input).
 void startSmartRequest(AppState& state);
 
 // Same, but against a specific conversation's history (used when a voice result

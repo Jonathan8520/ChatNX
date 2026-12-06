@@ -178,6 +178,7 @@ static bool postJson(const char* url, const std::string& body,
 // What one chat request produced. Exactly one of answer / failure is set.
 struct ChatOutcome {
     std::string answer;
+    std::string imagePrompt;          // the model asked to draw this (generate_image tool call)
     NetError    code = NetError::None;
     std::string apiDetail;
     bool        modelReset = false;   // the user's model stopped being free; it was replaced by auto
@@ -185,21 +186,24 @@ struct ChatOutcome {
 
 // One chat completion against `model`, with the gateway's quirks handled:
 // a 400 about temperature is replayed without it, and an empty answer gets one
-// retry on another free text model.
+// retry on another free model. The generate_image tool is offered to every
+// model that accepts tools, so the same request answers or asks for a drawing.
 static void chatOnce(const Config& cfg, const ModelCatalog& catalog, const std::string& model,
                      const std::vector<Message>& turns, bool userPicked, ChatOutcome& out) {
     std::string response;
     long status = 0;
     CURLcode cc = CURLE_OK;
-    if (!postJson(KILO_CHAT_URL, buildChatBody(cfg, model, turns, true), response, status, cc)) {
-        out.code = NetError::ClientInit; return;
-    }
+    auto send = [&](const std::string& to, bool temperature) {
+        return postJson(KILO_CHAT_URL, buildChatBody(cfg, to, turns, temperature, modelSupportsTools(catalog, to)),
+                        response, status, cc);
+    };
+    if (!send(model, true)) { out.code = NetError::ClientInit; return; }
     // Some models accept only their default temperature and hard-fail on ours.
     // The set isn't knowable ahead of time and free models come and go, so
     // rather than carry a list that rots, let the server tell us and replay
     // once without the parameter.
     if (cc == CURLE_OK && status == 400 && response.find("temperature") != std::string::npos)
-        postJson(KILO_CHAT_URL, buildChatBody(cfg, model, turns, false), response, status, cc);
+        send(model, false);
 
     if (cc != CURLE_OK || status < 200 || status >= 300) {
         out.code = classifyFailure(cc != CURLE_OK, cc == CURLE_OPERATION_TIMEDOUT, status, response, userPicked);
@@ -208,23 +212,23 @@ static void chatOnce(const Config& cfg, const ModelCatalog& catalog, const std::
         return;
     }
 
-    std::string answer = cleanAssistantText(extractChatContent(response));
-    if (answer.empty()) {
+    ChatReply reply = readChatReply(response);
+    if (reply.answer.empty() && reply.imagePrompt.empty()) {
         // Every free model reasons first; now and then one spends its whole
-        // budget there and returns nothing. One retry on a different free text
-        // model, never the one that just failed.
-        // An image turn can only retry on another model that reads images.
+        // budget there and returns nothing. One retry on a different free
+        // model, never the one that just failed. An image turn can only retry
+        // on another model that reads images.
         std::vector<std::string> pool = carriesImage(turns) ? visionCandidates(catalog) : retryCandidates(catalog);
         pool.erase(std::remove(pool.begin(), pool.end(), model), pool.end());
         std::string other = retryModel(pool, extractResponseModel(response));
         printf("[CHAT] empty answer from %s, retrying on %s\n",
                extractResponseModel(response).c_str(), other.c_str());
-        if (!other.empty() && postJson(KILO_CHAT_URL, buildChatBody(cfg, other, turns, true), response, status, cc)
-                && cc == CURLE_OK && status >= 200 && status < 300)
-            answer = cleanAssistantText(extractChatContent(response));
+        if (!other.empty() && send(other, true) && cc == CURLE_OK && status >= 200 && status < 300)
+            reply = readChatReply(response);
     }
-    if (answer.empty()) { out.code = NetError::BadResponse; return; }
-    out.answer = answer;
+    if (reply.answer.empty() && reply.imagePrompt.empty()) { out.code = NetError::BadResponse; return; }
+    out.answer      = reply.answer;
+    out.imagePrompt = reply.imagePrompt;
 }
 
 // The model a request goes to: a vision model when a screenshot travels with
@@ -269,54 +273,13 @@ static void preloadRequestImages(std::vector<Message>& history, const std::strin
         history[i].imageData = readFile(history[i].imagePath.c_str());
 }
 
-static int SDLCALL requestThread(void* userdata) {
-    RequestJob* job = static_cast<RequestJob*>(userdata);
-    ChatOutcome out;
-    bool ok = callChat(job->config, job->catalog, job->history, out);
-    {
-        std::lock_guard<std::mutex> lock(job->state->resultMutex);
-        job->state->resultText       = ok ? out.answer : std::string();
-        job->state->resultError      = !ok;
-        job->state->resultErrorCode  = out.code;
-        job->state->resultApiDetail  = out.apiDetail;
-        job->state->resultModelReset = out.modelReset;
-        job->state->resultReady = true;
-    }
-    job->state->busy.store(false);
-    delete job;
-    return 0;
-}
+// ---- Image generation ------------------------------------------------------
 
-void startRequest(AppState& state, const std::string& imagePath) {
-    if (state.busy.exchange(true)) return;
-    state.status = uiText(state.config, "ai_thinking");
-    state.pendingConvId = state.conversationId;   // route the answer back to this chat
-    state.typingBorn    = SDL_GetTicks();          // anchor the typing-dots intro
-    RequestJob* job = new RequestJob{&state, state.config, state.messages, state.catalog};
-    preloadRequestImages(job->history, imagePath);   // main-thread file reads
-    SDL_Thread* thread = SDL_CreateThreadWithStackSize(
-        requestThread, "chat-http", 2 * 1024 * 1024, job);
-    if (!thread) {
-        delete job;
-        state.busy.store(false);
-        std::lock_guard<std::mutex> lock(state.resultMutex);
-        state.resultText.clear();
-        state.resultError     = true;
-        state.resultErrorCode = NetError::ClientInit;
-        state.resultApiDetail = SDL_GetError();
-        state.resultReady     = true;
-        return;
-    }
-    SDL_DetachThread(thread);
-}
-
-// ---- Image generation (natural-language intent -> Puter drivers) -----------
-
-// Fallback used ONLY when the router model is unreachable (network down, or the
-// hardcoded classifier model was renamed/removed by Puter): does the latest user
-// message look like an image request? Multilingual action triggers; on a hit we
-// use the message text itself as the prompt, so generation still works instead of
-// silently degrading to a text answer (the whole image feature vanishing quietly).
+// Fallback used ONLY when the chat request could not get through (transport
+// failure or 5xx), so no model could decide: does the latest user message look
+// like an image request? Multilingual action triggers; on a hit the message
+// text itself is the prompt, so the drawing is still attempted instead of the
+// whole image feature vanishing with the chat service.
 static bool lastUserImageHeuristic(const std::vector<Message>& history, std::string& outPrompt) {
     std::string text;
     for (auto it = history.rbegin(); it != history.rend(); ++it)
@@ -335,66 +298,6 @@ static bool lastUserImageHeuristic(const std::vector<Message>& history, std::str
     for (const char* t : TRIGGERS)
         if (low.find(t) != std::string::npos) { outPrompt = text; return true; }
     return false;
-}
-
-// Classifier: asks the free router whether the user's turn is an image request, and if so extracts a vivid English prompt via a
-// generate_image tool call. Worker-thread only (no uiText). A CLEAN "CHAT" verdict
-// returns false; but if the classifier is UNREACHABLE (network / model removed) we
-// fall back to lastUserImageHeuristic so the image feature can't silently vanish.
-static bool classifyImageIntent(const Config& cfg, const std::vector<Message>& history,
-                                std::string& outPrompt) {
-    if (history.empty()) return false;
-
-    // The confirmation clause is deliberately conditional. Worded as a plain "a
-    // 'yes' also counts", the router fired on a bare "oui" with nothing proposed
-    // (6/6 on live probes) and drew a picture of the user's own words instead of
-    // answering them. Requiring a visible offer scores 7/7 across the cases in
-    // tests/run_live.sh, explicit multilingual requests included.
-    static const char* SYS =
-        "You are the image-intent router for a chat app. Read the whole conversation. "
-        "If the user's LATEST message asks to create, generate, draw, make or render an image, "
-        "picture, photo, logo, illustration or drawing, you MUST call generate_image with a "
-        "vivid, self-contained English prompt describing exactly what to draw, resolving any "
-        "references using the conversation. A bare confirmation such as 'yes', 'ok' or 'go "
-        "ahead' counts as such a request ONLY when an assistant message visible in this "
-        "conversation actually offered to create an image; if no such offer is visible, it is "
-        "not a request. For ANY other message, do NOT call the tool; just reply with the "
-        "single word CHAT.";
-    static const char* TOOLS =
-        "[{\"type\":\"function\",\"function\":{\"name\":\"generate_image\","
-        "\"description\":\"Generate an image from a text prompt.\",\"parameters\":{\"type\":\"object\","
-        "\"properties\":{\"prompt\":{\"type\":\"string\",\"description\":\"A vivid, self-contained English "
-        "description of the image to draw\"}},\"required\":[\"prompt\"]}}}]";
-
-    // Feed the last few turns so references like "yes, generate it" resolve to the
-    // image actually discussed, instead of a generic hallucinated prompt.
-    std::string body = std::string("{\"model\":\"") + TEXT_MODEL_AUTO + "\",\"messages\":[";
-    body += "{\"role\":\"system\",\"content\":\"" + jsonEscape(SYS) + "\"}";
-    // Same shaping as the chat request: without it the retries left behind by a
-    // failed turn arrive glued together, and the router reads gibberish.
-    for (const Message& m : apiHistory(history, 6)) {
-        std::string text = m.text;
-        if (text.empty()) text = m.imagePath.empty() ? std::string() : std::string("[generated an image]");
-        if (text.empty()) continue;
-        std::string role = (m.role == "user") ? "user" : "assistant";
-        body += ",{\"role\":\"" + role + "\",\"content\":\"" + jsonEscape(text) + "\"}";
-    }
-    body += "],\"tools\":" + std::string(TOOLS) + ",\"tool_choice\":\"auto\",\"max_tokens\":2000,"
-            "\"reasoning\":{\"effort\":\"low\"},\"include_reasoning\":false}";
-
-    std::string response;
-    long status = 0;
-    CURLcode cc = CURLE_OK;
-    if (!postJson(KILO_CHAT_URL, body, response, status, cc)) return false;
-
-    if (cc != CURLE_OK || status < 200 || status >= 300)
-        return lastUserImageHeuristic(history, outPrompt);   // router unreachable/removed → keyword fallback
-    std::string name, args;
-    if (!extractToolCall(response, name, args) || name != "generate_image") return false;  // clean CHAT verdict
-    std::string prompt = jsonObjectString(args, "prompt");
-    if (prompt.empty()) return false;
-    outPrompt = prompt;
-    return true;
 }
 
 // Calls Puter's universal driver endpoint to generate an image, decodes the
@@ -461,19 +364,30 @@ static bool generateImage(const Config& cfg, const std::string& prompt,
     return true;
 }
 
-// Worker: route one user turn. Classify first; on image intent generate a
-// picture, otherwise fall back to a normal chat completion. Mirrors requestThread.
-static int SDLCALL smartThread(void* userdata) {
+// Worker: one user turn, one request. The model either answers or calls
+// generate_image, and then the picture is drawn. Results are handed to the main
+// thread, which writes files and builds the localized texts.
+static int SDLCALL chatThread(void* userdata) {
     RequestJob* job = static_cast<RequestJob*>(userdata);
     AppState* st = job->state;
-    std::string imagePrompt;
-    bool wantImage = classifyImageIntent(job->config, job->history, imagePrompt);
-
     ChatOutcome out;
+    bool ok = callChat(job->config, job->catalog, job->history, out);
+    std::string imagePrompt = out.imagePrompt;
+    // The chat request did not get through at all (no network, timeout, the
+    // gateway down): an explicit drawing request is still worth one attempt,
+    // the image service being a different one.
+    if (!ok && (out.code == NetError::Network || out.code == NetError::Timeout
+                || out.code == NetError::ServerDown)
+            && lastUserImageHeuristic(job->history, imagePrompt))
+        printf("[CHAT] chat unreachable (%d), drawing from the keyword fallback\n", (int)out.code);
+
     std::vector<unsigned char> imageBytes;
-    bool ok = wantImage
-        ? generateImage(job->config, imagePrompt, imageBytes, out.code, out.apiDetail)
-        : callChat(job->config, job->catalog, job->history, out);
+    const bool wantImage = !imagePrompt.empty();
+    if (wantImage) {
+        out.code = NetError::None;
+        out.apiDetail.clear();
+        ok = generateImage(job->config, imagePrompt, imageBytes, out.code, out.apiDetail);
+    }
     {
         std::lock_guard<std::mutex> lock(st->resultMutex);
         st->resultText       = (ok && !wantImage) ? out.answer : std::string();
@@ -489,17 +403,18 @@ static int SDLCALL smartThread(void* userdata) {
     return 0;
 }
 
-// Core: run a smart request against an explicit history, routing the result to
-// `convId`. `history` is taken by value (the worker gets its own copy).
-static void startSmartRequestCore(AppState& state, std::vector<Message> history, const std::string& convId) {
+// Runs one turn against an explicit history, routing the result to `convId`.
+// `history` is taken by value (the worker gets its own copy); a non-empty
+// `imagePath` is the screenshot attached to this very turn.
+static void startChat(AppState& state, std::vector<Message> history, const std::string& convId,
+                      const std::string& imagePath) {
     if (state.busy.exchange(true)) return;
     state.status = uiText(state.config, "ai_thinking");
     state.pendingConvId = convId;                  // route the answer back to this chat
     state.typingBorn    = SDL_GetTicks();          // anchor the typing-dots intro
     RequestJob* job = new RequestJob{&state, state.config, std::move(history), state.catalog};
-    preloadRequestImages(job->history, {});   // main-thread file reads (historical images)
-    SDL_Thread* thread = SDL_CreateThreadWithStackSize(
-        smartThread, "chat-smart", 2 * 1024 * 1024, job);
+    preloadRequestImages(job->history, imagePath);   // main-thread file read
+    SDL_Thread* thread = SDL_CreateThreadWithStackSize(chatThread, "chat-http", 2 * 1024 * 1024, job);
     if (!thread) {
         delete job;
         state.busy.store(false);
@@ -515,13 +430,17 @@ static void startSmartRequestCore(AppState& state, std::vector<Message> history,
     SDL_DetachThread(thread);
 }
 
+void startRequest(AppState& state, const std::string& imagePath) {
+    startChat(state, state.messages, state.conversationId, imagePath);
+}
+
 void startSmartRequest(AppState& state) {
-    startSmartRequestCore(state, state.messages, state.conversationId);
+    startChat(state, state.messages, state.conversationId, {});
 }
 
 void startSmartRequestFor(AppState& state, const std::string& convId) {
     // Run against the target conversation's own history (used when a voice result
     // lands after the user switched away). No-op if that conversation is gone.
     for (const auto& c : state.conversations)
-        if (c.id == convId) { startSmartRequestCore(state, c.messages, convId); return; }
+        if (c.id == convId) { startChat(state, c.messages, convId, {}); return; }
 }

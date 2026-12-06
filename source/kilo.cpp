@@ -27,7 +27,10 @@ static std::string languageName(const std::string& code) {
 // (plain text, narrow screen). The renderer can't display Markdown, so we ask
 // the model to avoid it. The language is given by name and ISO code (small
 // models follow a bare code less reliably), and we state the app's hard limits
-// so the model doesn't claim capabilities it lacks.
+// so the model doesn't claim capabilities it lacks. Drawing is described by the
+// tool rules alone (IMAGE_TOOL_RULES): the 1.x line "image generation IS
+// available, never say you cannot" made some free models draw on a bare "oui"
+// and describe instead of drawing after an accepted offer (live, 2026-12-06).
 std::string systemPrompt(const Config& cfg) {
     return std::string(
         "You are the assistant inside ChatNX, an unofficial homebrew app running on a "
@@ -35,10 +38,36 @@ std::string systemPrompt(const Config& cfg) {
         "Reply only in ") + languageName(cfg.language) + " (ISO code \"" + cfg.language + "\"). "
         "Be concise and practical — the screen is small. "
         "You cannot browse the web or access real-time information; if asked to do so, say so "
-        "briefly instead of pretending. Image generation IS available — the app creates the "
-        "picture itself when the user asks for one, so never tell the user you cannot make images. "
+        "briefly instead of pretending. "
         "Use plain text only: no Markdown, no code fences, no asterisks, no headings.";
 }
+
+// From the 1.x image router, measured live on kilo-auto/free (2026-12-06).
+// The confirmation clause is deliberately conditional and kept word for word:
+// worded as a plain "a 'yes' also counts", it fired on a bare "oui" with
+// nothing proposed (6/6 live probes) and drew a picture of the user's own
+// words. The router's opening line ("You are the image-intent router") and its
+// closing "reply with the single word CHAT" are gone: appended to the chat
+// prompt as they were, ordinary questions and a bare "oui" got "CHAT" as their
+// answer (4/4). With the last sentence below instead, and without the old
+// "image generation IS available" line in the chat prompt: 88/88 correct over
+// 9 cases (drawing requests in 3 languages, accepted offer, bare "oui", "ok",
+// "merci", questions), against 29/32 with that line.
+const char* const IMAGE_TOOL_RULES =
+    "Read the whole conversation. "
+    "If the user's LATEST message asks to create, generate, draw, make or render an image, "
+    "picture, photo, logo, illustration or drawing, you MUST call generate_image with a "
+    "vivid, self-contained English prompt describing exactly what to draw, resolving any "
+    "references using the conversation. A bare confirmation such as 'yes', 'ok' or 'go "
+    "ahead' counts as such a request ONLY when an assistant message visible in this "
+    "conversation actually offered to create an image; if no such offer is visible, it is "
+    "not a request. For ANY other message, do NOT call the tool; just answer it normally.";
+
+static const char* const IMAGE_TOOL =
+    "[{\"type\":\"function\",\"function\":{\"name\":\"generate_image\","
+    "\"description\":\"Generate an image from a text prompt.\",\"parameters\":{\"type\":\"object\","
+    "\"properties\":{\"prompt\":{\"type\":\"string\",\"description\":\"A vivid, self-contained English "
+    "description of the image to draw\"}},\"required\":[\"prompt\"]}}}]";
 
 static std::string imageMime(const Message& m) {
     // The bytes decide, not the file name: a screenshot is a JPEG, a generated
@@ -50,9 +79,11 @@ static std::string imageMime(const Message& m) {
 }
 
 std::string buildChatBody(const Config& cfg, const std::string& model,
-                          const std::vector<Message>& turns, bool withTemperature) {
+                          const std::vector<Message>& turns, bool withTemperature, bool withTools) {
+    std::string system = systemPrompt(cfg);
+    if (withTools) system += std::string(" ") + IMAGE_TOOL_RULES;
     std::string body = "{\"model\":\"" + jsonEscape(model) + "\",\"messages\":[";
-    body += "{\"role\":\"system\",\"content\":\"" + jsonEscape(systemPrompt(cfg)) + "\"}";
+    body += "{\"role\":\"system\",\"content\":\"" + jsonEscape(system) + "\"}";
     for (const Message& m : turns) {
         body += ",{\"role\":\"" + jsonEscape(m.role) + "\",\"content\":";
         if (!m.imageData.empty() && m.role == "user") {
@@ -75,8 +106,19 @@ std::string buildChatBody(const Config& cfg, const std::string& model,
     }
     body += "],\"max_tokens\":2000,\"reasoning\":{\"effort\":\"low\"},\"include_reasoning\":false";
     if (withTemperature) body += ",\"temperature\":0.4";
+    if (withTools) body += std::string(",\"tools\":") + IMAGE_TOOL + ",\"tool_choice\":\"auto\"";
     body += "}";
     return body;
+}
+
+ChatReply readChatReply(const std::string& response) {
+    ChatReply reply;
+    std::string name, args;
+    if (extractToolCall(response, name, args) && name == "generate_image")
+        reply.imagePrompt = jsonObjectString(args, "prompt");
+    if (reply.imagePrompt.empty())
+        reply.answer = cleanAssistantText(extractChatContent(response));
+    return reply;
 }
 
 NetError classifyFailure(bool transportFailed, bool timedOut, long status,
