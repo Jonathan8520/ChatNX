@@ -26,19 +26,25 @@ CC=${CC:-gcc}
 FLAGS="-O1 -g -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DAPP_VERSION_STR=\"2.0.0\""
 INC="-I$GEN -I$HERE/stubs -I$HERE -I$ROOT/include $(pkg-config --cflags sdl2 SDL2_ttf libcurl)"
 objs=""
+pids=""
 for src in app.cpp ui.cpp gfx.cpp net.cpp stt.cpp json.cpp kilo.cpp catalog.cpp imagegen.cpp \
            speech.cpp history.cpp stb_image.cpp; do
     obj="$BUILD/obj/${src%.cpp}.o"
+    rm -f "$obj"   # a failed compile must not leave the old object to link
     "$CXX" -std=gnu++17 $FLAGS $INC -c "$ROOT/source/$src" -o "$obj" &
-    objs="$objs $obj"
+    pids="$pids $!"; objs="$objs $obj"
 done
 for src in "$BUILD/i18n_host.cpp" "$BUILD/util_host.cpp" "$BUILD/store_host.cpp" "$HERE/fakes.cpp" "$HERE/main_host.cpp"; do
     obj="$BUILD/obj/$(basename "${src%.cpp}").o"
+    rm -f "$obj"
     "$CXX" -std=gnu++17 $FLAGS $INC -c "$src" -o "$obj" &
-    objs="$objs $obj"
+    pids="$pids $!"; objs="$objs $obj"
 done
 "$CC" -std=c99 -O1 -I"$ROOT/include" -c "$ROOT/source/cJSON.c" -o "$BUILD/obj/cJSON.o" &
-objs="$objs $BUILD/obj/cJSON.o"
-wait
+pids="$pids $!"; objs="$objs $BUILD/obj/cJSON.o"
+# A bare `wait` always succeeds: wait for each compile and stop on any failure.
+failed=0
+for p in $pids; do wait "$p" || failed=1; done
+[ "$failed" = 0 ] || { echo "build failed" >&2; exit 1; }
 "$CXX" -o "$BUILD/chatnx_host" $objs $(pkg-config --libs sdl2 SDL2_ttf libcurl) -lpthread
 echo "built $BUILD/chatnx_host"
