@@ -16,6 +16,7 @@ usage_title	Mức sử dụng ChatNX
 refresh	Làm mới
 usage_quota	Hạn mức đã dùng
 remaining	Còn lại
+credits	tín dụng
 usage_info	Dữ liệu hằng tháng do Puter cung cấp theo thời gian thực.
 quota_monthly	Hạn mức miễn phí từ Puter, làm mới mỗi tháng
 usage_details	Chi tiết sử dụng
@@ -98,6 +99,7 @@ language	Ngôn ngữ AI & giao diện
 
 sort	Sắp xếp
 sort_cost	chi phí
+sort_amount	số lượng
 sort_name	tên
 gallery	Thư viện ảnh
 gallery_generated	đã tạo

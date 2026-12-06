@@ -16,6 +16,7 @@ usage_title	Využití ChatNX
 refresh	Obnovit
 usage_quota	Využitá kvóta
 remaining	Zbývá
+credits	kreditů
 usage_info	Měsíční data poskytovaná Puter v reálném čase.
 quota_monthly	Bezplatný limit od Puteru, obnovuje se každý měsíc
 usage_details	Podrobnosti o využití
@@ -98,6 +99,7 @@ language	Jazyk AI a rozhraní
 
 sort	Řadit
 sort_cost	cena
+sort_amount	množství
 sort_name	název
 gallery	Galerie obrázků
 gallery_generated	vygenerováno

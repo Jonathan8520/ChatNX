@@ -16,6 +16,7 @@ usage_title	Uso de ChatNX
 refresh	Actualizar
 usage_quota	Cuota utilizada
 remaining	Restante
+credits	créditos
 usage_info	Datos mensuales proporcionados por Puter en tiempo real.
 quota_monthly	Asignación gratuita de Puter, renovada cada mes
 usage_details	Detalles de uso
@@ -98,6 +99,7 @@ language	Idioma IA e interfaz
 
 sort	Ordenar
 sort_cost	coste
+sort_amount	cantidad
 sort_name	nombre
 gallery	Galería de imágenes
 gallery_generated	generada

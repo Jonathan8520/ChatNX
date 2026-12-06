@@ -16,6 +16,7 @@ usage_title	ChatNX 사용량
 refresh	새로고침
 usage_quota	사용한 할당량
 remaining	남음
+credits	크레딧
 usage_info	월간 데이터는 Puter가 실시간으로 제공합니다.
 quota_monthly	Puter 무료 할당량, 매월 갱신됩니다
 usage_details	사용 상세
@@ -98,6 +99,7 @@ language	AI 및 인터페이스 언어
 
 sort	정렬
 sort_cost	비용
+sort_amount	수량
 sort_name	이름
 gallery	이미지 갤러리
 gallery_generated	생성됨

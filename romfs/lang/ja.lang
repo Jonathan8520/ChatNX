@@ -16,6 +16,7 @@ usage_title	ChatNX の使用状況
 refresh	更新
 usage_quota	使用済みクォータ
 remaining	残り
+credits	クレジット
 usage_info	月間データは Puter がリアルタイムで提供します。
 quota_monthly	Puter の無料枠。毎月更新されます
 usage_details	使用状況の詳細
@@ -98,6 +99,7 @@ language	AIとUIの言語
 
 sort	並べ替え
 sort_cost	コスト
+sort_amount	数量
 sort_name	名前
 gallery	画像ギャラリー
 gallery_generated	生成

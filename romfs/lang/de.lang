@@ -16,6 +16,7 @@ usage_title	ChatNX-Nutzung
 refresh	Aktualisieren
 usage_quota	Kontingent genutzt
 remaining	Verbleibend
+credits	Credits
 usage_info	Monatliche Daten von Puter in Echtzeit.
 quota_monthly	Kostenloses Guthaben von Puter, monatlich erneuert
 usage_details	Nutzungsdetails
@@ -98,6 +99,7 @@ language	KI- & UI-Sprache
 
 sort	Sortieren
 sort_cost	Kosten
+sort_amount	Menge
 sort_name	Name
 gallery	Bildergalerie
 gallery_generated	generiert

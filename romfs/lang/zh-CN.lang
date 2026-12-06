@@ -16,6 +16,7 @@ usage_title	ChatNX 用量
 refresh	刷新
 usage_quota	已用配额
 remaining	剩余
+credits	积分
 usage_info	每月数据由 Puter 实时提供。
 quota_monthly	Puter 免费额度，每月更新
 usage_details	使用详情
@@ -98,6 +99,7 @@ language	AI 与界面语言
 
 sort	排序
 sort_cost	费用
+sort_amount	数量
 sort_name	名称
 gallery	图片库
 gallery_generated	生成

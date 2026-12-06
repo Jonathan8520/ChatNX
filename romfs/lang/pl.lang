@@ -16,6 +16,7 @@ usage_title	Zużycie ChatNX
 refresh	Odśwież
 usage_quota	Wykorzystany limit
 remaining	Pozostało
+credits	kredytów
 usage_info	Dane miesięczne dostarczane przez Puter w czasie rzeczywistym.
 quota_monthly	Darmowy limit od Puter, odnawiany co miesiąc
 usage_details	Szczegóły użycia
@@ -98,6 +99,7 @@ language	Język AI i interfejsu
 
 sort	Sortuj
 sort_cost	koszt
+sort_amount	ilość
 sort_name	nazwa
 gallery	Galeria obrazów
 gallery_generated	wygenerowany

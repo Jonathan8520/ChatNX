@@ -16,6 +16,7 @@ usage_title	Utilizare ChatNX
 refresh	Reîmprospătează
 usage_quota	Cotă utilizată
 remaining	Rămas
+credits	credite
 usage_info	Date lunare furnizate de Puter în timp real.
 quota_monthly	Alocație gratuită de la Puter, reînnoită lunar
 usage_details	Detalii de utilizare
@@ -98,6 +99,7 @@ language	Limbă IA și interfață
 
 sort	Sortare
 sort_cost	cost
+sort_amount	cantitate
 sort_name	nume
 gallery	Galerie de imagini
 gallery_generated	generată

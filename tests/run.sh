@@ -50,8 +50,15 @@ refresh() {   # refresh <generated path> <content on stdin>
 sed -e "s#sdmc:/config/ChatNX#$BUILD/sd/config/ChatNX#g" \
     -e "s#sdmc:/config/chatbotNX#$BUILD/sd/config/chatbotNX#g" \
     "$ROOT/include/constants.h" | refresh "$GEN/constants.h"
-sed -e "s#romfs:/lang/#$ROOT/romfs/lang/#g" \
+sed -e "s#romfs:/lang/#$BUILD/lang/#g" \
     "$ROOT/source/i18n.cpp" | refresh "$BUILD/i18n_host.cpp"
+
+# The i18n suite reads a copy of the shipped .lang files plus one key that only
+# English defines. check-lang.sh keeps the real files in lockstep, so without
+# this fixture there would be no untranslated key left to test the fallback on.
+mkdir -p "$BUILD/lang"
+cp "$ROOT"/romfs/lang/*.lang "$BUILD/lang/"
+printf '\ntest_en_only\tEnglish only\n' >> "$BUILD/lang/en.lang"
 
 CXXFLAGS="-std=gnu++17 -Wall -Wextra -O1 -g"
 INC="-I$GEN -I$ROOT/tests/stubs -I$ROOT/tests -I$ROOT/include"

@@ -16,6 +16,7 @@ usage_title	Penggunaan ChatNX
 refresh	Segarkan
 usage_quota	Kuota terpakai
 remaining	Tersisa
+credits	kredit
 usage_info	Data bulanan disediakan oleh Puter secara real-time.
 quota_monthly	Kuota gratis dari Puter, diperbarui setiap bulan
 usage_details	Detail penggunaan
@@ -98,6 +99,7 @@ language	Bahasa AI & antarmuka
 
 sort	Urutkan
 sort_cost	biaya
+sort_amount	jumlah
 sort_name	nama
 gallery	Galeri gambar
 gallery_generated	dihasilkan

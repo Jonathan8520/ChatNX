@@ -16,6 +16,7 @@ usage_title	ChatNX-käyttö
 refresh	Päivitä
 usage_quota	Käytetty kiintiö
 remaining	Jäljellä
+credits	krediittiä
 usage_info	Puter tarjoaa kuukausittaiset tiedot reaaliajassa.
 quota_monthly	Ilmainen kiintiö Puterilta, uusitaan joka kuukausi
 usage_details	Käyttötiedot
@@ -98,6 +99,7 @@ language	AI- ja käyttöliittymäkieli
 
 sort	Lajittele
 sort_cost	hinta
+sort_amount	määrä
 sort_name	nimi
 gallery	Kuvagalleria
 gallery_generated	luotu

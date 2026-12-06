@@ -1,6 +1,7 @@
 // Localisation: every shipped language loads, and a key missing from a
 // translation falls back to English instead of showing the raw key on screen.
-// run.sh compiles a copy of i18n.cpp whose romfs path points at romfs/lang.
+// run.sh compiles a copy of i18n.cpp whose romfs path points at a copy of
+// romfs/lang, with one extra key ("test_en_only") defined in English only.
 #include "check.h"
 #include "suites.h"
 #include "i18n.h"
@@ -35,15 +36,15 @@ int run_i18n() {
     }
 
     check::section("English fallback");
-    // "credits" is deliberately translated in en/fr only; the other 26 languages
-    // must fall back rather than render the bare key.
+    // "test_en_only" exists in the English test copy only (see run.sh); every
+    // other language must fall back to it rather than render the bare key.
     {
         Config ja = withLanguage("ja");
         is("ja falls back to English for an untranslated key",
-           std::string(uiText(ja, "credits")) == "credits", uiText(ja, "credits"));
+           std::string(uiText(ja, "test_en_only")) == "English only", uiText(ja, "test_en_only"));
         Config fr = withLanguage("fr");
         is("fr uses its own translation",
-           std::string(uiText(fr, "credits")) != "credits", uiText(fr, "credits"), true);
+           std::string(uiText(fr, "back")) != "Back", uiText(fr, "back"), true);
         Config de = withLanguage("de");
         is("de keeps its own translations elsewhere",
            std::string(uiText(de, "options")) != "options", uiText(de, "options"), true);
@@ -68,7 +69,7 @@ int run_i18n() {
                 Config c = withLanguage(code);
                 std::string got = uiText(c, "options");
                 if (got.empty() || got == "options") stable = false;
-                if (std::string(uiText(c, "credits")).empty()) stable = false;
+                if (std::string(uiText(c, "test_en_only")) != "English only") stable = false;
             }
         is("24 switches: tables stay intact", stable);
     }

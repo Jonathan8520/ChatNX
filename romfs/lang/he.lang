@@ -16,6 +16,7 @@ usage_title	שימוש ב-ChatNX
 refresh	רענן
 usage_quota	מכסה שנוצלה
 remaining	נותר
+credits	קרדיטים
 usage_info	נתונים חודשיים מסופקים על ידי Puter בזמן אמת.
 quota_monthly	מכסה חינמית מ-Puter, מתחדשת מדי חודש
 usage_details	פרטי שימוש
@@ -98,6 +99,7 @@ language	שפת AI וממשק
 
 sort	מיון
 sort_cost	עלות
+sort_amount	כמות
 sort_name	שם
 gallery	גלריית תמונות
 gallery_generated	נוצרה

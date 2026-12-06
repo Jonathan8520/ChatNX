@@ -16,6 +16,7 @@ usage_title	ChatNX-bruk
 refresh	Oppdater
 usage_quota	Brukt kvote
 remaining	Gjenstår
+credits	kreditter
 usage_info	Månedlige data levert av Puter i sanntid.
 quota_monthly	Gratis kvote fra Puter, fornyes hver måned
 usage_details	Bruksdetaljer
@@ -98,6 +99,7 @@ language	AI- og grensesnittspråk
 
 sort	Sorter
 sort_cost	kostnad
+sort_amount	mengde
 sort_name	navn
 gallery	Bildegalleri
 gallery_generated	generert

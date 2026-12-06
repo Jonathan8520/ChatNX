@@ -16,6 +16,7 @@ usage_title	การใช้งาน ChatNX
 refresh	รีเฟรช
 usage_quota	โควตาที่ใช้ไป
 remaining	คงเหลือ
+credits	เครดิต
 usage_info	ข้อมูลรายเดือนจาก Puter แบบเรียลไทม์
 quota_monthly	โควตาฟรีจาก Puter รีเซ็ตทุกเดือน
 usage_details	รายละเอียดการใช้งาน
@@ -98,6 +99,7 @@ language	ภาษา AI และส่วนติดต่อ
 
 sort	เรียงลำดับ
 sort_cost	ค่าใช้จ่าย
+sort_amount	จำนวน
 sort_name	ชื่อ
 gallery	แกลเลอรีรูปภาพ
 gallery_generated	สร้างขึ้น

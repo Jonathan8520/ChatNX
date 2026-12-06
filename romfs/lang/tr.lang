@@ -16,6 +16,7 @@ usage_title	ChatNX kullanımı
 refresh	Yenile
 usage_quota	Kota kullanıldı
 remaining	Kalan
+credits	kredi
 usage_info	Puter tarafından gerçek zamanlı aylık veriler.
 quota_monthly	Puter'dan ücretsiz kota, her ay yenilenir
 usage_details	Kullanım ayrıntıları
@@ -98,6 +99,7 @@ language	YZ ve arayüz dili
 
 sort	Sırala
 sort_cost	maliyet
+sort_amount	miktar
 sort_name	ad
 gallery	Görsel galerisi
 gallery_generated	oluşturuldu

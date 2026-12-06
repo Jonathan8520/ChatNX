@@ -16,6 +16,7 @@ usage_title	ChatNX उपयोग
 refresh	ताज़ा करें
 usage_quota	उपयोग किया गया कोटा
 remaining	शेष
+credits	क्रेडिट
 usage_info	मासिक डेटा Puter द्वारा वास्तविक समय में प्रदान किया जाता है।
 quota_monthly	Puter की मुफ़्त सीमा, हर महीने नवीनीकृत होती है
 usage_details	उपयोग विवरण
@@ -98,6 +99,7 @@ language	AI और इंटरफ़ेस भाषा
 
 sort	क्रमबद्ध करें
 sort_cost	लागत
+sort_amount	मात्रा
 sort_name	नाम
 gallery	छवि गैलरी
 gallery_generated	निर्मित

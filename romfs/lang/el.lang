@@ -16,6 +16,7 @@ usage_title	Χρήση ChatNX
 refresh	Ανανέωση
 usage_quota	Όριο που χρησιμοποιήθηκε
 remaining	Υπόλοιπο
+credits	μονάδες
 usage_info	Μηνιαία δεδομένα από το Puter σε πραγματικό χρόνο.
 quota_monthly	Δωρεάν όριο από την Puter, ανανεώνεται κάθε μήνα
 usage_details	Λεπτομέρειες χρήσης
@@ -98,6 +99,7 @@ language	Γλώσσα AI & περιβάλλοντος
 
 sort	Ταξινόμηση
 sort_cost	κόστος
+sort_amount	ποσότητα
 sort_name	όνομα
 gallery	Συλλογή εικόνων
 gallery_generated	δημιουργήθηκε
