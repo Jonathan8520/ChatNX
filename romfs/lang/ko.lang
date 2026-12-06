@@ -71,3 +71,4 @@ theme_dark	다크
 ai_warning	AI의 답변은 틀릴 수 있습니다.
 compose_hint	메시지 입력
 retry	다시 시도
+image_save_failed	이미지를 SD 카드에 저장할 수 없습니다.

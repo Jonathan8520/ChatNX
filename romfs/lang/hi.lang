@@ -71,3 +71,4 @@ theme_dark	डार्क
 ai_warning	AI के उत्तर ग़लत हो सकते हैं।
 compose_hint	संदेश लिखें
 retry	पुनः प्रयास करें
+image_save_failed	छवि को SD कार्ड पर सहेजा नहीं जा सका।

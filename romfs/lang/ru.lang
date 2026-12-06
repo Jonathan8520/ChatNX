@@ -71,3 +71,4 @@ theme_dark	Тёмная
 ai_warning	Ответы ИИ могут быть неверными.
 compose_hint	Напишите сообщение
 retry	Повторить
+image_save_failed	Не удалось сохранить изображение на SD-карту.

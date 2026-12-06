@@ -71,3 +71,4 @@ theme_dark	Tumma
 ai_warning	Tekoälyn vastaukset voivat olla virheellisiä.
 compose_hint	Kirjoita viesti
 retry	Yritä uudelleen
+image_save_failed	Kuvaa ei voitu tallentaa SD-kortille.

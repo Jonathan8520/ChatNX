@@ -71,3 +71,4 @@ theme_dark	มืด
 ai_warning	คำตอบของ AI อาจไม่ถูกต้อง
 compose_hint	เขียนข้อความ
 retry	ลองใหม่
+image_save_failed	ไม่สามารถบันทึกรูปภาพลงในการ์ด SD ได้

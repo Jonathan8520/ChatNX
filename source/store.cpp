@@ -200,8 +200,9 @@ std::string saveGeneratedImage(const std::vector<unsigned char>& bytes) {
     FILE* f = fopen(path.c_str(), "wb");
     if (!f) return {};
     bool ok = fwrite(bytes.data(), 1, bytes.size(), f) == bytes.size();
-    fclose(f);
-    return ok ? path : std::string();
+    if (fclose(f) != 0) ok = false;   // the buffered tail can fail here (card full)
+    if (!ok) { remove(path.c_str()); return {}; }   // never keep a truncated picture
+    return path;
 }
 
 void updateSelectionToCurrent(AppState& state) {

@@ -71,3 +71,4 @@ theme_dark	ダーク
 ai_warning	AI の回答は誤っている場合があります。
 compose_hint	メッセージを入力
 retry	再試行
+image_save_failed	画像をSDカードに保存できませんでした。

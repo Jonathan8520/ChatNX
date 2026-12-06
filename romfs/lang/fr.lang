@@ -70,3 +70,4 @@ theme_dark	Sombre
 ai_warning	Les réponses de l'IA peuvent être erronées.
 compose_hint	Écrire un message
 retry	Réessayer
+image_save_failed	Impossible d'enregistrer l'image sur la carte SD.

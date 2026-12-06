@@ -219,11 +219,11 @@ SDL_Texture* readThumbCache(SDL_Renderer* r, const std::string& src) {
 
 // MAIN THREAD ONLY (fsdev).
 void writeThumbCache(const std::string& src, const std::vector<unsigned char>& rgba, int w, int h) {
+    struct stat st;
+    if (stat(src.c_str(), &st) != 0) return;   // deleted while it was being decoded
     mkdir(CONFIG_DIR, 0777);
     mkdir((std::string(CONFIG_DIR) + "/thumbs").c_str(), 0777);
-    struct stat st;
-    ThumbHeader hd{{'C', 'N', 'T', '1'}, w, h,
-                   stat(src.c_str(), &st) == 0 ? (int64_t)st.st_size : 0};
+    ThumbHeader hd{{'C', 'N', 'T', '1'}, w, h, (int64_t)st.st_size};
     FILE* f = fopen(thumbCachePath(src).c_str(), "wb");
     if (!f) return;
     fwrite(&hd, sizeof(hd), 1, f);
@@ -359,6 +359,17 @@ void shutdownThumbnailPipeline() {
     g_toDecode.clear();
     g_decoded.clear();
     g_inFlight.clear();
+}
+
+void forgetImage(const std::string& path) {
+    if (path.empty()) return;
+    for (const std::string& key : {path, "thumb::" + path}) {
+        auto it = g_imageCache.find(key);
+        if (it == g_imageCache.end()) continue;
+        if (it->second) SDL_DestroyTexture(it->second);
+        g_imageCache.erase(it);
+    }
+    remove(thumbCachePath(path).c_str());
 }
 
 void requestThumbnail(const std::string& path) {

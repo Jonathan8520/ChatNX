@@ -71,3 +71,4 @@ theme_dark	深色
 ai_warning	AI 的回答可能有误。
 compose_hint	输入消息
 retry	重试
+image_save_failed	无法将图片保存到 SD 卡。

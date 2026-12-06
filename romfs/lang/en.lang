@@ -70,3 +70,4 @@ theme_dark	Dark
 ai_warning	AI answers can be wrong.
 compose_hint	Write a message
 retry	Retry
+image_save_failed	Could not save the image on the SD card.

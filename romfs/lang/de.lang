@@ -71,3 +71,4 @@ theme_dark	Dunkel
 ai_warning	KI-Antworten können falsch sein.
 compose_hint	Nachricht schreiben
 retry	Wiederholen
+image_save_failed	Das Bild konnte nicht auf der SD-Karte gespeichert werden.

@@ -71,3 +71,4 @@ theme_dark	Escuro
 ai_warning	As respostas da IA podem estar erradas.
 compose_hint	Escreva uma mensagem
 retry	Tentar novamente
+image_save_failed	Não foi possível guardar a imagem no cartão SD.

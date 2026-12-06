@@ -71,3 +71,4 @@ theme_dark	Koyu
 ai_warning	Yapay zekâ yanıtları yanlış olabilir.
 compose_hint	Mesaj yazın
 retry	Tekrar dene
+image_save_failed	Görsel SD karta kaydedilemedi.

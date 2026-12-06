@@ -71,3 +71,4 @@ theme_dark	Ciemny
 ai_warning	Odpowiedzi AI mogą być błędne.
 compose_hint	Napisz wiadomość
 retry	Ponów
+image_save_failed	Nie udało się zapisać obrazu na karcie SD.

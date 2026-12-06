@@ -93,6 +93,10 @@ SDL_Texture* getOrLoadThumbnailFromPath(SDL_Renderer* renderer, const std::strin
 // on a first gallery visit is not. No-op if the thumbnail already exists.
 // MAIN THREAD ONLY.
 void requestThumbnail(const std::string& path);
+
+// The picture at `path` was deleted: forget its textures and delete its cached
+// thumbnail file (raw pixels, larger than the picture itself). MAIN THREAD ONLY.
+void forgetImage(const std::string& path);
 // Cap how many CACHED thumbnails are read off the SD in one frame (call once per
 // frame). Decoding is never counted — it does not happen on this thread.
 void beginThumbnailFrame(int budget);

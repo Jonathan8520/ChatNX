@@ -71,3 +71,4 @@ theme_dark	Tmavý
 ai_warning	Odpovědi AI mohou být chybné.
 compose_hint	Napište zprávu
 retry	Zkusit znovu
+image_save_failed	Obrázek se nepodařilo uložit na SD kartu.

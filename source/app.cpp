@@ -292,7 +292,7 @@ static void deleteConversation(AppState& state, const std::string& id) {
     if (i < 0) return;
     const Conversation& target = state.conversations[i];
     for (const auto& m : target.messages)
-        if (!m.imagePath.empty()) remove(m.imagePath.c_str());
+        if (!m.imagePath.empty()) { remove(m.imagePath.c_str()); forgetImage(m.imagePath); }
     bool wasCurrent = target.id == state.conversationId;
     if (target.id == state.sttConvId) state.sttDropped = true;   // a dictation for it is discarded
     state.conversations.erase(state.conversations.begin() + i);
@@ -781,14 +781,15 @@ static void pollChatResult(AppState& state) {
     }
     bool isImage = !imgPath.empty();
     if (isImage) requestThumbnail(imgPath);
-    bool isError = state.resultError || (hadImageBytes && !isImage);
+    bool saveFailed = hadImageBytes && !isImage;   // the service drew it; the SD card refused it
+    bool isError = state.resultError || saveFailed;
     Message reply = isImage
         ? Message{"assistant", "", nowText(), imgPath}
         : Message{isError ? "error" : "assistant",
-                  isError ? netErrorText(state.config,
-                                         state.resultError ? state.resultErrorCode : NetError::BadResponse,
-                                         state.resultApiDetail, state.resultWaitSeconds)
-                          : state.resultText,
+                  saveFailed ? std::string(uiText(state.config, "image_save_failed"))
+                  : isError  ? netErrorText(state.config, state.resultErrorCode,
+                                            state.resultApiDetail, state.resultWaitSeconds)
+                             : state.resultText,
                   nowText(), ""};
     // The model the user picked stopped being free; the worker already
     // answered through the free router. Make that the setting too, unless the
@@ -983,4 +984,7 @@ void appStop(AppState& state) {
     }
     pollChatResult(state);
     storeCurrentConversation(state);
+    // An album preview copy open in the viewer: not a message image, so
+    // nothing else would ever delete it.
+    if (!state.imageViewerTemp.empty()) remove(state.imageViewerTemp.c_str());
 }

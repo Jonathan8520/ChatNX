@@ -71,3 +71,4 @@ theme_dark	داكن
 ai_warning	قد تكون ردود الذكاء الاصطناعي خاطئة.
 compose_hint	اكتب رسالة
 retry	إعادة المحاولة
+image_save_failed	تعذّر حفظ الصورة على بطاقة SD.

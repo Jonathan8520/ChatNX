@@ -71,3 +71,4 @@ theme_dark	Mørkt
 ai_warning	AI-svar kan være forkerte.
 compose_hint	Skriv en besked
 retry	Prøv igen
+image_save_failed	Billedet kunne ikke gemmes på SD-kortet.
