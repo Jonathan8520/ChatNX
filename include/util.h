@@ -24,10 +24,6 @@ std::string readFile(const char* path);
 std::string readLineFromFile(FILE* f);
 bool copyFile(const std::string& src, const std::string& dst);
 
-// True if `token` looks like a Puter auth token: a JWT starting with "eyJ" and
-// long enough to be real. Single source of truth for the config/pairing checks.
-bool isValidPuterToken(const std::string& token);
-
 // The console's system language, as one of the app's language codes, for the
 // first-launch default. The Switch exposes 18 system languages while the app
 // ships 28, so anything unmapped -- and any failure -- returns "en".

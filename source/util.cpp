@@ -154,10 +154,6 @@ std::string readLineFromFile(FILE* f) {
     return line;
 }
 
-bool isValidPuterToken(const std::string& token) {
-    return token.rfind("eyJ", 0) == 0 && token.length() > 30;
-}
-
 std::string detectSystemLanguage() {
     if (R_FAILED(setInitialize())) return "en";
     u64 code = 0;

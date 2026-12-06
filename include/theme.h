@@ -78,13 +78,13 @@ namespace Layout {
     inline constexpr int bottomBtnH = 48;
     inline constexpr int bottomBtnW = 135;
 
-    // Options screen (7 rows: model, image engine, language, usage, token,
-    // gallery, quit — sized so the last row stays clear of the version text)
+    // Options screen (4 rows: model, language, gallery, quit — sized so the
+    // last row stays clear of the version text)
     inline constexpr int optBaseY = 100;
     inline constexpr int optCardH = 60;
     inline constexpr int optGap   = 8;
     inline constexpr int optStep  = optCardH + optGap;  // 68
-    inline constexpr int optCount = 7;
+    inline constexpr int optCount = 4;
     // Version/author signature, below the last row (100 + 6*68 + 60 = 568) and
     // clear of the control bar at screenH - inputH (640).
     inline constexpr int optSigY  = 578;

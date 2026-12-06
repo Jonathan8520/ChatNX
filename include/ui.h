@@ -15,8 +15,7 @@ struct Fonts {
 };
 
 // Draws the whole application for the current state.
-void renderApp(SDL_Renderer* renderer, const Fonts& fonts,
-               SDL_Texture* qrTexture, AppState& state);
+void renderApp(SDL_Renderer* renderer, const Fonts& fonts, AppState& state);
 
 // Queues a transient toast (auto-hides after a short delay). `color` tints the
 // left stripe/border; pass Theme::error / success / accentCyan / warning.
@@ -26,9 +25,8 @@ void showToast(AppState& state, const std::string& text, SDL_Color color);
 // Geometry is defined once (namespace Layout) and shared between rendering
 // and these hit-tests: no desynchronized magic numbers.
 int uiHitConversation(const AppState& state, int ty);  // conversation index or -1
-int uiHitOption(int ty);                               // option index 0..5 or -1
+int uiHitOption(int ty);                               // option index or -1
 int uiHitModel(int ty);                                // model index or -1
-int uiHitImageEngine(int ty);                          // image-engine index or -1
 int uiHitLanguage(const AppState& state, int ty);      // language index or -1
 int uiHitScreenshot(const AppState& state, int tx, int ty); // screenshot index or -1
 int uiHitGallery(const AppState& state, int tx, int ty);    // gallery image index or -1

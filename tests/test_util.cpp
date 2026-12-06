@@ -92,13 +92,6 @@ int run_util() {
         is("emoji: never exceeds the limit", bounded);
     }
 
-    check::section("Puter token validation");
-    is("plausible JWT accepted",
-       isValidPuterToken("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhIjoxfQ.a_signature_long_enough"));
-    is("empty rejected", !isValidPuterToken(""));
-    is("template placeholder rejected", !isValidPuterToken("PASTE_YOUR_TOKEN_HERE"));
-    is("too short rejected", !isValidPuterToken("eyJ"));
-
     check::section("system language (stub reports failure)");
     is("falls back to \"en\"", detectSystemLanguage() == "en");
 

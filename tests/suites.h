@@ -10,4 +10,3 @@ int run_store();
 int run_i18n();
 int run_image(const char* pngPath, const char* jpgPath);
 int run_history();
-int run_usage();

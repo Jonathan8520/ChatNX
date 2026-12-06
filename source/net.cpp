@@ -3,7 +3,6 @@
 #include "history.h"
 #include "i18n.h"
 #include "json.h"
-#include "usage.h"
 #include "util.h"
 
 #include <SDL2/SDL.h>
@@ -190,84 +189,6 @@ static bool httpGetBinary(const std::string& url, std::string& out) {
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
     curl_easy_cleanup(curl);
     return cc == CURLE_OK && status >= 200 && status < 300 && out.size() >= 8;
-}
-
-// ---- Quota -----------------------------------------------------------------
-
-static bool fetchPuterUsageImpl(const std::string& token,
-                                double& allowance, double& remaining,
-                                std::vector<UsageEntry>& details,
-                                NetError& code, std::string& apiDetail) {
-    CURL* curl = curl_easy_init();
-    if (!curl) { code = NetError::ClientInit; return false; }
-    std::string response;
-    std::string auth = "Authorization: Bearer " + token;
-    curl_slist* headers = curl_slist_append(nullptr, auth.c_str());
-    curl_easy_setopt(curl, CURLOPT_URL, USAGE_URL);
-    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curlWrite);
-    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
-    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 20L);
-    CURLcode cc = curl_easy_perform(curl);
-    long status = 0; curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
-    curl_slist_free_all(headers); curl_easy_cleanup(curl);
-    if (cc != CURLE_OK || status != 200) {
-        code = classifyError(status, cc);
-        apiDetail.clear();
-        return false;
-    }
-    size_t info = response.find("\"allowanceInfo\"");
-    allowance = jsonNumberAfter(response, "monthUsageAllowance", info);
-    remaining = jsonNumberAfter(response, "remaining", info);
-    if (allowance <= 0) { code = NetError::BadResponse; return false; }
-
-    // Per-resource breakdown — the same data the Puter dashboard shows under
-    // "Usage Details". Parsing lives in usage.cpp so it can be tested off-console
-    // against real payloads; the Usage screen sorts it per the chosen mode.
-    details = parseUsageBreakdown(response);
-    std::sort(details.begin(), details.end(),
-              [](const UsageEntry& a, const UsageEntry& b) { return a.cost > b.cost; });
-    return true;
-}
-
-static int SDLCALL quotaThread(void* userdata) {
-    QuotaJob* job = static_cast<QuotaJob*>(userdata);
-    double allowance = 0, remaining = 0;
-    std::vector<UsageEntry> details;
-    NetError code = NetError::None;
-    std::string apiDetail;
-    bool ok = fetchPuterUsageImpl(job->token, allowance, remaining, details, code, apiDetail);
-    {
-        std::lock_guard<std::mutex> lock(job->state->quotaMutex);
-        if (ok) {
-            job->state->quotaAllowance = allowance;
-            job->state->quotaRemaining = remaining;
-            job->state->usageDetails = std::move(details);
-            job->state->quotaLoaded = true;
-            job->state->quotaErrorCode = NetError::None;
-            job->state->quotaApiDetail.clear();
-        } else {
-            job->state->quotaLoaded = false;
-            job->state->quotaErrorCode = code;
-            job->state->quotaApiDetail = apiDetail;
-        }
-        job->state->quotaResultReady = true;
-    }
-    job->state->quotaBusy.store(false);
-    delete job;
-    return 0;
-}
-
-void startQuotaFetch(AppState& state) {
-    if (state.quotaBusy.exchange(true)) return;
-    state.quotaResultReady = false;
-    QuotaJob* job = new QuotaJob{&state, state.config.token};
-    // curl + mbedTLS need a large stack for the HTTPS handshake, like the chat
-    // and STT threads. The default SDL stack overflows here (crashed on Usage).
-    SDL_Thread* t = SDL_CreateThreadWithStackSize(quotaThread, "quota-http", 2 * 1024 * 1024, job);
-    if (!t) { delete job; state.quotaBusy.store(false); return; }
-    SDL_DetachThread(t);
 }
 
 // ---- Chat request ----------------------------------------------------------
@@ -640,38 +561,4 @@ void startSmartRequestFor(AppState& state, const std::string& convId) {
     // lands after the user switched away). No-op if that conversation is gone.
     for (const auto& c : state.conversations)
         if (c.id == convId) { startSmartRequestCore(state, c.messages, convId); return; }
-}
-
-static size_t curlWriteBytes(char* ptr, size_t size, size_t nmemb, void* userdata) {
-    size_t bytes = size * nmemb;
-    auto* vec = static_cast<std::vector<unsigned char>*>(userdata);
-    if (vec->size() + bytes > MAX_RESPONSE_BYTES) return 0;  // abort oversized transfer
-    vec->insert(vec->end(), ptr, ptr + bytes);
-    return bytes;
-}
-
-bool downloadQRCode(const std::string& ip, std::vector<unsigned char>& outBytes) {
-    CURL* curl = curl_easy_init();
-    if (!curl) return false;
-    
-    std::string url = "https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=http://" + ip + ":8080/";
-    
-    curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
-    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curlWriteBytes);
-    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &outBytes);
-    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 8L);
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 15L);
-    // Verify the cert (default). These bytes are decoded by stb_image, so an
-    // unverified connection would let an on-path attacker feed the decoder. Every
-    // other HTTPS call here verifies by default and works, so the CA store is fine;
-    // if the QR host ever fails verification the screen just falls back to the
-    // manual pairing URL, which is always shown anyway.
-    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/2.0");
-
-    CURLcode cc = curl_easy_perform(curl);
-    long status = 0;
-    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
-    
-    curl_easy_cleanup(curl);
-    return (cc == CURLE_OK && status == 200 && !outBytes.empty());
 }

@@ -29,7 +29,6 @@ inline constexpr int MIC_MAX_SECONDS = 15;
 // ChatNX users have. The free path is the same `ai-chat` driver puter.js uses,
 // so chat, image generation and speech-to-text now all go through /drivers/call.
 inline constexpr const char* API_URL   = "https://api.puter.com/drivers/call";
-inline constexpr const char* USAGE_URL = "https://api.puter.com/metering/usage";
 inline constexpr const char* IMAGE_URL = "https://api.puter.com/drivers/call";  // txt2img driver
 
 // Chat is a driver call like everything else. `ai-chat` is the ONLY driver on

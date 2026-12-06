@@ -35,15 +35,6 @@ struct Message {
     Uint32 born = 0;       // SDL_GetTicks() when it first appeared on-screen; 0 = loaded from disk / settled (no intro animation)
 };
 
-// One row of the Puter metering breakdown (mirrors the dashboard's Usage Details:
-// name = "provider:model:type").
-struct UsageEntry {
-    std::string name;
-    double cost  = 0;   // credits, as returned (was 1e-8 USD before Sept 2026)
-    long   count = 0;
-    long   units = 0;
-};
-
 struct AppScreenshot {
     std::string path;
     std::string label;
@@ -59,7 +50,7 @@ struct Conversation {
     std::vector<Message> messages;
 };
 
-enum class Screen { Chat, Options, Models, ImageEngine, Languages, Usage, ConversationMenu, ConfirmDelete, Screenshots, ImageViewer, Pairing, Gallery };
+enum class Screen { Chat, Options, Models, Languages, ConversationMenu, ConfirmDelete, Screenshots, ImageViewer, Gallery };
 
 // One image in the cross-conversation gallery: its file, the conversation it came
 // from (for "go to chat"), and whether the AI generated it vs the user provided it.
@@ -86,7 +77,7 @@ struct GridView {
 
 // Network failure category. Worker threads set this code — they must NOT build a
 // localized string, because uiText()'s tables are shared with (and reloaded by)
-// the render thread, and that race crashed the Usage screen. The main thread
+// the render thread, and that race crashed the (since removed) Usage screen. The main thread
 // maps the code to a message via netErrorText() when the result is displayed.
 enum class NetError {
     None = 0,
@@ -113,24 +104,11 @@ struct AppState {
     int menuSelection         = 0;
     int conversationSelection = 0;
     int modelSelection        = 0;
-    int imageEngineSelection  = 0;
     int languageSelection     = 0;
     int screenshotSelection   = 0;
 
     unsigned long requestCount    = 0;
     unsigned long estimatedTokens = 0;
-    double quotaAllowance = 0;
-    double quotaRemaining = 0;
-    bool   quotaLoaded    = false;
-    NetError    quotaErrorCode = NetError::None;  // localized on the main thread
-    std::string quotaApiDetail;                   // Puter's raw error text, if any
-    std::vector<UsageEntry> usageDetails;         // per-resource breakdown (guarded by quotaMutex)
-    int         usageScroll = 0;                   // Usage detail list scroll offset (px)
-    int         usageSortMode = 0;                 // 0 = by cost, 1 = by count, 2 = by name
-
-    // Local Wi-Fi IP, resolved once when the pairing server starts (used by the
-    // config screen and the QR downloader; avoids a socket syscall every frame).
-    std::string localIP;
 
     // Touch input
     bool  touchActive = false;
@@ -202,11 +180,6 @@ struct AppState {
     Uint32 touchFlashUntil = 0;
     int    touchFlashIndex = -1;
 
-    // Async quota fetch
-    std::atomic<bool> quotaBusy{false};
-    std::mutex quotaMutex;
-    bool       quotaResultReady = false;
-
     // Voice recording (audin capture)
     bool   recording      = false;
     bool   micAvailable   = false;
@@ -233,11 +206,6 @@ struct AppState {
     float viewerPanX   = 0.0f;    // image viewer pan (D-pad/stick when zoomed in)
     float viewerPanY   = 0.0f;
     Uint32 typingBorn = 0;   // SDL_GetTicks() when the current AI request started (drives the typing-dots intro)
-};
-
-struct QuotaJob {
-    AppState*   state;
-    std::string token;
 };
 
 struct RequestJob {

@@ -4,7 +4,6 @@
 #include "i18n.h"
 #include "net.h"
 #include "theme.h"
-#include "pairing_server.h"
 
 #include <algorithm>
 #include <cmath>
@@ -263,9 +262,8 @@ static void drawToast(SDL_Renderer* r, const Fonts& fonts, AppState& state) {
 }
 
 // The single cross-pane selection highlight (menu lists, image grids, and the
-// sidebar). Glides between the focused element even across the pane divider. Called
-// at the end of renderApp AND before the Pairing screen's early return (otherwise
-// the sidebar hover would never draw on the Pairing screen).
+// sidebar). Glides between the focused element even across the pane divider.
+// Called at the end of renderApp.
 static void drawUnifiedHover(SDL_Renderer* renderer, AppState& state, Screen bg, int mainPaneX, int mainPaneW) {
     const int sxo = state.sidebarOffset;
     SDL_Rect t{}; int rad = 6; bool have = false;
@@ -285,7 +283,6 @@ static void drawUnifiedHover(SDL_Renderer* renderer, AppState& state, Screen bg,
         int mx = mainPaneX + 40, mw = mainPaneW - 80;
         if (bg == Screen::Options)          { t = SDL_Rect{ mx, Layout::optBaseY + state.menuSelection * Layout::optStep, mw, Layout::optCardH }; rad = 8; have = true; }
         else if (bg == Screen::Models)      { t = SDL_Rect{ mx, Layout::modBaseY + state.modelSelection * Layout::modStep, mw, Layout::modRowH }; have = true; }
-        else if (bg == Screen::ImageEngine) { t = SDL_Rect{ mx, Layout::modBaseY + state.imageEngineSelection * Layout::modStep, mw, Layout::modRowH }; have = true; }
         else if (bg == Screen::Languages) {
             int firstL = langFirst(state);
             if (state.languageSelection >= firstL && state.languageSelection < firstL + Layout::langVisible)
@@ -311,7 +308,7 @@ static void drawUnifiedHover(SDL_Renderer* renderer, AppState& state, Screen bg,
 
 // ---- Main rendering --------------------------------------------------------
 
-void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTexture, AppState& state) {
+void renderApp(SDL_Renderer* renderer, const Fonts& fonts, AppState& state) {
     const int width = Theme::screenW;
     const int chatAreaTop = Theme::headerH;
     const int chatAreaH = Theme::screenH - Theme::headerH - Theme::inputH;
@@ -423,133 +420,6 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
     Screen bg = state.screen;
     if (bg == Screen::ConversationMenu || bg == Screen::ConfirmDelete)
         bg = state.dialogReturnScreen;
-
-    if (bg == Screen::Pairing) {
-        drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "config_required"), Theme::textAccent);
-        
-        int cardY = 110;
-        int cardH = 388;
-        fillRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::bgCard);
-        drawRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::accentMuted);
-
-        std::string ip = state.localIP.empty() ? getLocalIP() : state.localIP;
-        std::string urlStr = "http://" + ip + ":8080";
-
-        // Left column: QR code + URL
-        int qrSize = 220;
-        int qrX = mainPaneX + 80;
-        int qrY = cardY + 40;
-        bool noWifi = (ip == "127.0.0.1" || ip.empty());
-
-        if (noWifi) {
-            std::vector<std::string> lines = wrapText(small, uiText(state.config, "pair_no_wifi"), qrSize - 10);
-            int ly = qrY + (qrSize - (int)lines.size() * 22) / 2;
-            for (const std::string& ln : lines) {
-                int tw = 0; measureText(small, ln, &tw, nullptr);
-                drawText(renderer, small, ln, qrX + (qrSize - tw) / 2, ly, Theme::warning);
-                ly += 22;
-            }
-        } else if (qrTexture) {
-            SDL_Rect qrDst{qrX, qrY, qrSize, qrSize};
-            SDL_RenderCopy(renderer, qrTexture, nullptr, &qrDst);
-        } else {
-            int tw = 0, th = 0;
-            const char* loadingStr = uiText(state.config, "pair_downloading");
-            measureText(small, loadingStr, &tw, &th);
-            drawText(renderer, small, loadingStr, qrX + (qrSize - tw) / 2, qrY + (qrSize - th) / 2, Theme::textMuted);
-        }
-
-        int leftTextY = qrY + qrSize + 25;
-        if (!noWifi) {
-            // Keep this block inside the left column (roughly the QR width) so the
-            // "or open this address" sentence wraps instead of bleeding into the
-            // right-hand instructions.
-            int leftColW = qrSize + 30;
-            int ly = leftTextY;
-            for (const std::string& ln : wrapText(small, uiText(state.config, "pair_or_open"), leftColW)) {
-                drawTextRTL(renderer, small, ln, qrX, qrX + leftColW, ly, Theme::textSecondary);
-                ly += 22;
-            }
-            drawText(renderer, small, urlStr, qrX, ly + 2, Theme::accentCyan);
-        }
-
-        // Right column: numbered setup steps + live connection status. Rendered as
-        // a dynamic vertical flow — each step wraps to the column width and the
-        // cursor advances by the lines actually drawn — so nothing collides in any
-        // language. Step 3 (where to create the token) is drawn in the accent colour
-        // so the URL people keep asking about stands out from the flow.
-        int rightColX = mainPaneX + 390;
-        int rightColW = mainPaneW - 450;
-        int ty = cardY + 40;
-
-        drawTextRTL(renderer, font, uiText(state.config, "pair_title"), rightColX, rightColX + rightColW, ty, Theme::textAccent);
-        ty += 52;
-
-        const char* stepKeys[] = { "pair_step1", "pair_step2", "pair_step3", "pair_step4" };
-        for (int s = 0; s < 4; ++s) {
-            SDL_Color col = (s == 2) ? Theme::accentCyan : Theme::textPrimary;  // highlight the "create token" step
-            for (const std::string& ln : wrapText(small, uiText(state.config, stepKeys[s]), rightColW)) {
-                drawTextRTL(renderer, small, ln, rightColX, rightColX + rightColW, ty, col);
-                ty += 26;
-            }
-            ty += 14;  // gap between steps
-        }
-
-        int statusY = ty + 18;
-        drawTextRTL(renderer, small, uiText(state.config, "pair_status"), rightColX, rightColX + rightColW, statusY, Theme::textSecondary);
-
-        const char* statusText;
-        SDL_Color statusColor;
-        if (!isPairingServerRunning()) {
-            statusText = uiText(state.config, "pair_srv_inactive");
-            statusColor = Theme::error;
-        } else {
-            switch (getPairingServerStatus()) {
-                case PairingServerStatus::Connected:
-                    statusText = uiText(state.config, "pair_connected"); statusColor = Theme::accentCyan; break;
-                case PairingServerStatus::Received:
-                    statusText = uiText(state.config, "pair_received");  statusColor = Theme::success;   break;
-                case PairingServerStatus::ErrorInvalid:
-                    statusText = uiText(state.config, "pair_invalid");   statusColor = Theme::error;     break;
-                case PairingServerStatus::Waiting:
-                default:
-                    statusText = uiText(state.config, "pair_waiting");   statusColor = Theme::warning;   break;
-            }
-        }
-        drawTextRTL(renderer, small, statusText, rightColX, rightColX + rightColW, statusY + 22, statusColor);
-
-        // Below the card: PC users can skip the QR flow entirely and just edit the
-        // config file on the SD card.
-        {
-            int noteY = cardY + cardH + 14;
-            for (const std::string& ln : wrapText(small, uiText(state.config, "pair_config_file"), mainPaneW - 120)) {
-                int tw = 0; measureText(small, ln, &tw, nullptr);
-                drawText(renderer, small, ln, mainPaneX + (mainPaneW - tw) / 2, noteY, Theme::textMuted);
-                noteY += 22;
-            }
-        }
-
-        // Bottom hints (control bar)
-        drawControlBar(renderer, small, mainPaneX, mainPaneW, {
-            {"Y", Theme::btnY, uiText(state.config, "enter_token")},
-            {"B", Theme::btnB, uiText(state.config, "back")},
-        });
-
-        if (state.screen == Screen::Pairing) {   // no conversation modal over it
-            // Dim the main pane when the sidebar is focused, like every other screen.
-            if (state.chatFadeOpacity > 0.0f) {
-                SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-                Uint8 alpha = (Uint8)(120 * state.chatFadeOpacity);
-                fillRect(renderer, mainPaneX, 0, width - mainPaneX, Theme::screenH, SDL_Color{0, 0, 0, alpha});
-            }
-            drawUnifiedHover(renderer, state, Screen::Pairing, mainPaneX, mainPaneW);   // this screen returns early
-            drawToast(renderer, fonts, state);
-            SDL_RenderPresent(renderer);
-            return;
-        }
-        // else: the conversation modal is open over pairing -> fall through so the
-        // dim + dialog overlay draw on top of the pairing content.
-    }
 
     // ─── CHAT ───
     if (state.screen == Screen::ImageViewer) {
@@ -864,18 +734,12 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
 
         std::string langName = state.config.language;
         for (const auto& l : LANGUAGES) if (state.config.language == l.code) langName = l.name;
-        const char* engineName = state.config.imageDriver.c_str();
-        for (const auto& e : IMAGE_ENGINES)
-            if (state.config.imageDriver == e.driver && state.config.imageModel == e.model) engineName = e.label;
 
         // Label + right-aligned value (for settings) or chevron (for actions).
         struct Row { const char* label; std::string value; bool isAction; };
         Row rows[Layout::optCount] = {
             {uiText(state.config, "model"),       state.config.model, false},
-            {uiText(state.config, "model_image"), engineName,         false},
             {uiText(state.config, "language"),    langName,           false},
-            {uiText(state.config, "usage"),       "",                 true},
-            {uiText(state.config, "token"),       "",                 true},
             {uiText(state.config, "gallery"),     "",                 true},
             {uiText(state.config, "quit"),        "",                 true},
         };
@@ -966,45 +830,6 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
             {"B", Theme::btnB, uiText(state.config, "back")},
         });
 
-    // ─── IMAGE ENGINE ───
-    } else if (bg == Screen::ImageEngine) {
-        drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "model_image"), Theme::textAccent);
-        // Built-in engines end with a virtual "custom driver" row (index
-        // IMAGE_ENGINE_COUNT) so any Puter image driver ID can be typed by hand.
-        bool customDriver = true;
-        for (int i = 0; i < IMAGE_ENGINE_COUNT; ++i)
-            if (state.config.imageDriver == IMAGE_ENGINES[i].driver
-                && state.config.imageModel == IMAGE_ENGINES[i].model) customDriver = false;
-        for (int i = 0; i <= IMAGE_ENGINE_COUNT; ++i) {
-            bool customRow = (i == IMAGE_ENGINE_COUNT);
-            int yPos = Layout::modBaseY + i * Layout::modStep;
-            bool active = customRow ? customDriver
-                                    : (state.config.imageDriver == IMAGE_ENGINES[i].driver
-                                       && state.config.imageModel == IMAGE_ENGINES[i].model);
-            SDL_Color itemBg = active ? Theme::bgElevated : Theme::bgCard;
-            fillRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, itemBg);
-            drawRoundedRect(renderer, mainPaneX + 40, yPos, mainPaneW - 80, Layout::modRowH, 6, Theme::accentMuted);
-            std::string label = customRow
-                ? (customDriver && !state.config.imageDriver.empty() ? state.config.imageDriver
-                                                                     : std::string(uiText(state.config, "custom_driver")))
-                : std::string(IMAGE_ENGINES[i].label);
-            bool rtl = uiRTL(state.config);
-            if (rtl) drawTextAligned(renderer, font, label, mainPaneX + 210, width - 70,  yPos + 12, Theme::textPrimary, true);
-            else     drawTextAligned(renderer, font, label, mainPaneX + 70,  width - 210, yPos + 12, Theme::textPrimary, textIsRTL(label));
-            if (!customRow) {
-                int tier = IMAGE_TIER[i];
-                const char* badge = tier == 2 ? "$$$" : (tier == 1 ? "$$" : "$");
-                SDL_Color tc = tier == 2 ? Theme::error : (tier == 1 ? Theme::warning : Theme::success);
-                int bw = 0; measureText(small, badge, &bw, nullptr);
-                drawText(renderer, small, badge, rtl ? (mainPaneX + 70) : (width - 70 - bw), yPos + 16, tc);
-            }
-            if (active) drawText(renderer, small, uiText(state.config, "active_label"), rtl ? (mainPaneX + 130) : (width - 200), yPos + 16, Theme::success);
-        }
-        drawControlBar(renderer, small, mainPaneX, mainPaneW, {
-            {"A", Theme::btnA, uiText(state.config, "choose")},
-            {"B", Theme::btnB, uiText(state.config, "back")},
-        });
-
     // ─── LANGUAGES ───
     } else if (bg == Screen::Languages) {
         drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "response_language"), Theme::textAccent);
@@ -1024,152 +849,6 @@ void renderApp(SDL_Renderer* renderer, const Fonts& fonts, SDL_Texture* qrTextur
 
         drawControlBar(renderer, small, mainPaneX, mainPaneW, {
             {"A", Theme::btnA, uiText(state.config, "choose")},
-            {"B", Theme::btnB, uiText(state.config, "back")},
-        });
-
-    // ─── QUOTA ───
-    } else if (bg == Screen::Usage) {
-        drawHeader(renderer, font, mainPaneX, mainPaneW, uiText(state.config, "usage_title"), Theme::textAccent);
-
-        // Snapshot the fetch-worker fields under the lock; reading them unlocked
-        // raced with the worker's write (crash on ARM's weak memory model).
-        bool   qBusy   = state.quotaBusy.load();
-        bool   qLoaded = false;
-        double qAllow  = 0, qRemain = 0;
-        NetError    qErrCode = NetError::None;
-        std::string qErrDetail;
-        std::vector<UsageEntry> qDetails;
-        {
-            std::lock_guard<std::mutex> lock(state.quotaMutex);
-            qLoaded = state.quotaLoaded;
-            qAllow  = state.quotaAllowance;
-            qRemain = state.quotaRemaining;
-            qErrCode   = state.quotaErrorCode;
-            qErrDetail = state.quotaApiDetail;
-            qDetails   = state.usageDetails;
-        }
-
-        // Quota summary card — comfortable spacing. It is fixed; only the details
-        // list below it scrolls (usageScroll never offsets this card). The heading
-        // and list below are placed from cardY + cardH, so the card can grow.
-        int cardY = 92, cardH = 176;
-        fillRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::bgCard);
-        drawRoundedRect(renderer, mainPaneX + 40, cardY, mainPaneW - 80, cardH, Theme::borderR, Theme::accentMuted);
-
-        // Show cached figures FIRST, even while a refresh is in flight, so
-        // re-opening the screen doesn't flash "loading…" over data we already have;
-        // the numbers just update silently when the refresh lands. Only a first-ever
-        // fetch (no data yet) shows the loading line.
-        if (qLoaded) {
-            double used = qAllow - qRemain;
-            double percent = qAllow > 0 ? used * 100.0 / qAllow : 0;
-            char line[160];
-            snprintf(line, sizeof(line), "%s : %.1f %%", uiText(state.config, "usage_quota"), percent);
-            drawText(renderer, font, line, mainPaneX + 70, cardY + 26, Theme::textPrimary);
-            // Puter switched the metering unit from 1e-8 USD to plain "credits"
-            // (allowance 1000/month) in Sept 2026 — the figures are already in the
-            // display unit, so there is no longer any scaling to undo. Both uiText
-            // pointers are fetched first: the language table can be (re)loaded by
-            // the first call, and mixing that with a second call inside one
-            // snprintf argument list leaves the evaluation order doing the work.
-            const char* remainLbl = uiText(state.config, "remaining");
-            const char* creditLbl = uiText(state.config, "credits");
-            snprintf(line, sizeof(line), "%s : %.1f / %.0f %s", remainLbl,
-                     qRemain, qAllow, creditLbl);
-            drawText(renderer, small, line, mainPaneX + 70, cardY + 72, Theme::success);
-
-            int barW = mainPaneW - 140;
-            fillRoundedRect(renderer, mainPaneX + 70, cardY + 108, barW, 16, 8, Theme::bgDeep);
-            int fillW = (int)(barW * std::min(1.0, qAllow > 0 ? used / qAllow : 0));
-            if (fillW > 0) fillRoundedRect(renderer, mainPaneX + 70, cardY + 108, fillW, 16, 8, Theme::accentCyan);
-
-            // The allowance renews monthly (Puter names the field monthUsageAllowance
-            // and documents a "free monthly allowance"). The API returns no reset
-            // date, so state the cadence only — never invent a countdown.
-            drawText(renderer, small, uiText(state.config, "quota_monthly"),
-                     mainPaneX + 70, cardY + 136, Theme::textMuted);
-        } else if (qBusy) {
-            drawText(renderer, font, uiText(state.config, "loading_quota"), mainPaneX + 70, cardY + 58, Theme::warning);
-        } else {
-            std::string qErr = netErrorText(state.config, qErrCode, qErrDetail);
-            drawText(renderer, font, qErr, mainPaneX + 70, cardY + 58, Theme::error);
-        }
-
-        // Per-resource breakdown (scrollable) — mirrors Puter's dashboard "Usage
-        // Details" table. Data comes free with the quota fetch. Y cycles the sort.
-        const char* sortKey = state.usageSortMode == 1 ? "sort_amount"
-                            : state.usageSortMode == 2 ? "sort_name" : "sort_cost";
-        if (state.usageSortMode == 1)
-            std::sort(qDetails.begin(), qDetails.end(),
-                      [](const UsageEntry& a, const UsageEntry& b) { return a.units > b.units; });
-        else if (state.usageSortMode == 2)
-            std::sort(qDetails.begin(), qDetails.end(),
-                      [](const UsageEntry& a, const UsageEntry& b) { return a.name < b.name; });
-        else
-            std::sort(qDetails.begin(), qDetails.end(),
-                      [](const UsageEntry& a, const UsageEntry& b) { return a.cost > b.cost; });
-
-        int headingY   = cardY + cardH + 18;
-        drawText(renderer, font, uiText(state.config, "usage_details"), mainPaneX + 40, headingY, Theme::textAccent);
-        {   // current sort mode, right-aligned next to the heading
-            std::string sortLbl = std::string(uiText(state.config, "sort")) + " : " + uiText(state.config, sortKey);
-            int sw = 0; measureText(small, sortLbl, &sw, nullptr);
-            drawText(renderer, small, sortLbl, width - 60 - sw, headingY + 6, Theme::textMuted);
-        }
-
-        int listTop    = headingY + 40;
-        // Stop clear of the control bar (it starts at screenH - inputH): the old
-        // screenH - 72 let the last row bleed 8 px into it.
-        int listBottom = Theme::screenH - Theme::inputH - 16;
-        int viewH      = listBottom - listTop;
-        int rowH       = 32;
-
-        if (qLoaded && !qDetails.empty()) {
-            int totalH    = (int)qDetails.size() * rowH;
-            int maxScroll = std::max(0, totalH - viewH);
-            state.usageScroll = std::max(0, std::min(state.usageScroll, maxScroll));
-
-            int costX  = width - 60;    // right edge of the cost column
-            int unitsX = width - 180;   // right edge of the units column
-            int nameW  = (unitsX - 90) - (mainPaneX + 50);
-
-            SDL_Rect clip{ mainPaneX + 40, listTop, mainPaneW - 80, viewH };
-            SDL_RenderSetClipRect(renderer, &clip);
-            int ry = listTop - state.usageScroll;
-            for (const UsageEntry& e : qDetails) {
-                if (ry + rowH > listTop && ry < listBottom) {
-                    std::string nm = e.name;                       // "..._dot_..." -> "..."
-                    for (size_t d = nm.find("_dot_"); d != std::string::npos; d = nm.find("_dot_"))
-                        nm.replace(d, 5, ".");
-                    drawTextEllipsized(renderer, small, nm, mainPaneX + 50, ry + 6, nameW, Theme::textPrimary);
-
-                    char u[32]; snprintf(u, sizeof(u), "%ld", e.units);
-                    int uw = 0; measureText(small, u, &uw, nullptr);
-                    drawText(renderer, small, u, unitsX - uw, ry + 6, Theme::textSecondary);
-
-                    // Already in credits (see the quota card above): no scaling.
-                    // Anything from a credit up is worth noticing on a 1000/month
-                    // allowance, so that's where the row switches to the warning colour.
-                    double credits = e.cost;
-                    char c[32];
-                    if (credits >= 1.0) snprintf(c, sizeof(c), "%.1f", credits);
-                    else                snprintf(c, sizeof(c), "%.3f", credits);
-                    int cw = 0; measureText(small, c, &cw, nullptr);
-                    drawText(renderer, small, c, costX - cw, ry + 6, credits >= 1.0 ? Theme::warning : Theme::textMuted);
-
-                    fillRect(renderer, mainPaneX + 50, ry + rowH - 1, mainPaneW - 100, 1, Theme::accentMuted);
-                }
-                ry += rowH;
-            }
-            SDL_RenderSetClipRect(renderer, nullptr);
-            drawScrollbar(renderer, width - 12, listTop, viewH, totalH, state.usageScroll);
-        } else if (qLoaded) {
-            drawText(renderer, small, uiText(state.config, "usage_info"), mainPaneX + 40, listTop, Theme::textMuted);
-        }
-
-        drawControlBar(renderer, small, mainPaneX, mainPaneW, {
-            {"A", Theme::btnA, uiText(state.config, "refresh")},
-            {"Y", Theme::btnY, uiText(state.config, "sort")},
             {"B", Theme::btnB, uiText(state.config, "back")},
         });
 
@@ -1331,13 +1010,6 @@ int uiHitModel(int ty) {
     if (ty < Layout::modBaseY || ty >= Layout::modBaseY + (MODEL_COUNT + 1) * Layout::modStep) return -1;
     int idx = (ty - Layout::modBaseY) / Layout::modStep;
     return (idx >= 0 && idx <= MODEL_COUNT) ? idx : -1;
-}
-
-int uiHitImageEngine(int ty) {
-    // +1 for the trailing "custom driver" row.
-    if (ty < Layout::modBaseY || ty >= Layout::modBaseY + (IMAGE_ENGINE_COUNT + 1) * Layout::modStep) return -1;
-    int idx = (ty - Layout::modBaseY) / Layout::modStep;
-    return (idx >= 0 && idx <= IMAGE_ENGINE_COUNT) ? idx : -1;
 }
 
 int uiHitLanguage(const AppState& state, int ty) {
