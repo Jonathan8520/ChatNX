@@ -258,6 +258,8 @@ static void buildModelRows(AppState& state, const std::string& selectedId) {
     state.pickerSel = 0;
     for (int i = 0; i < (int)state.pickerModels.size(); ++i)
         if (state.pickerModels[i].id == selectedId) state.pickerSel = i + 1;
+    // A shorter list than the one scrolled through: no scrolling past its end.
+    state.pickerFirst = std::max(0, std::min(state.pickerFirst, uiPickerMaxFirst(state)));
     keepPickerSelectionVisible(state);
 }
 
