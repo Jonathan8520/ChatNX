@@ -186,9 +186,11 @@ static void writeMessage(AppState& state) {
     if (openKeyboard(state.config, input)) sendUserMessage(state, input);
 }
 
-// The last answer failed: drop the error and ask again.
+// The last answer failed: drop the error and ask again. Not while a dictation
+// is on its way: its message would land after this request had started.
 static void retryLast(AppState& state) {
-    if (state.busy.load() || state.messages.empty() || state.messages.back().role != "error") return;
+    if (state.busy.load() || state.recording || state.sttBusy.load()) return;
+    if (state.messages.empty() || state.messages.back().role != "error") return;
     while (!state.messages.empty() && state.messages.back().role == "error") state.messages.pop_back();
     storeCurrentConversation(state);
     if (state.messages.empty() || state.messages.back().role != "user") return;
@@ -284,6 +286,7 @@ static void deleteConversation(AppState& state, const std::string& id) {
     for (const auto& m : target.messages)
         if (!m.imagePath.empty()) remove(m.imagePath.c_str());
     bool wasCurrent = target.id == state.conversationId;
+    if (target.id == state.sttConvId) state.sttDropped = true;   // a dictation for it is discarded
     state.conversations.erase(state.conversations.begin() + i);
     saveConversations(state.conversations);
     if (wasCurrent) {
@@ -302,6 +305,11 @@ static void deleteConversation(AppState& state, const std::string& id) {
 // A tap: act on what was drawn there. Most taps become the button the same
 // action has, so both paths run the same code below.
 static void handleTap(AppState& state, int x, int y, u64& down) {
+    if (state.recording) {   // only the footer (B: cancel) while R is held
+        HitRegion h = uiHitTest(x, y);
+        if (h.kind == Hit::Button) down |= (u64)(unsigned)h.index;
+        return;
+    }
     if (state.screen == Screen::ImageViewer) {
         state.viewerActiveAt = SDL_GetTicks();
         bool browsable = state.imageViewerReturn == Screen::Screenshots ||
@@ -458,6 +466,17 @@ static void handleChat(AppState& state, const Nav& n) {
     const u64 down = n.down, held = n.held;
     bool idle = !state.busy.load() && !state.recording && !state.sttBusy.load();
 
+    // While R is held, the recording owns the controls: release R (or reach
+    // the cap) to send it, B to drop it. Nothing else may move the focus or
+    // the conversation the clip belongs to.
+    if (state.recording) {
+        if (down & HidNpadButton_B) stopRecording(state, false);
+        else if (!(held & HidNpadButton_R)
+                 || SDL_GetTicks() - state.recordingStart > (Uint32)MIC_MAX_SECONDS * 1000)
+            stopRecording(state, true);
+        return;
+    }
+
     if (down & HidNpadButton_Plus) { state.screen = Screen::Options; state.menuSelection = 0; state.sidebarActive = false; return; }
     if ((down & HidNpadButton_X) && !state.recording) { newConversation(state); return; }
     if (down & HidNpadButton_Minus) {
@@ -544,8 +563,6 @@ static void handleChat(AppState& state, const Nav& n) {
             showToast(state, uiText(state.config, "mic_no_device"));
         }
     }
-    if (state.recording && !(held & HidNpadButton_R)) stopRecording(state, true);
-    if (state.recording && SDL_GetTicks() - state.recordingStart > (Uint32)MIC_MAX_SECONDS * 1000) stopRecording(state, true);
 
     if (state.selectedImageMessage < 0) {   // no image focused: up/down scroll the chat
         int speed = (held & (HidNpadButton_ZL | HidNpadButton_ZR)) ? 120 : 32;
@@ -803,7 +820,12 @@ static void pollCatalog(AppState& state) {
 static void pollTranscription(AppState& state) {
     std::lock_guard<std::mutex> lock(state.sttMutex);
     if (!state.sttResultReady) return;
+    // A dictated message starts a request: it waits until the one running (if
+    // any) has answered, rather than being sent with nothing to carry it.
+    bool sends = !state.sttResultError && !state.sttResultText.empty() && !state.sttDropped;
+    if (sends && state.busy.load()) return;
     state.sttResultReady = false;
+    if (state.sttDropped) { state.sttDropped = false; return; }   // its conversation was deleted
     if (state.sttResultError || state.sttResultText.empty()) {
         // The free service allows 2 dictations a minute: say so, rather than
         // a generic failure the user would retry at once.
@@ -825,7 +847,9 @@ static void pollTranscription(AppState& state) {
         Conversation c{state.sttConvId, titleFromText(input), state.sttConvCreated, nowText(), {userMsg}};
         state.conversations.insert(state.conversations.begin(), c);
         saveConversations(state.conversations);
-        updateSelectionToCurrent(state);
+        // Everything moved down one row: keep the selection on the same one.
+        if (currentIsSaved(state)) updateSelectionToCurrent(state);
+        else                       ++state.conversationSelection;
     }
     startSmartRequestFor(state, state.sttConvId);
 }

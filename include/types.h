@@ -209,6 +209,7 @@ struct AppState {
     NetError    sttErrorCode = NetError::None;      // localized on the main thread
     std::string sttConvId;                          // conversation the in-flight transcription belongs to (result routing)
     std::string sttConvCreated;                     // its created-timestamp, so a discarded empty chat can be recreated
+    bool        sttDropped = false;                 // that conversation was deleted meanwhile: discard the text
 
     // Free-model catalog. `catalog` is the MAIN thread's copy (cache, then the
     // fresh download); the worker hands its result over through catalogFetched.

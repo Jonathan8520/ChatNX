@@ -105,6 +105,7 @@ void startTranscription(AppState& state, std::vector<uint8_t> wavData) {
 
     state.sttConvId      = state.conversationId;      // deliver the result to THIS chat, even if the user switches away
     state.sttConvCreated = state.conversationCreated;  // ...even if it was a brand-new empty chat that got discarded
+    state.sttDropped     = false;
 
     TranscriptionJob* job = new TranscriptionJob{
         &state,
@@ -112,7 +113,10 @@ void startTranscription(AppState& state, std::vector<uint8_t> wavData) {
         std::move(wavData)
     };
 
-    SDL_Thread* thread = SDL_CreateThreadWithStackSize(sttThread, "stt-http", 2 * 1024 * 1024, job);
+    // 8 MB, not the 2 MB of the other network threads: in 1.x, dictation
+    // crashed the console with 2 MB (stack overflow in the TLS upload), and
+    // 8 MB is what was tested there. It is only held while transcribing.
+    SDL_Thread* thread = SDL_CreateThreadWithStackSize(sttThread, "stt-http", 8 * 1024 * 1024, job);
     if (!thread) {
         delete job;
         state.sttBusy.store(false);

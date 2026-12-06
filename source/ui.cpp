@@ -401,7 +401,8 @@ static ChatLayout layoutChat(const Fonts& fonts, const AppState& state, int pane
 
     bool typing = state.busy.load()
                && (state.pendingConvId.empty() || state.pendingConvId == state.conversationId);
-    if (!msgs.empty() && msgs.back().role == "error" && !state.busy.load()) {
+    if (!msgs.empty() && msgs.back().role == "error" && !state.busy.load()
+        && !state.recording && !state.sttBusy.load()) {
         ChatItem rt{ChatItem::Retry};
         rt.msg = (int)msgs.size() - 1;
         rt.top = y + 10; rt.height = LINE; rt.x = paneX;
@@ -579,7 +580,10 @@ static std::vector<HintItem> chatHints(const AppState& state) {
         h.push_back({Btn::A, uiText(c, "choose"), HidNpadButton_A});
         return h;
     }
-    if (state.recording) return h;
+    if (state.recording) {   // release R to send
+        h.push_back({Btn::B, uiText(c, "no_cancel"), HidNpadButton_B});
+        return h;
+    }
     if (state.selectedImageMessage >= 0) {
         h.push_back({Btn::B, uiText(c, "back"), HidNpadButton_B});
         h.push_back({Btn::A, uiText(c, "view_capture"), HidNpadButton_A});
@@ -590,7 +594,8 @@ static std::vector<HintItem> chatHints(const AppState& state) {
     if (!state.busy.load()) h.push_back({Btn::X, uiText(c, "new"), HidNpadButton_X});
     if (idle) {
         h.push_back({Btn::L, uiText(c, "screenshot_short"), HidNpadButton_L});
-        if (state.micAvailable) h.push_back({Btn::R, uiText(c, "mic_short"), HidNpadButton_R});
+        // Held, not tapped: a tap would be a press and release in one frame.
+        if (state.micAvailable) h.push_back({Btn::R, uiText(c, "mic_short"), 0});
         if (lastIsError(state)) h.push_back({Btn::Y, uiText(c, "retry"), HidNpadButton_Y});
         h.push_back({Btn::A, uiText(c, "write"), HidNpadButton_A});
     }
