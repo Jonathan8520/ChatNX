@@ -31,7 +31,7 @@ int run_catalog() {
     is("free id without :free suffix kept", find(cat, "reflection/beam-contributor") != nullptr);
     {
         const ModelInfo* vl = find(cat, "nvidia/nemotron-3.5-super-vl:free");
-        is("vision model: name", vl && vl->name == "NVIDIA: Nemotron 3.5 Super VL (free)");
+        is("vision model: name, \" (free)\" dropped", vl && vl->name == "NVIDIA: Nemotron 3.5 Super VL");
         is("vision model: image input", vl && vl->imageInput);
         is("vision model: tools", vl && vl->tools);
         const ModelInfo* router = find(cat, "kilo-auto/free");

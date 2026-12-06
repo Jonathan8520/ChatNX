@@ -36,6 +36,11 @@ bool parseModelCatalog(const std::string& json, ModelCatalog& out) {
         // the config loader anyway (isPlausibleModelId).
         if (m.id.empty() || m.id.find('/') == std::string::npos || m.id.size() > 128) continue;
         m.name = stringField(entry, "name");
+        // Every model listed is free: the suffix only adds noise to the list.
+        const std::string freeSuffix = " (free)";
+        if (m.name.size() > freeSuffix.size() &&
+            m.name.compare(m.name.size() - freeSuffix.size(), freeSuffix.size(), freeSuffix) == 0)
+            m.name.resize(m.name.size() - freeSuffix.size());
         if (m.name.empty() || m.name.size() > 128) m.name = m.id;
         const cJSON* arch = cJSON_GetObjectItemCaseSensitive(entry, "architecture");
         m.imageInput = arrayHasString(cJSON_GetObjectItemCaseSensitive(arch, "input_modalities"), "image");
