@@ -1002,9 +1002,17 @@ void appStop(AppState& state) {
     // what they bring back is still delivered (an interrupted answer as an
     // error, which Retry can redo next time).
     netCancelAll();
-    while (state.busy.load() || state.sttBusy.load() || state.catalogBusy.load()) {
+    for (;;) {
         pollChatResult(state);
-        pollTranscription(state);
+        pollTranscription(state);   // a dictation held for the running answer: sent now, cancelled at once
+        // sttBusy before sttResultReady: the worker sets the result, then clears sttBusy.
+        bool working = state.busy.load() || state.sttBusy.load() || state.catalogBusy.load();
+        bool sttPending;
+        {
+            std::lock_guard<std::mutex> lock(state.sttMutex);
+            sttPending = state.sttResultReady;
+        }
+        if (!working && !sttPending) break;
         SDL_Delay(20);
     }
     pollChatResult(state);
