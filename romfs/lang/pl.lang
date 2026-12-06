@@ -88,11 +88,12 @@ validate	Zatwierdź
 net_err_client	Nie można nawiązać bezpiecznego połączenia.
 net_err_network	Błąd sieci. Sprawdź połączenie Wi-Fi.
 net_err_timeout	Upłynął limit czasu żądania. Sprawdź połączenie i spróbuj ponownie.
+net_err_refused	Darmowa usługa AI odmówiła dostępu. Sprawdź aktualizacje ChatNX.
 net_err_auth	Nieprawidłowy lub wygasły token Puter. Zaktualizuj go w opcjach.
-net_err_rate	Zbyt wiele żądań lub osiągnięto limit. Spróbuj ponownie za chwilę.
-net_err_server	Puter jest chwilowo niedostępny. Spróbuj ponownie później.
-net_err_rejected	Żądanie zostało odrzucone przez Puter.
-net_err_response	Nie można odczytać odpowiedzi Puter.
+net_err_rate	Osiągnięto limit: 200 wiadomości na godzinę z jednego połączenia.
+net_err_server	Usługa AI jest chwilowo niedostępna. Spróbuj ponownie później.
+net_err_rejected	Usługa AI odrzuciła żądanie.
+net_err_response	Usługa AI zwróciła pustą lub nieczytelną odpowiedź. Spróbuj ponownie.
 model	Model AI tekstu
 model_image	Model AI obrazu
 language	Język AI i interfejsu
@@ -110,6 +111,7 @@ preview	Podgląd
 zoom	Powiększenie
 pair_config_file	Na komputerze możesz to pominąć: wpisz token bezpośrednio w /config/ChatNX/config.json na karcie SD.
 net_err_model_hint	Ten model może być już niedostępny — wybierz inny w opcjach.
+model_not_free	Ten model nie jest już darmowy. ChatNX wrócił do trybu Auto.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Silnik obrazu: 

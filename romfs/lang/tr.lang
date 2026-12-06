@@ -88,11 +88,12 @@ validate	Onayla
 net_err_client	Güvenli bağlantı başlatılamadı.
 net_err_network	Ağ hatası. Wi-Fi bağlantısını kontrol et.
 net_err_timeout	İstek zaman aşımına uğradı. Bağlantını kontrol et ve tekrar dene.
+net_err_refused	Ücretsiz yapay zekâ hizmeti isteği reddetti. ChatNX için güncelleme olup olmadığını kontrol et.
 net_err_auth	Geçersiz veya süresi dolmuş Puter tokeni. Seçeneklerden güncelle.
-net_err_rate	Çok fazla istek veya kotaya ulaşıldı. Birazdan tekrar dene.
-net_err_server	Puter geçici olarak kullanılamıyor. Daha sonra tekrar dene.
-net_err_rejected	İstek Puter tarafından reddedildi.
-net_err_response	Puter'ın yanıtı okunamadı.
+net_err_rate	Sınıra ulaşıldı: bağlantı başına saatte 200 mesaj.
+net_err_server	Yapay zekâ hizmeti geçici olarak kullanılamıyor. Daha sonra tekrar dene.
+net_err_rejected	Yapay zekâ hizmeti isteği reddetti.
+net_err_response	Yapay zekâ hizmeti boş veya okunamayan bir yanıt gönderdi. Tekrar dene.
 model	Metin YZ modeli
 model_image	Görüntü YZ modeli
 language	YZ ve arayüz dili
@@ -110,6 +111,7 @@ preview	Önizleme
 zoom	Yakınlaştırma
 pair_config_file	Bilgisayarda bunu atlayabilirsin: jetonu doğrudan SD karttaki /config/ChatNX/config.json dosyasına yaz.
 net_err_model_hint	Bu model artık kullanılamıyor olabilir — seçeneklerden başka birini seç.
+model_not_free	Bu model artık ücretsiz değil. ChatNX, Otomatik seçeneğine geri döndü.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Görüntü motoru: 

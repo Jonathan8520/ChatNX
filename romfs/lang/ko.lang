@@ -88,11 +88,12 @@ validate	확인
 net_err_client	보안 연결을 시작할 수 없습니다.
 net_err_network	네트워크 오류입니다. Wi-Fi 연결을 확인하세요.
 net_err_timeout	요청 시간이 초과되었습니다. 연결을 확인하고 다시 시도하세요.
+net_err_refused	무료 AI 서비스가 요청을 거부했습니다. ChatNX 업데이트가 있는지 확인하세요.
 net_err_auth	잘못되었거나 만료된 Puter 토큰입니다. 옵션에서 업데이트하세요.
-net_err_rate	요청이 너무 많거나 할당량에 도달했습니다. 잠시 후 다시 시도하세요.
-net_err_server	Puter를 일시적으로 사용할 수 없습니다. 나중에 다시 시도하세요.
-net_err_rejected	요청이 Puter에 의해 거부되었습니다.
-net_err_response	Puter의 응답을 읽을 수 없습니다.
+net_err_rate	한도에 도달했습니다. 연결당 시간당 메시지는 200개까지입니다.
+net_err_server	AI 서비스를 일시적으로 사용할 수 없습니다. 나중에 다시 시도하세요.
+net_err_rejected	요청이 AI 서비스에 의해 거부되었습니다.
+net_err_response	AI 서비스의 응답이 비어 있거나 읽을 수 없습니다. 다시 시도하세요.
 model	텍스트 AI 모델
 model_image	이미지 AI 모델
 language	AI 및 인터페이스 언어
@@ -110,6 +111,7 @@ preview	미리보기
 zoom	확대/축소
 pair_config_file	PC에서는 이 과정을 건너뛸 수 있습니다. SD 카드의 /config/ChatNX/config.json에 토큰을 직접 입력하세요.
 net_err_model_hint	이 모델은 더 이상 사용할 수 없을 수 있습니다 — 옵션에서 다른 모델을 선택하세요.
+model_not_free	이 모델은 더 이상 무료가 아닙니다. ChatNX가 "자동"으로 되돌렸습니다.
 datetime_format	%Y. %m. %d. %H:%M
 
 engine_selected	이미지 엔진: 

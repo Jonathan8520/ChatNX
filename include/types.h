@@ -84,9 +84,10 @@ enum class NetError {
     ClientInit,    // could not start the HTTPS client or the worker thread
     Network,       // transport failure (connection lost, DNS, TLS)
     Timeout,       // the request timed out
-    AuthInvalid,   // 401/403 — token missing, invalid or expired
-    RateLimited,   // 429 — too many requests or quota reached
-    ServerDown,    // 5xx — Puter temporarily unavailable
+    ServiceRefused,// 401/403 — the free service refused anonymous access
+    ModelNotFree,  // the model the user picked is no longer a free one
+    RateLimited,   // 429 — the per-connection limit was reached
+    ServerDown,    // 5xx — the service is temporarily unavailable
     Rejected,      // other non-2xx — request rejected
     BadResponse,   // 2xx but the body could not be parsed
 };
@@ -144,7 +145,8 @@ struct AppState {
     std::string pendingConvId;                     // conversation the in-flight request belongs to (result routing)
     bool        resultError = false;
     NetError    resultErrorCode = NetError::None;   // localized on the main thread
-    std::string resultApiDetail;                    // Puter's raw error text, if any
+    std::string resultApiDetail;                    // the service's raw error text, if any
+    bool        resultModelReset = false;           // the picked model stopped being free: switch the setting back to auto
     std::string status;
     int         scrollOffset = 0;
     int         scrollAnimTarget = -1;             // >=0: smoothly ease scrollOffset toward this (e.g. cycling chat images); -1 = off

@@ -974,6 +974,14 @@ int main(int, char**) {
                                                  state.resultApiDetail)
                                   : state.resultText,
                               nowText(), ""};
+                // The model the user picked stopped being free; the worker already
+                // answered through the free router. Make that the setting too.
+                if (state.resultModelReset) {
+                    state.resultModelReset = false;
+                    state.config.model = MODEL_AUTO;
+                    saveConfig(state.config);
+                    showToast(state, uiText(state.config, "model_not_free"), Theme::warning);
+                }
                 if (!isError) {
                     ++state.requestCount;
                     if (!isImage)

@@ -1,7 +1,7 @@
 #pragma once
 
 // ============================================================================
-//  CONSTANTS — SD paths, Puter endpoints, models and languages.
+//  CONSTANTS — SD paths, service endpoints, models and languages.
 // ============================================================================
 
 inline constexpr const char* CONFIG_DIR    = "sdmc:/config/ChatNX";
@@ -23,21 +23,34 @@ inline constexpr int MIC_MAX_SECONDS = 15;
 #define APP_VERSION_STR "dev"
 #endif
 
-// Puter's universal driver endpoint. The old OpenAI-compatible chat route
-// (/puterai/openai/v1/chat/completions) became subscription-only in Sept 2026:
-// it answers 402 "subscription_required" on every free account, which is what
-// ChatNX users have. The free path is the same `ai-chat` driver puter.js uses,
-// so chat, image generation and speech-to-text now all go through /drivers/call.
-inline constexpr const char* API_URL   = "https://api.puter.com/drivers/call";
-inline constexpr const char* IMAGE_URL = "https://api.puter.com/drivers/call";  // txt2img driver
+// ---- AI services: all anonymous, no account, no key -----------------------
+//
+// Kilo Gateway (chat + screenshot questions), OpenAI-compatible. Anonymous
+// callers get the free models only, 200 requests per hour per IP.
+inline constexpr const char* KILO_BASE       = "https://api.kilo.ai/api/gateway";
+inline constexpr const char* KILO_CHAT_URL   = "https://api.kilo.ai/api/gateway/chat/completions";
+inline constexpr const char* KILO_MODELS_URL = "https://api.kilo.ai/api/gateway/models";
 
-// Chat is a driver call like everything else. `ai-chat` is the ONLY driver on
-// the puter-chat-completion interface (every provider name — openai, claude,
-// gemini… — answers "Driver not found"); it routes to the provider itself from
-// the `model` argument, and normalises both OpenAI- and Anthropic-shaped
-// message content, so the per-family payload in buildRequest still applies.
-inline constexpr const char* CHAT_INTERFACE = "puter-chat-completion";
-inline constexpr const char* CHAT_DRIVER    = "ai-chat";
+// Kilo's free router: it picks a free model per request. Text only: a request
+// whose messages carry an image is rejected with HTTP 400.
+inline constexpr const char* TEXT_MODEL_AUTO = "kilo-auto/free";
+
+// LAST-RESORT defaults, used only while the free-model catalog (GET /models)
+// is unavailable: no network yet at startup and no cached copy. Free model IDs
+// come and go, so these WILL rot; the catalog always wins when it is known.
+// Free text models kilo-auto/free routed to on 2026-12-06, for the one retry
+// after an empty answer:
+inline constexpr const char* TEXT_RETRY_FALLBACK[] = {
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "baidu/ernie-5.5-flash-preview:free",
+    "reflection/beam-contributor",
+};
+// A free model that takes images (read a Japanese dialogue box correctly):
+inline constexpr const char* VISION_MODEL_FALLBACK = "nvidia/nemotron-3.5-super-vl:free";
+
+// Puter's image driver (1.x), still called until image generation moves to
+// Pollinations.
+inline constexpr const char* IMAGE_URL = "https://api.puter.com/drivers/call";
 
 // Curated shortlist — every ID here was verified to return 200 on the Puter
 // puterai chat endpoint (2026-07). The endpoint also accepts provider-prefixed

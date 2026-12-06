@@ -88,11 +88,12 @@ validate	Bevestigen
 net_err_client	Kan de beveiligde verbinding niet starten.
 net_err_network	Netwerkfout. Controleer de Wi-Fi-verbinding.
 net_err_timeout	De aanvraag is verlopen. Controleer je verbinding en probeer opnieuw.
+net_err_refused	De gratis AI-dienst heeft de aanvraag geweigerd. Kijk of er een update van ChatNX is.
 net_err_auth	Ongeldig of verlopen Puter-token. Werk het bij in de opties.
-net_err_rate	Te veel aanvragen of quota bereikt. Probeer het zo opnieuw.
-net_err_server	Puter is tijdelijk niet beschikbaar. Probeer het later opnieuw.
-net_err_rejected	De aanvraag is geweigerd door Puter.
-net_err_response	Kan het antwoord van Puter niet lezen.
+net_err_rate	Limiet bereikt: 200 berichten per uur per verbinding.
+net_err_server	De AI-dienst is tijdelijk niet beschikbaar. Probeer het later opnieuw.
+net_err_rejected	De AI-dienst heeft de aanvraag afgewezen.
+net_err_response	De AI-dienst stuurde een leeg of onleesbaar antwoord. Probeer het opnieuw.
 model	Tekst-AI-model
 model_image	Beeld-AI-model
 language	AI- & interfacetaal
@@ -110,6 +111,7 @@ preview	Voorbeeld
 zoom	Zoom
 pair_config_file	Op een pc kun je dit ook overslaan: zet het token rechtstreeks in /config/ChatNX/config.json op de SD-kaart.
 net_err_model_hint	Dit model is mogelijk niet meer beschikbaar — kies een ander in de opties.
+model_not_free	Dit model is niet meer gratis. ChatNX is teruggeschakeld naar Automatisch.
 datetime_format	%d-%m-%Y %H:%M
 
 engine_selected	Afbeeldingsengine: 

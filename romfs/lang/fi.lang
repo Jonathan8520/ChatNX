@@ -88,11 +88,12 @@ validate	Vahvista
 net_err_client	Suojattua yhteyttä ei voitu muodostaa.
 net_err_network	Verkkovirhe. Tarkista Wi-Fi-yhteys.
 net_err_timeout	Pyyntö aikakatkaistiin. Tarkista yhteytesi ja yritä uudelleen.
+net_err_refused	Ilmainen tekoälypalvelu hylkäsi pyynnön. Tarkista ChatNX:n päivitykset.
 net_err_auth	Virheellinen tai vanhentunut Puter-token. Päivitä se asetuksissa.
-net_err_rate	Liikaa pyyntöjä tai kiintiö täynnä. Yritä pian uudelleen.
-net_err_server	Puter ei ole tilapäisesti käytettävissä. Yritä myöhemmin uudelleen.
-net_err_rejected	Puter hylkäsi pyynnön.
-net_err_response	Puterin vastausta ei voitu lukea.
+net_err_rate	Raja saavutettu: 200 viestiä tunnissa yhteyttä kohden.
+net_err_server	Tekoälypalvelu ei ole tilapäisesti käytettävissä. Yritä myöhemmin uudelleen.
+net_err_rejected	Tekoälypalvelu hylkäsi pyynnön.
+net_err_response	Tekoälypalvelu lähetti tyhjän tai lukukelvottoman vastauksen. Yritä uudelleen.
 model	Teksti-AI-malli
 model_image	Kuva-AI-malli
 language	AI- ja käyttöliittymäkieli
@@ -110,6 +111,7 @@ preview	Esikatselu
 zoom	Zoomaus
 pair_config_file	Tietokoneella voit ohittaa tämän: kirjoita token suoraan SD-kortin tiedostoon /config/ChatNX/config.json.
 net_err_model_hint	Tämä malli ei ehkä ole enää saatavilla — valitse toinen asetuksista.
+model_not_free	Tämä malli ei ole enää ilmainen. ChatNX vaihtoi takaisin Automaattiseen.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Kuvamoottori: 

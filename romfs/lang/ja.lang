@@ -88,11 +88,12 @@ validate	決定
 net_err_client	セキュア接続を開始できませんでした。
 net_err_network	ネットワークエラーです。Wi-Fi 接続を確認してください。
 net_err_timeout	リクエストがタイムアウトしました。接続を確認して再試行してください。
+net_err_refused	無料の AI サービスにリクエストを拒否されました。ChatNX のアップデートを確認してください。
 net_err_auth	Puter トークンが無効または期限切れです。オプションで更新してください。
-net_err_rate	リクエストが多すぎるか、割り当てに達しました。しばらくして再試行してください。
-net_err_server	Puter は一時的に利用できません。後で再試行してください。
-net_err_rejected	リクエストが Puter によって拒否されました。
-net_err_response	Puter の応答を読み取れませんでした。
+net_err_rate	上限に達しました：接続ごとに1時間あたり200メッセージまでです。
+net_err_server	AI サービスは一時的に利用できません。後で再試行してください。
+net_err_rejected	リクエストが AI サービスによって拒否されました。
+net_err_response	AI サービスから空または読み取れない応答が返されました。再試行してください。
 model	テキストAIモデル
 model_image	画像AIモデル
 language	AIとUIの言語
@@ -110,6 +111,7 @@ preview	プレビュー
 zoom	ズーム
 pair_config_file	PC ではこの手順を省略できます。SD カードの /config/ChatNX/config.json にトークンを直接書き込んでください。
 net_err_model_hint	このモデルは利用できなくなった可能性があります。オプションで別のモデルを選んでください。
+model_not_free	このモデルは無料ではなくなりました。ChatNX は「自動」に戻しました。
 datetime_format	%Y/%m/%d %H:%M
 
 engine_selected	画像エンジン：

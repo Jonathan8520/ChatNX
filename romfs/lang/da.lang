@@ -88,11 +88,12 @@ validate	Bekræft
 net_err_client	Kunne ikke starte den sikre forbindelse.
 net_err_network	Netværksfejl. Tjek Wi-Fi-forbindelsen.
 net_err_timeout	Anmodningen fik timeout. Tjek din forbindelse, og prøv igen.
+net_err_refused	Den gratis AI-tjeneste afviste anmodningen. Se efter en opdatering til ChatNX.
 net_err_auth	Ugyldig eller udløbet Puter-token. Opdater den i indstillingerne.
-net_err_rate	For mange anmodninger eller kvote nået. Prøv igen om lidt.
-net_err_server	Puter er midlertidigt utilgængelig. Prøv igen senere.
-net_err_rejected	Anmodningen blev afvist af Puter.
-net_err_response	Kunne ikke læse Puters svar.
+net_err_rate	Grænsen er nået: 200 beskeder i timen pr. forbindelse.
+net_err_server	AI-tjenesten er midlertidigt utilgængelig. Prøv igen senere.
+net_err_rejected	AI-tjenesten afviste anmodningen.
+net_err_response	AI-tjenesten sendte et tomt eller ulæseligt svar. Prøv igen.
 model	Tekst-AI-model
 model_image	Billede-AI-model
 language	AI- og grænsefladesprog
@@ -110,6 +111,7 @@ preview	Forhåndsvisning
 zoom	Zoom
 pair_config_file	På en pc kan du springe det over: skriv token direkte i /config/ChatNX/config.json på SD-kortet.
 net_err_model_hint	Denne model er muligvis ikke længere tilgængelig — vælg en anden i indstillingerne.
+model_not_free	Denne model er ikke længere gratis. ChatNX er skiftet tilbage til Auto.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Billedmotor: 

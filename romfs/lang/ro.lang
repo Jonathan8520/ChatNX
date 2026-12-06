@@ -88,11 +88,12 @@ validate	Confirmă
 net_err_client	Nu s-a putut iniția conexiunea securizată.
 net_err_network	Eroare de rețea. Verifică conexiunea Wi-Fi.
 net_err_timeout	Cererea a expirat. Verifică conexiunea și încearcă din nou.
+net_err_refused	Serviciul IA gratuit a refuzat cererea. Verifică dacă există o actualizare pentru ChatNX.
 net_err_auth	Token Puter nevalid sau expirat. Actualizează-l în opțiuni.
-net_err_rate	Prea multe cereri sau cotă atinsă. Încearcă din nou în scurt timp.
-net_err_server	Puter este temporar indisponibil. Încearcă mai târziu.
-net_err_rejected	Cererea a fost respinsă de Puter.
-net_err_response	Nu s-a putut citi răspunsul de la Puter.
+net_err_rate	Limită atinsă: 200 de mesaje pe oră per conexiune.
+net_err_server	Serviciul IA este temporar indisponibil. Încearcă mai târziu.
+net_err_rejected	Serviciul IA a respins cererea.
+net_err_response	Serviciul IA a trimis un răspuns gol sau ilizibil. Încearcă din nou.
 model	Model IA text
 model_image	Model IA imagine
 language	Limbă IA și interfață
@@ -110,6 +111,7 @@ preview	Previzualizare
 zoom	Zoom
 pair_config_file	Pe PC poți evita tot asta: scrie tokenul direct în /config/ChatNX/config.json de pe cardul SD.
 net_err_model_hint	Este posibil ca acest model să nu mai fie disponibil — alege altul în opțiuni.
+model_not_free	Acest model nu mai este gratuit. ChatNX a revenit la Auto.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Motor de imagine: 

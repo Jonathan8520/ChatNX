@@ -88,11 +88,12 @@ validate	Bekräfta
 net_err_client	Det gick inte att starta den säkra anslutningen.
 net_err_network	Nätverksfel. Kontrollera Wi-Fi-anslutningen.
 net_err_timeout	Begäran fick timeout. Kontrollera din anslutning och försök igen.
+net_err_refused	Den kostnadsfria AI-tjänsten nekade begäran. Kontrollera om det finns en uppdatering av ChatNX.
 net_err_auth	Ogiltig eller utgången Puter-token. Uppdatera den i alternativen.
-net_err_rate	För många begäranden eller kvot nådd. Försök igen snart.
-net_err_server	Puter är tillfälligt otillgänglig. Försök igen senare.
-net_err_rejected	Begäran avvisades av Puter.
-net_err_response	Det gick inte att läsa Puters svar.
+net_err_rate	Gränsen är nådd: 200 meddelanden per timme och anslutning.
+net_err_server	AI-tjänsten är tillfälligt otillgänglig. Försök igen senare.
+net_err_rejected	AI-tjänsten avvisade begäran.
+net_err_response	AI-tjänsten skickade ett tomt eller oläsbart svar. Försök igen.
 model	Text-AI-modell
 model_image	Bild-AI-modell
 language	AI- & gränssnittsspråk
@@ -110,6 +111,7 @@ preview	Förhandsvisning
 zoom	Zoom
 pair_config_file	På en dator kan du hoppa över detta: skriv in token direkt i /config/ChatNX/config.json på SD-kortet.
 net_err_model_hint	Den här modellen kanske inte längre är tillgänglig — välj en annan i inställningarna.
+model_not_free	Den här modellen är inte längre kostnadsfri. ChatNX har bytt tillbaka till Auto.
 datetime_format	%Y-%m-%d %H:%M
 
 engine_selected	Bildmotor: 

@@ -88,11 +88,12 @@ validate	تأكيد
 net_err_client	تعذّر بدء الاتصال الآمن.
 net_err_network	خطأ في الشبكة. تحقق من اتصال Wi-Fi.
 net_err_timeout	انتهت مهلة الطلب. تحقق من اتصالك وأعد المحاولة.
+net_err_refused	رفضت خدمة الذكاء الاصطناعي المجانية الطلب. تحقق من وجود تحديث لـ ChatNX.
 net_err_auth	رمز Puter غير صالح أو منتهي الصلاحية. حدّثه في الخيارات.
-net_err_rate	طلبات كثيرة جدًا أو تم بلوغ الحصة. أعد المحاولة قريبًا.
-net_err_server	Puter غير متاح مؤقتًا. أعد المحاولة لاحقًا.
-net_err_rejected	تم رفض الطلب من قبل Puter.
-net_err_response	تعذّرت قراءة رد Puter.
+net_err_rate	تم بلوغ الحد: 200 رسالة في الساعة لكل اتصال.
+net_err_server	خدمة الذكاء الاصطناعي غير متاحة مؤقتًا. أعد المحاولة لاحقًا.
+net_err_rejected	رفضت خدمة الذكاء الاصطناعي الطلب.
+net_err_response	أرسلت خدمة الذكاء الاصطناعي ردًا فارغًا أو غير مقروء. أعد المحاولة.
 model	نموذج ذكاء نصي
 model_image	نموذج ذكاء صور
 language	لغة الذكاء والواجهة
@@ -110,6 +111,7 @@ preview	معاينة
 zoom	تكبير
 pair_config_file	على الكمبيوتر يمكنك تجاوز ذلك: اكتب الرمز مباشرة في /config/ChatNX/config.json على بطاقة SD.
 net_err_model_hint	قد لا يكون هذا النموذج متاحًا بعد الآن — اختر نموذجًا آخر من الخيارات.
+model_not_free	لم يعد هذا النموذج مجانيًا. عاد ChatNX إلى الوضع التلقائي.
 datetime_format	%d/%m/%Y %H:%M
 
 engine_selected	محرك الصور: 

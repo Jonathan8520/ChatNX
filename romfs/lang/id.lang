@@ -88,11 +88,12 @@ validate	Konfirmasi
 net_err_client	Tidak dapat memulai koneksi aman.
 net_err_network	Kesalahan jaringan. Periksa koneksi Wi-Fi.
 net_err_timeout	Permintaan habis waktu. Periksa koneksimu dan coba lagi.
+net_err_refused	Layanan AI gratis menolak permintaan. Periksa apakah ada pembaruan ChatNX.
 net_err_auth	Token Puter tidak valid atau kedaluwarsa. Perbarui di opsi.
-net_err_rate	Terlalu banyak permintaan atau kuota tercapai. Coba lagi sebentar.
-net_err_server	Puter sementara tidak tersedia. Coba lagi nanti.
-net_err_rejected	Permintaan ditolak oleh Puter.
-net_err_response	Tidak dapat membaca respons Puter.
+net_err_rate	Batas tercapai: 200 pesan per jam per koneksi.
+net_err_server	Layanan AI sementara tidak tersedia. Coba lagi nanti.
+net_err_rejected	Permintaan ditolak oleh layanan AI.
+net_err_response	Layanan AI mengirim respons kosong atau tidak terbaca. Coba lagi.
 model	Model AI teks
 model_image	Model AI gambar
 language	Bahasa AI & antarmuka
@@ -110,6 +111,7 @@ preview	Pratinjau
 zoom	Zoom
 pair_config_file	Di PC kamu bisa melewati ini: tulis token langsung di /config/ChatNX/config.json pada kartu SD.
 net_err_model_hint	Model ini mungkin sudah tidak tersedia — pilih yang lain di opsi.
+model_not_free	Model ini tidak lagi gratis. ChatNX kembali ke mode Otomatis.
 datetime_format	%d/%m/%Y %H:%M
 
 engine_selected	Mesin gambar: 

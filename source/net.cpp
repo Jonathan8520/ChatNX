@@ -3,6 +3,7 @@
 #include "history.h"
 #include "i18n.h"
 #include "json.h"
+#include "kilo.h"
 #include "util.h"
 
 #include <SDL2/SDL.h>
@@ -24,26 +25,24 @@ static std::string asciiLower(std::string s) {
 
 // Maps a transport/HTTP failure to a stable error CODE. Runs on a network worker
 // thread, so it must NOT call uiText() — the global i18n tables are shared with
-// (and reloaded by) the render thread, and touching them here raced and crashed
-// the Usage screen. The main thread turns the code into text via netErrorText().
+// (and reloaded by) the render thread, and touching them from a worker raced
+// and crashed the app once. The main thread turns the code into text via
+// netErrorText(). The chat path uses classifyFailure() (kilo.cpp), which also
+// reads the gateway's error code.
 static NetError classifyError(long status, CURLcode cc) {
-    if (cc != CURLE_OK)
-        return (cc == CURLE_OPERATION_TIMEDOUT) ? NetError::Timeout : NetError::Network;
-    if (status == 401 || status == 403) return NetError::AuthInvalid;
-    if (status == 429)                  return NetError::RateLimited;
-    if (status >= 500)                  return NetError::ServerDown;
-    return NetError::Rejected;
+    return classifyFailure(cc != CURLE_OK, cc == CURLE_OPERATION_TIMEDOUT, status, {}, false);
 }
 
-// Localizes a NetError. MAIN THREAD ONLY (see net.h). `apiDetail` is Puter's own
-// error text, appended in parentheses when present and short.
+// Localizes a NetError. MAIN THREAD ONLY (see net.h). `apiDetail` is the
+// service's own error text, appended in parentheses when present and short.
 std::string netErrorText(const Config& cfg, NetError code, const std::string& apiDetail) {
     const char* key;
     switch (code) {
         case NetError::ClientInit:  key = "net_err_client";   break;
         case NetError::Network:     key = "net_err_network";  break;
         case NetError::Timeout:     key = "net_err_timeout";  break;
-        case NetError::AuthInvalid: key = "net_err_auth";     break;
+        case NetError::ServiceRefused: key = "net_err_refused"; break;
+        case NetError::ModelNotFree: key = "model_not_free";  break;
         case NetError::RateLimited: key = "net_err_rate";     break;
         case NetError::ServerDown:  key = "net_err_server";   break;
         case NetError::BadResponse: key = "net_err_response"; break;
@@ -53,9 +52,9 @@ std::string netErrorText(const Config& cfg, NetError code, const std::string& ap
     }
     std::string msg = uiText(cfg, key);
     if (!apiDetail.empty() && apiDetail.size() < 120) msg += " (" + apiDetail + ")";
-    // A model Puter renamed/removed comes back as a "rejected" with a model-related
-    // detail. Point the user at the fix (pick another model) instead of a dead end —
-    // the curated MODELS[] list will inevitably rot over the app's unmaintained life.
+    // A model the gateway renamed or removed comes back as a "rejected" with a
+    // model-related detail. Point the user at the fix (pick another model)
+    // instead of a dead end: free models come and go.
     if (code == NetError::Rejected && asciiLower(apiDetail).find("model") != std::string::npos) {
         msg += " ";
         msg += uiText(cfg, "net_err_model_hint");
@@ -63,102 +62,10 @@ std::string netErrorText(const Config& cfg, NetError code, const std::string& ap
     return msg;
 }
 
-// Human-readable name for a language code (e.g. "fr" -> "Français"), falling
-// back to the raw code. Pure lookup over the constexpr LANGUAGES table, so it is
-// safe to call from the network worker thread (no shared mutable state).
-static std::string languageName(const std::string& code) {
-    for (int i = 0; i < LANGUAGE_COUNT; ++i)
-        if (code == LANGUAGES[i].code) return LANGUAGES[i].name;
-    return code;
-}
-
-// System prompt: honest about what the app is (a homebrew via Puter, not an
-// official service) and tailored to the display constraints (plain text, narrow
-// screen). The renderer can't display Markdown, so we ask the model to avoid it.
-// The language is given by name and ISO code (small models follow a bare code
-// less reliably), and we state the app's hard limits so the model doesn't claim
-// capabilities it lacks (no browsing, no real-time data, no image generation).
-static std::string systemPrompt(const Config& cfg) {
-    return std::string(
-        "You are the assistant inside ChatNX, an unofficial homebrew app running on a "
-        "Nintendo Switch and talking to the Puter AI gateway. You are not a Nintendo product. "
-        "Reply only in ") + languageName(cfg.language) + " (ISO code \"" + cfg.language + "\"). "
-        "Be concise and practical — the screen is small. "
-        "You cannot browse the web or access real-time information; if asked to do so, say so "
-        "briefly instead of pretending. Image generation IS available — the app creates the "
-        "picture itself when the user asks for one, so never tell the user you cannot make images. "
-        "Use plain text only: no Markdown, no code fences, no asterisks, no headings.";
-}
-
-static std::string buildRequest(const Config& cfg, const std::vector<Message>& history,
-                                bool withTemperature) {
-    // Chat goes through the universal driver endpoint: the real request is the
-    // `args` object, wrapped in the interface/driver/method envelope.
-    std::string body = std::string("{\"interface\":\"") + CHAT_INTERFACE + "\",\"driver\":\""
-        + CHAT_DRIVER + "\",\"method\":\"complete\",\"args\":{";
-    body += "\"model\":\"" + jsonEscape(cfg.model) + "\",\"messages\":[";
-    body += "{\"role\":\"system\",\"content\":\"" + jsonEscape(systemPrompt(cfg)) + "\"}";
-    // Windowing, error-bubble removal and same-role merging all live in
-    // apiHistory (history.cpp) so they can be tested off-console; this loop only
-    // renders what comes back.
-    const std::vector<Message> turns = apiHistory(history, 16);
-    for (const Message& m : turns) {
-        body += ",{\"role\":\"" + jsonEscape(m.role) + "\",\"content\":";
-        // Image bytes were pre-read on the main thread into Message::imageData
-        // (Horizon fsdev is not thread-safe), so this worker touches no files.
-        if (!m.imageData.empty() && m.role == "user") {
-            const std::string& mp = m.imagePath;
-            std::string mime = mp.size() >= 4 && mp.substr(mp.size() - 4) == ".png"
-                ? "image/png" : "image/jpeg";
-            std::string encoded = base64Encode(m.imageData);
-            body += "[{\"type\":\"text\",\"text\":\"" + jsonEscape(m.text) + "\"},";
-            if (cfg.model.find("claude") != std::string::npos) {
-                body += "{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\""
-                    + mime + "\",\"data\":\"" + encoded + "\"}}]";
-            } else {
-                body += "{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:" + mime
-                    + ";base64," + encoded + "\"}}]";
-            }
-        } else {
-            // Never emit empty content: Puter/Claude reject a message with no content,
-            // and a generated-image assistant turn carries only an imagePath (no text).
-            std::string content = m.text;
-            if (content.empty())
-                content = m.imagePath.empty() ? " " : "[generated an image]";
-            body += "\"" + jsonEscape(content) + "\"";
-        }
-        body += "}";
-    }
-    body += "]";
-    if (withTemperature) body += ",\"temperature\":0.4";
-    body += ",\"max_tokens\":700}}";
-    return body;
-}
-
-// Strips any residual Markdown from the response (the renderer shows plain text).
-static std::string cleanAssistantText(const std::string& text) {
-    std::string out;
-    for (size_t i = 0; i < text.size();) {
-        unsigned char c = (unsigned char)text[i];
-        if (i + 1 < text.size() && ((text[i] == '*' && text[i+1] == '*') ||
-            (text[i] == '_' && text[i+1] == '_'))) { i += 2; continue; }
-        if (text[i] == '`') { ++i; continue; }
-        if ((i == 0 || text[i-1] == '\n') && text[i] == '#') {
-            while (i < text.size() && (text[i] == '#' || text[i] == ' ')) ++i;
-            continue;
-        }
-        int bytes = c < 0x80 ? 1 : ((c & 0xE0) == 0xC0 ? 2 : ((c & 0xF0) == 0xE0 ? 3 : 4));
-        if (bytes == 4) { i += std::min((size_t)4, text.size() - i); continue; }
-        out.append(text, i, std::min((size_t)bytes, text.size() - i));
-        i += bytes;
-    }
-    return out;
-}
-
 // Hard ceiling on any single HTTP response buffered in memory. Far above any
-// legitimate payload (a 1024x1024 base64 data-URL is ~2 MB) but bounds a hostile
-// or runaway endpoint — notably the foreign image-result host fetched by
-// httpGetBinary — so it can't grow the buffer until std::bad_alloc → terminate.
+// legitimate payload (the model catalog is ~625 KB, an image ~100 KB) but bounds
+// a hostile or runaway endpoint so it can't grow the buffer until
+// std::bad_alloc → terminate.
 static constexpr size_t MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
 
 static size_t curlWrite(char* ptr, size_t size, size_t nmemb, void* userdata) {
@@ -193,16 +100,21 @@ static bool httpGetBinary(const std::string& url, std::string& out) {
 
 // ---- Chat request ----------------------------------------------------------
 
-// One POST to the driver endpoint. Split out of callPuter so the temperature
-// fallback below can replay the request without duplicating the curl setup.
-static bool postChat(const Config& cfg, const std::string& body,
+// The User-Agent every request sends: honest about what is calling.
+static const char* USER_AGENT = "ChatNX/" APP_VERSION_STR;
+
+// One anonymous JSON POST. No Authorization header, on purpose: the services
+// are used without an account, and there is no credential to leak. Returns
+// false only if curl could not even start; HTTP and transport outcomes are in
+// status / cc.
+static bool postJson(const char* url, const std::string& body,
                      std::string& response, long& status, CURLcode& cc) {
     CURL* curl = curl_easy_init();
     if (!curl) return false;
     response.clear();
     curl_slist* headers = curl_slist_append(nullptr, "Content-Type: application/json; charset=utf-8");
 
-    curl_easy_setopt(curl, CURLOPT_URL, API_URL);
+    curl_easy_setopt(curl, CURLOPT_URL, url);
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
     curl_easy_setopt(curl, CURLOPT_POST, 1L);
     curl_easy_setopt(curl, CURLOPT_POSTFIELDS, body.c_str());
@@ -211,7 +123,7 @@ static bool postChat(const Config& cfg, const std::string& body,
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 90L);
-    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/2.0");
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, USER_AGENT);
 
     cc = curl_easy_perform(curl);
     status = 0;
@@ -221,44 +133,70 @@ static bool postChat(const Config& cfg, const std::string& body,
     return true;
 }
 
-static bool callPuter(const Config& cfg, const std::vector<Message>& history,
-                      std::string& answer, NetError& code, std::string& apiDetail) {
+// What one chat request produced. Exactly one of answer / failure is set.
+struct ChatOutcome {
+    std::string answer;
+    NetError    code = NetError::None;
+    std::string apiDetail;
+    bool        modelReset = false;   // the user's model stopped being free; it was replaced by auto
+};
+
+// One chat completion against `model`, with the gateway's quirks handled:
+// a 400 about temperature is replayed without it, and an empty answer gets one
+// retry on another free text model.
+static void chatOnce(const Config& cfg, const std::string& model, const std::vector<Message>& turns,
+                     bool userPicked, ChatOutcome& out) {
     std::string response;
     long status = 0;
     CURLcode cc = CURLE_OK;
-    if (!postChat(cfg, buildRequest(cfg, history, true), response, status, cc)) {
-        code = NetError::ClientInit; return false;
+    if (!postJson(KILO_CHAT_URL, buildChatBody(cfg, model, turns, true), response, status, cc)) {
+        out.code = NetError::ClientInit; return;
     }
-
-    // Some models (OpenAI's reasoning line — gpt-5.5 today) accept only their
-    // default temperature and hard-fail on ours. The set isn't knowable ahead of
-    // time, least of all for an ID typed into the "custom model" row, so rather
-    // than carry a list that rots we let the server tell us and replay once
-    // without the parameter. Every model answers fine that way; only the models
-    // that reject it lose the deliberate 0.4.
+    // Some models accept only their default temperature and hard-fail on ours.
+    // The set isn't knowable ahead of time and free models come and go, so
+    // rather than carry a list that rots, let the server tell us and replay
+    // once without the parameter.
     if (cc == CURLE_OK && status == 400 && response.find("temperature") != std::string::npos)
-        postChat(cfg, buildRequest(cfg, history, false), response, status, cc);
+        postJson(KILO_CHAT_URL, buildChatBody(cfg, model, turns, false), response, status, cc);
 
-    if (cc != CURLE_OK) {
-        code = classifyError(0, cc);
-        return false;
+    if (cc != CURLE_OK || status < 200 || status >= 300) {
+        out.code = classifyFailure(cc != CURLE_OK, cc == CURLE_OPERATION_TIMEDOUT, status, response, userPicked);
+        if (cc == CURLE_OK) out.apiDetail = extractApiError(response);
+        printf("[CHAT] model=%s curl=%d status=%ld body=%.200s\n", model.c_str(), (int)cc, status, response.c_str());
+        return;
     }
-    if (status < 200 || status >= 300) {
-        code = classifyError(status, CURLE_OK);
-        apiDetail = extractApiError(response);
-        return false;
+
+    std::string answer = cleanAssistantText(extractChatContent(response));
+    if (answer.empty()) {
+        // Every free model reasons first; now and then one spends its whole
+        // budget there and returns nothing. One retry on a different free text
+        // model, never the one that just failed.
+        std::vector<std::string> candidates(std::begin(TEXT_RETRY_FALLBACK), std::end(TEXT_RETRY_FALLBACK));
+        std::string other = retryModel(candidates, extractResponseModel(response));
+        printf("[CHAT] empty answer from %s, retrying on %s\n",
+               extractResponseModel(response).c_str(), other.c_str());
+        if (!other.empty() && postJson(KILO_CHAT_URL, buildChatBody(cfg, other, turns, true), response, status, cc)
+                && cc == CURLE_OK && status >= 200 && status < 300)
+            answer = cleanAssistantText(extractChatContent(response));
     }
-    // /drivers/call can answer HTTP 200 with the failure inside the body, so a
-    // 2xx is not proof of success on its own (same guard as generateImage).
-    if (response.find("\"success\":true") == std::string::npos) {
-        code = NetError::Rejected;
-        apiDetail = extractApiError(response);
-        return false;
+    if (answer.empty()) { out.code = NetError::BadResponse; return; }
+    out.answer = answer;
+}
+
+static bool callChat(const Config& cfg, const std::vector<Message>& history, ChatOutcome& out) {
+    const std::vector<Message> turns = apiHistory(history, 16);
+    bool userPicked = userPickedModel(cfg);
+    chatOnce(cfg, textModelFor(cfg), turns, userPicked, out);
+    if (out.code == NetError::ModelNotFree) {
+        // The model the user picked is no longer free. Say so (the main thread
+        // resets the setting) and still answer, through the free router.
+        Config fallback = cfg;
+        fallback.model = MODEL_AUTO;
+        out = ChatOutcome{};
+        chatOnce(fallback, textModelFor(fallback), turns, false, out);
+        out.modelReset = true;
     }
-    answer = extractAssistantText(response);
-    if (answer.empty()) { code = NetError::BadResponse; return false; }
-    answer = cleanAssistantText(answer);
-    return true;
+    return out.code == NetError::None;
 }
 
 // MAIN THREAD ONLY: pre-read every image the request will embed, so the worker
@@ -277,15 +215,15 @@ static void preloadRequestImages(std::vector<Message>& history, const std::strin
 
 static int SDLCALL requestThread(void* userdata) {
     RequestJob* job = static_cast<RequestJob*>(userdata);
-    std::string answer, apiDetail;
-    NetError code = NetError::None;
-    bool ok = callPuter(job->config, job->history, answer, code, apiDetail);
+    ChatOutcome out;
+    bool ok = callChat(job->config, job->history, out);
     {
         std::lock_guard<std::mutex> lock(job->state->resultMutex);
-        job->state->resultText      = ok ? answer : std::string();
-        job->state->resultError     = !ok;
-        job->state->resultErrorCode = code;
-        job->state->resultApiDetail = apiDetail;
+        job->state->resultText       = ok ? out.answer : std::string();
+        job->state->resultError      = !ok;
+        job->state->resultErrorCode  = out.code;
+        job->state->resultApiDetail  = out.apiDetail;
+        job->state->resultModelReset = out.modelReset;
         job->state->resultReady = true;
     }
     job->state->busy.store(false);
@@ -301,7 +239,7 @@ void startRequest(AppState& state, const std::string& imagePath) {
     RequestJob* job = new RequestJob{&state, state.config, state.messages};
     preloadRequestImages(job->history, imagePath);   // main-thread file reads
     SDL_Thread* thread = SDL_CreateThreadWithStackSize(
-        requestThread, "puter-http", 2 * 1024 * 1024, job);
+        requestThread, "chat-http", 2 * 1024 * 1024, job);
     if (!thread) {
         delete job;
         state.busy.store(false);
@@ -343,16 +281,13 @@ static bool lastUserImageHeuristic(const std::vector<Message>& history, std::str
     return false;
 }
 
-// Classifier: asks a small reliable model (gpt-5.4-nano) whether the user's turn
-// is an image request, and if so extracts a vivid English prompt via a
+// Classifier: asks the free router whether the user's turn is an image request, and if so extracts a vivid English prompt via a
 // generate_image tool call. Worker-thread only (no uiText). A CLEAN "CHAT" verdict
 // returns false; but if the classifier is UNREACHABLE (network / model removed) we
 // fall back to lastUserImageHeuristic so the image feature can't silently vanish.
 static bool classifyImageIntent(const Config& cfg, const std::vector<Message>& history,
                                 std::string& outPrompt) {
     if (history.empty()) return false;
-    CURL* curl = curl_easy_init();
-    if (!curl) return false;
 
     // The confirmation clause is deliberately conditional. Worded as a plain "a
     // 'yes' also counts", the router fired on a bare "oui" with nothing proposed
@@ -377,9 +312,7 @@ static bool classifyImageIntent(const Config& cfg, const std::vector<Message>& h
 
     // Feed the last few turns so references like "yes, generate it" resolve to the
     // image actually discussed, instead of a generic hallucinated prompt.
-    std::string body = std::string("{\"interface\":\"") + CHAT_INTERFACE + "\",\"driver\":\""
-        + CHAT_DRIVER + "\",\"method\":\"complete\",\"args\":{";
-    body += "\"model\":\"gpt-5.4-nano\",\"messages\":[";
+    std::string body = std::string("{\"model\":\"") + TEXT_MODEL_AUTO + "\",\"messages\":[";
     body += "{\"role\":\"system\",\"content\":\"" + jsonEscape(SYS) + "\"}";
     // Same shaping as the chat request: without it the retries left behind by a
     // failed turn arrive glued together, and the router reads gibberish.
@@ -390,31 +323,19 @@ static bool classifyImageIntent(const Config& cfg, const std::vector<Message>& h
         std::string role = (m.role == "user") ? "user" : "assistant";
         body += ",{\"role\":\"" + role + "\",\"content\":\"" + jsonEscape(text) + "\"}";
     }
-    body += "],\"tools\":" + std::string(TOOLS) + ",\"tool_choice\":\"auto\",\"max_tokens\":320}}";
+    body += "],\"tools\":" + std::string(TOOLS) + ",\"tool_choice\":\"auto\",\"max_tokens\":2000,"
+            "\"reasoning\":{\"effort\":\"low\"},\"include_reasoning\":false}";
 
     std::string response;
-    curl_slist* headers = curl_slist_append(nullptr, "Content-Type: application/json; charset=utf-8");
-    curl_easy_setopt(curl, CURLOPT_URL, API_URL);
-    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-    curl_easy_setopt(curl, CURLOPT_POST, 1L);
-    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, body.c_str());
-    curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, (long)body.size());
-    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curlWrite);
-    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
-    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
-    curl_easy_setopt(curl, CURLOPT_USERAGENT, "ChatNX/2.0");
-    CURLcode cc = curl_easy_perform(curl);
     long status = 0;
-    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
-    curl_slist_free_all(headers);
-    curl_easy_cleanup(curl);
+    CURLcode cc = CURLE_OK;
+    if (!postJson(KILO_CHAT_URL, body, response, status, cc)) return false;
 
     if (cc != CURLE_OK || status < 200 || status >= 300)
         return lastUserImageHeuristic(history, outPrompt);   // router unreachable/removed → keyword fallback
-    if (response.find("\"tool_calls\"") == std::string::npos) return false;  // clean CHAT verdict
-    std::string args = jsonStringValue(response, "arguments");   // -> {"prompt":"..."}
-    std::string prompt = jsonStringValue(args, "prompt");
+    std::string name, args;
+    if (!extractToolCall(response, name, args) || name != "generate_image") return false;  // clean CHAT verdict
+    std::string prompt = jsonObjectString(args, "prompt");
     if (prompt.empty()) return false;
     outPrompt = prompt;
     return true;
@@ -492,20 +413,20 @@ static int SDLCALL smartThread(void* userdata) {
     std::string imagePrompt;
     bool wantImage = classifyImageIntent(job->config, job->history, imagePrompt);
 
-    std::string answer, apiDetail;
+    ChatOutcome out;
     std::vector<unsigned char> imageBytes;
-    NetError code = NetError::None;
     bool ok = wantImage
-        ? generateImage(job->config, imagePrompt, imageBytes, code, apiDetail)
-        : callPuter(job->config, job->history, answer, code, apiDetail);
+        ? generateImage(job->config, imagePrompt, imageBytes, out.code, out.apiDetail)
+        : callChat(job->config, job->history, out);
     {
         std::lock_guard<std::mutex> lock(st->resultMutex);
-        st->resultText       = (ok && !wantImage) ? answer : std::string();
+        st->resultText       = (ok && !wantImage) ? out.answer : std::string();
         st->resultImageBytes = (ok &&  wantImage) ? std::move(imageBytes) : std::vector<unsigned char>();
         st->resultError      = !ok;
-        st->resultErrorCode = code;
-        st->resultApiDetail = apiDetail;
-        st->resultReady     = true;
+        st->resultErrorCode  = out.code;
+        st->resultApiDetail  = out.apiDetail;
+        st->resultModelReset = out.modelReset;
+        st->resultReady      = true;
     }
     st->busy.store(false);
     delete job;
@@ -522,7 +443,7 @@ static void startSmartRequestCore(AppState& state, std::vector<Message> history,
     RequestJob* job = new RequestJob{&state, state.config, std::move(history)};
     preloadRequestImages(job->history, {});   // main-thread file reads (historical images)
     SDL_Thread* thread = SDL_CreateThreadWithStackSize(
-        smartThread, "puter-smart", 2 * 1024 * 1024, job);
+        smartThread, "chat-smart", 2 * 1024 * 1024, job);
     if (!thread) {
         delete job;
         state.busy.store(false);

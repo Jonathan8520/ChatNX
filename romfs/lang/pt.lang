@@ -88,11 +88,12 @@ validate	Confirmar
 net_err_client	Não foi possível iniciar a ligação segura.
 net_err_network	Erro de rede. Verifique a ligação Wi-Fi.
 net_err_timeout	O pedido expirou. Verifique a sua ligação e tente novamente.
+net_err_refused	O serviço de IA gratuito recusou o pedido. Verifique se há uma atualização do ChatNX.
 net_err_auth	Token Puter inválido ou expirado. Atualize-o nas opções.
-net_err_rate	Demasiados pedidos ou quota atingida. Tente novamente em breve.
-net_err_server	O Puter está temporariamente indisponível. Tente mais tarde.
-net_err_rejected	O pedido foi recusado pelo Puter.
-net_err_response	Não foi possível ler a resposta do Puter.
+net_err_rate	Limite atingido: 200 mensagens por hora e por ligação.
+net_err_server	O serviço de IA está temporariamente indisponível. Tente mais tarde.
+net_err_rejected	O serviço de IA rejeitou o pedido.
+net_err_response	O serviço de IA enviou uma resposta vazia ou ilegível. Tente novamente.
 model	Modelo IA de texto
 model_image	Modelo IA de imagem
 language	Idioma IA e interface
@@ -110,6 +111,7 @@ preview	Pré-visualização
 zoom	Zoom
 pair_config_file	No PC também é possível evitar isto: escreva o token diretamente em /config/ChatNX/config.json no cartão SD.
 net_err_model_hint	Este modelo pode já não estar disponível — escolha outro nas opções.
+model_not_free	Este modelo deixou de ser gratuito. O ChatNX voltou ao Auto.
 datetime_format	%d/%m/%Y %H:%M
 
 engine_selected	Motor de imagem: 

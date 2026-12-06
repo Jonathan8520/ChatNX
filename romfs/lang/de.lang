@@ -88,11 +88,12 @@ validate	Bestätigen
 net_err_client	Sichere Verbindung konnte nicht hergestellt werden.
 net_err_network	Netzwerkfehler. Überprüfe die WLAN-Verbindung.
 net_err_timeout	Zeitüberschreitung der Anfrage. Prüfe deine Verbindung und versuche es erneut.
+net_err_refused	Der kostenlose KI-Dienst hat die Anfrage verweigert. Prüfe, ob es ein Update für ChatNX gibt.
 net_err_auth	Ungültiger oder abgelaufener Puter-Token. Aktualisiere ihn in den Optionen.
-net_err_rate	Zu viele Anfragen oder Kontingent erreicht. Versuche es gleich erneut.
-net_err_server	Puter ist vorübergehend nicht verfügbar. Versuche es später erneut.
-net_err_rejected	Die Anfrage wurde von Puter abgelehnt.
-net_err_response	Puters Antwort konnte nicht gelesen werden.
+net_err_rate	Limit erreicht: 200 Nachrichten pro Stunde und Verbindung.
+net_err_server	Der KI-Dienst ist vorübergehend nicht verfügbar. Versuche es später erneut.
+net_err_rejected	Der KI-Dienst hat die Anfrage abgelehnt.
+net_err_response	Der KI-Dienst hat eine leere oder unlesbare Antwort gesendet. Versuche es erneut.
 model	Text-KI-Modell
 model_image	Bild-KI-Modell
 language	KI- & UI-Sprache
@@ -110,6 +111,7 @@ preview	Vorschau
 zoom	Zoom
 pair_config_file	Am PC geht es auch ohne: Trage das Token direkt in /config/ChatNX/config.json auf der SD-Karte ein.
 net_err_model_hint	Dieses Modell ist möglicherweise nicht mehr verfügbar — wähle in den Optionen ein anderes.
+model_not_free	Dieses Modell ist nicht mehr kostenlos. ChatNX hat wieder auf Automatisch umgestellt.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Bild-Engine: 

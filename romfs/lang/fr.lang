@@ -100,12 +100,14 @@ validate	Valider
 net_err_client	Impossible d'établir la connexion sécurisée.
 net_err_network	Erreur réseau. Vérifiez la connexion Wi-Fi.
 net_err_timeout	La requête a expiré. Vérifiez votre connexion et réessayez.
+net_err_refused	Le service d'IA gratuit a refusé la requête. Vérifiez s'il existe une mise à jour de ChatNX.
 net_err_auth	Jeton Puter invalide ou expiré. Mettez-le à jour dans les options.
-net_err_rate	Trop de requêtes ou quota atteint. Réessayez dans un instant.
-net_err_server	Puter est temporairement indisponible. Réessayez plus tard.
-net_err_rejected	La requête a été refusée par Puter.
-net_err_response	Impossible de lire la réponse de Puter.
+net_err_rate	Limite atteinte : 200 messages par heure et par connexion.
+net_err_server	Le service d'IA est temporairement indisponible. Réessayez plus tard.
+net_err_rejected	Le service d'IA a rejeté la requête.
+net_err_response	Le service d'IA a renvoyé une réponse vide ou illisible. Réessayez.
 net_err_model_hint	Ce modèle n'est peut-être plus disponible — choisissez-en un autre dans les options.
+model_not_free	Ce modèle n'est plus gratuit. ChatNX est repassé sur Auto.
 model	Modèle IA texte
 model_image	Modèle IA image
 language	Langue IA & interface

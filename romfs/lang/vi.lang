@@ -88,11 +88,12 @@ validate	Xác nhận
 net_err_client	Không thể bắt đầu kết nối bảo mật.
 net_err_network	Lỗi mạng. Kiểm tra kết nối Wi-Fi.
 net_err_timeout	Yêu cầu đã hết thời gian chờ. Kiểm tra kết nối và thử lại.
+net_err_refused	Dịch vụ AI miễn phí đã từ chối yêu cầu. Hãy kiểm tra bản cập nhật ChatNX.
 net_err_auth	Token Puter không hợp lệ hoặc đã hết hạn. Cập nhật trong tùy chọn.
-net_err_rate	Quá nhiều yêu cầu hoặc đã đạt hạn mức. Thử lại sau giây lát.
-net_err_server	Puter tạm thời không khả dụng. Thử lại sau.
-net_err_rejected	Yêu cầu đã bị Puter từ chối.
-net_err_response	Không thể đọc phản hồi của Puter.
+net_err_rate	Đã đạt giới hạn: 200 tin nhắn mỗi giờ cho mỗi kết nối.
+net_err_server	Dịch vụ AI tạm thời không khả dụng. Thử lại sau.
+net_err_rejected	Yêu cầu đã bị dịch vụ AI từ chối.
+net_err_response	Dịch vụ AI trả về phản hồi trống hoặc không đọc được. Hãy thử lại.
 model	Mô hình AI văn bản
 model_image	Mô hình AI hình ảnh
 language	Ngôn ngữ AI & giao diện
@@ -110,6 +111,7 @@ preview	Xem trước
 zoom	Thu phóng
 pair_config_file	Trên PC bạn có thể bỏ qua bước này: ghi token trực tiếp vào /config/ChatNX/config.json trên thẻ SD.
 net_err_model_hint	Mô hình này có thể không còn khả dụng — hãy chọn mô hình khác trong tùy chọn.
+model_not_free	Mô hình này không còn miễn phí. ChatNX đã chuyển về chế độ Tự động.
 datetime_format	%d/%m/%Y %H:%M
 
 engine_selected	Công cụ ảnh: 

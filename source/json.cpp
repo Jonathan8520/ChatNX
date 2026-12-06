@@ -1,4 +1,5 @@
 #include "json.h"
+#include "cJSON.h"
 
 #include <cstdlib>
 #include <cstring>
@@ -101,66 +102,96 @@ bool jsonBoolValue(const std::string& json, const char* key, bool fallback) {
     return fallback;
 }
 
-double jsonNumberAfter(const std::string& json, const char* key, size_t start) {
-    size_t pos = json.find(std::string("\"") + key + "\"", start);
-    if (pos == std::string::npos || (pos = json.find(':', pos)) == std::string::npos) return 0;
-    return std::strtod(json.c_str() + pos + 1, nullptr);
+namespace {
+
+// Owns a parsed document for the duration of one helper call.
+struct Doc {
+    cJSON* root;
+    explicit Doc(const std::string& json) : root(cJSON_ParseWithLength(json.data(), json.size())) {}
+    ~Doc() { cJSON_Delete(root); }
+    Doc(const Doc&) = delete;
+    Doc& operator=(const Doc&) = delete;
+};
+
+// choices[0].message, or null.
+const cJSON* firstMessage(const cJSON* root) {
+    const cJSON* choices = cJSON_GetObjectItemCaseSensitive(root, "choices");
+    const cJSON* first = cJSON_IsArray(choices) ? cJSON_GetArrayItem(choices, 0) : nullptr;
+    return first ? cJSON_GetObjectItemCaseSensitive(first, "message") : nullptr;
 }
 
-// Pulls the assistant's reply out of a /drivers/call chat response. It always
-// lives at result.message.content, but the shape depends on which provider the
-// `ai-chat` driver routed to:
-//   OpenAI / Gemini / DeepSeek — content is a plain string.
-//   Anthropic — content is an ARRAY of typed blocks, and reasoning models emit a
-//     "thinking" block BEFORE the answer, so taking the first block blindly would
-//     show the model's private reasoning instead of its reply. We take the first
-//     block whose type is "text".
-// Anything else (notably content:null, which is what a tool-call turn returns)
-// yields an empty string, which the caller treats as a bad response.
-std::string extractAssistantText(const std::string& json) {
-    size_t result = json.find("\"result\"");
-    if (result == std::string::npos) return {};
-    size_t message = json.find("\"message\"", result);
-    if (message == std::string::npos) return {};
-    size_t content = json.find("\"content\"", message);
-    if (content == std::string::npos) return {};
-    size_t colon = json.find(':', content + 9);
-    if (colon == std::string::npos) return {};
-    size_t v = colon + 1;
-    while (v < json.size() && isSpace(json[v])) ++v;
-    if (v >= json.size()) return {};
+std::string stringOf(const cJSON* item) {
+    return (cJSON_IsString(item) && item->valuestring) ? std::string(item->valuestring) : std::string();
+}
 
+}  // namespace
+
+std::string extractChatContent(const std::string& json) {
+    Doc doc(json);
+    const cJSON* content = cJSON_GetObjectItemCaseSensitive(firstMessage(doc.root), "content");
+    if (cJSON_IsString(content)) return stringOf(content);
+    // Some providers send the content as an array of typed parts. Keep the text
+    // parts only: a reasoning part is the model's private scratchpad, not the
+    // answer, and must never be shown as if it were.
     std::string out;
-    if (json[v] == '"') {                       // string content — done
-        if (!parseJsonStringAt(json, v, out)) return {};
-        return out;
+    if (cJSON_IsArray(content)) {
+        const cJSON* part = nullptr;
+        cJSON_ArrayForEach(part, content) {
+            if (stringOf(cJSON_GetObjectItemCaseSensitive(part, "type")) != "text") continue;
+            std::string text = stringOf(cJSON_GetObjectItemCaseSensitive(part, "text"));
+            if (text.empty()) continue;
+            if (!out.empty()) out += "\n";
+            out += text;
+        }
     }
-    if (json[v] != '[') return {};              // null, or a shape we don't know
-
-    static const char* MARK = "\"type\":\"text\"";
-    size_t end   = json.find(']', v);
-    size_t block = json.find(MARK, v);
-    if (block == std::string::npos) return {};
-    if (end != std::string::npos && block > end) return {};   // marker is past the array
-    size_t text = json.find("\"text\"", block + std::strlen(MARK));
-    if (text == std::string::npos) return {};
-    size_t tcolon = json.find(':', text + 6);
-    if (tcolon == std::string::npos) return {};
-    size_t q = tcolon + 1;
-    while (q < json.size() && isSpace(json[q])) ++q;
-    if (q >= json.size() || json[q] != '"') return {};
-    if (!parseJsonStringAt(json, q, out)) return {};
     return out;
+}
+
+bool extractToolCall(const std::string& json, std::string& name, std::string& arguments) {
+    Doc doc(json);
+    const cJSON* calls = cJSON_GetObjectItemCaseSensitive(firstMessage(doc.root), "tool_calls");
+    const cJSON* first = cJSON_IsArray(calls) ? cJSON_GetArrayItem(calls, 0) : nullptr;
+    const cJSON* fn = first ? cJSON_GetObjectItemCaseSensitive(first, "function") : nullptr;
+    if (!fn) return false;
+    name = stringOf(cJSON_GetObjectItemCaseSensitive(fn, "name"));
+    const cJSON* args = cJSON_GetObjectItemCaseSensitive(fn, "arguments");
+    if (cJSON_IsString(args)) {
+        arguments = stringOf(args);
+    } else if (cJSON_IsObject(args)) {        // a few providers send the object itself
+        char* printed = cJSON_PrintUnformatted(args);
+        arguments = printed ? printed : "";
+        cJSON_free(printed);
+    } else {
+        arguments.clear();
+    }
+    return !name.empty();
+}
+
+std::string jsonObjectString(const std::string& json, const char* key) {
+    Doc doc(json);
+    return stringOf(cJSON_GetObjectItemCaseSensitive(doc.root, key));
+}
+
+std::string extractResponseModel(const std::string& json) {
+    Doc doc(json);
+    return stringOf(cJSON_GetObjectItemCaseSensitive(doc.root, "model"));
 }
 
 std::string extractApiError(const std::string& json) {
-    size_t error = json.find("\"error\"");
-    size_t message = json.find("\"message\"", error == std::string::npos ? 0 : error);
-    if (message == std::string::npos) return {};
-    size_t colon = json.find(':', message + 9);
-    if (colon == std::string::npos) return {};   // no ':' after "message": bail
-    size_t quote = json.find('"', colon + 1);
-    std::string out;
-    parseJsonStringAt(json, quote, out);
-    return out;
+    Doc doc(json);
+    if (!doc.root) return {};
+    const cJSON* error = cJSON_GetObjectItemCaseSensitive(doc.root, "error");
+    if (cJSON_IsObject(error)) {
+        std::string msg = stringOf(cJSON_GetObjectItemCaseSensitive(error, "message"));
+        if (!msg.empty()) return msg;
+    }
+    std::string msg = stringOf(cJSON_GetObjectItemCaseSensitive(doc.root, "message"));
+    if (!msg.empty()) return msg;
+    return stringOf(error);                   // {"error":"plain text"}
+}
+
+std::string extractApiErrorCode(const std::string& json) {
+    Doc doc(json);
+    const cJSON* error = cJSON_GetObjectItemCaseSensitive(doc.root, "error");
+    return stringOf(cJSON_GetObjectItemCaseSensitive(error, "code"));
 }

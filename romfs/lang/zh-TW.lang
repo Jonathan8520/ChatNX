@@ -88,11 +88,12 @@ validate	確認
 net_err_client	無法建立安全連線。
 net_err_network	網路錯誤。請檢查 Wi-Fi 連線。
 net_err_timeout	請求逾時。請檢查連線後重試。
+net_err_refused	免費 AI 服務拒絕了請求。請檢查 ChatNX 是否有更新。
 net_err_auth	Puter 權杖無效或已過期。請在選項中更新。
-net_err_rate	請求過多或已達配額。請稍後重試。
-net_err_server	Puter 暫時無法使用。請稍後重試。
-net_err_rejected	請求被 Puter 拒絕。
-net_err_response	無法讀取 Puter 的回應。
+net_err_rate	已達上限：每個連線每小時最多 200 則訊息。
+net_err_server	AI 服務暫時無法使用。請稍後重試。
+net_err_rejected	請求被 AI 服務拒絕。
+net_err_response	AI 服務傳回的回應為空或無法讀取。請重試。
 model	文字 AI 模型
 model_image	圖像 AI 模型
 language	AI 與介面語言
@@ -110,6 +111,7 @@ preview	預覽
 zoom	縮放
 pair_config_file	在電腦上也可以跳過這一步：直接在 SD 卡的 /config/ChatNX/config.json 中填入權杖。
 net_err_model_hint	此模型可能已無法使用 — 請在選項中選擇其他模型。
+model_not_free	此模型已不再免費。ChatNX 已切換回「自動」。
 datetime_format	%Y/%m/%d %H:%M
 
 engine_selected	圖像引擎：

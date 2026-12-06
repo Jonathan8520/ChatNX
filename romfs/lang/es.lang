@@ -88,11 +88,12 @@ validate	Confirmar
 net_err_client	No se pudo iniciar la conexión segura.
 net_err_network	Error de red. Comprueba la conexión Wi-Fi.
 net_err_timeout	La solicitud agotó el tiempo de espera. Comprueba tu conexión e inténtalo de nuevo.
+net_err_refused	El servicio gratuito de IA ha rechazado la solicitud. Comprueba si hay una actualización de ChatNX.
 net_err_auth	Token de Puter no válido o caducado. Actualízalo en las opciones.
-net_err_rate	Demasiadas solicitudes o cuota alcanzada. Inténtalo de nuevo en breve.
-net_err_server	Puter no está disponible temporalmente. Inténtalo más tarde.
-net_err_rejected	La solicitud fue rechazada por Puter.
-net_err_response	No se pudo leer la respuesta de Puter.
+net_err_rate	Límite alcanzado: 200 mensajes por hora y por conexión.
+net_err_server	El servicio de IA no está disponible temporalmente. Inténtalo más tarde.
+net_err_rejected	El servicio de IA ha rechazado la solicitud.
+net_err_response	El servicio de IA ha enviado una respuesta vacía o ilegible. Inténtalo de nuevo.
 model	Modelo IA de texto
 model_image	Modelo IA de imagen
 language	Idioma IA e interfaz
@@ -110,6 +111,7 @@ preview	Vista previa
 zoom	Zoom
 pair_config_file	En un PC también puedes evitar todo esto: escribe el token directamente en /config/ChatNX/config.json de la tarjeta SD.
 net_err_model_hint	Puede que este modelo ya no esté disponible: elige otro en las opciones.
+model_not_free	Este modelo ya no es gratuito. ChatNX ha vuelto a Auto.
 datetime_format	%d/%m/%Y %H:%M
 
 engine_selected	Motor de imagen: 

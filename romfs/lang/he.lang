@@ -88,11 +88,12 @@ validate	אישור
 net_err_client	לא ניתן היה להתחיל את החיבור המאובטח.
 net_err_network	שגיאת רשת. בדוק את חיבור ה-Wi-Fi.
 net_err_timeout	תם הזמן הקצוב לבקשה. בדוק את החיבור ונסה שוב.
+net_err_refused	שירות ה-AI החינמי דחה את הבקשה. בדוק אם יש עדכון ל-ChatNX.
 net_err_auth	אסימון Puter לא חוקי או שפג תוקפו. עדכן אותו באפשרויות.
-net_err_rate	יותר מדי בקשות או שהמכסה מוצתה. נסה שוב בקרוב.
-net_err_server	Puter אינו זמין באופן זמני. נסה שוב מאוחר יותר.
-net_err_rejected	הבקשה נדחתה על ידי Puter.
-net_err_response	לא ניתן היה לקרוא את התגובה של Puter.
+net_err_rate	הגעת למגבלה: 200 הודעות בשעה לכל חיבור.
+net_err_server	שירות ה-AI אינו זמין באופן זמני. נסה שוב מאוחר יותר.
+net_err_rejected	שירות ה-AI דחה את הבקשה.
+net_err_response	שירות ה-AI שלח תגובה ריקה או לא קריאה. נסה שוב.
 model	מודל AI טקסט
 model_image	מודל AI תמונה
 language	שפת AI וממשק
@@ -110,6 +111,7 @@ preview	תצוגה מקדימה
 zoom	זום
 pair_config_file	במחשב אפשר לדלג על זה: כתוב את הטוקן ישירות בקובץ /config/ChatNX/config.json בכרטיס ה-SD.
 net_err_model_hint	ייתכן שהמודל הזה כבר אינו זמין — בחר אחר באפשרויות.
+model_not_free	המודל הזה כבר אינו חינמי. ChatNX חזר למצב אוטומטי.
 datetime_format	%d/%m/%Y %H:%M
 
 engine_selected	מנוע תמונה: 

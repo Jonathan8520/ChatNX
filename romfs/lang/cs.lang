@@ -88,11 +88,12 @@ validate	Potvrdit
 net_err_client	Nepodařilo se navázat zabezpečené připojení.
 net_err_network	Chyba sítě. Zkontrolujte připojení Wi-Fi.
 net_err_timeout	Časový limit požadavku vypršel. Zkontrolujte připojení a zkuste to znovu.
+net_err_refused	Bezplatná služba AI odepřela přístup. Zkontrolujte, zda není k dispozici aktualizace ChatNX.
 net_err_auth	Neplatný nebo vypršelý Puter token. Aktualizujte jej v možnostech.
-net_err_rate	Příliš mnoho požadavků nebo dosažen limit. Zkuste to za chvíli znovu.
-net_err_server	Puter je dočasně nedostupný. Zkuste to později.
-net_err_rejected	Požadavek byl odmítnut službou Puter.
-net_err_response	Nepodařilo se přečíst odpověď služby Puter.
+net_err_rate	Dosažen limit: 200 zpráv za hodinu na jedno připojení.
+net_err_server	Služba AI je dočasně nedostupná. Zkuste to později.
+net_err_rejected	Služba AI požadavek odmítla.
+net_err_response	Služba AI vrátila prázdnou nebo nečitelnou odpověď. Zkuste to znovu.
 model	Textový model AI
 model_image	Obrazový model AI
 language	Jazyk AI a rozhraní
@@ -110,6 +111,7 @@ preview	Náhled
 zoom	Přiblížení
 pair_config_file	Na počítači se tomu můžeš vyhnout: zapiš token přímo do /config/ChatNX/config.json na SD kartě.
 net_err_model_hint	Tento model už možná není dostupný — vyber jiný v možnostech.
+model_not_free	Tento model už není zdarma. ChatNX se přepnul zpět na Auto.
 datetime_format	%d.%m.%Y %H:%M
 
 engine_selected	Obrazový engine: 
