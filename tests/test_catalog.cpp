@@ -106,6 +106,17 @@ int run_catalog() {
         is("no vision model at all -> last-resort default", visionModelFor(textOnly, autoCfg) == VISION_MODEL_FALLBACK);
     }
 
+    check::section("visionCandidates");
+    {
+        std::vector<std::string> v = visionCandidates(cat);
+        is("all free vision models, preferred first, router last",
+           v.size() == 3 && v[0] == "nvidia/nemotron-3.5-super-vl:free" && v[1] == "stealth/tinsel-alpha"
+           && v[2] == "openrouter/free");
+        ModelCatalog none;
+        is("unknown catalog -> the fallback alone",
+           visionCandidates(none).size() == 1 && visionCandidates(none)[0] == VISION_MODEL_FALLBACK);
+    }
+
     check::section("tools, retry list, free ids");
     {
         ModelCatalog c;

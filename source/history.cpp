@@ -6,15 +6,40 @@ static bool isPlainText(const Message& m) {
     return m.imageData.empty() && m.imagePath.empty();
 }
 
+static bool hasPicture(const Message& m) {
+    return !m.imagePath.empty() || !m.imageData.empty();
+}
+
+int latestUserImage(const std::vector<Message>& history) {
+    for (int i = (int)history.size() - 1; i >= 0; --i)
+        if (history[i].role == "user" && hasPicture(history[i])) return i;
+    return -1;
+}
+
+bool carriesImage(const std::vector<Message>& turns) {
+    for (const Message& m : turns)
+        if (m.role == "user" && !m.imageData.empty()) return true;
+    return false;
+}
+
 std::vector<Message> apiHistory(const std::vector<Message>& history, size_t maxTurns) {
     // Order matters: drop and merge FIRST, window last, so maxTurns counts real
     // conversational turns. Windowing first let error bubbles eat the budget --
     // three failed sends in a row consumed half a six-turn window and pushed the
     // assistant's replies out of view entirely, which is how the image router
     // ended up judging a bare "oui" with no conversation around it.
+    const int keep = latestUserImage(history);
     std::vector<Message> merged;
-    for (const Message& m : history) {
-        if (m.role == "error") continue;   // UI-only bubble, not a valid API role
+    for (int i = 0; i < (int)history.size(); ++i) {
+        if (history[i].role == "error") continue;   // UI-only bubble, not a valid API role
+        Message m = history[i];
+        // Older screenshots go as a note, BEFORE merging, so the turn becomes
+        // plain text and joins its neighbours like any other.
+        if (m.role == "user" && i != keep && hasPicture(m)) {
+            m.text = m.text.empty() ? EARLIER_SCREENSHOT_NOTE : m.text + "\n" + EARLIER_SCREENSHOT_NOTE;
+            m.imagePath.clear();
+            m.imageData.clear();
+        }
 
         if (!merged.empty() && merged.back().role == m.role
             && isPlainText(merged.back()) && isPlainText(m)

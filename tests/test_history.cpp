@@ -84,6 +84,70 @@ int run_history() {
            apiHistory(h, 16).size() == 2 && apiHistory(h, 16)[1].imagePath == "/img/gen.png");
     }
 
+    check::section("only the latest screenshot is sent");
+    {
+        // kilo-auto/free rejects the whole request if any message holds an
+        // image, so an early screenshot must not ride along with every later
+        // question as bytes.
+        std::vector<Message> h = {
+            msg("user", "what is this?", "/img/old.jpg", "OLD"),
+            msg("assistant", "A menu."),
+            msg("user", "and this one?", "/img/new.jpg", "NEW"),
+            msg("assistant", "A map."),
+            msg("user", "thanks"),
+        };
+        std::vector<Message> out = apiHistory(h, 16);
+        is("one image left", carriesImage(out));
+        int withBytes = 0;
+        for (const Message& m : out) if (!m.imageData.empty()) ++withBytes;
+        is("exactly one turn carries bytes", withBytes == 1);
+        is("it is the latest", out.size() == 5 && out[2].imageData == "NEW" && out[2].imagePath == "/img/new.jpg");
+        is("older one becomes a note",
+           out[0].text == "what is this?\n[screenshot sent earlier]" && out[0].imageData.empty()
+           && out[0].imagePath.empty(), out[0].text);
+        is("latestUserImage finds it", latestUserImage(h) == 2);
+    }
+    {
+        // A screenshot asked about earlier, then a text follow-up: the picture
+        // is still the latest one, so it is still sent (to a vision model).
+        std::vector<Message> h = {msg("user", "translate", "/img/jp.jpg", "JP"),
+                                  msg("assistant", "It says hello."), msg("user", "and the second line?")};
+        std::vector<Message> out = apiHistory(h, 16);
+        is("follow-up keeps the screenshot", carriesImage(out) && out[0].imageData == "JP");
+    }
+    {
+        std::vector<Message> h = {msg("user", "", "/img/a.jpg", "A"), msg("assistant", "ok"),
+                                  msg("user", "", "/img/b.jpg", "B")};
+        std::vector<Message> out = apiHistory(h, 16);
+        is("image without text -> the note alone", out[0].text == "[screenshot sent earlier]", out[0].text);
+    }
+    {
+        // Once it is plain text, an older image turn merges with its neighbour
+        // instead of leaving two user turns in a row.
+        std::vector<Message> h = {msg("user", "look", "/img/a.jpg", "A"), msg("error", "network error"),
+                                  msg("user", "hello?"), msg("assistant", "hi"),
+                                  msg("user", "now this", "/img/b.jpg", "B")};
+        std::vector<Message> out = apiHistory(h, 16);
+        is("note turn merges with the retry",
+           shape(out) == "user:look\n[screenshot sent earlier]\nhello?|assistant:hi|user:now this", shape(out));
+    }
+    {
+        // Pictures the assistant generated are never bytes in a request, and
+        // do not count as "the latest screenshot".
+        std::vector<Message> h = {msg("user", "draw a cat"), msg("assistant", "", "/img/gen.jpg"),
+                                  msg("user", "nice")};
+        std::vector<Message> out = apiHistory(h, 16);
+        is("generated image: no bytes, no note", !carriesImage(out) && latestUserImage(h) == -1
+           && out[1].imagePath == "/img/gen.jpg" && out[1].text.empty());
+    }
+    {
+        // Path known but the file could not be read: nothing to embed, so the
+        // request is a text one (no 400 from the text model).
+        std::vector<Message> h = {msg("user", "this?", "/img/gone.jpg", "")};
+        is("unreadable latest image -> text request", !carriesImage(apiHistory(h, 16)));
+        is("no history -> no image", latestUserImage({}) == -1 && !carriesImage({}));
+    }
+
     check::section("windowing");
     {
         std::vector<Message> h;

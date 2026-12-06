@@ -35,6 +35,11 @@ std::vector<std::string> catalogFreeIds(const ModelCatalog& catalog);
 // the catalog is unknown or has no vision model.
 std::string visionModelFor(const ModelCatalog& catalog, const Config& cfg);
 
+// Every free model that reads images, best first (the order above, without
+// the user's pick); {VISION_MODEL_FALLBACK} when none is known. Minus the
+// model that failed, it is also the retry list of an image turn.
+std::vector<std::string> visionCandidates(const ModelCatalog& catalog);
+
 // Whether `id` accepts the tools parameter. Unknown IDs (catalog not loaded,
 // or the model is not in it) count as yes: every free model advertised it on
 // 2026-12-06, and a rejection only costs the turn its tool.

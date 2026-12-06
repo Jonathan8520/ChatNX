@@ -90,21 +90,26 @@ std::vector<std::string> catalogFreeIds(const ModelCatalog& catalog) {
     return ids;
 }
 
-std::string visionModelFor(const ModelCatalog& catalog, const Config& cfg) {
-    const ModelInfo* preferred = nullptr;   // the one that read a Japanese dialogue box best
-    const ModelInfo* other = nullptr;       // first other free vision model
-    const ModelInfo* router = nullptr;      // openrouter/free: a router, so least predictable
+std::vector<std::string> visionCandidates(const ModelCatalog& catalog) {
+    std::vector<std::string> preferred, others, routers;
     for (const ModelInfo& m : catalog.models) {
         if (!m.imageInput) continue;
-        if (m.id == cfg.model) return m.id;   // the user's own pick reads images
-        if (m.id == VISION_MODEL_FALLBACK)  { if (!preferred) preferred = &m; }
-        else if (m.id == "openrouter/free") { if (!router) router = &m; }
-        else if (!other) other = &m;
+        // nemotron-3.5-super-vl read a Japanese dialogue box best; the
+        // openrouter/free router is the least predictable, so it comes last.
+        if (m.id == VISION_MODEL_FALLBACK)  preferred.push_back(m.id);
+        else if (m.id == "openrouter/free") routers.push_back(m.id);
+        else                                others.push_back(m.id);
     }
-    if (preferred) return preferred->id;
-    if (other) return other->id;
-    if (router) return router->id;
-    return VISION_MODEL_FALLBACK;
+    preferred.insert(preferred.end(), others.begin(), others.end());
+    preferred.insert(preferred.end(), routers.begin(), routers.end());
+    if (preferred.empty()) preferred.push_back(VISION_MODEL_FALLBACK);
+    return preferred;
+}
+
+std::string visionModelFor(const ModelCatalog& catalog, const Config& cfg) {
+    for (const ModelInfo& m : catalog.models)
+        if (m.imageInput && m.id == cfg.model) return m.id;   // the user's own pick reads images
+    return visionCandidates(catalog).front();
 }
 
 bool modelSupportsTools(const ModelCatalog& catalog, const std::string& id) {

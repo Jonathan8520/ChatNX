@@ -213,7 +213,10 @@ static void chatOnce(const Config& cfg, const ModelCatalog& catalog, const std::
         // Every free model reasons first; now and then one spends its whole
         // budget there and returns nothing. One retry on a different free text
         // model, never the one that just failed.
-        std::string other = retryModel(retryCandidates(catalog), extractResponseModel(response));
+        // An image turn can only retry on another model that reads images.
+        std::vector<std::string> pool = carriesImage(turns) ? visionCandidates(catalog) : retryCandidates(catalog);
+        pool.erase(std::remove(pool.begin(), pool.end(), model), pool.end());
+        std::string other = retryModel(pool, extractResponseModel(response));
         printf("[CHAT] empty answer from %s, retrying on %s\n",
                extractResponseModel(response).c_str(), other.c_str());
         if (!other.empty() && postJson(KILO_CHAT_URL, buildChatBody(cfg, other, turns, true), response, status, cc)
@@ -224,35 +227,46 @@ static void chatOnce(const Config& cfg, const ModelCatalog& catalog, const std::
     out.answer = answer;
 }
 
+// The model a request goes to: a vision model when a screenshot travels with
+// it (kilo-auto/free rejects any image), else the text model.
+static std::string modelForTurns(const Config& cfg, const ModelCatalog& catalog,
+                                 const std::vector<Message>& turns) {
+    return carriesImage(turns) ? visionModelFor(catalog, cfg) : textModelFor(cfg);
+}
+
 static bool callChat(const Config& cfg, const ModelCatalog& catalog,
                      const std::vector<Message>& history, ChatOutcome& out) {
     const std::vector<Message> turns = apiHistory(history, 16);
-    bool userPicked = userPickedModel(cfg);
-    chatOnce(cfg, catalog, textModelFor(cfg), turns, userPicked, out);
+    const std::string model = modelForTurns(cfg, catalog, turns);
+    // Only the user's own pick can stop being free "for them"; a refusal of a
+    // model we chose means the free service itself refused (ServiceRefused).
+    const bool userPicked = userPickedModel(cfg) && model == cfg.model;
+    chatOnce(cfg, catalog, model, turns, userPicked, out);
     if (out.code == NetError::ModelNotFree) {
         // The model the user picked is no longer free. Say so (the main thread
-        // resets the setting) and still answer, through the free router.
+        // resets the setting) and still answer, with ChatNX's own choice.
         Config fallback = cfg;
         fallback.model = MODEL_AUTO;
         out = ChatOutcome{};
-        chatOnce(fallback, catalog, textModelFor(fallback), turns, false, out);
+        chatOnce(fallback, catalog, modelForTurns(fallback, catalog, turns), turns, false, out);
         out.modelReset = true;
     }
     return out.code == NetError::None;
 }
 
-// MAIN THREAD ONLY: pre-read every image the request will embed, so the worker
-// never touches the filesystem (Horizon fsdev isn't thread-safe). Folds the
-// current-turn image (if any) into the last user message, then loads the bytes
-// for every user message that carries an image path.
+// MAIN THREAD ONLY: pre-read the one image the request will embed, so the
+// worker never touches the filesystem (Horizon fsdev isn't thread-safe). Folds
+// the current-turn image (if any) into the last user message, then loads the
+// bytes of the latest user picture: apiHistory sends no other (older ones
+// travel as a text note).
 static void preloadRequestImages(std::vector<Message>& history, const std::string& currentImagePath) {
     if (!currentImagePath.empty() && !history.empty()) {
         Message& last = history.back();
         if (last.role == "user" && last.imagePath.empty()) last.imagePath = currentImagePath;
     }
-    for (auto& m : history)
-        if (m.role == "user" && !m.imagePath.empty() && m.imageData.empty())
-            m.imageData = readFile(m.imagePath.c_str());
+    int i = latestUserImage(history);
+    if (i >= 0 && history[i].imageData.empty() && !history[i].imagePath.empty())
+        history[i].imageData = readFile(history[i].imagePath.c_str());
 }
 
 static int SDLCALL requestThread(void* userdata) {
