@@ -10,7 +10,7 @@ usage	الاستخدام والحصة
 token	تغيير رمز Puter
 quit	الخروج من ChatNX
 choose_model	اختر نموذج الذكاء الاصطناعي
-model_note	تختلف التكلفة والقدرات حسب النموذج.
+model_note	تتغير النماذج المجانية بمرور الوقت. يختار الوضع التلقائي نموذجًا لك.
 response_language	لغة الرد
 usage_title	استخدام ChatNX
 refresh	تحديث
@@ -119,3 +119,17 @@ datetime_format	%d/%m/%Y %H:%M
 engine_selected	محرك الصور: 
 custom_model	نموذج مخصص...
 custom_driver	محرك مخصص...
+model_auto	تلقائي (موصى به)
+models_offline	ستظهر النماذج المجانية الأخرى هنا بمجرد اتصال ChatNX بالإنترنت.
+vision_badge	لقطات شاشة
+about	حول التطبيق والخصوصية
+notice_title	قبل أن تبدأ
+notice_body	يستخدم ChatNX نماذج ذكاء اصطناعي مجانية عبر Kilo Gateway وPollinations وOVHcloud. لا حاجة إلى حساب. قد تخزّن هذه النماذج المجانية رسائلك ولقطات الشاشة التي ترسلها، وقد تستخدمها لتحسين خدماتها: لا ترسل أي معلومات شخصية أو سرية. الحدود لكل اتصال: 200 رسالة في الساعة، وصورة واحدة كل 45 ثانية، وإملاء صوتي مرتين في الدقيقة.
+notice_ok	متابعة
+theme	المظهر
+theme_system	حسب النظام
+theme_light	فاتح
+theme_dark	داكن
+ai_warning	قد تكون ردود الذكاء الاصطناعي خاطئة.
+compose_hint	اكتب رسالة
+retry	إعادة المحاولة

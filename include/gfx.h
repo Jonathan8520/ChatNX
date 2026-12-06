@@ -6,7 +6,8 @@
 #include "types.h"
 
 // ============================================================================
-//  GRAPHICS PRIMITIVES — text, anti-aliased rounded rectangles, icons.
+//  GRAPHICS PRIMITIVES — text, anti-aliased rounded rectangles, button glyphs,
+//  the focus ring.
 // ============================================================================
 
 // An ordered list of fonts sharing the same size. Text is rendered with
@@ -49,17 +50,33 @@ void fillRect(SDL_Renderer* renderer, int x, int y, int w, int h, SDL_Color c);
 void fillRoundedRect(SDL_Renderer* renderer, int x, int y, int w, int h, int r, SDL_Color c);
 void drawRoundedRect(SDL_Renderer* renderer, int x, int y, int w, int h, int r, SDL_Color c);
 
-void drawButtonIcon(SDL_Renderer* renderer, const FontChain& font, const std::string& label,
-                    int cx, int cy, SDL_Color bg);
-void drawShoulderButtonIcon(SDL_Renderer* renderer, const FontChain& font, const std::string& label,
-                            int cx, int cy, SDL_Color bg);
-void drawSwitchActionButton(SDL_Renderer* renderer, const FontChain& font, const std::string& btnText,
-                            const std::string& labelText, int x, int y, int w, int h,
-                            SDL_Color btnBg, bool focused);
+// True if some font of the chain has a glyph for this codepoint.
+bool chainHasGlyph(const FontChain& chain, Uint32 cp);
 
-int  messageHeight(const FontChain& font, const Message& message, int width);
+// Controller buttons, drawn with the console's own glyphs (the NintendoExt
+// shared font). Where that font is missing (a desktop build, an emulator
+// without it) a plain letter in a disc stands in.
+enum class Btn { A, B, X, Y, L, R, ZL, ZR, Plus, Minus };
+// Width the glyph takes at this font size; draw it with its top at y.
+int  buttonGlyphWidth(const FontChain& font, Btn b);
+void drawButtonGlyph(SDL_Renderer* renderer, const FontChain& font, Btn b, int x, int y, SDL_Color c);
+
+// The focus ring: focusFill inside, a 5 px ring (2 out, 3 in) pulsing between
+// focus2 and focus1, a soft shadow below. Draw it BEFORE the row's content.
+void drawFocus(SDL_Renderer* renderer, const SDL_Rect& r, Uint32 now);
+// The waiting spinner: 8 dots turning, centred on (cx, cy), 24 px across.
+void drawSpinner(SDL_Renderer* renderer, int cx, int cy, Uint32 now);
+// A check mark about 20 px wide, its box's top-left at (x, y).
+void drawCheck(SDL_Renderer* renderer, int x, int y, SDL_Color c);
+
+// A thin thumb (no track) showing where the view is in a longer content.
 void drawScrollbar(SDL_Renderer* renderer, int x, int viewY, int viewH,
                    int contentH, int scrollOffset);
+// Text textures are cached per string and colour; this frees the ones not
+// drawn for a few seconds. Call once per frame.
+void trimTextCache();
+// Drops every cached text texture (a theme change makes them all stale).
+void clearTextCache();
 void clearTextureCache();
 SDL_Texture* getOrLoadImageTexture(SDL_Renderer* renderer, const std::string& path);
 SDL_Texture* getOrLoadScreenshotThumbnail(SDL_Renderer* renderer, const AppScreenshot& entry);
@@ -84,6 +101,6 @@ void beginThumbnailFrame(int budget);
 void pumpThumbnailPipeline(SDL_Renderer* renderer);
 // Stop the decoder thread and drop pending work. Call before clearTextureCache().
 void shutdownThumbnailPipeline();
-// On-screen size of a chat-bubble image (aspect preserved within a max box).
-void chatImageSize(const std::string& path, int& outW, int& outH);
-extern SDL_Texture* g_dialogTexture;
+// On-screen size of an image fitted inside maxW x maxH (aspect preserved). A
+// 16:9 guess until the texture is loaded, so the layout stays stable.
+void fitImageSize(const std::string& path, int maxW, int maxH, int& outW, int& outH);

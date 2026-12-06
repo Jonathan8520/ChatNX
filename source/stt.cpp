@@ -103,7 +103,6 @@ static int SDLCALL sttThread(void* userdata) {
 void startTranscription(AppState& state, std::vector<uint8_t> wavData) {
     if (state.sttBusy.exchange(true)) return;
 
-    state.status = uiText(state.config, "mic_transcribing");
     state.sttConvId      = state.conversationId;      // deliver the result to THIS chat, even if the user switches away
     state.sttConvCreated = state.conversationCreated;  // ...even if it was a brand-new empty chat that got discarded
 

@@ -5,4 +5,3 @@
 // System keyboards (swkbd), with labels localized from cfg.
 bool openKeyboard(const Config& cfg, std::string& output);       // message input
 bool openTitleKeyboard(const Config& cfg, const std::string& initial, std::string& output);
-bool openModelKeyboard(const Config& cfg, const std::string& initial, std::string& output);  // model ID input

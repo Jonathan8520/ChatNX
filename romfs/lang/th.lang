@@ -10,7 +10,7 @@ usage	การใช้งานและโควตา
 token	เปลี่ยนโทเคน Puter
 quit	ออกจาก ChatNX
 choose_model	เลือกโมเดล AI
-model_note	ค่าใช้จ่ายและความสามารถแตกต่างกันตามโมเดล
+model_note	โมเดลฟรีเปลี่ยนไปตามเวลา โหมดอัตโนมัติจะเลือกให้คุณเอง
 response_language	ภาษาของคำตอบ
 usage_title	การใช้งาน ChatNX
 refresh	รีเฟรช
@@ -119,3 +119,17 @@ datetime_format	%d/%m/%Y %H:%M
 engine_selected	เอนจินรูปภาพ: 
 custom_model	โมเดลกำหนดเอง...
 custom_driver	เอนจินกำหนดเอง...
+model_auto	อัตโนมัติ (แนะนำ)
+models_offline	โมเดลฟรีอื่นๆ จะปรากฏที่นี่เมื่อ ChatNX ออนไลน์
+vision_badge	รองรับภาพ
+about	เกี่ยวกับแอปและความเป็นส่วนตัว
+notice_title	ก่อนเริ่มใช้งาน
+notice_body	ChatNX ใช้โมเดล AI ฟรีผ่าน Kilo Gateway, Pollinations และ OVHcloud ไม่ต้องสมัครบัญชี โมเดลฟรีเหล่านี้อาจจัดเก็บข้อความและภาพหน้าจอของคุณ แล้วนำไปใช้ปรับปรุงบริการของตน จึงไม่ควรส่งข้อมูลส่วนตัวหรือข้อมูลที่เป็นความลับ ขีดจำกัดต่อการเชื่อมต่อ: 200 ข้อความต่อชั่วโมง, 1 ภาพทุก 45 วินาที และพิมพ์ด้วยเสียง 2 ครั้งต่อนาที
+notice_ok	ดำเนินการต่อ
+theme	ธีม
+theme_system	ตามระบบ
+theme_light	สว่าง
+theme_dark	มืด
+ai_warning	คำตอบของ AI อาจไม่ถูกต้อง
+compose_hint	เขียนข้อความ
+retry	ลองใหม่

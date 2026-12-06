@@ -10,7 +10,7 @@ usage	Käyttö ja kiintiö
 token	Vaihda Puter-token
 quit	Sulje ChatNX
 choose_model	Valitse tekoälymalli
-model_note	Hinta ja ominaisuudet vaihtelevat mallin mukaan.
+model_note	Ilmaiset mallit vaihtuvat ajan myötä. Automaattinen valitsee mallin puolestasi.
 response_language	Vastauskieli
 usage_title	ChatNX-käyttö
 refresh	Päivitä
@@ -119,3 +119,17 @@ datetime_format	%d.%m.%Y %H:%M
 engine_selected	Kuvamoottori: 
 custom_model	Mukautettu malli...
 custom_driver	Mukautettu moottori...
+model_auto	Automaattinen (suositeltu)
+models_offline	Muut ilmaiset mallit näkyvät täällä, kun ChatNX on verkossa.
+vision_badge	Kuvatuki
+about	Tietoja ja tietosuoja
+notice_title	Ennen kuin aloitat
+notice_body	ChatNX käyttää ilmaisia tekoälymalleja, joita tarjoavat Kilo Gateway, Pollinations ja OVHcloud. Tiliä ei tarvita. Nämä ilmaiset mallit voivat tallentaa viestisi ja kuvakaappauksesi ja käyttää niitä palvelujensa parantamiseen: älä lähetä henkilökohtaisia tai luottamuksellisia tietoja. Rajat yhteyttä kohden: 200 viestiä tunnissa, yksi kuva 45 sekunnin välein, 2 sanelua minuutissa.
+notice_ok	Jatka
+theme	Teema
+theme_system	Järjestelmä
+theme_light	Vaalea
+theme_dark	Tumma
+ai_warning	Tekoälyn vastaukset voivat olla virheellisiä.
+compose_hint	Kirjoita viesti
+retry	Yritä uudelleen

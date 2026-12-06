@@ -10,7 +10,7 @@ usage	Penggunaan dan kuota
 token	Ubah token Puter
 quit	Keluar dari ChatNX
 choose_model	Pilih model AI
-model_note	Biaya dan kemampuan bervariasi menurut model.
+model_note	Model gratis berubah seiring waktu. Mode Otomatis akan memilih satu untukmu.
 response_language	Bahasa respons
 usage_title	Penggunaan ChatNX
 refresh	Segarkan
@@ -119,3 +119,17 @@ datetime_format	%d/%m/%Y %H:%M
 engine_selected	Mesin gambar: 
 custom_model	Model khusus...
 custom_driver	Mesin khusus...
+model_auto	Otomatis (disarankan)
+models_offline	Model gratis lainnya akan muncul di sini setelah ChatNX terhubung ke internet.
+vision_badge	Baca gambar
+about	Tentang & privasi
+notice_title	Sebelum mulai
+notice_body	ChatNX menggunakan model AI gratis melalui Kilo Gateway, Pollinations, dan OVHcloud. Tidak perlu akun. Model gratis ini dapat menyimpan pesan dan tangkapan layar yang kamu kirim, lalu menggunakannya untuk meningkatkan layanan mereka. Jadi, jangan kirim informasi pribadi atau rahasia. Batas per koneksi: 200 pesan per jam, 1 gambar setiap 45 detik, dan 2 dikte suara per menit.
+notice_ok	Lanjutkan
+theme	Tema
+theme_system	Sistem
+theme_light	Terang
+theme_dark	Gelap
+ai_warning	Jawaban AI bisa saja salah.
+compose_hint	Tulis pesan
+retry	Coba lagi

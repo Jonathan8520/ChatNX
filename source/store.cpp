@@ -93,6 +93,7 @@ std::vector<Conversation> loadConversations() {
 static std::string configJson(const Config& cfg) {
     return "{\n  \"model\": \"" + jsonEscape(cfg.model)
         + "\",\n  \"language\": \"" + jsonEscape(cfg.language)
+        + "\",\n  \"theme\": \"" + jsonEscape(cfg.theme)
         + "\",\n  \"notice_accepted\": " + (cfg.noticeAccepted ? "true" : "false")
         + "\n}\n";
 }
@@ -136,6 +137,8 @@ Config loadConfig(bool& created) {
     std::string language = jsonStringValue(json, "language");
     if (!model.empty()) cfg.model = model;
     if (!language.empty()) cfg.language = language;
+    std::string theme = jsonStringValue(json, "theme");
+    if (theme == "light" || theme == "dark") cfg.theme = theme;   // anything else: follow the console
     cfg.noticeAccepted = jsonBoolValue(json, "notice_accepted", false);
 
     // 1.x configs carry a Puter token and an image engine. 2.0.0 needs neither,

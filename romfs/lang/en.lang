@@ -10,7 +10,7 @@ usage	Usage and quota
 token	Change Puter token
 quit	Quit ChatNX
 choose_model	Choose AI model
-model_note	Cost and capabilities vary by model.
+model_note	Free models change over time. Auto picks one for you.
 response_language	Response language
 usage_title	ChatNX usage
 refresh	Refresh
@@ -118,3 +118,18 @@ datetime_format	%m/%d/%Y %I:%M %p
 engine_selected	Image engine: 
 custom_model	Custom model...
 custom_driver	Custom engine...
+
+model_auto	Auto (recommended)
+models_offline	The other free models will appear here once ChatNX is online.
+vision_badge	Screenshots
+about	About & privacy
+notice_title	Before you start
+notice_body	ChatNX uses free AI models through Kilo Gateway, Pollinations and OVHcloud. No account is needed. These free models may store your messages and screenshots and use them to improve their services: don't send personal or confidential information. Limits per connection: 200 messages per hour, one image every 45 seconds, 2 dictations per minute.
+notice_ok	Continue
+theme	Theme
+theme_system	System
+theme_light	Light
+theme_dark	Dark
+ai_warning	AI answers can be wrong.
+compose_hint	Write a message
+retry	Retry

@@ -10,7 +10,7 @@ usage	שימוש ומכסה
 token	שנה את אסימון Puter
 quit	צא מ-ChatNX
 choose_model	בחר מודל AI
-model_note	העלות והיכולות משתנות לפי המודל.
+model_note	המודלים החינמיים משתנים עם הזמן. מצב אוטומטי בוחר עבורך מודל.
 response_language	שפת התגובה
 usage_title	שימוש ב-ChatNX
 refresh	רענן
@@ -119,3 +119,17 @@ datetime_format	%d/%m/%Y %H:%M
 engine_selected	מנוע תמונה: 
 custom_model	מודל מותאם אישית...
 custom_driver	מנוע מותאם אישית...
+model_auto	אוטומטי (מומלץ)
+models_offline	שאר המודלים החינמיים יופיעו כאן ברגע ש-ChatNX יתחבר לאינטרנט.
+vision_badge	צילומי מסך
+about	אודות ופרטיות
+notice_title	לפני שמתחילים
+notice_body	האפליקציה ChatNX משתמשת במודלי AI חינמיים דרך Kilo Gateway, Pollinations ו-OVHcloud. אין צורך בחשבון. המודלים החינמיים האלה עשויים לשמור את ההודעות וצילומי המסך שלך ולהשתמש בהם לשיפור השירותים שלהם: אל תשלח מידע אישי או סודי. מגבלות לכל חיבור: 200 הודעות בשעה, תמונה אחת כל 45 שניות, 2 הכתבות בדקה.
+notice_ok	המשך
+theme	ערכת נושא
+theme_system	לפי המערכת
+theme_light	בהיר
+theme_dark	כהה
+ai_warning	תשובות ה-AI עלולות להיות שגויות.
+compose_hint	כתוב הודעה
+retry	נסה שוב

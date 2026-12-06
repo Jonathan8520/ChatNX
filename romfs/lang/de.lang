@@ -10,7 +10,7 @@ usage	Nutzung und Kontingent
 token	Puter-Token ändern
 quit	ChatNX beenden
 choose_model	KI-Modell wählen
-model_note	Kosten und Fähigkeiten variieren je nach Modell.
+model_note	Kostenlose Modelle ändern sich mit der Zeit. Mit Automatisch wählt ChatNX eines für dich aus.
 response_language	Antwortsprache
 usage_title	ChatNX-Nutzung
 refresh	Aktualisieren
@@ -119,3 +119,17 @@ datetime_format	%d.%m.%Y %H:%M
 engine_selected	Bild-Engine: 
 custom_model	Eigenes Modell...
 custom_driver	Eigene Engine...
+model_auto	Automatisch (empfohlen)
+models_offline	Die anderen kostenlosen Modelle erscheinen hier, sobald ChatNX online ist.
+vision_badge	Screenshots
+about	Info & Datenschutz
+notice_title	Bevor du loslegst
+notice_body	ChatNX nutzt kostenlose KI-Modelle über Kilo Gateway, Pollinations und OVHcloud. Ein Konto ist nicht nötig. Diese kostenlosen Modelle können deine Nachrichten und Screenshots speichern und zur Verbesserung ihrer Dienste verwenden. Sende daher keine persönlichen oder vertraulichen Informationen. Limits pro Verbindung: 200 Nachrichten pro Stunde, ein Bild alle 45 Sekunden, 2 Spracheingaben pro Minute.
+notice_ok	Weiter
+theme	Design
+theme_system	System
+theme_light	Hell
+theme_dark	Dunkel
+ai_warning	KI-Antworten können falsch sein.
+compose_hint	Nachricht schreiben
+retry	Wiederholen

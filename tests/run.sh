@@ -134,4 +134,4 @@ else
     echo "  nothing changed; reusing $BIN"
 fi
 
-"$BIN" "$ROOT/romfs/logo.png" "$ROOT/assets/icon.jpg" "$@"
+"$BIN" "$ROOT/assets/logo.png" "$ROOT/assets/icon.jpg" "$@"

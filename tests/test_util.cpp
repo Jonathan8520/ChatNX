@@ -92,6 +92,24 @@ int run_util() {
         is("emoji: never exceeds the limit", bounded);
     }
 
+    check::section("titleFromText - conversation titles");
+    is("short text kept", titleFromText("Hello there") == "Hello there");
+    is("cut at a word boundary",
+       titleFromText("Which Zelda game should a beginner start with on Switch?") == "Which Zelda game should a beginner start");
+    is("newlines flattened", titleFromText("one\ntwo") == "one two");
+    is("leading spaces and trailing punctuation dropped", titleFromText("  hi, ") == "hi");
+    {
+        std::string jp;
+        for (int i = 0; i < 20; ++i) jp += "\xe6\x97\xa5";   // 60 bytes, no spaces
+        std::string t = titleFromText(jp);
+        is("no space: hard cut on a character boundary", t.size() == 39 && t.size() % 3 == 0);
+    }
+    is("CJK: cut after the question mark",
+       titleFromText("\xe6\x97\xa5\xe6\x9c\xac\xe3\x81\xae\xe9\xa6\x96\xe9\x83\xbd\xe3\x81\xaf\xe3\x81\xa9\xe3\x81\x93\xe3\x81\xa7\xe3\x81\x99\xe3\x81\x8b\xef\xbc\x9f"
+                     "\xe4\xb8\x80\xe6\x96\x87\xe3\x81\xa7\xe7\xad\x94\xe3\x81\x88\xe3\x81\xa6") ==
+       "\xe6\x97\xa5\xe6\x9c\xac\xe3\x81\xae\xe9\xa6\x96\xe9\x83\xbd\xe3\x81\xaf\xe3\x81\xa9\xe3\x81\x93\xe3\x81\xa7\xe3\x81\x99\xe3\x81\x8b\xef\xbc\x9f");
+    is("empty", titleFromText("").empty());
+
     check::section("percentEncode - the image prompt rides in a URL");
     is("unreserved kept", percentEncode("AZaz09-._~") == "AZaz09-._~");
     is("space and reserved escaped", percentEncode(" /?#&=+%") == "%20%2F%3F%23%26%3D%2B%25");

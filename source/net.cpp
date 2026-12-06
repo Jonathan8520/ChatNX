@@ -396,9 +396,8 @@ static int SDLCALL chatThread(void* userdata) {
 static void startChat(AppState& state, std::vector<Message> history, const std::string& convId,
                       const std::string& imagePath) {
     if (state.busy.exchange(true)) return;
-    state.status = uiText(state.config, "ai_thinking");
     state.pendingConvId = convId;                  // route the answer back to this chat
-    state.typingBorn    = SDL_GetTicks();          // anchor the typing-dots intro
+    state.typingBorn    = SDL_GetTicks();          // fades the "writing" line in
     RequestJob* job = new RequestJob{&state, state.config, std::move(history), state.catalog};
     preloadRequestImages(job->history, imagePath);   // main-thread file read
     SDL_Thread* thread = SDL_CreateThreadWithStackSize(chatThread, "chat-http", 2 * 1024 * 1024, job);

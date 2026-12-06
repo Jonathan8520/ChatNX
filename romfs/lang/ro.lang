@@ -10,7 +10,7 @@ usage	Utilizare și cotă
 token	Schimbă tokenul Puter
 quit	Ieși din ChatNX
 choose_model	Alege modelul AI
-model_note	Costul și capacitățile variază în funcție de model.
+model_note	Modelele gratuite se schimbă în timp. Auto alege unul pentru tine.
 response_language	Limba răspunsului
 usage_title	Utilizare ChatNX
 refresh	Reîmprospătează
@@ -119,3 +119,17 @@ datetime_format	%d.%m.%Y %H:%M
 engine_selected	Motor de imagine: 
 custom_model	Model personalizat...
 custom_driver	Motor personalizat...
+model_auto	Auto (recomandat)
+models_offline	Celelalte modele gratuite vor apărea aici când ChatNX va fi online.
+vision_badge	Capturi
+about	Informații și confidențialitate
+notice_title	Înainte de a începe
+notice_body	ChatNX folosește modele IA gratuite prin Kilo Gateway, Pollinations și OVHcloud. Nu ai nevoie de cont. Aceste modele gratuite pot stoca mesajele și capturile tale de ecran și le pot folosi pentru a-și îmbunătăți serviciile: nu trimite informații personale sau confidențiale. Limite per conexiune: 200 de mesaje pe oră, o imagine la fiecare 45 de secunde, 2 dictări pe minut.
+notice_ok	Continuă
+theme	Temă
+theme_system	Sistem
+theme_light	Luminoasă
+theme_dark	Întunecată
+ai_warning	Răspunsurile IA pot fi greșite.
+compose_hint	Scrie un mesaj
+retry	Reîncearcă

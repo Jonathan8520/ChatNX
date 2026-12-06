@@ -10,7 +10,7 @@ usage	用量与配额
 token	更改 Puter 令牌
 quit	退出 ChatNX
 choose_model	选择 AI 模型
-model_note	费用和能力因模型而异。
+model_note	免费模型会随时间变化。「自动」会为你挑选一个。
 response_language	回复语言
 usage_title	ChatNX 用量
 refresh	刷新
@@ -119,3 +119,17 @@ datetime_format	%Y/%m/%d %H:%M
 engine_selected	图像引擎：
 custom_model	自定义模型...
 custom_driver	自定义引擎...
+model_auto	自动（推荐）
+models_offline	ChatNX 联网后，其他免费模型将显示在这里。
+vision_badge	识图
+about	关于与隐私
+notice_title	使用前须知
+notice_body	ChatNX 通过 Kilo Gateway、Pollinations 和 OVHcloud 使用免费 AI 模型，无需账号。这些免费模型可能会保存你的消息和截图，并用于改进其服务，因此请勿发送个人或机密信息。每个连接的限制：每小时 200 条消息，每 45 秒 1 张图片，每分钟 2 次语音输入。
+notice_ok	继续
+theme	主题
+theme_system	跟随系统
+theme_light	浅色
+theme_dark	深色
+ai_warning	AI 的回答可能有误。
+compose_hint	输入消息
+retry	重试

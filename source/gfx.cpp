@@ -49,11 +49,43 @@ struct TextureCacheEntry {
     int w;
     int h;
     int ascent;
+    Uint32 lastUsed;   // SDL_GetTicks() of the last draw, for trimTextCache()
 };
 
 static std::unordered_map<TextureKey, TextureCacheEntry> g_textureCache;
 static std::unordered_map<std::string, SDL_Texture*> g_imageCache;
-SDL_Texture* g_dialogTexture = nullptr;
+
+const Palette* P = &kDark;
+
+bool setPaletteDark(bool dark) {
+    const Palette* want = dark ? &kDark : &kLight;
+    if (P == want) return false;
+    P = want;
+    return true;
+}
+
+void clearTextCache() {
+    for (auto& pair : g_textureCache)
+        if (pair.second.texture) SDL_DestroyTexture(pair.second.texture);
+    g_textureCache.clear();
+}
+
+void trimTextCache() {
+    // Most strings are drawn every frame; the rest (an old toast, the seconds
+    // of a recording, a conversation scrolled away) are dropped after 5 s.
+    static Uint32 lastTrim = 0;
+    Uint32 now = SDL_GetTicks();
+    if (now - lastTrim < 1000 || g_textureCache.size() < 200) return;
+    lastTrim = now;
+    for (auto it = g_textureCache.begin(); it != g_textureCache.end();) {
+        if (now - it->second.lastUsed > 5000) {
+            if (it->second.texture) SDL_DestroyTexture(it->second.texture);
+            it = g_textureCache.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
 
 void clearTextureCache() {
     for (auto& pair : g_textureCache) {
@@ -69,11 +101,6 @@ void clearTextureCache() {
         }
     }
     g_imageCache.clear();
-
-    if (g_dialogTexture) {
-        SDL_DestroyTexture(g_dialogTexture);
-        g_dialogTexture = nullptr;
-    }
 }
 
 SDL_Texture* getOrLoadImageTexture(SDL_Renderer* renderer, const std::string& path) {
@@ -479,6 +506,15 @@ static TTF_Font* fontForCodepoint(const FontChain& chain, Uint32 cp) {
     return chain.primary();  // nobody has it: draw tofu, but stay consistent
 }
 
+// Spaces and punctuation have no direction of their own. Kept in the run
+// they follow (when its font has them), they stay with the words around them:
+// in an Arabic or Hebrew line the space before a Latin name is drawn on the
+// correct side instead of in a separate run at the far end. Digits are not
+// neutral (a right-to-left run would show them backwards).
+static bool isNeutral(Uint32 cp) {
+    return cp == ' ' || (cp < 0x80 && std::strchr(".,:;!?()[]\"'-/", (int)cp) != nullptr);
+}
+
 static std::vector<TextRun> splitRuns(const FontChain& chain, const std::string& text) {
     std::vector<TextRun> runs;
     TTF_Font* cur = nullptr;
@@ -486,7 +522,10 @@ static std::vector<TextRun> splitRuns(const FontChain& chain, const std::string&
     while (i < text.size()) {
         size_t start = i;
         Uint32 cp = decodeUTF8(text, i);
-        TTF_Font* f = (isCombiningMark(cp) && cur) ? cur : fontForCodepoint(chain, cp);
+        TTF_Font* f;
+        if (cur && isCombiningMark(cp))                                    f = cur;
+        else if (cur && isNeutral(cp) && TTF_GlyphIsProvided32(cur, cp))  f = cur;
+        else                                                               f = fontForCodepoint(chain, cp);
         if (runs.empty() || f != cur) {
             runs.push_back({f, std::string()});
             cur = f;
@@ -635,10 +674,11 @@ void drawText(SDL_Renderer* renderer, const FontChain& font, const std::string& 
         w = it->second.w;
         h = it->second.h;
         ascent = it->second.ascent;
+        it->second.lastUsed = SDL_GetTicks();
     } else {
         texture = renderChainTexture(renderer, font, text, c, &w, &h, &ascent);
         if (!texture) return;
-        g_textureCache[key] = {texture, w, h, ascent};
+        g_textureCache[key] = {texture, w, h, ascent, SDL_GetTicks()};
     }
 
     int primaryAscent = font.primary() ? TTF_FontAscent(font.primary()) : 0;
@@ -851,70 +891,131 @@ void drawRoundedRect(SDL_Renderer* renderer, int x, int y, int w, int h, int r, 
     aaStrokeCorner(renderer, x + w - r, y + h - r, r, x + w - r, y + h - r, c);
 }
 
-void drawButtonIcon(SDL_Renderer* renderer, const FontChain& font, const std::string& label,
-                    int cx, int cy, SDL_Color bg) {
-    int r = 13;
-    fillRoundedRect(renderer, cx - r, cy - r, r * 2, r * 2, r, bg);
-    int w = 0, h = 0;
-    measureText(font, label, &w, &h);
-    drawText(renderer, font, label, cx - w / 2, cy - h / 2 - 1, Theme::textPrimary);
+bool chainHasGlyph(const FontChain& chain, Uint32 cp) {
+    for (TTF_Font* f : chain.fonts)
+        if (f && TTF_GlyphIsProvided32(f, cp)) return true;
+    return false;
 }
 
-void drawShoulderButtonIcon(SDL_Renderer* renderer, const FontChain& font, const std::string& label,
-                            int cx, int cy, SDL_Color bg) {
-    int w = 32, h = 18;
-    fillRoundedRect(renderer, cx - w / 2, cy - h / 2, w, h, 5, bg);
-    drawRoundedRect(renderer, cx - w / 2, cy - h / 2, w, h, 5, Theme::accentMuted);
-    int tw = 0, th = 0;
-    measureText(font, label, &tw, &th);
-    drawText(renderer, font, label, cx - tw / 2, cy - th / 2 - 1, Theme::textPrimary);
+// NintendoExt codepoints, as libtesla's key table uses them: A B X Y at
+// U+E0A0-E0A3, L R ZL ZR at U+E0A4-E0A7, Plus U+E0B5, Minus U+E0B6.
+static Uint32 buttonCodepoint(Btn b) {
+    switch (b) {
+        case Btn::A: return 0xE0A0;  case Btn::B: return 0xE0A1;
+        case Btn::X: return 0xE0A2;  case Btn::Y: return 0xE0A3;
+        case Btn::L: return 0xE0A4;  case Btn::R: return 0xE0A5;
+        case Btn::ZL: return 0xE0A6; case Btn::ZR: return 0xE0A7;
+        case Btn::Plus: return 0xE0B5; case Btn::Minus: return 0xE0B6;
+    }
+    return 0xE0A0;
 }
 
-void drawSwitchActionButton(SDL_Renderer* renderer, const FontChain& font, const std::string& btnText,
-                            const std::string& labelText, int x, int y, int w, int h,
-                            SDL_Color btnBg, bool focused) {
-    fillRoundedRect(renderer, x, y, w, h, 8, focused ? Theme::bgHover : Theme::bgCard);
-    drawRoundedRect(renderer, x, y, w, h, 8, focused ? Theme::accentCyan : Theme::accentMuted);
-
-    int cy = y + h / 2;
-    drawButtonIcon(renderer, font, btnText, x + 24, cy, btnBg);
-    drawTextEllipsized(renderer, font, labelText, x + 48, cy - 9, w - 56, Theme::textPrimary);
+static const char* buttonLetter(Btn b) {
+    switch (b) {
+        case Btn::A: return "A";  case Btn::B: return "B";  case Btn::X: return "X";
+        case Btn::Y: return "Y";  case Btn::L: return "L";  case Btn::R: return "R";
+        case Btn::ZL: return "ZL"; case Btn::ZR: return "ZR";
+        case Btn::Plus: return "+"; case Btn::Minus: return "-";
+    }
+    return "?";
 }
 
-// True rendered bubble height (matches ui.cpp): 32 header/padding + text lines,
-// plus the image thumbnail when present. Callers add the 15 px inter-bubble gap.
-// On-screen size of a chat-bubble image: aspect-ratio preserved within a max box
-// (no more stretching to a fixed 300x169, which squashed non-16:9 images). Falls
-// back to a 16:9 guess until the texture is cached, so the layout stays stable.
-void chatImageSize(const std::string& path, int& outW, int& outH) {
-    const int maxW = 300, maxH = 280;
+static std::string utf8Of(Uint32 cp) {
+    std::string s;
+    s += (char)(0xE0 | (cp >> 12));
+    s += (char)(0x80 | ((cp >> 6) & 0x3F));
+    s += (char)(0x80 | (cp & 0x3F));
+    return s;
+}
+
+// Stand-in size: a disc as tall as the font's cap height area, wider for ZL/ZR.
+static int fallbackGlyphWidth(const FontChain& font, Btn b) {
+    int h = font.primary() ? TTF_FontHeight(font.primary()) : 22;
+    int d = h * 4 / 5;
+    return (b == Btn::ZL || b == Btn::ZR || b == Btn::L || b == Btn::R) ? d + d / 2 : d;
+}
+
+int buttonGlyphWidth(const FontChain& font, Btn b) {
+    Uint32 cp = buttonCodepoint(b);
+    if (!chainHasGlyph(font, cp)) return fallbackGlyphWidth(font, b);
+    int w = 0;
+    measureText(font, utf8Of(cp), &w, nullptr);
+    return w;
+}
+
+void drawButtonGlyph(SDL_Renderer* renderer, const FontChain& font, Btn b, int x, int y, SDL_Color c) {
+    Uint32 cp = buttonCodepoint(b);
+    if (chainHasGlyph(font, cp)) { drawText(renderer, font, utf8Of(cp), x, y, c); return; }
+    // No NintendoExt: a filled disc (a rounded bar for shoulder buttons) in the
+    // text colour, the letter cut out in the background colour.
+    int fh = font.primary() ? TTF_FontHeight(font.primary()) : 22;
+    int d = fh * 4 / 5;
+    int w = fallbackGlyphWidth(font, b);
+    int top = y + (fh - d) / 2;
+    fillRoundedRect(renderer, x, top, w, d, d / 2, c);
+    // The letter at the small size reads best inside a 22 px disc.
+    const char* letter = buttonLetter(b);
+    int lw = 0, lh = 0;
+    measureText(font, letter, &lw, &lh);
+    SDL_Color hole = P->dark ? SDL_Color{0x2D, 0x2D, 0x2D, 255} : SDL_Color{0xFF, 0xFF, 0xFF, 255};
+    drawText(renderer, font, letter, x + (w - lw) / 2, top + (d - lh) / 2, hole);
+}
+
+static SDL_Color lerpColor(SDL_Color a, SDL_Color b, float k) {
+    return SDL_Color{(Uint8)(a.r + (b.r - a.r) * k), (Uint8)(a.g + (b.g - a.g) * k),
+                     (Uint8)(a.b + (b.b - a.b) * k), 255};
+}
+
+void drawFocus(SDL_Renderer* renderer, const SDL_Rect& r, Uint32 now) {
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    // Soft shadow under the ring.
+    fillRoundedRect(renderer, r.x - 2, r.y + 4, r.w + 4, r.h + 2, Layout::radius + 2, SDL_Color{0, 0, 0, 30});
+    fillRoundedRect(renderer, r.x - 2, r.y + 2, r.w + 4, r.h + 2, Layout::radius + 2, SDL_Color{0, 0, 0, 60});
+    float k = (sinf((float)now / 175.0f) + 1.0f) * 0.5f;
+    SDL_Color ring = lerpColor(P->focus2, P->focus1, k);
+    fillRoundedRect(renderer, r.x - 2, r.y - 2, r.w + 4, r.h + 4, Layout::radius + 2, ring);
+    fillRoundedRect(renderer, r.x + 3, r.y + 3, r.w - 6, r.h - 6, Layout::radius, P->focusFill);
+}
+
+void drawSpinner(SDL_Renderer* renderer, int cx, int cy, Uint32 now) {
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    int lead = (int)(now / 100) % 8;          // the brightest dot steps every 100 ms
+    for (int i = 0; i < 8; ++i) {
+        float a = (float)i * 3.14159265f / 4.0f;
+        int x = cx + (int)lroundf(cosf(a) * 9.0f);
+        int y = cy + (int)lroundf(sinf(a) * 9.0f);
+        int age = (lead - i + 8) % 8;         // 0 = the leading dot
+        Uint8 alpha = (Uint8)(255 - age * 26);
+        SDL_Color c = P->textSecondary; c.a = alpha;
+        fillRoundedRect(renderer, x - 3, y - 3, 6, 6, 3, c);
+    }
+}
+
+void drawCheck(SDL_Renderer* renderer, int x, int y, SDL_Color c) {
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
+    for (int t = 0; t < 3; ++t) {             // 3 px thick
+        SDL_RenderDrawLine(renderer, x, y + 10 + t, x + 6, y + 16 + t);
+        SDL_RenderDrawLine(renderer, x + 6, y + 16 + t, x + 19, y + 3 + t);
+    }
+}
+
+void fitImageSize(const std::string& path, int maxW, int maxH, int& outW, int& outH) {
     int iw = 0, ih = 0;
     auto it = g_imageCache.find(path);
     if (it != g_imageCache.end() && it->second) SDL_QueryTexture(it->second, nullptr, nullptr, &iw, &ih);
-    if (iw <= 0 || ih <= 0) { outW = maxW; outH = 169; return; }   // default 16:9 until loaded
+    if (iw <= 0 || ih <= 0) { iw = 16; ih = 9; }   // until loaded
     float scale = std::min((float)maxW / (float)iw, (float)maxH / (float)ih);
+    if (scale > 1.0f && it != g_imageCache.end() && it->second) scale = std::min(scale, 1.0f);
     outW = std::max(1, (int)(iw * scale));
     outH = std::max(1, (int)(ih * scale));
 }
 
-int messageHeight(const FontChain& font, const Message& message, int width) {
-    int height = 32 + (int)wrapText(font, message.text, width - 36).size() * 27;
-    if (!message.imagePath.empty()) {
-        int iw = 0, ih = 0;
-        chatImageSize(message.imagePath, iw, ih);
-        height += ih + 15;
-    }
-    return height;
-}
-
 void drawScrollbar(SDL_Renderer* renderer, int x, int viewY, int viewH,
                    int contentH, int scrollOffset) {
-    if (contentH <= viewH) return;
-    int trackH = viewH - 20;
-    int thumbH = std::max(30, trackH * viewH / contentH);
+    if (contentH <= viewH || viewH <= 0) return;
+    int thumbH = std::max(40, viewH * viewH / contentH);
     int maxScroll = contentH - viewH;
-    int thumbY = 10 + (scrollOffset * (trackH - thumbH)) / std::max(1, maxScroll);
-
-    fillRoundedRect(renderer, x, viewY + 10, Theme::scrollW, trackH, Theme::scrollW / 2, Theme::scrollTrack);
-    fillRoundedRect(renderer, x, viewY + thumbY, Theme::scrollW, thumbH, Theme::scrollW / 2, Theme::scrollThumb);
+    int thumbY = viewY + (int)((long long)scrollOffset * (viewH - thumbH) / std::max(1, maxScroll));
+    fillRoundedRect(renderer, x, thumbY, 4, thumbH, 2, P->scrollbar);
 }

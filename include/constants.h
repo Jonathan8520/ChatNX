@@ -1,7 +1,7 @@
 #pragma once
 
 // ============================================================================
-//  CONSTANTS — SD paths, service endpoints, models and languages.
+//  CONSTANTS — SD paths, service endpoints, languages.
 // ============================================================================
 
 inline constexpr const char* CONFIG_DIR    = "sdmc:/config/ChatNX";
@@ -15,7 +15,7 @@ inline constexpr const char* MODELS_CACHE_PATH = "sdmc:/config/ChatNX/models_cac
 inline constexpr const char* LEGACY_CONFIG_DIR = "sdmc:/config/chatbotNX";
 
 // Voice dictation: hard cap on a single recording (seconds). Capture auto-stops
-// here — enforced in main.cpp (UI timer) and audio.cpp (buffer cap), and shown
+// here — enforced in app.cpp (UI timer) and audio.cpp (buffer cap), and shown
 // in the REC indicator (ui.cpp). Far below the service's own 60 s per
 // anonymous request; long enough for a question, short enough to upload fast.
 inline constexpr int MIC_MAX_SECONDS = 15;
@@ -69,22 +69,6 @@ inline constexpr const char* OVH_STT_URL =
 inline constexpr const char* OVH_STT_FALLBACK_URL =
     "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/audio/transcriptions";
 inline constexpr const char* OVH_STT_MODEL = "whisper-large-v3-turbo";
-
-// Curated shortlist — every ID here was verified to return 200 on the Puter
-// puterai chat endpoint (2026-07). The endpoint also accepts provider-prefixed
-// IDs (e.g. "anthropic/claude-sonnet-5") and any other model via the on-screen
-// "custom model" row, so this list is just the manette-friendly default set.
-inline constexpr const char* MODELS[] = {
-    "gpt-5.4-nano", "gpt-5.5", "claude-haiku-4-5", "claude-sonnet-5",
-    "claude-fable-5", "gemini-3.5-flash", "deepseek-v4-flash"
-};
-inline constexpr int MODEL_COUNT = (int)(sizeof(MODELS) / sizeof(MODELS[0]));
-
-// Rough cost tier per model, index-aligned with MODELS[], derived from live Puter
-// metering (output-token $/unit). 0 = cheap (~$0.00/msg), 1 = pricey, 2 = very
-// pricey. Rendered as coloured $/$$/$$$ badges on the Models screen so free-tier
-// users ($0.25 allowance) can see what burns their quota. Fable is the priciest.
-inline constexpr int MODEL_TIER[] = { 0, 1, 0, 1, 2, 0, 0 };
 
 // The config value meaning "let ChatNX pick a free model" (see Config::model).
 inline constexpr const char* MODEL_AUTO = "auto";

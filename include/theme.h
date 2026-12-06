@@ -2,121 +2,134 @@
 #include <SDL2/SDL.h>
 
 // ============================================================================
-//  DESIGN SYSTEM — Cyber-Dark palette + layout geometry.
+//  DESIGN SYSTEM — the console's own look (System Settings), in its two themes.
 //
-//  Geometry lives HERE and nowhere else: rendering (ui.cpp) and touch
-//  hit-testing (main.cpp) read the same constants. No more magic numbers
-//  copied by hand between what is drawn and what is tapped.
+//  Colours: one Palette per theme; `P` points at the one in use and every
+//  drawing call reads it, so switching theme is a pointer swap.
+//  Geometry: Layout, shared by drawing (ui.cpp) and input (app.cpp). One
+//  corner radius, a few spacing steps, nothing measured by hand twice.
 // ============================================================================
 
-namespace Theme {
-    // Backgrounds
-    inline constexpr SDL_Color bgDeep      = {11, 14, 23, 255};
-    inline constexpr SDL_Color bgSidebar   = {18, 22, 35, 255};
-    inline constexpr SDL_Color bgCard      = {26, 32, 50, 255};
-    inline constexpr SDL_Color bgElevated  = {35, 43, 67, 255};
-    inline constexpr SDL_Color bgHover     = {48, 59, 90, 255};
+struct Palette {
+    SDL_Color bg;               // screen background
+    SDL_Color sidebar;          // conversation list
+    SDL_Color text;
+    SDL_Color textSecondary;    // sub-labels, time separators, placeholders
+    SDL_Color rule;             // header and footer lines
+    SDL_Color separator;        // between rows
+    SDL_Color accent;           // "current or selected", nothing else
+    SDL_Color value;            // a setting's value, the check mark
+    SDL_Color valueFaint;       // a value that cannot be chosen
+    SDL_Color focusFill;        // inside the focus ring
+    SDL_Color focus1, focus2;   // the ring pulses between these
+    SDL_Color userBubble;
+    SDL_Color field;            // the compose field, buttons on a page
+    SDL_Color fieldBorder;      // light theme only (alpha 0 in dark)
+    SDL_Color dialog;           // dialogs and pickers
+    SDL_Color dialogButton;     // dialog button labels
+    SDL_Color dialogSeparator;
+    SDL_Color error;
+    SDL_Color scrollbar;
+    SDL_Color progressTrack;
+    bool      dark;
+};
 
-    // Accents
-    inline constexpr SDL_Color accentCyan   = {0, 240, 255, 255};
-    inline constexpr SDL_Color accentPurple = {147, 51, 234, 255};
-    inline constexpr SDL_Color accentMuted  = {45, 55, 85, 255};
+inline constexpr Palette kDark = {
+    {0x2D, 0x2D, 0x2D, 255}, {0x32, 0x32, 0x32, 255}, {0xFF, 0xFF, 0xFF, 255}, {0xA3, 0xA3, 0xA3, 255},
+    {0xFF, 0xFF, 0xFF, 255}, {0x4E, 0x4E, 0x4E, 255}, {0x00, 0xFF, 0xCC, 255}, {0x58, 0xC3, 0xA9, 255},
+    {0x5D, 0x67, 0x69, 255}, {0x1F, 0x22, 0x27, 255}, {0x19, 0x8A, 0xC6, 255}, {0x89, 0xF1, 0xF2, 255},
+    {0x46, 0x46, 0x46, 255}, {0x20, 0x20, 0x20, 255}, {0x00, 0x00, 0x00, 0},   {0x46, 0x46, 0x46, 255},
+    {0x03, 0xFB, 0xC7, 255}, {0x67, 0x67, 0x67, 255}, {0xFA, 0x5A, 0x3A, 255}, {0x70, 0x70, 0x70, 255},
+    {0x46, 0x46, 0x46, 255}, true,
+};
 
-    // Text
-    inline constexpr SDL_Color textPrimary   = {243, 244, 246, 255};
-    inline constexpr SDL_Color textSecondary = {156, 163, 175, 255};
-    inline constexpr SDL_Color textMuted     = {107, 114, 128, 255};
-    inline constexpr SDL_Color textAccent    = {165, 243, 252, 255};
+inline constexpr Palette kLight = {
+    {0xEB, 0xEB, 0xEB, 255}, {0xF0, 0xF0, 0xF0, 255}, {0x2D, 0x2D, 0x2D, 255}, {0x69, 0x69, 0x69, 255},
+    {0x2D, 0x2D, 0x2D, 255}, {0xCF, 0xCF, 0xCF, 255}, {0x31, 0x4F, 0xEB, 255}, {0x2B, 0x51, 0xE2, 255},
+    {0xB5, 0xB8, 0xBF, 255}, {0xFC, 0xFF, 0xF8, 255}, {0x0D, 0xB6, 0xD5, 255}, {0x50, 0xEF, 0xD9, 255},
+    {0xFF, 0xFF, 0xFF, 255}, {0xFF, 0xFF, 0xFF, 255}, {0xDF, 0xDF, 0xDF, 255}, {0xF0, 0xF0, 0xF0, 255},
+    {0x2E, 0x4E, 0xFF, 255}, {0xD2, 0xD2, 0xD2, 255}, {0xBF, 0x34, 0x18, 255}, {0xB0, 0xB0, 0xB0, 255},
+    {0xCF, 0xCF, 0xCF, 255}, false,
+};
 
-    // Semantic
-    inline constexpr SDL_Color success = {16, 185, 129, 255};
-    inline constexpr SDL_Color warning = {245, 158, 11, 255};
-    inline constexpr SDL_Color error   = {239, 68, 68, 255};
-    inline constexpr SDL_Color errorBg = {69, 26, 26, 255};
+// The palette in use (gfx.cpp). Main thread only, like all drawing.
+extern const Palette* P;
+// Returns true if the palette actually changed.
+bool setPaletteDark(bool dark);
 
-    // Chat bubbles
-    inline constexpr SDL_Color bubbleUser   = {59, 130, 246, 255};
-    inline constexpr SDL_Color bubbleAssist = {31, 41, 55, 255};
-
-    // Scrollbar
-    inline constexpr SDL_Color scrollTrack = {25, 25, 40, 255};
-    inline constexpr SDL_Color scrollThumb = {80, 70, 180, 200};
-    inline constexpr int scrollW = 6;
-
-    // Physical Switch buttons
-    inline constexpr SDL_Color btnA      = {239, 68, 68, 255};
-    inline constexpr SDL_Color btnB      = {245, 158, 11, 255};
-    inline constexpr SDL_Color btnX      = {59, 130, 246, 255};
-    inline constexpr SDL_Color btnY      = {16, 185, 129, 255};
-    inline constexpr SDL_Color btnSystem = {107, 114, 128, 255};
-
-    // Global dimensions
-    inline constexpr int screenW  = 1280;
-    inline constexpr int screenH  = 720;
-    inline constexpr int sidebarW = 320;
-    inline constexpr int headerH  = 70;
-    inline constexpr int inputH   = 80;
-    inline constexpr int borderR  = 10;
-}
-
-// Geometry shared between drawing and touch hit-testing.
 namespace Layout {
-    // Sidebar: model selector (below the header divider at Theme::headerH)
-    inline constexpr int modelBtnY = 100;
-    inline constexpr int modelBtnH = 48;
+    inline constexpr int screenW = 1280;
+    inline constexpr int screenH = 720;
+    inline constexpr int radius  = 5;      // the one corner radius
 
-    // Sidebar: conversation list
-    inline constexpr int convListY   = 180;  // Y of the first row
-    inline constexpr int convRowH    = 58;   // vertical step between rows
-    inline constexpr int convCardH   = 52;   // height of one card
-    inline constexpr int convVisible = 7;    // rows visible at once
+    // Header: title at x=75 (28 px), optional subtitle right-aligned to 1220,
+    // a 1 px rule at the bottom.
+    inline constexpr int headerH     = 88;
+    inline constexpr int headerTextY = 26;
+    inline constexpr int marginL     = 75;
+    inline constexpr int marginR     = 1220;
+    inline constexpr int ruleL       = 30;
+    inline constexpr int ruleR       = 1250;
 
-    // Sidebar: bottom action bar (top edge aligned with the main input bar at
-    // Theme::screenH - Theme::inputH, so the two footer dividers form one line)
-    inline constexpr int bottomBarY = 640;
-    inline constexpr int bottomBtnY = 656;
-    inline constexpr int bottomBtnH = 48;
-    inline constexpr int bottomBtnW = 135;
+    // Footer: a rule at y=647, button hints right-aligned to 1220, a status
+    // line (16 px) at the left.
+    inline constexpr int footerY   = 647;
+    inline constexpr int footerMid = 683;
 
-    // Options screen (4 rows: model, language, gallery, quit — sized so the
-    // last row stays clear of the version text)
-    inline constexpr int optBaseY = 100;
-    inline constexpr int optCardH = 60;
-    inline constexpr int optGap   = 8;
-    inline constexpr int optStep  = optCardH + optGap;  // 68
-    inline constexpr int optCount = 4;
-    // Version/author signature, below the last row (100 + 6*68 + 60 = 568) and
-    // clear of the control bar at screenH - inputH (640).
-    inline constexpr int optSigY  = 578;
+    // Sidebar (conversation list). Row 0 is "New conversation", then a
+    // separator, then the conversations.
+    inline constexpr int sideW       = 410;
+    inline constexpr int sideRowX    = 30;
+    inline constexpr int sideRowW    = 350;
+    inline constexpr int sideTextX   = 65;
+    inline constexpr int sideNewY    = 103;
+    inline constexpr int sideSepY    = 188;
+    inline constexpr int sideListY   = 203;
+    inline constexpr int rowH        = 70;
+    inline constexpr int sideVisible = 6;
 
-    // Models screen
-    inline constexpr int modBaseY = 100;
-    inline constexpr int modRowH  = 50;
-    inline constexpr int modStep  = 60;
+    // Chat pane: always 750 px wide (a comfortable reading width), to the
+    // right of the sidebar, or centred when the sidebar is hidden.
+    inline constexpr int paneW        = 750;
+    inline constexpr int paneXSidebar = 470;
+    inline constexpr int paneXAlone   = (screenW - paneW) / 2;   // 265
+    inline constexpr int chatTop      = 98;
+    inline constexpr int composeY     = 572;
+    inline constexpr int composeH     = 60;
+    inline constexpr int chatBottom   = composeY - 10;
+    inline constexpr int bubbleMaxW   = 560;
 
-    // Languages screen
-    inline constexpr int langBaseY   = 100;
-    inline constexpr int langRowH    = 50;
-    inline constexpr int langStep    = 58;
-    inline constexpr int langVisible = 9;   // rows shown at once (fills the space above the control bar)
+    // Options page: full width rows.
+    inline constexpr int optX      = 60;
+    inline constexpr int optW      = 1160;
+    inline constexpr int optY      = 118;
+    inline constexpr int optCount  = 6;
 
-    // Screenshots screen
-    inline constexpr int scrBaseY   = 100;
-    inline constexpr int scrRowH    = 50;
-    inline constexpr int scrStep    = 58;
-    inline constexpr int scrVisible = 8;
+    // Picker (model, language, conversation menu): a centred panel.
+    inline constexpr int pickW       = 720;
+    inline constexpr int pickX       = (screenW - pickW) / 2;
+    inline constexpr int pickTitleH  = 71;
+    inline constexpr int pickRowH    = 60;
+    inline constexpr int pickAutoH   = 90;      // the "Auto" row carries a sub-label
+    inline constexpr int pickMaxH    = 540;
 
-    // Image grids (screenshots + gallery): smooth pixel scroll + gliding hover.
-    // 3 columns; the viewport shows ~2 rows plus a peek of the next.
-    inline constexpr int gridCardW = 260;
-    inline constexpr int gridCardH = 190;
-    inline constexpr int gridGapX  = 35;
-    inline constexpr int gridGapY  = 30;
-    inline constexpr int gridRowH  = gridCardH + gridGapY;  // 220
-    inline constexpr int gridTop   = 120;
-    inline constexpr int gridViewH = 480;
+    // Dialog.
+    inline constexpr int dlgW    = 770;
+    inline constexpr int dlgBtnH = 72;
 
-    // Confirmation dialog
-    inline constexpr int dlgW = 540;
-    inline constexpr int dlgH = 290;
+    // Image grids (screenshots, gallery): 4 columns of 16:9 tiles.
+    inline constexpr int gridCols  = 4;
+    inline constexpr int tileW     = 272;
+    inline constexpr int tileH     = 153;
+    inline constexpr int gridGap   = 24;
+    inline constexpr int gridX     = 60;
+    inline constexpr int gridTop   = 118;
+    inline constexpr int gridStep  = tileH + gridGap;   // 177
+    inline constexpr int gridViewY = 103;
+    inline constexpr int gridViewH = footerY - 15 - gridViewY;   // 529
+
+    // First-launch notice.
+    inline constexpr int noticeX = 265;
+    inline constexpr int noticeW = 750;
+    inline constexpr int noticeY = 148;
 }

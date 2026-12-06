@@ -10,7 +10,7 @@ usage	Användning och kvot
 token	Ändra Puter-token
 quit	Avsluta ChatNX
 choose_model	Välj AI-modell
-model_note	Kostnad och funktioner varierar beroende på modell.
+model_note	Kostnadsfria modeller ändras över tid. Auto väljer en åt dig.
 response_language	Svarsspråk
 usage_title	ChatNX-användning
 refresh	Uppdatera
@@ -119,3 +119,17 @@ datetime_format	%Y-%m-%d %H:%M
 engine_selected	Bildmotor: 
 custom_model	Anpassad modell...
 custom_driver	Anpassad motor...
+model_auto	Auto (rekommenderas)
+models_offline	Övriga kostnadsfria modeller visas här när ChatNX är online.
+vision_badge	Skärmbilder
+about	Info & integritet
+notice_title	Innan du börjar
+notice_body	ChatNX använder kostnadsfria AI-modeller via Kilo Gateway, Pollinations och OVHcloud. Inget konto behövs. De här kostnadsfria modellerna kan spara dina meddelanden och skärmbilder och använda dem för att förbättra sina tjänster: skicka inga personliga eller konfidentiella uppgifter. Gränser per anslutning: 200 meddelanden per timme, en bild var 45:e sekund, 2 dikteringar per minut.
+notice_ok	Fortsätt
+theme	Tema
+theme_system	System
+theme_light	Ljust
+theme_dark	Mörkt
+ai_warning	AI-svar kan vara felaktiga.
+compose_hint	Skriv ett meddelande
+retry	Försök igen

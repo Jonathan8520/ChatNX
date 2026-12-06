@@ -10,7 +10,7 @@ usage	Sử dụng và hạn mức
 token	Đổi token Puter
 quit	Thoát ChatNX
 choose_model	Chọn mô hình AI
-model_note	Chi phí và khả năng thay đổi theo mô hình.
+model_note	Các mô hình miễn phí thay đổi theo thời gian. Chế độ Tự động sẽ chọn giúp bạn.
 response_language	Ngôn ngữ trả lời
 usage_title	Mức sử dụng ChatNX
 refresh	Làm mới
@@ -119,3 +119,17 @@ datetime_format	%d/%m/%Y %H:%M
 engine_selected	Công cụ ảnh: 
 custom_model	Mô hình tùy chỉnh...
 custom_driver	Công cụ tùy chỉnh...
+model_auto	Tự động (khuyên dùng)
+models_offline	Các mô hình miễn phí khác sẽ xuất hiện ở đây khi ChatNX kết nối mạng.
+vision_badge	Hỗ trợ ảnh
+about	Giới thiệu & quyền riêng tư
+notice_title	Trước khi bắt đầu
+notice_body	ChatNX sử dụng các mô hình AI miễn phí qua Kilo Gateway, Pollinations và OVHcloud. Không cần tài khoản. Các mô hình miễn phí này có thể lưu tin nhắn và ảnh chụp màn hình của bạn, rồi dùng chúng để cải thiện dịch vụ của họ. Vì vậy, đừng gửi thông tin cá nhân hoặc bí mật. Giới hạn cho mỗi kết nối: 200 tin nhắn mỗi giờ, 1 ảnh mỗi 45 giây, 2 lần nhập bằng giọng nói mỗi phút.
+notice_ok	Tiếp tục
+theme	Chủ đề
+theme_system	Theo hệ thống
+theme_light	Sáng
+theme_dark	Tối
+ai_warning	Câu trả lời của AI có thể sai.
+compose_hint	Viết tin nhắn
+retry	Thử lại

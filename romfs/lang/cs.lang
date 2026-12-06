@@ -10,7 +10,7 @@ usage	Využití a kvóta
 token	Změnit token Puter
 quit	Ukončit ChatNX
 choose_model	Vyberte model AI
-model_note	Cena a možnosti se liší podle modelu.
+model_note	Bezplatné modely se časem mění. Auto za vás jeden vybere.
 response_language	Jazyk odpovědí
 usage_title	Využití ChatNX
 refresh	Obnovit
@@ -119,3 +119,17 @@ datetime_format	%d.%m.%Y %H:%M
 engine_selected	Obrazový engine: 
 custom_model	Vlastní model...
 custom_driver	Vlastní engine...
+model_auto	Auto (doporučeno)
+models_offline	Další bezplatné modely se zde zobrazí, jakmile bude ChatNX online.
+vision_badge	Snímky
+about	O aplikaci a soukromí
+notice_title	Než začnete
+notice_body	ChatNX používá bezplatné modely AI prostřednictvím Kilo Gateway, Pollinations a OVHcloud. Účet není potřeba. Tyto bezplatné modely mohou vaše zprávy a snímky obrazovky ukládat a používat ke zlepšování svých služeb: neposílejte osobní ani důvěrné informace. Limity na jedno připojení: 200 zpráv za hodinu, jeden obrázek každých 45 sekund, 2 diktování za minutu.
+notice_ok	Pokračovat
+theme	Motiv
+theme_system	Systémový
+theme_light	Světlý
+theme_dark	Tmavý
+ai_warning	Odpovědi AI mohou být chybné.
+compose_hint	Napište zprávu
+retry	Zkusit znovu

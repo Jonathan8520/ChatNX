@@ -10,7 +10,7 @@ usage	Gebruik en quotum
 token	Puter-token wijzigen
 quit	ChatNX afsluiten
 choose_model	AI-model kiezen
-model_note	Kosten en mogelijkheden variëren per model.
+model_note	Gratis modellen veranderen met de tijd. Met Automatisch kiest ChatNX er een voor je.
 response_language	Antwoordtaal
 usage_title	ChatNX-gebruik
 refresh	Vernieuwen
@@ -119,3 +119,17 @@ datetime_format	%d-%m-%Y %H:%M
 engine_selected	Afbeeldingsengine: 
 custom_model	Aangepast model...
 custom_driver	Aangepaste engine...
+model_auto	Automatisch (aanbevolen)
+models_offline	De andere gratis modellen verschijnen hier zodra ChatNX online is.
+vision_badge	Screenshots
+about	Info & privacy
+notice_title	Voordat je begint
+notice_body	ChatNX gebruikt gratis AI-modellen via Kilo Gateway, Pollinations en OVHcloud. Je hebt geen account nodig. Deze gratis modellen kunnen je berichten en screenshots opslaan en gebruiken om hun diensten te verbeteren: stuur dus geen persoonlijke of vertrouwelijke informatie. Limieten per verbinding: 200 berichten per uur, één afbeelding per 45 seconden, 2 keer dicteren per minuut.
+notice_ok	Doorgaan
+theme	Thema
+theme_system	Systeem
+theme_light	Licht
+theme_dark	Donker
+ai_warning	AI-antwoorden kunnen onjuist zijn.
+compose_hint	Schrijf een bericht
+retry	Opnieuw proberen

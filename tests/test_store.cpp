@@ -126,6 +126,21 @@ int run_store() {
         is("notice flag written as false too", !load().noticeAccepted);
     }
 
+    check::section("config.json - theme");
+    writeConfig(R"({"model":"auto"})");
+    is("missing theme -> follow the console", load().theme == "system");
+    writeConfig(R"({"model":"auto","theme":"neon"})");
+    is("unknown theme -> follow the console", load().theme == "system");
+    writeConfig(R"({"model":"auto","theme":"light"})");
+    is("light kept", load().theme == "light");
+    {
+        Config w;
+        w.theme = "dark";
+        saveConfig(w);
+        Config r = load();
+        is("theme round-trip", r.theme == "dark" && !r.dirty, r.theme);
+    }
+
     check::section(".cnx history - round-trip");
     {
         std::vector<Conversation> in;

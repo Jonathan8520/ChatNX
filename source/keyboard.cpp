@@ -75,8 +75,3 @@ bool openTitleKeyboard(const Config& cfg, const std::string& initial, std::strin
 // Free-form model ID entry for the "custom model" row on the Models screen.
 // Reuses the localized "choose_model" header so no new i18n keys are needed;
 // `initial` prefills the field with the current model so it can be edited.
-bool openModelKeyboard(const Config& cfg, const std::string& initial, std::string& output) {
-    return runKeyboard(SwkbdType_QWERTY,
-                       uiTextKbd(cfg, "choose_model"), nullptr,
-                       uiTextKbd(cfg, "kbd_title_ok"), 80, initial.c_str(), output);
-}

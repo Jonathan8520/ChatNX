@@ -17,6 +17,7 @@ struct Config {
     // is a free model ID from the Kilo catalog that the user picked.
     std::string model          = "auto";
     std::string language       = "en";
+    std::string theme          = "system";   // "system" (follow the console), "light" or "dark"
     bool        noticeAccepted = false;   // the first-launch privacy notice was acknowledged
     // Transient, NEVER persisted: loadConfig() dropped or reset something (a 1.x
     // Puter token, a model that is not a free Kilo ID...). The main thread saves
@@ -66,7 +67,9 @@ struct Conversation {
     std::vector<Message> messages;
 };
 
-enum class Screen { Chat, Options, Models, Languages, ConversationMenu, ConfirmDelete, Screenshots, ImageViewer, Gallery };
+// Models, Languages and ConversationMenu are pickers drawn over the screen
+// they came from; ConfirmDelete is a dialog over the chat.
+enum class Screen { Notice, Chat, Options, Models, Languages, ConversationMenu, ConfirmDelete, Screenshots, ImageViewer, Gallery };
 
 // One image in the cross-conversation gallery: its file, the conversation it came
 // from (for "go to chat"), and whether the AI generated it vs the user provided it.
@@ -76,16 +79,7 @@ struct GalleryImage {
     bool        generated = false;
 };
 
-// A selection highlight that glides between elements instead of popping. `key`
-// identifies the current context (e.g. the screen); when it changes the highlight
-// snaps rather than flying across from an unrelated layout.
-struct HoverAnim {
-    float x = 0, y = 0, w = 0, h = 0;
-    int   key = -1;
-};
-
-// Smooth image-grid view: just the pixel scroll (eased toward scrollTarget). The
-// selection highlight is the shared, cross-pane `hover` (see HoverAnim).
+// Image-grid view: the pixel scroll, eased toward scrollTarget.
 struct GridView {
     float scroll = 0, scrollTarget = 0;   // vertical pixel offset
     int   lastSel = -1;                   // reveal-on-change trigger
@@ -111,6 +105,7 @@ enum class NetError {
 
 struct AppState {
     Config config;
+    bool   systemDark = true;      // the console's theme, read by the platform layer
     std::vector<Message> messages;
     std::vector<Conversation> conversations;
     std::string conversationId;
@@ -118,15 +113,19 @@ struct AppState {
     std::string conversationCreated;
 
     Screen screen = Screen::Chat;
-    Screen dialogReturnScreen = Screen::Chat;  // screen drawn behind (and restored after) the conv. modal
-    int menuSelection         = 0;
-    int conversationSelection = 0;
-    int modelSelection        = 0;
-    int languageSelection     = 0;
+    Screen pickerReturn = Screen::Options;     // screen a picker or dialog is drawn over
+    bool   noticeFromAbout = false;            // the notice was reopened from Options (B goes back)
+    int menuSelection         = 0;             // Options row
+    int conversationSelection = 0;             // sidebar row (a conversation)
     int screenshotSelection   = 0;
 
-    unsigned long requestCount    = 0;
-    unsigned long estimatedTokens = 0;
+    // Pickers: one selection and scroll for whichever is open. The rows of the
+    // model picker are frozen when it opens, so input and drawing agree.
+    int pickerSel   = 0;
+    int pickerFirst = 0;                       // first visible row
+    std::vector<ModelInfo> pickerModels;       // free models shown (sorted, without the auto router)
+
+    int dialogSelection = 0;                   // ConfirmDelete: 0 Cancel, 1 Delete
 
     // Touch input
     bool  touchActive = false;
@@ -134,22 +133,19 @@ struct AppState {
     float touchStartX = 0;      // press origin; a tap resolves on release, not press
     float touchStartY = 0;
     bool  touchMoved  = false;  // set once a touch travels far enough to be a scroll
+    float dragAccum   = 0.0f;   // row-based lists: fractional rows dragged so far
 
-    // Inertial chat scroll: the finger sets a velocity that glides and decays
-    // after release, like the FlashNX cover gallery.
+    // Inertial chat scroll: the finger sets a velocity that glides and decays.
     float scrollVelocity = 0.0f;   // px/frame, decays each frame once untouched
     float scrollResidue  = 0.0f;   // sub-pixel carry so slow glides still move
     int   chatMaxScroll  = 0;      // last computed max offset (set by renderApp)
 
-    // Transient toast notification (fades in and out over the current screen).
+    // Transient toast (top right).
     std::string toastText;
-    Uint32      toastBorn  = 0;     // SDL_GetTicks() when shown (fade-in anchor)
-    Uint32      toastUntil = 0;     // SDL_GetTicks() deadline (0 = no toast)
-    SDL_Color   toastColor = {0, 240, 255, 255};
+    Uint32      toastBorn  = 0;
+    Uint32      toastUntil = 0;
 
-    // Navigation auto-repeat (D-pad held)
-    // Auto-repeat tracked per AXIS so a diagonal stick hold keeps repeating both
-    // directions (the vertical repeat no longer gets stolen by the horizontal one).
+    // Navigation auto-repeat, per axis.
     int    repeatDirV = 0;   Uint32 repeatAtV = 0;   // up(-1)/down(1)
     int    repeatDirH = 0;   Uint32 repeatAtH = 0;   // left(-1)/right(1)
 
@@ -168,40 +164,32 @@ struct AppState {
     // SDL_GetTicks() before which no picture is requested (the free image
     // service's spacing). Written by the worker after each attempt.
     std::atomic<Uint32> nextImageAt{0};
-    std::string status;
+    Uint32      typingBorn = 0;                     // SDL_GetTicks() when the current request started
     int         scrollOffset = 0;
-    int         scrollAnimTarget = -1;             // >=0: smoothly ease scrollOffset toward this (e.g. cycling chat images); -1 = off
-    int         selectedImageMessage = -1;
+    int         scrollAnimTarget = -1;             // >=0: ease scrollOffset toward this (revealing a chat image); -1 = off
+    int         selectedImageMessage = -1;         // chat image with the focus, -1 = the compose field has it
+    bool        revealImageNextFrame = false;      // scroll to that image once its chat has been laid out
     std::string imageViewerPath;
-    Screen      imageViewerReturn = Screen::Chat; // screen the viewer returns to on close
-    std::string imageViewerTemp;                  // temp file to delete on close (album preview); empty for real message images
-    int         sidebarFirstIndex = 0;
-    int         languageFirstIndex = 0;
-    // Last selection per scrollable list: the viewport snaps to the selection
-    // only when it actually moves (D-pad / screen entry), so touch scrolling can
-    // move the view freely past the highlighted row.
-    int         lastConvSel = -1;
-    int         lastLangSel = -1;
+    Screen      imageViewerReturn = Screen::Chat;  // screen the viewer returns to on close
+    std::string imageViewerTemp;                   // temp file to delete on close (album preview); empty for real message images
+    Uint32      viewerActiveAt = 0;                // last input in the viewer: its hints hide after a while
+    float       viewerZoom = 1.0f;                 // image viewer zoom factor (ZR in / ZL out)
+    float       viewerPanX = 0.0f;                 // image viewer pan (D-pad/stick when zoomed in)
+    float       viewerPanY = 0.0f;
+    int         sidebarFirstIndex = 0;             // first visible conversation row
+    int         lastConvSel = -1;                  // the list follows the selection only when it moves
     std::vector<AppScreenshot> screenshotEntries;
-    GridView    scrView;                // smooth scroll + gliding hover (screenshots grid)
-    HoverAnim   hover;                 // one gliding selection highlight (menu lists AND sidebar; glides across the divider)
-    HoverAnim   chatImgHover;          // gliding highlight over the selected chat image
+    GridView    scrView;
 
-    // Cross-conversation image gallery (Options -> gallery)
+    // Cross-conversation image gallery (Options -> Gallery)
     std::vector<GalleryImage> galleryImages;
     int gallerySelection  = 0;
-    GridView    galView;               // smooth scroll + gliding hover (gallery grid)
+    GridView    galView;
 
-    // Sidebar focus & navigation
-    bool sidebarActive        = false;
-    int  sidebarSelection     = 1;   // 0: model, 1: list, 2: bottom buttons
-    int  sidebarBottomSelection = 0; // 0: new, 1: options
-    bool sidebarVisible       = true;
-    int  sidebarOffset        = 0;
-
-    // Touch feedback
-    Uint32 touchFlashUntil = 0;
-    int    touchFlashIndex = -1;
+    // Sidebar
+    bool sidebarActive  = false;   // the focus is in the conversation list
+    bool sidebarOnNew   = false;   // ...on its "New conversation" row
+    bool sidebarVisible = true;    // Minus hides it; the chat is then centred
 
     // Voice recording (audin capture)
     bool   recording      = false;
@@ -227,18 +215,6 @@ struct AppState {
     bool              catalogReady = false;   // a fetch finished (success or not)
     bool              catalogOk    = false;   // ...and produced a catalog
     ModelCatalog      catalogFetched;
-
-    float deleteDialogScale = 0.0f;
-    bool deleteDialogClosing = false;
-    int deleteDialogPendingAction = 0;
-    int deleteDialogSelection = 1;
-    float chatFadeOpacity = 0.0f;
-    float sidebarDim   = 0.0f;    // dims the sidebar when focus is NOT in it (mirror of chatFadeOpacity)
-    float viewerSlide  = 0.0f;    // horizontal slide offset for the image viewer's next/prev transition
-    float viewerZoom   = 1.0f;    // image viewer zoom factor (ZR in / ZL out)
-    float viewerPanX   = 0.0f;    // image viewer pan (D-pad/stick when zoomed in)
-    float viewerPanY   = 0.0f;
-    Uint32 typingBorn = 0;   // SDL_GetTicks() when the current AI request started (drives the typing-dots intro)
 };
 
 struct RequestJob {

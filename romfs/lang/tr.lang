@@ -10,7 +10,7 @@ usage	Kullanım ve kota
 token	Puter jetonunu değiştir
 quit	ChatNX'ten çık
 choose_model	Yapay zekâ modelini seçin
-model_note	Maliyet ve yetenekler modele göre değişir.
+model_note	Ücretsiz modeller zamanla değişir. Otomatik senin için birini seçer.
 response_language	Yanıt dili
 usage_title	ChatNX kullanımı
 refresh	Yenile
@@ -119,3 +119,17 @@ datetime_format	%d.%m.%Y %H:%M
 engine_selected	Görüntü motoru: 
 custom_model	Özel model...
 custom_driver	Özel motor...
+model_auto	Otomatik (önerilen)
+models_offline	Diğer ücretsiz modeller, ChatNX çevrimiçi olduğunda burada görünecek.
+vision_badge	Görsel
+about	Hakkında ve gizlilik
+notice_title	Başlamadan önce
+notice_body	ChatNX ücretsiz yapay zekâ modellerini Kilo Gateway, Pollinations ve OVHcloud üzerinden kullanır. Hesap gerekmez. Bu ücretsiz modeller gönderdiğin mesajları ve ekran görüntülerini saklayabilir ve hizmetlerini geliştirmek için kullanabilir: kişisel veya gizli bilgi gönderme. Bağlantı başına sınırlar: saatte 200 mesaj, 45 saniyede bir görsel, dakikada 2 dikte.
+notice_ok	Devam
+theme	Tema
+theme_system	Sistem
+theme_light	Açık
+theme_dark	Koyu
+ai_warning	Yapay zekâ yanıtları yanlış olabilir.
+compose_hint	Mesaj yazın
+retry	Tekrar dene

@@ -10,7 +10,7 @@ usage	Zużycie i limit
 token	Zmień token Puter
 quit	Zamknij ChatNX
 choose_model	Wybierz model AI
-model_note	Koszt i możliwości zależą od modelu.
+model_note	Darmowe modele z czasem się zmieniają. Tryb Auto wybierze jeden z nich za ciebie.
 response_language	Język odpowiedzi
 usage_title	Zużycie ChatNX
 refresh	Odśwież
@@ -119,3 +119,17 @@ datetime_format	%d.%m.%Y %H:%M
 engine_selected	Silnik obrazu: 
 custom_model	Model niestandardowy...
 custom_driver	Silnik niestandardowy...
+model_auto	Auto (zalecane)
+models_offline	Pozostałe darmowe modele pojawią się tutaj, gdy ChatNX połączy się z internetem.
+vision_badge	Zrzuty ekranu
+about	Informacje i prywatność
+notice_title	Zanim zaczniesz
+notice_body	ChatNX korzysta z darmowych modeli AI przez Kilo Gateway, Pollinations i OVHcloud. Konto nie jest potrzebne. Te darmowe modele mogą przechowywać twoje wiadomości i zrzuty ekranu oraz wykorzystywać je do ulepszania swoich usług: nie wysyłaj danych osobowych ani poufnych informacji. Limity na jedno połączenie: 200 wiadomości na godzinę, jeden obraz co 45 sekund, 2 dyktowania na minutę.
+notice_ok	Kontynuuj
+theme	Motyw
+theme_system	Systemowy
+theme_light	Jasny
+theme_dark	Ciemny
+ai_warning	Odpowiedzi AI mogą być błędne.
+compose_hint	Napisz wiadomość
+retry	Ponów

@@ -10,7 +10,7 @@ usage	使用量とクォータ
 token	Puter トークンを変更
 quit	ChatNX を終了
 choose_model	AI モデルを選択
-model_note	コストと機能はモデルによって異なります。
+model_note	無料モデルは随時変わります。「自動」がモデルを選んでくれます。
 response_language	応答言語
 usage_title	ChatNX の使用状況
 refresh	更新
@@ -119,3 +119,17 @@ datetime_format	%Y/%m/%d %H:%M
 engine_selected	画像エンジン：
 custom_model	カスタムモデル...
 custom_driver	カスタムエンジン...
+model_auto	自動（推奨）
+models_offline	ChatNX がオンラインになると、ほかの無料モデルがここに表示されます。
+vision_badge	画像対応
+about	アプリ情報とプライバシー
+notice_title	ご利用の前に
+notice_body	ChatNX は Kilo Gateway、Pollinations、OVHcloud を通じて無料の AI モデルを利用します。アカウントは不要です。これらの無料モデルは、サービス改善のためにメッセージやスクリーンショットを保存・利用する場合があります。個人情報や機密情報は送信しないでください。接続ごとの上限：メッセージは1時間に200件、画像は45秒に1枚、音声入力は1分に2回。
+notice_ok	続行
+theme	テーマ
+theme_system	本体設定
+theme_light	ライト
+theme_dark	ダーク
+ai_warning	AI の回答は誤っている場合があります。
+compose_hint	メッセージを入力
+retry	再試行

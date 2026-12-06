@@ -121,6 +121,33 @@ std::string utf8Truncate(const std::string& s, size_t maxBytes) {
     return s.substr(0, end);
 }
 
+// A conversation title from the first message: one line, at most 40 bytes,
+// cut after the last word or sentence when one ends past the first third (so
+// a word is not chopped in half), trailing punctuation dropped.
+std::string titleFromText(const std::string& text) {
+    std::string line = text;
+    for (char& c : line) if (c == '\n' || c == '\r' || c == '\t') c = ' ';
+    size_t b = line.find_first_not_of(' ');
+    line = b == std::string::npos ? std::string() : line.substr(b);
+    const size_t maxBytes = 40;
+    if (line.size() > maxBytes) {
+        std::string cut = utf8Truncate(line, maxBytes);
+        if (line[cut.size()] != ' ') {
+            size_t best = cut.find_last_of(' ');   // cut before the space...
+            if (best == std::string::npos) best = 0;
+            // ...or after CJK punctuation, which ends a phrase without a space.
+            for (const char* p : {"\xe3\x80\x82", "\xe3\x80\x81", "\xef\xbc\x9f", "\xef\xbc\x81", "\xef\xbc\x8c"}) {
+                size_t at = cut.rfind(p);
+                if (at != std::string::npos) best = std::max(best, at + 3);
+            }
+            if (best >= maxBytes / 3) cut.resize(best);
+        }
+        line = cut;
+    }
+    while (!line.empty() && std::strchr(" ,;:-", line.back())) line.pop_back();
+    return line;
+}
+
 bool imageExtension(const std::string& path) {
     size_t dot = path.find_last_of('.');
     if (dot == std::string::npos) return false;

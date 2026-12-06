@@ -10,7 +10,7 @@ usage	उपयोग और कोटा
 token	Puter टोकन बदलें
 quit	ChatNX से बाहर निकलें
 choose_model	AI मॉडल चुनें
-model_note	लागत और क्षमताएँ मॉडल के अनुसार बदलती हैं।
+model_note	मुफ़्त मॉडल समय के साथ बदलते रहते हैं। ऑटो आपके लिए एक मॉडल चुनता है।
 response_language	उत्तर की भाषा
 usage_title	ChatNX उपयोग
 refresh	ताज़ा करें
@@ -119,3 +119,17 @@ datetime_format	%d/%m/%Y %H:%M
 engine_selected	छवि इंजन: 
 custom_model	कस्टम मॉडल...
 custom_driver	कस्टम इंजन...
+model_auto	ऑटो (अनुशंसित)
+models_offline	ChatNX के ऑनलाइन होते ही अन्य मुफ़्त मॉडल यहाँ दिखेंगे।
+vision_badge	स्क्रीनशॉट
+about	परिचय और गोपनीयता
+notice_title	शुरू करने से पहले
+notice_body	ChatNX मुफ़्त AI मॉडल का उपयोग Kilo Gateway, Pollinations और OVHcloud के ज़रिए करता है। किसी खाते की आवश्यकता नहीं है। ये मुफ़्त मॉडल आपके संदेश और स्क्रीनशॉट सहेज सकते हैं और अपनी सेवाओं को बेहतर बनाने के लिए उनका उपयोग कर सकते हैं: कोई व्यक्तिगत या गोपनीय जानकारी न भेजें। प्रति कनेक्शन सीमाएँ: प्रति घंटे 200 संदेश, हर 45 सेकंड में एक छवि, प्रति मिनट 2 डिक्टेशन।
+notice_ok	जारी रखें
+theme	थीम
+theme_system	सिस्टम
+theme_light	लाइट
+theme_dark	डार्क
+ai_warning	AI के उत्तर ग़लत हो सकते हैं।
+compose_hint	संदेश लिखें
+retry	पुनः प्रयास करें

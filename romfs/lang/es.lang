@@ -10,7 +10,7 @@ usage	Uso y cuota
 token	Cambiar token de Puter
 quit	Salir de ChatNX
 choose_model	Elegir modelo de IA
-model_note	El coste y las capacidades varían según el modelo.
+model_note	Los modelos gratuitos cambian con el tiempo. Auto elige uno por ti.
 response_language	Idioma de respuesta
 usage_title	Uso de ChatNX
 refresh	Actualizar
@@ -119,3 +119,17 @@ datetime_format	%d/%m/%Y %H:%M
 engine_selected	Motor de imagen: 
 custom_model	Modelo personalizado...
 custom_driver	Motor personalizado...
+model_auto	Auto (recomendado)
+models_offline	Los demás modelos gratuitos aparecerán aquí cuando ChatNX esté en línea.
+vision_badge	Capturas
+about	Información y privacidad
+notice_title	Antes de empezar
+notice_body	ChatNX usa modelos de IA gratuitos a través de Kilo Gateway, Pollinations y OVHcloud. No necesitas ninguna cuenta. Estos modelos gratuitos pueden guardar tus mensajes y capturas de pantalla y usarlos para mejorar sus servicios: no envíes información personal ni confidencial. Límites por conexión: 200 mensajes por hora, una imagen cada 45 segundos y 2 dictados por minuto.
+notice_ok	Continuar
+theme	Tema
+theme_system	Sistema
+theme_light	Claro
+theme_dark	Oscuro
+ai_warning	Las respuestas de la IA pueden ser incorrectas.
+compose_hint	Escribe un mensaje
+retry	Reintentar
