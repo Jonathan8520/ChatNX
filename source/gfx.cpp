@@ -546,10 +546,13 @@ static std::vector<TextRun> splitRuns(const FontChain& chain, const std::string&
     return runs;
 }
 
+static void prepareRun(TTF_Font* f, const std::string& run);
+
 void measureText(const FontChain& chain, const std::string& text, int* w, int* h) {
     int totalW = 0, maxH = 0;
     for (const TextRun& run : splitRuns(chain, text)) {
         int rw = 0, rh = 0;
+        prepareRun(run.font, run.text);   // shaped as it will be drawn (joined Arabic is narrower)
         TTF_SizeUTF8(run.font, run.text.c_str(), &rw, &rh);
         totalW += rw;
         if (rh > maxH) maxH = rh;
@@ -598,11 +601,31 @@ static bool baseIsRTL(const std::string& s) {
     return false;
 }
 
-static void setFontDir(TTF_Font* f, bool rtl) {
+// The ISO 15924 script of a run, for HarfBuzz. SDL_ttf shapes with no script
+// by default ("Zzzz"), and then Arabic letters are not joined (each is drawn
+// in its isolated form) and Devanagari vowel signs are not reordered. The
+// other scripts here need nothing script-specific and keep that default.
+static const char* runScript(const std::string& s) {
+    size_t i = 0;
+    while (i < s.size()) {
+        Uint32 cp = decodeUTF8(s, i);
+        if ((cp >= 0x0600 && cp <= 0x06FF) || (cp >= 0x0750 && cp <= 0x077F) || (cp >= 0x08A0 && cp <= 0x08FF)
+            || (cp >= 0xFB50 && cp <= 0xFDFF) || (cp >= 0xFE70 && cp <= 0xFEFF)) return "Arab";
+        if ((cp >= 0x0590 && cp <= 0x05FF) || (cp >= 0xFB1D && cp <= 0xFB4F)) return "Hebr";
+        if (cp >= 0x0900 && cp <= 0x097F) return "Deva";
+        if (cp >= 0x0E00 && cp <= 0x0E7F) return "Thai";
+    }
+    return "Zzzz";
+}
+
+// Direction and script of the run about to be measured or drawn. Both belong
+// to the TTF_Font, which every run drawn with that font shares.
+static void prepareRun(TTF_Font* f, const std::string& run) {
 #if defined(SDL_TTF_VERSION_ATLEAST) && SDL_TTF_VERSION_ATLEAST(2, 20, 0)
-    TTF_SetFontDirection(f, rtl ? TTF_DIRECTION_RTL : TTF_DIRECTION_LTR);
+    TTF_SetFontDirection(f, runIsRTL(run) ? TTF_DIRECTION_RTL : TTF_DIRECTION_LTR);
+    TTF_SetFontScriptName(f, runScript(run));
 #else
-    (void)f; (void)rtl;
+    (void)f; (void)run;
 #endif
 }
 
@@ -616,7 +639,7 @@ static SDL_Texture* renderChainTexture(SDL_Renderer* renderer, const FontChain& 
 
     // Fast path: a single font covers the whole string (the common case).
     if (runs.size() == 1) {
-        setFontDir(runs[0].font, runIsRTL(text));
+        prepareRun(runs[0].font, text);
         SDL_Surface* s = TTF_RenderUTF8_Blended(runs[0].font, text.c_str(), c);
         if (!s) return nullptr;
         SDL_Texture* t = SDL_CreateTextureFromSurface(renderer, s);
@@ -633,7 +656,7 @@ static SDL_Texture* renderChainTexture(SDL_Renderer* renderer, const FontChain& 
     surfs.reserve(runs.size());
     int totalW = 0, maxAscent = 0, maxBelow = 0;
     for (const TextRun& run : runs) {
-        setFontDir(run.font, runIsRTL(run.text));
+        prepareRun(run.font, run.text);
         SDL_Surface* s = TTF_RenderUTF8_Blended(run.font, run.text.c_str(), c);
         surfs.push_back(s);
         if (!s) continue;
