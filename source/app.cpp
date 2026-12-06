@@ -206,6 +206,7 @@ static bool analyzeCapture(AppState& state, const std::string& image) {
     std::string question;
     if (!openKeyboard(state.config, question)) {
         remove(image.c_str());
+        forgetImage(image);
         return false;
     }
     state.screen = Screen::Chat;
@@ -718,6 +719,7 @@ static void closeViewer(AppState& state) {
     state.screen = state.imageViewerReturn;
     if (!state.imageViewerTemp.empty()) {   // album preview copy: don't leave it behind
         remove(state.imageViewerTemp.c_str());
+        forgetImage(state.imageViewerTemp);   // each copy has its own name: its texture is never reused
         state.imageViewerTemp.clear();
     }
     state.imageViewerReturn = Screen::Chat;
@@ -747,7 +749,10 @@ static void handleViewer(AppState& state, const Nav& n) {
                 std::string img = loadAlbumImage(state.screenshotEntries[ns]);
                 if (!img.empty()) {
                     state.screenshotSelection = ns;
-                    if (!state.imageViewerTemp.empty()) remove(state.imageViewerTemp.c_str());
+                    if (!state.imageViewerTemp.empty()) {
+                        remove(state.imageViewerTemp.c_str());
+                        forgetImage(state.imageViewerTemp);
+                    }
                     state.imageViewerTemp = img;
                     state.imageViewerPath = img;
                 }

@@ -338,7 +338,9 @@ void pumpThumbnailPipeline(SDL_Renderer* renderer) {
             t = g_decoded.front(); g_decoded.pop_front();
         }
         SDL_Texture* tex = nullptr;
-        if (!t->rgba.empty()) {
+        struct stat st;
+        // Its picture deleted while it decoded: no texture kept for a file that is gone.
+        if (!t->rgba.empty() && stat(t->path.c_str(), &st) == 0) {
             tex = textureFromRGBA(renderer, t->rgba.data(), t->w, t->h);
             writeThumbCache(t->path, t->rgba, t->w, t->h);
         }
