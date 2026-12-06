@@ -27,8 +27,11 @@ static inline Result setMakeLanguage(u64 code, SetLanguage* out) { (void)code; (
 #define R_FAILED(r)    ((r) != 0)
 #define R_SUCCEEDED(r) ((r) == 0)
 
-// MSVCRT swaps the argument order of the reentrant localtime.
+// MSVCRT swaps the argument order of the reentrant localtime. POSIX hosts have
+// the real localtime_r and must keep it.
+#ifdef _WIN32
 #define localtime_r(t, tm) localtime_s((tm), (t))
+#endif
 
 // Language ids: only their existence and distinctness matter here.
 // The 18 ids libnx exposes, in its own order. If util.cpp starts handling a new
